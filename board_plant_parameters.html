@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Board Plant ERP — Full Process & PLC Parameters (Cloud Synced)</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #eff6ff;
+    --secondary: #0f766e;
+    --accent: #d97706;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; padding-bottom: 65px; }
+  header {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  header h1 { margin: 0; font-size: 19px; }
+  header .sub { font-size: 12px; color: #93c5fd; margin-top: 3px; }
+  .toolbar {
+    background: #fff;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  }
+  .container { max-width: 1500px; margin: 18px auto; padding: 0 16px; }
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .card-header h2 { margin: 0; font-size: 16px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+  .sub-section-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+    background: #e2e8f0;
+    padding: 6px 12px;
+    border-radius: 6px;
+    margin: 14px 0 10px;
+    border-left: 4px solid var(--primary);
+  }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11.5px; font-weight: 700; color: #334155; }
+  .field input, .field select, .field textarea {
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+  }
+  .min-max-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+  .min-max-title { font-size: 11.5px; font-weight: 700; color: #1e293b; margin-bottom: 6px; display: block; }
+  .min-max-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .min-max-row select, .min-max-row input { width: 100%; padding: 6px 7px; border: 1px solid var(--border); border-radius: 5px; font-size: 12.5px; }
+  .speed-freq-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6px; }
+  .speed-freq-row input { width: 100%; padding: 6px 7px; border: 1px solid var(--border); border-radius: 5px; font-size: 12.5px; }
+  .gamma-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 6px; }
+  .belt-25-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; margin-top: 8px; }
+  .belt-card {
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    padding: 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .belt-card.active-belt { border: 2px solid #1e3a8a; background: #eff6ff; }
+  .belt-card .b-lbl { font-size: 11px; font-weight: 800; color: #1e3a8a; display: block; margin-bottom: 3px; }
+  .belt-card input { width: 100%; padding: 4px; text-align: center; border: 1px solid #cbd5e1; border-radius: 4px; font-weight: 700; font-size: 12px; }
+  .gamma-btn {
+    padding: 7px 4px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    font-size: 12px;
+  }
+  .gamma-btn.active-min { background: #0284c7; color: #fff; border-color: #0369a1; }
+  .gamma-btn.active-max { background: #d97706; color: #fff; border-color: #b45309; }
+  .gamma-btn.in-range { background: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+  .shift-pill {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .shift-pill button {
+    border: none;
+    padding: 6px 12px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    background: #f1f5f9;
+    color: #475569;
+  }
+  .shift-pill button.active-day { background: #f59e0b; color: #fff; }
+  .shift-pill button.active-night { background: #1e3a8a; color: #fff; }
+  .pump-toggle { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
+  .pump-toggle label { display: flex; align-items: center; gap: 5px; font-weight: 700; cursor: pointer; background: #fff; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; }
+  button.btn {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 13px;
+    font-weight: 700;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-secondary { background: #e2e8f0; color: #1e293b; }
+  .btn-danger { background: #fee2e2; color: var(--danger); }
+  .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid var(--border); padding: 7px; text-align: center; }
+  th { background: #e2e8f0; font-weight: 700; color: #1e293b; font-size: 11.5px; }
+  .wood-pct-input { width: 80px; padding: 4px; text-align: center; border: 1px solid var(--border); border-radius: 4px; font-weight: 700; }
+  .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+  .badge-ok { background: #dcfce7; color: #166534; }
+  .badge-warn { background: #fef3c7; color: #92400e; }
+  .badge-err { background: #fee2e2; color: #991b1b; }
+  .table-wrap { overflow-x: auto; }
+  @media print {
+    .no-print, .toolbar, #cloud-sync-bar, button { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; border: 1px solid #000; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🏭 BOARD PLANT ERP — Full Line Process & PLC Control Parameters</h1>
+    <div class="sub">Chipper | Defibrator | Dryer | Forming & Pre-Press | Press Belts (1–25) & PLC Stroke Settings | Sanding</div>
+  </div>
+  <div style="text-align:right; font-size:12px;">
+    <div><strong>Active Shift Mode:</strong> <span id="headerShiftLabel">☀ DAY SHIFT</span></div>
+    <div id="headerDateLabel"></div>
+  </div>
+</header>
+
+<div class="toolbar no-print">
+  <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+    <div class="field" style="flex-direction:row; align-items:center; gap:6px;">
+      <label>Date:</label>
+      <input type="date" id="recDate">
+    </div>
+    <div class="field" style="flex-direction:row; align-items:center; gap:6px;">
+      <label>Shift:</label>
+      <div class="shift-pill">
+        <button type="button" id="btnShiftDay" class="active-day" onclick="setGlobalShift('Day')">☀ Day Shift</button>
+        <button type="button" id="btnShiftNight" onclick="setGlobalShift('Night')">🌙 Night Shift</button>
+      </div>
+    </div>
+    <div class="field" style="flex-direction:row; align-items:center; gap:6px;">
+      <label>Production Thickness (PLC Linked):</label>
+      <select id="prodThickness" onchange="onThicknessChange()" style="font-weight:800; color:var(--primary); border:2px solid var(--primary);">
+        <option value="5">5 mm</option>
+        <option value="6">6 mm</option>
+        <option value="7">7 mm</option>
+        <option value="8">8 mm</option>
+        <option value="9">9 mm</option>
+        <option value="10">10 mm</option>
+        <option value="11">11 mm</option>
+        <option value="12" selected>12 mm</option>
+        <option value="13">13 mm</option>
+        <option value="14">14 mm</option>
+        <option value="15">15 mm</option>
+        <option value="16">16 mm</option>
+        <option value="17">17 mm</option>
+        <option value="18">18 mm</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+    <button type="button" class="btn btn-secondary" onclick="exportCSV()">📄 Export CSV</button>
+    <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Print Report</button>
+    <button type="button" class="btn btn-success" onclick="saveRecord()">✔ Save Parameter Sheet</button>
+  </div>
+</div>
+
+<div class="container">
+  <input type="hidden" id="editRecordId" value="">
+
+  <!-- 1. CHIPPER SECTION -->
+  <div class="card">
+    <div class="card-header">
+      <h2>🪵 1. CHIPPER SECTION — Wood Recipe (%) & Mesh Size</h2>
+      <span id="woodTotalBadge" class="badge badge-warn">Total Recipe: 0% (Must equal 100%)</span>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:12px;">
+      <div class="field">
+        <label>Chipper Mesh Size (mm) *</label>
+        <input type="number" step="0.5" min="1" id="chipperMeshMm" value="25" placeholder="e.g., 25">
+      </div>
+      <div class="field">
+        <label>Add Custom Wood Type</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="newWoodName" placeholder="e.g., Acacia, Pine, Eucalyptus">
+          <button type="button" class="btn btn-primary btn-sm" onclick="addWoodType()">+ Add Wood</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Chipper Remarks</label>
+        <input type="text" id="chipperNotes" placeholder="Optional notes">
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Wood Species</th>
+            <th>Recipe Share (%)</th>
+            <th>Quick Adjust</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="woodRecipeBody"></tbody>
+        <tfoot>
+          <tr style="background:#f8fafc; font-weight:800;">
+            <td>TOTAL WOOD RECIPE</td>
+            <td id="woodPctTotalCell">0%</td>
+            <td colspan="2" id="woodValidationCell" style="color:var(--accent);">Adjust percentages to total 100%</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+  <!-- 2. DEFIBRATOR SECTION -->
+  <div class="card">
+    <div class="card-header">
+      <h2>⚙ 2. DEFIBRATOR SECTION — Gamma, Digestor, Ring & Motor Load</h2>
+      <span class="badge badge-ok" id="defiShiftIndicator">Active Entry Shift: Day Shift</span>
+    </div>
+
+    <div class="min-max-box" style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span class="min-max-title">🎛 Gamma Position Selection (1 – 12) — Click to Set Min & Max Position</span>
+        <div style="font-size:12px;">
+          <span class="badge" style="background:#0284c7; color:#fff;">Min: <strong id="gammaMinLbl">4</strong></span>
+          <span class="badge" style="background:#d97706; color:#fff;">Max: <strong id="gammaMaxLbl">8</strong></span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="resetGammaSelection()">Reset</button>
+        </div>
+      </div>
+      <input type="hidden" id="gammaMin" value="4">
+      <input type="hidden" id="gammaMax" value="8">
+      <div class="gamma-grid" id="gammaButtonGrid"></div>
+    </div>
+
+    <div class="grid-3">
+      <div class="min-max-box">
+        <span class="min-max-title">📊 Digestor Level Set Point (10% – 100%)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Minimum (%)</label>
+            <select id="digestorLevelMin"></select>
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Maximum (%)</label>
+            <select id="digestorLevelMax"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">🌡 Digestor Steam Pressure Set Point (4 – 12 Bar)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min Pressure (Bar)</label>
+            <select id="digestorPressMin"></select>
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max Pressure (Bar)</label>
+            <select id="digestorPressMax"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">🔥 Digestor Steam Temp (150°C – 200°C)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min Temp (°C)</label>
+            <select id="digestorTempMin"></select>
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max Temp (°C)</label>
+            <select id="digestorTempMax"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">⭕ Defibrator Ring Pressure Set Point (4 – 12 Bar)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min Ring (Bar)</label>
+            <select id="defiRingMin"></select>
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max Ring (Bar)</label>
+            <select id="defiRingMax"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">⚡ Defi Motor Load (80 Amp – 130 Amp)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min Load (Amp)</label>
+            <select id="defiLoadMin"></select>
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max Load (Amp)</label>
+            <select id="defiLoadMax"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">🌡 Dryer Inlet Temp Maximum (°C)</span>
+        <div class="field">
+          <label style="font-size:11px; color:var(--muted);">Max Inlet Temp (°C)</label>
+          <input type="number" step="1" id="dryerInletMaxTemp" value="185" placeholder="e.g., 185 °C">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. DRYER SECTION -->
+  <div class="card">
+    <div class="card-header">
+      <h2>💨 3. DRYER SECTION — Temperatures & Shift Moisture Controls</h2>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:12px;">
+      <div class="min-max-box">
+        <span class="min-max-title">🌡 Dryer Outlet Temp (°C)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min (°C)</label>
+            <input type="number" step="1" id="dryerOutletMin" value="68" placeholder="Min">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max (°C)</label>
+            <input type="number" step="1" id="dryerOutletMax" value="82" placeholder="Max">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">🔥 Hot Gas Temp (°C)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min (°C)</label>
+            <input type="number" step="1" id="hotGasTempMin" placeholder="Min °C">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max (°C)</label>
+            <input type="number" step="1" id="hotGasTempMax" placeholder="Max °C">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">🏭 Boiler Exhaust Gas Temp (°C)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min (°C)</label>
+            <input type="number" step="1" id="boilerExhaustMin" placeholder="Min °C">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max (°C)</label>
+            <input type="number" step="1" id="boilerExhaustMax" placeholder="Max °C">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">🛢 Thermal Oil Temp (°C)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min (°C)</label>
+            <input type="number" step="1" id="thermalOilMin" placeholder="Min °C">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max (°C)</label>
+            <input type="number" step="1" id="thermalOilMax" placeholder="Max °C">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="min-max-box" style="border-left:4px solid #0f766e;">
+        <span class="min-max-title">💧 After Dryer Moisture Set Point (6% – 14%) — Day & Night Shift</span>
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <strong style="font-size:11px; color:#b45309;">☀ DAY SHIFT (Min / Max %)</strong>
+            <div class="min-max-row" style="margin-top:4px;">
+              <select id="afterDryerDayMin"></select>
+              <select id="afterDryerDayMax"></select>
+            </div>
+          </div>
+          <div>
+            <strong style="font-size:11px; color:#1e3a8a;">🌙 NIGHT SHIFT (Min / Max %)</strong>
+            <div class="min-max-row" style="margin-top:4px;">
+              <select id="afterDryerNightMin"></select>
+              <select id="afterDryerNightMax"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box" style="border-left:4px solid #1e3a8a;">
+        <span class="min-max-title">📡 On-Line Moisture Limit (10% – 14%) — Day & Night Shift</span>
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <strong style="font-size:11px; color:#b45309;">☀ DAY SHIFT (Min / Max %)</strong>
+            <div class="min-max-row" style="margin-top:4px;">
+              <select id="onlineMoistDayMin"></select>
+              <select id="onlineMoistDayMax"></select>
+            </div>
+          </div>
+          <div>
+            <strong style="font-size:11px; color:#1e3a8a;">🌙 NIGHT SHIFT (Min / Max %)</strong>
+            <div class="min-max-row" style="margin-top:4px;">
+              <select id="onlineMoistNightMin"></select>
+              <select id="onlineMoistNightMax"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- 4. FORMING & PRE-PRESS SECTION -->
+  <div class="card">
+    <div class="card-header">
+      <h2>📐 4. FORMING & PRE-PRESS SECTION — Mat Geometry, Rollers & Belt Speeds</h2>
+    </div>
+
+    <div class="sub-section-title">A. Cake Geometry & Shave-Off Settings</div>
+    <div class="grid-3">
+      <div class="min-max-box">
+        <span class="min-max-title">⚖ Cake Weight Min & Max (15 kg – 50 kg)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min Weight (kg)</label>
+            <select id="cakeWeightMin"></select>
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max Weight (kg)</label>
+            <select id="cakeWeightMax"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">🔪 Shave-Off Position Min & Max (90 mm – 300 mm)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min Pos (mm)</label>
+            <select id="shaveOffMin"></select>
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max Pos (mm)</label>
+            <select id="shaveOffMax"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">📏 Cake Thickness After Pre-Press (mm)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min (mm)</label>
+            <input type="number" step="0.5" id="cakeThickMin" placeholder="Min mm">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max (mm)</label>
+            <input type="number" step="0.5" id="cakeThickMax" placeholder="Max mm">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">↔ Cake Width Min & Max (mm)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min Width (mm)</label>
+            <input type="number" step="1" id="cakeWidthMin" value="1220" placeholder="Min mm">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max Width (mm)</label>
+            <input type="number" step="1" id="cakeWidthMax" value="1250" placeholder="Max mm">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">↕ Cake Length Min & Max (mm)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min Length (mm)</label>
+            <input type="number" step="1" id="cakeLengthMin" value="2440" placeholder="Min mm">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max Length (mm)</label>
+            <input type="number" step="1" id="cakeLengthMax" value="2470" placeholder="Max mm">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-section-title">B. Pre-Press Pressure, Load & Roller Positions</div>
+    <div class="grid-3">
+      <div class="min-max-box">
+        <span class="min-max-title">🗜 Pre-Press 1 Pressure Set Point (20 – 70 Bar)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min (Bar)</label>
+            <select id="prePress1BarMin"></select>
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max (Bar)</label>
+            <select id="prePress1BarMax"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">⚡ Pre-Press No. 2 Load Min–Max (Amp)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Min Load (Amp)</label>
+            <input type="number" step="0.5" id="prePress2AmpMin" placeholder="Min A">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Max Load (Amp)</label>
+            <input type="number" step="0.5" id="prePress2AmpMax" placeholder="Max A">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Pin Roller Position (mm)</label>
+        <input type="number" step="0.5" id="pinRollerPosMm" placeholder="mm">
+      </div>
+
+      <div class="field">
+        <label>Side Pressing Roller Position (mm)</label>
+        <input type="number" step="0.5" id="sideRollerPosMm" placeholder="mm">
+      </div>
+
+      <div class="field">
+        <label>Center Pressing Roller Position (mm)</label>
+        <input type="number" step="0.5" id="centerRollerPosMm" placeholder="mm">
+      </div>
+    </div>
+
+    <div class="sub-section-title">C. Forming & Pre-Press Belt Speeds (m/min) & Optional Frequency (Hz)</div>
+    <div class="grid-4">
+      <div class="field">
+        <label>Mesh Belt Speed (m/min)</label>
+        <input type="number" step="0.1" id="meshBeltSpeed" placeholder="m/min">
+      </div>
+
+      <div class="field">
+        <label>Pre-Press No. 1 Speed (m/min)</label>
+        <input type="number" step="0.1" id="prePress1Speed" placeholder="m/min">
+      </div>
+
+      <div class="field">
+        <label>Pre-Press No. 2 Speed (m/min)</label>
+        <input type="number" step="0.1" id="prePress2Speed" placeholder="m/min">
+      </div>
+
+      <div class="field">
+        <label>Saw Belt Speed (m/min)</label>
+        <input type="number" step="0.1" id="sawBeltSpeed" placeholder="m/min">
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">🚀 Speed-Up Belt Speed (m/min) & Freq</span>
+        <div class="speed-freq-row">
+          <input type="number" step="0.1" id="speedUpBeltSpeed" placeholder="m/min">
+          <input type="number" step="0.1" id="speedUpBeltFreq" placeholder="Hz (Opt)">
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">⚖ Cake Weight Table Belt (m/min) & Freq</span>
+        <div class="speed-freq-row">
+          <input type="number" step="0.1" id="cakeWeightTableSpeed" placeholder="m/min">
+          <input type="number" step="0.1" id="cakeWeightTableFreq" placeholder="Hz (Opt)">
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">↩ Reject Belt Speed (m/min) & Freq</span>
+        <div class="speed-freq-row">
+          <input type="number" step="0.1" id="rejectBeltSpeed" placeholder="m/min">
+          <input type="number" step="0.1" id="rejectBeltFreq" placeholder="Hz (Opt)">
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">1️⃣ Table No. 1 Speed (m/min) & Freq</span>
+        <div class="speed-freq-row">
+          <input type="number" step="0.1" id="table1Speed" placeholder="m/min">
+          <input type="number" step="0.1" id="table1Freq" placeholder="Hz (Opt)">
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- 5. HOT PRESS & PLC PARAMETERS SECTION -->
+  <div class="card">
+    <div class="card-header">
+      <h2>🔥 5. HOT PRESS & PLC CONTROL SECTION — Belt Speeds (m/min), Thermo Oil & PLC Cycle</h2>
+      <span class="badge badge-ok" id="plcThicknessBadge">PLC Linked Thickness: 12 mm</span>
+    </div>
+
+    <div class="sub-section-title">A. Buffer Zone, Mat Stacker & Preloader Belt Speeds (1–5 Belts in m/min)</div>
+    <div class="grid-3">
+      <div class="min-max-box">
+        <span class="min-max-title">🔄 Buffer Zone Belt Speed (Belts 1–5) (m/min)</span>
+        <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:5px;">
+          <div><label style="font-size:10px;">B1</label><input type="number" step="0.1" id="bufBelt1" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+          <div><label style="font-size:10px;">B2</label><input type="number" step="0.1" id="bufBelt2" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+          <div><label style="font-size:10px;">B3</label><input type="number" step="0.1" id="bufBelt3" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+          <div><label style="font-size:10px;">B4</label><input type="number" step="0.1" id="bufBelt4" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+          <div><label style="font-size:10px;">B5</label><input type="number" step="0.1" id="bufBelt5" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">📚 Mat Stacker Belt Speed (Belts 1–5) (m/min)</span>
+        <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:5px;">
+          <div><label style="font-size:10px;">M1</label><input type="number" step="0.1" id="stackBelt1" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+          <div><label style="font-size:10px;">M2</label><input type="number" step="0.1" id="stackBelt2" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+          <div><label style="font-size:10px;">M3</label><input type="number" step="0.1" id="stackBelt3" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+          <div><label style="font-size:10px;">M4</label><input type="number" step="0.1" id="stackBelt4" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+          <div><label style="font-size:10px;">M5</label><input type="number" step="0.1" id="stackBelt5" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">📥 Preloader Belt Speed (Belts 1–5) (m/min)</span>
+        <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:5px;">
+          <div><label style="font-size:10px;">P1</label><input type="number" step="0.1" id="preBelt1" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+          <div><label style="font-size:10px;">P2</label><input type="number" step="0.1" id="preBelt2" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+          <div><label style="font-size:10px;">P3</label><input type="number" step="0.1" id="preBelt3" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+          <div><label style="font-size:10px;">P4</label><input type="number" step="0.1" id="preBelt4" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+          <div><label style="font-size:10px;">P5</label><input type="number" step="0.1" id="preBelt5" placeholder="m/m" style="width:100%;padding:5px;text-align:center;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-section-title">B. Preloader Cage Belts (25 Belts: 1–25) — Belt Selection & Speed (m/min)</div>
+    <div class="min-max-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+        <span class="min-max-title" style="margin:0;">Click any Belt Button (1–25) to highlight/select or apply a quick speed to all 25 belts:</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="badge badge-warn" id="selectedPreBeltBadge">Selected Belt: Belt #1</span>
+          <input type="number" step="0.1" id="bulkPreBeltSpeed" placeholder="Speed m/m" style="width:95px; padding:4px 7px; border:1px solid var(--border); border-radius:5px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="applySpeedToAll25Belts()">Apply to All 25</button>
+        </div>
+      </div>
+      <div class="belt-25-grid" id="preloader25Grid"></div>
+    </div>
+
+    <div class="sub-section-title">C. Press Heating & Thermo Oil Pump System</div>
+    <div class="grid-3">
+      <div class="min-max-box">
+        <span class="min-max-title">🌡 Press Thermo Oil Temp Set Points (°C)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Inlet Temp (°C)</label>
+            <input type="number" step="1" id="pressInletTemp" value="200" placeholder="Inlet °C">
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Outlet Temp (°C)</label>
+            <input type="number" step="1" id="pressOutletTemp" value="188" placeholder="Outlet °C">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">⚙ Press Thermo Oil Pump in Working</span>
+        <div class="pump-toggle">
+          <label><input type="checkbox" id="thermoPump1" checked> Pump No. 1</label>
+          <label><input type="checkbox" id="thermoPump2"> Pump No. 2</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Thermo Oil Pump Pressure (1 – 6 Bar)</label>
+        <select id="thermoPumpBar">
+          <option value="1">1.0 Bar</option>
+          <option value="1.5">1.5 Bar</option>
+          <option value="2">2.0 Bar</option>
+          <option value="2.5">2.5 Bar</option>
+          <option value="3">3.0 Bar</option>
+          <option value="3.5" selected>3.5 Bar</option>
+          <option value="4">4.0 Bar</option>
+          <option value="4.5">4.5 Bar</option>
+          <option value="5">5.0 Bar</option>
+          <option value="5.5">5.5 Bar</option>
+          <option value="6">6.0 Bar</option>
+        </select>
+      </div>
+    </div>
+    <div class="sub-section-title">D. Press PLC Stroke, Pressure, Time & Thickness Targets (Linked to <span id="plcSubThickLbl">12 mm</span>)</div>
+    <div class="grid-3" style="margin-bottom:12px;">
+      <div class="min-max-box" style="border-top:3px solid #1e3a8a;">
+        <span class="min-max-title">1️⃣ First Stroke (150 – 200 Bar)</span>
+        <div class="min-max-row" style="margin-bottom:6px;">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Min Press (Bar)</label>
+            <select id="plcP1Min"></select>
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Max Press (Bar)</label>
+            <select id="plcP1Max"></select>
+          </div>
+        </div>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Stroke 1 Time (sec)</label>
+            <input type="number" step="0.5" id="plcT1Sec" placeholder="sec">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Thickness Target (mm)</label>
+            <input type="number" step="0.1" id="plcThick1Mm" placeholder="mm">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box" style="border-top:3px solid #0f766e;">
+        <span class="min-max-title">2️⃣ P2 Stage (Open Range: 20 – 150 Bar)</span>
+        <div class="min-max-row" style="margin-bottom:6px;">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">P2 Min (Bar)</label>
+            <input type="number" step="1" min="20" max="150" id="plcP2Min" placeholder="20-150">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">P2 Max (Bar)</label>
+            <input type="number" step="1" min="20" max="150" id="plcP2Max" placeholder="20-150">
+          </div>
+        </div>
+        <div class="min-max-row" style="margin-bottom:6px;">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">P2 Time Min (sec)</label>
+            <input type="number" step="0.5" id="plcT2Min" placeholder="Min sec">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">P2 Time Max (sec)</label>
+            <input type="number" step="0.5" id="plcT2Max" placeholder="Max sec">
+          </div>
+        </div>
+        <div class="field">
+          <label style="font-size:10.5px; color:var(--muted);">P2 Thickness Target (mm)</label>
+          <input type="number" step="0.1" id="plcThick2Mm" placeholder="mm">
+        </div>
+      </div>
+
+      <div class="min-max-box" style="border-top:3px solid #d97706;">
+        <span class="min-max-title">3️⃣ P3 Stage (Curing / Final Calibration)</span>
+        <div class="min-max-row" style="margin-bottom:6px;">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">P3 Min (Bar)</label>
+            <input type="number" step="1" id="plcP3Min" placeholder="Min Bar">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">P3 Max (Bar)</label>
+            <input type="number" step="1" id="plcP3Max" placeholder="Max Bar">
+          </div>
+        </div>
+        <div class="min-max-row" style="margin-bottom:6px;">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">P3 Time Min (sec)</label>
+            <input type="number" step="0.5" id="plcT3Min" placeholder="Min sec">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">P3 Time Max (sec)</label>
+            <input type="number" step="0.5" id="plcT3Max" placeholder="Max sec">
+          </div>
+        </div>
+        <div class="field">
+          <label style="font-size:10.5px; color:var(--muted);">P3 Thickness Target (mm)</label>
+          <input type="number" step="0.1" id="plcThick3Mm" placeholder="mm">
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-section-title">E. Releasing, Unloader, After-Press Targets & Outfeed Conveyors</div>
+    <div class="grid-3">
+      <div class="min-max-box">
+        <span class="min-max-title">🔓 Releasing 1, Releasing 2 & Unloader Up Time (sec)</span>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Releasing 1 (s)</label>
+            <input type="number" step="0.1" id="plcRel1Sec" placeholder="sec" style="width:100%;padding:6px;">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Releasing 2 (s)</label>
+            <input type="number" step="0.1" id="plcRel2Sec" placeholder="sec" style="width:100%;padding:6px;">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Unloader Up (s)</label>
+            <input type="number" step="0.1" id="plcUnloaderUpSec" placeholder="sec" style="width:100%;padding:6px;">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">📏 After-Press Thickness Target Min & Max (mm)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Min Thick (mm)</label>
+            <input type="number" step="0.05" id="afterPressThickMin" placeholder="Min mm">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Max Thick (mm)</label>
+            <input type="number" step="0.05" id="afterPressThickMax" placeholder="Max mm">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">⚖ After-Press Board Weight Target Min & Max (kg)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Min Weight (kg)</label>
+            <input type="number" step="0.1" id="afterPressWeightMin" placeholder="Min kg">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Max Weight (kg)</label>
+            <input type="number" step="0.1" id="afterPressWeightMax" placeholder="Max kg">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">↔ After-Press Board Width Min & Max (mm)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Min Width (mm)</label>
+            <input type="number" step="1" id="afterPressWidthMin" value="1220" placeholder="Min mm">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Max Width (mm)</label>
+            <input type="number" step="1" id="afterPressWidthMax" value="1235" placeholder="Max mm">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>↕ After-Press Board Length (mm)</label>
+        <input type="number" step="1" id="afterPressLengthMm" value="2440" placeholder="e.g., 2440">
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">➡ After-Press Outfeed Conveyors Frequency (Hz)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Conveyor 1 Freq (Hz)</label>
+            <input type="number" step="0.1" id="outfeedConv1Freq" placeholder="Conv 1 Hz">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Conveyor 2 Speed Freq (Hz)</label>
+            <input type="number" step="0.1" id="outfeedConv2Freq" placeholder="Conv 2 Hz">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+   <!-- 6. SANDING SECTION -->
+  <div class="card">
+    <div class="card-header">
+      <h2>✨ 6. SANDING SECTION — 5-Head Grit Setup, Finish Thickness & Weight Targets</h2>
+    </div>
+
+    <div class="sub-section-title">A. Sanding Machines Grit Configuration (5 Grits Total)</div>
+    <div class="grid-3" style="margin-bottom:12px;">
+      <div class="min-max-box" style="border-top:3px solid #1e3a8a;">
+        <span class="min-max-title">1️⃣ Machine 1 (2 Grit Options)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Head 1 Grit</label>
+            <input type="text" id="sandM1Grit1" placeholder="e.g., 40">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Head 2 Grit</label>
+            <input type="text" id="sandM1Grit2" placeholder="e.g., 60">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box" style="border-top:3px solid #0f766e;">
+        <span class="min-max-title">2️⃣ Machine 2 (2 Grit Options)</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Head 3 Grit</label>
+            <input type="text" id="sandM2Grit1" placeholder="e.g., 80">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Head 4 Grit</label>
+            <input type="text" id="sandM2Grit2" placeholder="e.g., 100">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box" style="border-top:3px solid #d97706;">
+        <span class="min-max-title">3️⃣ Machine 3 (1 Grit Option)</span>
+        <div class="field">
+          <label style="font-size:10.5px; color:var(--muted);">Head 5 Final Grit</label>
+          <input type="text" id="sandM3Grit1" placeholder="e.g., 120 or 150">
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-section-title">B. Finished Board Thickness & Weight Targets</div>
+    <div class="grid-2">
+      <div class="min-max-box">
+        <span class="min-max-title">📏 Finish Thickness Min & Max (mm) — Open Range</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Min Finish Thick (mm)</label>
+            <input type="number" step="0.05" id="finishThickMin" placeholder="Min mm">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Max Finish Thick (mm)</label>
+            <input type="number" step="0.05" id="finishThickMax" placeholder="Max mm">
+          </div>
+        </div>
+      </div>
+
+      <div class="min-max-box">
+        <span class="min-max-title">⚖ Finish Board Weight Min & Max (kg) — Open Range</span>
+        <div class="min-max-row">
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Min Finish Weight (kg)</label>
+            <input type="number" step="0.1" id="finishWeightMin" placeholder="Min kg">
+          </div>
+          <div>
+            <label style="font-size:10.5px; color:var(--muted);">Max Finish Weight (kg)</label>
+            <input type="number" step="0.1" id="finishWeightMax" placeholder="Max kg">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED PARAMETER SHEETS LEDGER -->
+  <div class="card">
+    <div class="card-header">
+      <h2>📋 Saved Full-Line Production & PLC Parameter Sheets</h2>
+      <span class="badge badge-ok" id="recordCountBadge">0 Records</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date / Shift</th>
+            <th>Thickness</th>
+            <th>Chipper Recipe & Mesh</th>
+            <th>Defibrator & Dryer</th>
+            <th>Forming & Pre-Press</th>
+            <th>Press Belts & Thermo Oil</th>
+            <th>PLC Press Cycle & After-Press</th>
+            <th>Sanding</th>
+            <th class="no-print">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="savedRecordsBody">
+          <tr><td colspan="9">No parameter records saved yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+  <!-- 7. SANDING & CUTTING WASTAGE REPORT -->
+  <div class="card">
+    <div class="card-header">
+      <h2>♻ 7. SANDING & CUTTING WASTAGE REPORT (English ERP Module)</h2>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="badge badge-warn" id="wastageTotalKgBadge">Total Wastage: 0.00 kg</span>
+        <button type="button" class="btn btn-success btn-sm" onclick="saveWastageRecord()">✔ Save Wastage Report</button>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:12px;">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="wstDate">
+      </div>
+      <div class="field">
+        <label>Shift</label>
+        <select id="wstShift">
+          <option value="Day">Day Shift</option>
+          <option value="Night">Night Shift</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Production (Thickness / Batch)</label>
+        <input type="text" id="wstProduction" placeholder="e.g., 12mm / Batch A">
+      </div>
+      <div class="field">
+        <label>Time</label>
+        <input type="time" id="wstTime">
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:12px;">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left; width:34%;">Parameter Description</th>
+            <th style="width:33%; background:#dbeafe; color:#1e3a8a;">Bundle No. 1</th>
+            <th style="width:33%; background:#fef3c7; color:#92400e;">Bundle No. 2 (Optional)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align:left; font-weight:700;">Total Sheets (Pcs)</td>
+            <td><input type="number" min="1" id="wstSheets1" value="50" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;"></td>
+            <td><input type="number" min="0" id="wstSheets2" value="0" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;"></td>
+          </tr>
+          <tr>
+            <td style="text-align:left; font-weight:700;">Unsanded Bundle Weight (kg) [Input]</td>
+            <td><input type="number" step="0.01" id="wstUnsanded1" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #0284c7;"></td>
+            <td><input type="number" step="0.01" id="wstUnsanded2" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #d97706;"></td>
+          </tr>
+          <tr style="background:#f8fafc;">
+            <td style="text-align:left; color:var(--muted);">Unsanded Weight Avg / Sheet (kg)</td>
+            <td id="wstUnsandedAvg1" style="font-weight:700;">0.00</td>
+            <td id="wstUnsandedAvg2" style="font-weight:700;">0.00</td>
+          </tr>
+          <tr>
+            <td style="text-align:left; font-weight:700;">Sanded Bundle Weight (kg) [Input]</td>
+            <td><input type="number" step="0.01" id="wstSanded1" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #0284c7;"></td>
+            <td><input type="number" step="0.01" id="wstSanded2" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #d97706;"></td>
+          </tr>
+          <tr style="background:#f8fafc;">
+            <td style="text-align:left; color:var(--muted);">Sanded Weight Avg / Sheet (kg)</td>
+            <td id="wstSandedAvg1" style="font-weight:700;">0.00</td>
+            <td id="wstSandedAvg2" style="font-weight:700;">0.00</td>
+          </tr>
+          <tr>
+            <td style="text-align:left; font-weight:700;">Sticks / Trimming Weight (kg) [Input]</td>
+            <td><input type="number" step="0.01" id="wstSticks1" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #0284c7;"></td>
+            <td><input type="number" step="0.01" id="wstSticks2" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #d97706;"></td>
+          </tr>
+          <tr style="background:#f8fafc;">
+            <td style="text-align:left; color:var(--muted);">Sticks Avg Weight / Sheet (kg)</td>
+            <td id="wstSticksAvg1" style="font-weight:700;">0.00</td>
+            <td id="wstSticksAvg2" style="font-weight:700;">0.00</td>
+          </tr>
+          <tr style="background:#fff7ed;">
+            <td style="text-align:left; font-weight:800; color:#b45309;">Dust Weight (kg) [Auto: Unsanded − Sanded − Sticks]</td>
+            <td id="wstDust1" style="font-weight:800; color:#b45309;">0.00 kg</td>
+            <td id="wstDust2" style="font-weight:800; color:#b45309;">0.00 kg</td>
+          </tr>
+          <tr style="background:#fff7ed;">
+            <td style="text-align:left; color:#92400e;">Dust Avg Weight / Sheet (kg)</td>
+            <td id="wstDustAvg1" style="font-weight:700; color:#92400e;">0.00</td>
+            <td id="wstDustAvg2" style="font-weight:700; color:#92400e;">0.00</td>
+          </tr>
+          <tr style="background:#fee2e2; font-weight:800; color:#991b1b;">
+            <td style="text-align:left;">Total Wastage Avg / Sheet (Sticks + Dust)</td>
+            <td id="wstTotalAvg1">0.00 kg / sheet</td>
+            <td id="wstTotalAvg2">0.00 kg / sheet</td>
+          </tr>
+          <tr style="background:#1e293b; color:#fff; font-weight:800;">
+            <td style="text-align:left;">TOTAL WASTAGE QUANTITY (kg) [Bundle 1 + Bundle 2]</td>
+            <td colspan="2" id="wstGrandTotalCell" style="font-size:15px; color:#fde047;">0.00 kg (0.0% of Unsanded Input)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-section-title">Saved Sanding & Cutting Wastage Reports</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date / Shift / Time</th>
+            <th>Production</th>
+            <th>Bundle 1 (Sheets | Unsanded → Sanded)</th>
+            <th>Bundle 1 Sticks / Dust / Avg</th>
+            <th>Bundle 2 Summary</th>
+            <th>Total Wastage (kg)</th>
+            <th class="no-print">Action</th>
+          </tr>
+        </thead>
+        <tbody id="savedWastageBody">
+          <tr><td colspan="7">No wastage reports saved yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- AUTO CLOUD SYNC STATUS BAR -->
+<div id="cloud-sync-bar" style="position:fixed; bottom:12px; right:12px; background:#1e293b; color:#fff; padding:8px 14px; border-radius:8px; font-family:sans-serif; font-size:13px; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.25); display:flex; align-items:center; gap:8px;">
+  <span id="cloud-dot" style="height:10px; width:10px; background:#f59e0b; border-radius:50%; display:inline-block;"></span>
+  <span id="cloud-status">Connecting to Parameter Cloud...</span>
+  <button id="syncNowBtn" type="button" onclick="pushToCloud()" style="background:#0284c7; color:#fff; border:none; border-radius:4px; padding:3px 8px; font-size:11px; cursor:pointer; font-weight:700;">🔄 Sync</button>
+</div>
+<script>
+  const STORAGE_KEY = 'board_plant_params_erp_v3';
+  const WOOD_LIST_KEY = 'board_plant_wood_species_v3';
+  const FIREBASE_PARAMS_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20va21pX3Byb2Nlc3NfcGFyYW1ldGVyc19kYXRhLmpzb24=");
+
+  const DEFAULT_WOODS = ['Sufaida', 'Sumbul', 'Papolar', 'Khagal', 'Mango'];
+  let woodSpecies = JSON.parse(localStorage.getItem(WOOD_LIST_KEY) || 'null') || [...DEFAULT_WOODS];
+  let woodPercentages = { Sufaida: 40, Sumbul: 20, Papolar: 20, Khagal: 10, Mango: 10 };
+  let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let activeShift = 'Day';
+  let gammaClickStage = 0;
+  let selectedPreBeltIndex = 1;
+  let preloader25Speeds = Array(25).fill('');
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('recDate').value = today;
+  document.getElementById('headerDateLabel').textContent = 'Date: ' + today;
+
+  function populateRangeSelect(id, min, max, step, unit, defaultVal) {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    let html = '';
+    for (let v = min; v <= max + 0.0001; v += step) {
+      const val = Number.isInteger(step) ? Math.round(v) : Number(v.toFixed(1));
+      html += `<option value="${val}" ${val === defaultVal ? 'selected' : ''}>${val}${unit}</option>`;
+    }
+    sel.innerHTML = html;
+  }
+
+  function initDropdowns() {
+    populateRangeSelect('digestorLevelMin', 10, 100, 5, '%', 45);
+    populateRangeSelect('digestorLevelMax', 10, 100, 5, '%', 75);
+    populateRangeSelect('digestorPressMin', 4, 12, 0.5, ' Bar', 6.5);
+    populateRangeSelect('digestorPressMax', 4, 12, 0.5, ' Bar', 8.5);
+    populateRangeSelect('digestorTempMin', 150, 200, 2, '°C', 168);
+    populateRangeSelect('digestorTempMax', 150, 200, 2, '°C', 182);
+    populateRangeSelect('defiRingMin', 4, 12, 0.5, ' Bar', 6);
+    populateRangeSelect('defiRingMax', 4, 12, 0.5, ' Bar', 9);
+    populateRangeSelect('defiLoadMin', 80, 130, 2, ' A', 92);
+    populateRangeSelect('defiLoadMax', 80, 130, 2, ' A', 114);
+
+    populateRangeSelect('afterDryerDayMin', 6, 14, 0.5, '%', 8);
+    populateRangeSelect('afterDryerDayMax', 6, 14, 0.5, '%', 11);
+    populateRangeSelect('afterDryerNightMin', 6, 14, 0.5, '%', 8);
+    populateRangeSelect('afterDryerNightMax', 6, 14, 0.5, '%', 11.5);
+
+    populateRangeSelect('onlineMoistDayMin', 10, 14, 0.5, '%', 10.5);
+    populateRangeSelect('onlineMoistDayMax', 10, 14, 0.5, '%', 12.5);
+    populateRangeSelect('onlineMoistNightMin', 10, 14, 0.5, '%', 10.5);
+    populateRangeSelect('onlineMoistNightMax', 10, 14, 0.5, '%', 13.0);
+
+    populateRangeSelect('cakeWeightMin', 15, 50, 1, ' kg', 24);
+    populateRangeSelect('cakeWeightMax', 15, 50, 1, ' kg', 30);
+    populateRangeSelect('shaveOffMin', 90, 300, 5, ' mm', 120);
+    populateRangeSelect('shaveOffMax', 90, 300, 5, ' mm', 160);
+    populateRangeSelect('prePress1BarMin', 20, 70, 2, ' Bar', 30);
+    populateRangeSelect('prePress1BarMax', 20, 70, 2, ' Bar', 50);
+
+    populateRangeSelect('plcP1Min', 150, 200, 2, ' Bar', 165);
+    populateRangeSelect('plcP1Max', 150, 200, 2, ' Bar', 185);
+  }
+
+  function onThicknessChange() {
+    const th = parseFloat(document.getElementById('prodThickness').value) || 12;
+    document.getElementById('plcThicknessBadge').textContent = `PLC Linked Thickness: ${th} mm`;
+    document.getElementById('plcSubThickLbl').textContent = `${th} mm`;
+    if (!document.getElementById('editRecordId').value) {
+      document.getElementById('plcThick1Mm').value = (th + 1.8).toFixed(1);
+      document.getElementById('plcThick2Mm').value = (th + 0.8).toFixed(1);
+      document.getElementById('plcThick3Mm').value = (th + 0.5).toFixed(1);
+      document.getElementById('afterPressThickMin').value = (th + 0.35).toFixed(2);
+      document.getElementById('afterPressThickMax').value = (th + 0.65).toFixed(2);
+    }
+  }
+
+  function renderGammaButtons() {
+    const grid = document.getElementById('gammaButtonGrid');
+    const minVal = parseInt(document.getElementById('gammaMin').value) || 1;
+    const maxVal = parseInt(document.getElementById('gammaMax').value) || 12;
+    document.getElementById('gammaMinLbl').textContent = minVal;
+    document.getElementById('gammaMaxLbl').textContent = maxVal;
+
+    let html = '';
+    for (let i = 1; i <= 12; i++) {
+      let cls = 'gamma-btn';
+      if (i === minVal) cls += ' active-min';
+      else if (i === maxVal) cls += ' active-max';
+      else if (i > minVal && i < maxVal) cls += ' in-range';
+      html += `<button type="button" class="${cls}" onclick="selectGamma(${i})">Pos ${i}</button>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  function selectGamma(pos) {
+    let minVal = parseInt(document.getElementById('gammaMin').value) || 1;
+    let maxVal = parseInt(document.getElementById('gammaMax').value) || 12;
+    if (gammaClickStage === 0) {
+      minVal = pos;
+      if (maxVal < minVal) maxVal = minVal;
+      gammaClickStage = 1;
+    } else {
+      if (pos < minVal) { maxVal = minVal; minVal = pos; }
+      else { maxVal = pos; }
+      gammaClickStage = 0;
+    }
+    document.getElementById('gammaMin').value = minVal;
+    document.getElementById('gammaMax').value = maxVal;
+    renderGammaButtons();
+  }
+
+  function resetGammaSelection() {
+    document.getElementById('gammaMin').value = 1;
+    document.getElementById('gammaMax').value = 12;
+    gammaClickStage = 0;
+    renderGammaButtons();
+  }
+
+  function renderPreloader25Grid() {
+    const grid = document.getElementById('preloader25Grid');
+    document.getElementById('selectedPreBeltBadge').textContent = `Selected Belt: Belt #${selectedPreBeltIndex}`;
+    let html = '';
+    for (let i = 1; i <= 25; i++) {
+      const isSel = i === selectedPreBeltIndex;
+      html += `
+        <div class="belt-card ${isSel ? 'active-belt' : ''}" onclick="selectPreloaderBelt(${i})">
+          <span class="b-lbl">Belt #${i}</span>
+          <input type="number" step="0.1" value="${preloader25Speeds[i - 1] || ''}" placeholder="m/m"
+            onclick="event.stopPropagation(); selectPreloaderBelt(${i});"
+            oninput="preloader25Speeds[${i - 1}] = this.value">
+        </div>
+      `;
+    }
+    grid.innerHTML = html;
+  }
+
+  function selectPreloaderBelt(num) {
+    selectedPreBeltIndex = num;
+    renderPreloader25Grid();
+  }
+
+  function applySpeedToAll25Belts() {
+    const val = document.getElementById('bulkPreBeltSpeed').value;
+    if (val === '') return alert('Enter a speed (m/min) first.');
+    preloader25Speeds = Array(25).fill(val);
+    renderPreloader25Grid();
+  }
+
+  function setGlobalShift(shift) {
+    activeShift = shift;
+    document.getElementById('btnShiftDay').className = shift === 'Day' ? 'active-day' : '';
+    document.getElementById('btnShiftNight').className = shift === 'Night' ? 'active-night' : '';
+    document.getElementById('headerShiftLabel').textContent = shift === 'Day' ? '☀ DAY SHIFT' : '🌙 NIGHT SHIFT';
+    document.getElementById('defiShiftIndicator').textContent = 'Active Entry Shift: ' + shift + ' Shift';
+  }
+
+  function renderWoodTable() {
+    const tbody = document.getElementById('woodRecipeBody');
+    tbody.innerHTML = woodSpecies.map(w => {
+      const pct = woodPercentages[w] || 0;
+      const isDefault = DEFAULT_WOODS.includes(w);
+      return `
+        <tr>
+          <td style="text-align:left; font-weight:700;">🌲 ${escapeHtml(w)}</td>
+          <td><input type="number" class="wood-pct-input" min="0" max="100" step="1" value="${pct}" oninput="updateWoodPct('${escapeHtml(w)}', this.value)"> %</td>
+          <td>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="adjustWoodPct('${escapeHtml(w)}', -5)">-5%</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="adjustWoodPct('${escapeHtml(w)}', 5)">+5%</button>
+          </td>
+          <td>${isDefault ? '<span style="color:var(--muted);font-size:11px;">Standard</span>' : `<button type="button" class="btn btn-danger btn-sm" onclick="removeWoodType('${escapeHtml(w)}')">✕</button>`}</td>
+        </tr>
+      `;
+    }).join('');
+    updateWoodTotals();
+  }
+
+  function updateWoodPct(name, val) {
+    woodPercentages[name] = Math.max(0, Math.min(100, parseFloat(val) || 0));
+    updateWoodTotals();
+  }
+
+  function adjustWoodPct(name, delta) {
+    const cur = woodPercentages[name] || 0;
+    woodPercentages[name] = Math.max(0, Math.min(100, cur + delta));
+    renderWoodTable();
+  }
+
+  function updateWoodTotals() {
+    const total = woodSpecies.reduce((sum, w) => sum + (parseFloat(woodPercentages[w]) || 0), 0);
+    document.getElementById('woodPctTotalCell').textContent = total + '%';
+    const badge = document.getElementById('woodTotalBadge');
+    const vCell = document.getElementById('woodValidationCell');
+    if (Math.abs(total - 100) < 0.01) {
+      badge.className = 'badge badge-ok';
+      badge.textContent = 'Total Recipe: 100% (Valid)';
+      vCell.textContent = '✔ Balanced 100% Wood Recipe';
+      vCell.style.color = '#16a34a';
+    } else {
+      badge.className = 'badge badge-err';
+      badge.textContent = `Total Recipe: ${total}% (Must be 100%)`;
+      vCell.textContent = total < 100 ? `Add ${100 - total}% more` : `Reduce by ${total - 100}%`;
+      vCell.style.color = '#dc2626';
+    }
+  }
+
+  function addWoodType() {
+    const inp = document.getElementById('newWoodName');
+    const name = inp.value.trim();
+    if (!name) return alert('Enter a wood species name.');
+    if (!woodSpecies.includes(name)) {
+      woodSpecies.push(name);
+      woodPercentages[name] = 0;
+      localStorage.setItem(WOOD_LIST_KEY, JSON.stringify(woodSpecies));
+      pushToCloud();
+    }
+    inp.value = '';
+    renderWoodTable();
+  }
+
+  function removeWoodType(name) {
+    woodSpecies = woodSpecies.filter(w => w !== name);
+    delete woodPercentages[name];
+    localStorage.setItem(WOOD_LIST_KEY, JSON.stringify(woodSpecies));
+    pushToCloud();
+    renderWoodTable();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function val(id) {
+    const el = document.getElementById(id);
+    return el ? el.value : '';
+  }
+
+  function setVal(id, v) {
+    const el = document.getElementById(id);
+    if (el) el.value = v ?? '';
+  }
+
+  function validateMinMax(minVal, maxVal, label) {
+    if (minVal !== '' && maxVal !== '' && Number(minVal) > Number(maxVal)) {
+      alert(`${label}: Minimum (${minVal}) cannot be greater than Maximum (${maxVal}).`);
+      return false;
+    }
+    return true;
+  }
+
+    function saveRecord() {
+    const totalWood = woodSpecies.reduce((sum, w) => sum + (parseFloat(woodPercentages[w]) || 0), 0);
+    if (Math.abs(totalWood - 100) > 0.01) {
+      alert(`Wood Recipe total is ${totalWood}%. Please adjust wood percentages so they equal 100%.`);
+      return;
+    }
+
+    const checks = [
+      ['digestorLevelMin', 'digestorLevelMax', 'Digestor Level'],
+      ['digestorPressMin', 'digestorPressMax', 'Digestor Steam Pressure'],
+      ['digestorTempMin', 'digestorTempMax', 'Digestor Steam Temp'],
+      ['defiRingMin', 'defiRingMax', 'Defi Ring Pressure'],
+      ['defiLoadMin', 'defiLoadMax', 'Defi Motor Load'],
+      ['dryerOutletMin', 'dryerOutletMax', 'Dryer Outlet Temp'],
+      ['hotGasTempMin', 'hotGasTempMax', 'Hot Gas Temp'],
+      ['boilerExhaustMin', 'boilerExhaustMax', 'Boiler Exhaust Gas Temp'],
+      ['thermalOilMin', 'thermalOilMax', 'Thermal Oil Temp'],
+      ['afterDryerDayMin', 'afterDryerDayMax', 'After Dryer Day Moisture'],
+      ['afterDryerNightMin', 'afterDryerNightMax', 'After Dryer Night Moisture'],
+      ['onlineMoistDayMin', 'onlineMoistDayMax', 'On-Line Day Moisture'],
+      ['onlineMoistNightMin', 'onlineMoistNightMax', 'On-Line Night Moisture'],
+      ['cakeWeightMin', 'cakeWeightMax', 'Cake Weight'],
+      ['shaveOffMin', 'shaveOffMax', 'Shave-Off Position'],
+      ['cakeThickMin', 'cakeThickMax', 'Cake Thickness After Pre-Press'],
+      ['cakeWidthMin', 'cakeWidthMax', 'Cake Width'],
+      ['cakeLengthMin', 'cakeLengthMax', 'Cake Length'],
+      ['prePress1BarMin', 'prePress1BarMax', 'Pre-Press 1 Pressure'],
+      ['prePress2AmpMin', 'prePress2AmpMax', 'Pre-Press 2 Load'],
+      ['plcP1Min', 'plcP1Max', 'First Stroke Pressure'],
+      ['plcP2Min', 'plcP2Max', 'P2 Pressure'],
+      ['plcT2Min', 'plcT2Max', 'P2 Time'],
+      ['plcP3Min', 'plcP3Max', 'P3 Pressure'],
+      ['plcT3Min', 'plcT3Max', 'P3 Time'],
+      ['afterPressThickMin', 'afterPressThickMax', 'After-Press Thickness'],
+      ['afterPressWeightMin', 'afterPressWeightMax', 'After-Press Board Weight'],
+      ['afterPressWidthMin', 'afterPressWidthMax', 'After-Press Board Width'],
+      ['finishThickMin', 'finishThickMax', 'Finish Thickness'],
+      ['finishWeightMin', 'finishWeightMax', 'Finish Board Weight']
+    ];
+    for (const [minId, maxId, name] of checks) {
+      if (!validateMinMax(val(minId), val(maxId), name)) return;
+    }
+
+    const activeWoods = {};
+    woodSpecies.forEach(w => {
+      if ((woodPercentages[w] || 0) > 0) activeWoods[w] = woodPercentages[w];
+    });
+
+    const editId = val('editRecordId');
+    const rec = {
+      id: editId || 'param_' + Date.now(),
+      date: val('recDate') || today,
+      shift: activeShift,
+      thickness: val('prodThickness'),
+      chipper: {
+        meshMm: val('chipperMeshMm'),
+        recipe: activeWoods,
+        notes: val('chipperNotes').trim()
+      },
+      defibrator: {
+        gammaMin: val('gammaMin'),
+        gammaMax: val('gammaMax'),
+        digLevelMin: val('digestorLevelMin'),
+        digLevelMax: val('digestorLevelMax'),
+        digPressMin: val('digestorPressMin'),
+        digPressMax: val('digestorPressMax'),
+        digTempMin: val('digestorTempMin'),
+        digTempMax: val('digestorTempMax'),
+        ringMin: val('defiRingMin'),
+        ringMax: val('defiRingMax'),
+        loadMin: val('defiLoadMin'),
+        loadMax: val('defiLoadMax'),
+        dryerInletMax: val('dryerInletMaxTemp')
+      },
+      dryer: {
+        outletMin: val('dryerOutletMin'),
+        outletMax: val('dryerOutletMax'),
+        hotGasMin: val('hotGasTempMin'),
+        hotGasMax: val('hotGasTempMax'),
+        boilerExhaustMin: val('boilerExhaustMin'),
+        boilerExhaustMax: val('boilerExhaustMax'),
+        thermalOilMin: val('thermalOilMin'),
+        thermalOilMax: val('thermalOilMax'),
+        afterDryerDayMin: val('afterDryerDayMin'),
+        afterDryerDayMax: val('afterDryerDayMax'),
+        afterDryerNightMin: val('afterDryerNightMin'),
+        afterDryerNightMax: val('afterDryerNightMax'),
+        onlineMoistDayMin: val('onlineMoistDayMin'),
+        onlineMoistDayMax: val('onlineMoistDayMax'),
+        onlineMoistNightMin: val('onlineMoistNightMin'),
+        onlineMoistNightMax: val('onlineMoistNightMax')
+      },
+      forming: {
+        cakeWeightMin: val('cakeWeightMin'),
+        cakeWeightMax: val('cakeWeightMax'),
+        shaveOffMin: val('shaveOffMin'),
+        shaveOffMax: val('shaveOffMax'),
+        cakeThickMin: val('cakeThickMin'),
+        cakeThickMax: val('cakeThickMax'),
+        cakeWidthMin: val('cakeWidthMin'),
+        cakeWidthMax: val('cakeWidthMax'),
+        cakeLengthMin: val('cakeLengthMin'),
+        cakeLengthMax: val('cakeLengthMax'),
+        prePress1BarMin: val('prePress1BarMin'),
+        prePress1BarMax: val('prePress1BarMax'),
+        prePress2AmpMin: val('prePress2AmpMin'),
+        prePress2AmpMax: val('prePress2AmpMax'),
+        pinRollerPosMm: val('pinRollerPosMm'),
+        sideRollerPosMm: val('sideRollerPosMm'),
+        centerRollerPosMm: val('centerRollerPosMm'),
+        meshBeltSpeed: val('meshBeltSpeed'),
+        prePress1Speed: val('prePress1Speed'),
+        prePress2Speed: val('prePress2Speed'),
+        sawBeltSpeed: val('sawBeltSpeed'),
+        speedUpBeltSpeed: val('speedUpBeltSpeed'),
+        speedUpBeltFreq: val('speedUpBeltFreq'),
+        cakeWeightTableSpeed: val('cakeWeightTableSpeed'),
+        cakeWeightTableFreq: val('cakeWeightTableFreq'),
+        rejectBeltSpeed: val('rejectBeltSpeed'),
+        rejectBeltFreq: val('rejectBeltFreq'),
+        table1Speed: val('table1Speed'),
+        table1Freq: val('table1Freq')
+      },
+      press: {
+        bufferBelts: [val('bufBelt1'), val('bufBelt2'), val('bufBelt3'), val('bufBelt4'), val('bufBelt5')],
+        stackerBelts: [val('stackBelt1'), val('stackBelt2'), val('stackBelt3'), val('stackBelt4'), val('stackBelt5')],
+        preloaderBelts5: [val('preBelt1'), val('preBelt2'), val('preBelt3'), val('preBelt4'), val('preBelt5')],
+        preloader25Belts: [...preloader25Speeds],
+        inletTemp: val('pressInletTemp'),
+        outletTemp: val('pressOutletTemp'),
+        pump1: document.getElementById('thermoPump1').checked,
+        pump2: document.getElementById('thermoPump2').checked,
+        pumpBar: val('thermoPumpBar'),
+        plcP1Min: val('plcP1Min'),
+        plcP1Max: val('plcP1Max'),
+        plcT1Sec: val('plcT1Sec'),
+        plcThick1Mm: val('plcThick1Mm'),
+        plcP2Min: val('plcP2Min'),
+        plcP2Max: val('plcP2Max'),
+        plcT2Min: val('plcT2Min'),
+        plcT2Max: val('plcT2Max'),
+        plcThick2Mm: val('plcThick2Mm'),
+        plcP3Min: val('plcP3Min'),
+        plcP3Max: val('plcP3Max'),
+        plcT3Min: val('plcT3Min'),
+        plcT3Max: val('plcT3Max'),
+        plcThick3Mm: val('plcThick3Mm'),
+        plcRel1Sec: val('plcRel1Sec'),
+        plcRel2Sec: val('plcRel2Sec'),
+        plcUnloaderUpSec: val('plcUnloaderUpSec'),
+        afterPressThickMin: val('afterPressThickMin'),
+        afterPressThickMax: val('afterPressThickMax'),
+        afterPressWeightMin: val('afterPressWeightMin'),
+        afterPressWeightMax: val('afterPressWeightMax'),
+        afterPressWidthMin: val('afterPressWidthMin'),
+        afterPressWidthMax: val('afterPressWidthMax'),
+        afterPressLengthMm: val('afterPressLengthMm'),
+        outfeedConv1Freq: val('outfeedConv1Freq'),
+        outfeedConv2Freq: val('outfeedConv2Freq')
+      },
+      sanding: {
+        m1Grit1: val('sandM1Grit1').trim(),
+        m1Grit2: val('sandM1Grit2').trim(),
+        m2Grit1: val('sandM2Grit1').trim(),
+        m2Grit2: val('sandM2Grit2').trim(),
+        m3Grit1: val('sandM3Grit1').trim(),
+        finishThickMin: val('finishThickMin'),
+        finishThickMax: val('finishThickMax'),
+        finishWeightMin: val('finishWeightMin'),
+        finishWeightMax: val('finishWeightMax')
+      }
+    };
+
+    if (editId) {
+      const idx = records.findIndex(r => r.id === editId);
+      if (idx !== -1) records[idx] = rec;
+      document.getElementById('editRecordId').value = '';
+    } else {
+      records.unshift(rec);
+    }
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    renderRecords();
+    pushToCloud();
+    alert('✔ Full-Line Process & PLC Parameter Sheet Saved & Synced to Cloud!');
+  }
+
+  function editRecord(id) {
+    const r = records.find(x => x.id === id);
+    if (!r) return;
+    setVal('editRecordId', r.id);
+    setVal('recDate', r.date);
+    setGlobalShift(r.shift);
+    setVal('prodThickness', r.thickness);
+    document.getElementById('plcThicknessBadge').textContent = `PLC Linked Thickness: ${r.thickness} mm`;
+    document.getElementById('plcSubThickLbl').textContent = `${r.thickness} mm`;
+
+    setVal('chipperMeshMm', r.chipper.meshMm);
+    setVal('chipperNotes', r.chipper.notes);
+    woodSpecies.forEach(w => woodPercentages[w] = 0);
+    Object.entries(r.chipper.recipe || {}).forEach(([w, pct]) => {
+      if (!woodSpecies.includes(w)) woodSpecies.push(w);
+      woodPercentages[w] = pct;
+    });
+    renderWoodTable();
+
+    const df = r.defibrator || {};
+    setVal('gammaMin', df.gammaMin);
+    setVal('gammaMax', df.gammaMax);
+    renderGammaButtons();
+    setVal('digestorLevelMin', df.digLevelMin);
+    setVal('digestorLevelMax', df.digLevelMax);
+    setVal('digestorPressMin', df.digPressMin);
+    setVal('digestorPressMax', df.digPressMax);
+    setVal('digestorTempMin', df.digTempMin);
+    setVal('digestorTempMax', df.digTempMax);
+    setVal('defiRingMin', df.ringMin);
+    setVal('defiRingMax', df.ringMax);
+    setVal('defiLoadMin', df.loadMin);
+    setVal('defiLoadMax', df.loadMax);
+    setVal('dryerInletMaxTemp', df.dryerInletMax);
+
+    const dr = r.dryer || {};
+    setVal('dryerOutletMin', dr.outletMin);
+    setVal('dryerOutletMax', dr.outletMax);
+    setVal('hotGasTempMin', dr.hotGasMin);
+    setVal('hotGasTempMax', dr.hotGasMax);
+    setVal('boilerExhaustMin', dr.boilerExhaustMin);
+    setVal('boilerExhaustMax', dr.boilerExhaustMax);
+    setVal('thermalOilMin', dr.thermalOilMin);
+    setVal('thermalOilMax', dr.thermalOilMax);
+    setVal('afterDryerDayMin', dr.afterDryerDayMin);
+    setVal('afterDryerDayMax', dr.afterDryerDayMax);
+    setVal('afterDryerNightMin', dr.afterDryerNightMin);
+    setVal('afterDryerNightMax', dr.afterDryerNightMax);
+    setVal('onlineMoistDayMin', dr.onlineMoistDayMin);
+    setVal('onlineMoistDayMax', dr.onlineMoistDayMax);
+    setVal('onlineMoistNightMin', dr.onlineMoistNightMin);
+    setVal('onlineMoistNightMax', dr.onlineMoistNightMax);
+
+    const fm = r.forming || {};
+    setVal('cakeWeightMin', fm.cakeWeightMin);
+    setVal('cakeWeightMax', fm.cakeWeightMax);
+    setVal('shaveOffMin', fm.shaveOffMin);
+    setVal('shaveOffMax', fm.shaveOffMax);
+    setVal('cakeThickMin', fm.cakeThickMin);
+    setVal('cakeThickMax', fm.cakeThickMax);
+    setVal('cakeWidthMin', fm.cakeWidthMin);
+    setVal('cakeWidthMax', fm.cakeWidthMax);
+    setVal('cakeLengthMin', fm.cakeLengthMin);
+    setVal('cakeLengthMax', fm.cakeLengthMax);
+    setVal('prePress1BarMin', fm.prePress1BarMin);
+    setVal('prePress1BarMax', fm.prePress1BarMax);
+    setVal('prePress2AmpMin', fm.prePress2AmpMin);
+    setVal('prePress2AmpMax', fm.prePress2AmpMax);
+    setVal('pinRollerPosMm', fm.pinRollerPosMm);
+    setVal('sideRollerPosMm', fm.sideRollerPosMm);
+    setVal('centerRollerPosMm', fm.centerRollerPosMm);
+    setVal('meshBeltSpeed', fm.meshBeltSpeed);
+    setVal('prePress1Speed', fm.prePress1Speed);
+    setVal('prePress2Speed', fm.prePress2Speed);
+    setVal('sawBeltSpeed', fm.sawBeltSpeed);
+    setVal('speedUpBeltSpeed', fm.speedUpBeltSpeed);
+    setVal('speedUpBeltFreq', fm.speedUpBeltFreq);
+    setVal('cakeWeightTableSpeed', fm.cakeWeightTableSpeed);
+    setVal('cakeWeightTableFreq', fm.cakeWeightTableFreq);
+    setVal('rejectBeltSpeed', fm.rejectBeltSpeed);
+    setVal('rejectBeltFreq', fm.rejectBeltFreq);
+    setVal('table1Speed', fm.table1Speed);
+    setVal('table1Freq', fm.table1Freq);
+
+    const pr = r.press || {};
+    (pr.bufferBelts || []).forEach((v, i) => setVal('bufBelt' + (i + 1), v));
+    (pr.stackerBelts || []).forEach((v, i) => setVal('stackBelt' + (i + 1), v));
+    (pr.preloaderBelts5 || []).forEach((v, i) => setVal('preBelt' + (i + 1), v));
+    preloader25Speeds = Array.isArray(pr.preloader25Belts) ? [...pr.preloader25Belts] : Array(25).fill('');
+    renderPreloader25Grid();
+    setVal('pressInletTemp', pr.inletTemp);
+    setVal('pressOutletTemp', pr.outletTemp);
+    document.getElementById('thermoPump1').checked = !!pr.pump1;
+    document.getElementById('thermoPump2').checked = !!pr.pump2;
+    setVal('thermoPumpBar', pr.pumpBar);
+    setVal('plcP1Min', pr.plcP1Min);
+    setVal('plcP1Max', pr.plcP1Max);
+    setVal('plcT1Sec', pr.plcT1Sec);
+    setVal('plcThick1Mm', pr.plcThick1Mm);
+    setVal('plcP2Min', pr.plcP2Min);
+    setVal('plcP2Max', pr.plcP2Max);
+    setVal('plcT2Min', pr.plcT2Min);
+    setVal('plcT2Max', pr.plcT2Max);
+    setVal('plcThick2Mm', pr.plcThick2Mm);
+    setVal('plcP3Min', pr.plcP3Min);
+    setVal('plcP3Max', pr.plcP3Max);
+    setVal('plcT3Min', pr.plcT3Min);
+    setVal('plcT3Max', pr.plcT3Max);
+    setVal('plcThick3Mm', pr.plcThick3Mm);
+    setVal('plcRel1Sec', pr.plcRel1Sec);
+    setVal('plcRel2Sec', pr.plcRel2Sec);
+    setVal('plcUnloaderUpSec', pr.plcUnloaderUpSec);
+    setVal('afterPressThickMin', pr.afterPressThickMin);
+    setVal('afterPressThickMax', pr.afterPressThickMax);
+    setVal('afterPressWeightMin', pr.afterPressWeightMin);
+    setVal('afterPressWeightMax', pr.afterPressWeightMax);
+    setVal('afterPressWidthMin', pr.afterPressWidthMin);
+    setVal('afterPressWidthMax', pr.afterPressWidthMax);
+    setVal('afterPressLengthMm', pr.afterPressLengthMm);
+    setVal('outfeedConv1Freq', pr.outfeedConv1Freq);
+    setVal('outfeedConv2Freq', pr.outfeedConv2Freq);
+
+    const sd = r.sanding || {};
+    setVal('sandM1Grit1', sd.m1Grit1);
+    setVal('sandM1Grit2', sd.m1Grit2);
+    setVal('sandM2Grit1', sd.m2Grit1);
+    setVal('sandM2Grit2', sd.m2Grit2);
+    setVal('sandM3Grit1', sd.m3Grit1);
+    setVal('finishThickMin', sd.finishThickMin);
+    setVal('finishThickMax', sd.finishThickMax);
+    setVal('finishWeightMin', sd.finishWeightMin);
+    setVal('finishWeightMax', sd.finishWeightMax);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteRecord(id) {
+    if (!confirm('Delete this parameter record?')) return;
+    records = records.filter(r => r.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    renderRecords();
+    pushToCloud();
+  }
+
+  function renderRecords() {
+    document.getElementById('recordCountBadge').textContent = records.length + ' Records';
+    const tbody = document.getElementById('savedRecordsBody');
+    if (!records.length) {
+      tbody.innerHTML = '<tr><td colspan="9">No parameter records saved yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = records.map(r => {
+      const df = r.defibrator || {};
+      const dr = r.dryer || {};
+      const fm = r.forming || {};
+      const pr = r.press || {};
+      const sd = r.sanding || {};
+      const woodTxt = Object.entries(r.chipper.recipe || {}).map(([k, v]) => `${k}: ${v}%`).join(', ');
+      const pumps = [pr.pump1 ? 'P1' : '', pr.pump2 ? 'P2' : ''].filter(Boolean).join('+') || 'None';
+      return `
+        <tr>
+          <td><strong>${r.date}</strong><br><span class="badge ${r.shift === 'Day' ? 'badge-warn' : 'badge-ok'}">${r.shift}</span></td>
+          <td><strong>${r.thickness} mm</strong></td>
+          <td style="text-align:left; font-size:11.5px;">${escapeHtml(woodTxt)}<br><strong>Mesh: ${r.chipper.meshMm} mm</strong></td>
+          <td style="text-align:left; font-size:11.5px;">
+            Gamma: ${df.gammaMin}–${df.gammaMax} | Dig: ${df.digLevelMin}–${df.digLevelMax}%<br>
+            Inlet Max: ${df.dryerInletMax || '-'}°C | Out: ${dr.outletMin}–${dr.outletMax}°C<br>
+            AfterDry: ☀${dr.afterDryerDayMin}–${dr.afterDryerDayMax}% / 🌙${dr.afterDryerNightMin}–${dr.afterDryerNightMax}%<br>
+            OnLine: ☀${dr.onlineMoistDayMin}–${dr.onlineMoistDayMax}% / 🌙${dr.onlineMoistNightMin}–${dr.onlineMoistNightMax}%
+          </td>
+          <td style="text-align:left; font-size:11.5px;">
+            Cake Wt: ${fm.cakeWeightMin}–${fm.cakeWeightMax}kg | Shave: ${fm.shaveOffMin}–${fm.shaveOffMax}mm<br>
+            Pre1: ${fm.prePress1BarMin}–${fm.prePress1BarMax}B | Pre2: ${fm.prePress2AmpMin || '-'}–${fm.prePress2AmpMax || '-'}A<br>
+            Mesh Spd: ${fm.meshBeltSpeed || '-'} m/m
+          </td>
+          <td style="text-align:left; font-size:11.5px;">
+            Oil In/Out: ${pr.inletTemp}/${pr.outletTemp}°C<br>
+            Pumps: ${pumps} (${pr.pumpBar} Bar)<br>
+            Outfeed Hz: C1=${pr.outfeedConv1Freq || '-'} / C2=${pr.outfeedConv2Freq || '-'}
+          </td>
+          <td style="text-align:left; font-size:11.5px;">
+            S1: ${pr.plcP1Min}–${pr.plcP1Max}B (${pr.plcT1Sec || '-'}s, ${pr.plcThick1Mm || '-'}mm)<br>
+            Rel1/2: ${pr.plcRel1Sec || '-'}s / ${pr.plcRel2Sec || '-'}s | Unload: ${pr.plcUnloaderUpSec || '-'}s<br>
+            AfterPress: ${pr.afterPressThickMin || '-'}–${pr.afterPressThickMax || '-'}mm | Wt: ${pr.afterPressWeightMin || '-'}–${pr.afterPressWeightMax || '-'}kg
+          </td>
+          <td style="text-align:left; font-size:11.5px;">
+            M1: ${escapeHtml(sd.m1Grit1 || '-')}/${escapeHtml(sd.m1Grit2 || '-')} | M2: ${escapeHtml(sd.m2Grit1 || '-')}/${escapeHtml(sd.m2Grit2 || '-')} | M3: ${escapeHtml(sd.m3Grit1 || '-')}<br>
+            Thick: ${sd.finishThickMin || '-'}–${sd.finishThickMax || '-'} mm<br>
+            Wt: ${sd.finishWeightMin || '-'}–${sd.finishWeightMax || '-'} kg
+          </td>
+          <td class="no-print">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="editRecord('${r.id}')">✏</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">🗑</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function exportCSV() {
+    if (!records.length) return alert('No saved records to export.');
+    const headers = [
+      'Date','Shift','Thickness_mm','Chipper_Mesh_mm','Wood_Recipe',
+      'Gamma_Min','Gamma_Max','Dig_Lvl_Min','Dig_Lvl_Max','Dig_Press_Min','Dig_Press_Max','Dig_Temp_Min','Dig_Temp_Max',
+      'Defi_Ring_Min','Defi_Ring_Max','Defi_Load_Min','Defi_Load_Max','Dryer_Inlet_Max_C',
+      'Dryer_Out_Min','Dryer_Out_Max','HotGas_Min','HotGas_Max','BoilerExh_Min','BoilerExh_Max','ThermalOil_Min','ThermalOil_Max',
+      'AfterDryer_Day_Min','AfterDryer_Day_Max','AfterDryer_Night_Min','AfterDryer_Night_Max',
+      'OnlineMoist_Day_Min','OnlineMoist_Day_Max','OnlineMoist_Night_Min','OnlineMoist_Night_Max',
+      'Cake_Weight_Min_kg','Cake_Weight_Max_kg','ShaveOff_Min_mm','ShaveOff_Max_mm','Cake_Thick_Min','Cake_Thick_Max','Cake_W_Min','Cake_W_Max','Cake_L_Min','Cake_L_Max',
+      'PrePress1_Bar_Min','PrePress1_Bar_Max','PrePress2_Amp_Min','PrePress2_Amp_Max',
+      'Pin_Roller_mm','Side_Roller_mm','Center_Roller_mm','Mesh_Belt_Spd','Pre1_Spd','Pre2_Spd','Saw_Belt_Spd',
+      'SpeedUp_Spd','SpeedUp_Hz','CakeTable_Spd','CakeTable_Hz','Reject_Spd','Reject_Hz','Table1_Spd','Table1_Hz',
+      'Buffer_Belts_1_5','Stacker_Belts_1_5','Preloader_Belts_1_5','Preloader_25_Belts',
+      'Press_Inlet_C','Press_Outlet_C','Thermo_Pump1','Thermo_Pump2','Thermo_Pump_Bar',
+      'PLC_S1_Min_Bar','PLC_S1_Max_Bar','PLC_S1_Sec','PLC_S1_Target_mm',
+      'PLC_P2_Min_Bar','PLC_P2_Max_Bar','PLC_P2_Min_Sec','PLC_P2_Max_Sec','PLC_P2_Target_mm',
+      'PLC_P3_Min_Bar','PLC_P3_Max_Bar','PLC_P3_Min_Sec','PLC_P3_Max_Sec','PLC_P3_Target_mm',
+      'Rel1_Sec','Rel2_Sec','Unloader_Up_Sec','AfterPress_Thick_Min','AfterPress_Thick_Max','AfterPress_Wt_Min_kg','AfterPress_Wt_Max_kg','AfterPress_W_Min','AfterPress_W_Max','AfterPress_L_mm',
+      'Outfeed_Conv1_Hz','Outfeed_Conv2_Hz',
+      'Sand_M1_Grit1','Sand_M1_Grit2','Sand_M2_Grit1','Sand_M2_Grit2','Sand_M3_Grit1','Finish_Thick_Min_mm','Finish_Thick_Max_mm','Finish_Weight_Min_kg','Finish_Weight_Max_kg'
+    ];
+    let csv = headers.join(',') + '\n';
+    records.forEach(r => {
+      const df = r.defibrator || {}, dr = r.dryer || {}, fm = r.forming || {}, pr = r.press || {}, sd = r.sanding || {};
+      const woodStr = Object.entries(r.chipper.recipe || {}).map(([k, v]) => `${k}:${v}%`).join(' | ');
+      const row = [
+        r.date, r.shift, r.thickness, r.chipper.meshMm, `"${woodStr}"`,
+        df.gammaMin, df.gammaMax, df.digLevelMin, df.digLevelMax, df.digPressMin, df.digPressMax, df.digTempMin, df.digTempMax,
+        df.ringMin, df.ringMax, df.loadMin, df.loadMax, df.dryerInletMax,
+        dr.outletMin, dr.outletMax, dr.hotGasMin, dr.hotGasMax, dr.boilerExhaustMin, dr.boilerExhaustMax, dr.thermalOilMin, dr.thermalOilMax,
+        dr.afterDryerDayMin, dr.afterDryerDayMax, dr.afterDryerNightMin, dr.afterDryerNightMax,
+        dr.onlineMoistDayMin, dr.onlineMoistDayMax, dr.onlineMoistNightMin, dr.onlineMoistNightMax,
+        fm.cakeWeightMin, fm.cakeWeightMax, fm.shaveOffMin, fm.shaveOffMax, fm.cakeThickMin, fm.cakeThickMax, fm.cakeWidthMin, fm.cakeWidthMax, fm.cakeLengthMin, fm.cakeLengthMax,
+        fm.prePress1BarMin, fm.prePress1BarMax, fm.prePress2AmpMin, fm.prePress2AmpMax,
+        fm.pinRollerPosMm, fm.sideRollerPosMm, fm.centerRollerPosMm, fm.meshBeltSpeed, fm.prePress1Speed, fm.prePress2Speed, fm.sawBeltSpeed,
+        fm.speedUpBeltSpeed, fm.speedUpBeltFreq, fm.cakeWeightTableSpeed, fm.cakeWeightTableFreq, fm.rejectBeltSpeed, fm.rejectBeltFreq, fm.table1Speed, fm.table1Freq,
+        `"${(pr.bufferBelts||[]).join('|')}"`, `"${(pr.stackerBelts||[]).join('|')}"`, `"${(pr.preloaderBelts5||[]).join('|')}"`, `"${(pr.preloader25Belts||[]).join('|')}"`,
+        pr.inletTemp, pr.outletTemp, pr.pump1 ? 'ON' : 'OFF', pr.pump2 ? 'ON' : 'OFF', pr.pumpBar,
+        pr.plcP1Min, pr.plcP1Max, pr.plcT1Sec, pr.plcThick1Mm,
+        pr.plcP2Min, pr.plcP2Max, pr.plcT2Min, pr.plcT2Max, pr.plcThick2Mm,
+        pr.plcP3Min, pr.plcP3Max, pr.plcT3Min, pr.plcT3Max, pr.plcThick3Mm,
+        pr.plcRel1Sec, pr.plcRel2Sec, pr.plcUnloaderUpSec, pr.afterPressThickMin, pr.afterPressThickMax, pr.afterPressWeightMin, pr.afterPressWeightMax, pr.afterPressWidthMin, pr.afterPressWidthMax, pr.afterPressLengthMm,
+        pr.outfeedConv1Freq, pr.outfeedConv2Freq,
+        `"${sd.m1Grit1 || ''}"`, `"${sd.m1Grit2 || ''}"`, `"${sd.m2Grit1 || ''}"`, `"${sd.m2Grit2 || ''}"`, `"${sd.m3Grit1 || ''}"`, sd.finishThickMin, sd.finishThickMax, sd.finishWeightMin, sd.finishWeightMax
+      ];
+      csv += row.join(',') + '\n';
+    });
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Board_Plant_Full_Parameters_${today}.csv`;
+    a.click();
+  }
+
+  const statusText = document.getElementById('cloud-status');
+  const statusDot = document.getElementById('cloud-dot');
+
+  function pullFromCloud() {
+    fetch(FIREBASE_PARAMS_URL)
+      .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(cloudData => {
+        if (cloudData && typeof cloudData === 'object') {
+          if (cloudData[STORAGE_KEY]) {
+            records = typeof cloudData[STORAGE_KEY] === 'string'
+              ? JSON.parse(cloudData[STORAGE_KEY])
+              : cloudData[STORAGE_KEY];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+          }
+          if (cloudData[WOOD_LIST_KEY]) {
+            const cWoods = typeof cloudData[WOOD_LIST_KEY] === 'string'
+              ? JSON.parse(cloudData[WOOD_LIST_KEY])
+              : cloudData[WOOD_LIST_KEY];
+            if (Array.isArray(cWoods)) {
+              cWoods.forEach(w => { if (!woodSpecies.includes(w)) woodSpecies.push(w); });
+              localStorage.setItem(WOOD_LIST_KEY, JSON.stringify(woodSpecies));
+              renderWoodTable();
+            }
+          }
+          renderRecords();
+          statusText.innerText = 'Parameter Cloud Synced';
+          statusDot.style.background = '#22c55e';
+        } else if (records.length > 0) {
+          pushToCloud();
+        } else {
+          statusText.innerText = 'Cloud Ready';
+          statusDot.style.background = '#22c55e';
+        }
+      })
+      .catch(err => {
+        statusText.innerText = 'Offline (' + err.message + ')';
+        statusDot.style.background = '#ef4444';
+      });
+  }
+
+  function pushToCloud() {
+    statusText.innerText = 'Saving to Cloud...';
+    const payload = {};
+    payload[STORAGE_KEY] = JSON.stringify(records);
+    payload[WOOD_LIST_KEY] = JSON.stringify(woodSpecies);
+
+    fetch(FIREBASE_PARAMS_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        statusText.innerText = 'Saved to Cloud';
+        statusDot.style.background = '#22c55e';
+      })
+      .catch(err => {
+        statusText.innerText = 'Cloud Save Failed (' + err.message + ')';
+        statusDot.style.background = '#ef4444';
+      });
+  }
+
+  initDropdowns();
+  renderGammaButtons();
+  renderPreloader25Grid();
+  renderWoodTable();
+  onThicknessChange();
+  renderRecords();
+  pullFromCloud();
+  const WASTAGE_KEY = 'board_plant_wastage_v1';
+  let wastageRecords = JSON.parse(localStorage.getItem(WASTAGE_KEY) || '[]');
+  document.getElementById('wstDate').value = today;
+
+  function calcBundleWastage(idx) {
+    const sheets = parseFloat(val('wstSheets' + idx)) || 0;
+    const unsanded = parseFloat(val('wstUnsanded' + idx)) || 0;
+    const sanded = parseFloat(val('wstSanded' + idx)) || 0;
+    const sticks = parseFloat(val('wstSticks' + idx)) || 0;
+
+    const dust = Math.max(0, unsanded - sanded - sticks);
+    const totalWastageKg = sticks + dust;
+
+    const unsandedAvg = sheets > 0 ? unsanded / sheets : 0;
+    const sandedAvg = sheets > 0 ? sanded / sheets : 0;
+    const sticksAvg = sheets > 0 ? sticks / sheets : 0;
+    const dustAvg = sheets > 0 ? dust / sheets : 0;
+    const totalAvg = sticksAvg + dustAvg;
+
+    document.getElementById('wstUnsandedAvg' + idx).textContent = unsandedAvg.toFixed(2);
+    document.getElementById('wstSandedAvg' + idx).textContent = sandedAvg.toFixed(2);
+    document.getElementById('wstSticksAvg' + idx).textContent = sticksAvg.toFixed(3);
+    document.getElementById('wstDust' + idx).textContent = dust.toFixed(2) + ' kg';
+    document.getElementById('wstDustAvg' + idx).textContent = dustAvg.toFixed(3);
+    document.getElementById('wstTotalAvg' + idx).textContent = totalAvg.toFixed(2) + ' kg / sheet';
+
+    return { sheets, unsanded, sanded, sticks, dust, totalWastageKg, unsandedAvg, sandedAvg, sticksAvg, dustAvg, totalAvg };
+  }
+
+  function recalcWastage() {
+    const b1 = calcBundleWastage(1);
+    const b2 = calcBundleWastage(2);
+    const grandWastage = b1.totalWastageKg + b2.totalWastageKg;
+    const grandUnsanded = b1.unsanded + b2.unsanded;
+    const pct = grandUnsanded > 0 ? (grandWastage / grandUnsanded) * 100 : 0;
+
+    document.getElementById('wastageTotalKgBadge').textContent = `Total Wastage: ${grandWastage.toFixed(2)} kg`;
+    document.getElementById('wstGrandTotalCell').textContent = `${grandWastage.toFixed(2)} kg (${pct.toFixed(1)}% of Unsanded Input)`;
+    return { b1, b2, grandWastage, pct };
+  }
+
+  function saveWastageRecord() {
+    const res = recalcWastage();
+    if (res.b1.unsanded <= 0 && res.b2.unsanded <= 0) {
+      alert('Please enter Unsanded Bundle Weight for at least Bundle No. 1.');
+      return;
+    }
+    const rec = {
+      id: 'wst_' + Date.now(),
+      date: val('wstDate') || today,
+      shift: val('wstShift'),
+      production: val('wstProduction').trim() || (val('prodThickness') + ' mm'),
+      time: val('wstTime'),
+      b1: res.b1,
+      b2: res.b2,
+      grandWastage: res.grandWastage,
+      pct: res.pct
+    };
+    wastageRecords.unshift(rec);
+    localStorage.setItem(WASTAGE_KEY, JSON.stringify(wastageRecords));
+    renderWastageRecords();
+    pushWastageToCloud();
+    alert('✔ Sanding & Cutting Wastage Report Saved!');
+  }
+
+  function deleteWastageRecord(id) {
+    if (!confirm('Delete this wastage report?')) return;
+    wastageRecords = wastageRecords.filter(r => r.id !== id);
+    localStorage.setItem(WASTAGE_KEY, JSON.stringify(wastageRecords));
+    renderWastageRecords();
+    pushWastageToCloud();
+  }
+
+  function renderWastageRecords() {
+    const tbody = document.getElementById('savedWastageBody');
+    if (!wastageRecords.length) {
+      tbody.innerHTML = '<tr><td colspan="7">No wastage reports saved yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = wastageRecords.map(r => {
+      const b1 = r.b1 || {};
+      const b2 = r.b2 || {};
+      const b2Txt = b2.unsanded > 0
+        ? `${b2.sheets} pcs | ${b2.unsanded}→${b2.sanded}kg | Wastage: ${b2.totalWastageKg.toFixed(2)}kg (${b2.totalAvg.toFixed(2)}/sh)`
+        : '—';
+      return `
+        <tr>
+          <td><strong>${r.date}</strong><br>${r.shift} ${r.time ? '| ' + r.time : ''}</td>
+          <td><strong>${escapeHtml(r.production)}</strong></td>
+          <td>${b1.sheets} pcs | <strong>${b1.unsanded}</strong> → <strong>${b1.sanded}</strong> kg</td>
+          <td>Sticks: ${b1.sticks}kg | Dust: ${b1.dust.toFixed(2)}kg<br><strong>Avg: ${b1.totalAvg.toFixed(2)} kg/sheet</strong></td>
+          <td style="font-size:11.5px;">${b2Txt}</td>
+          <td style="font-weight:800; color:#dc2626;">${r.grandWastage.toFixed(2)} kg (${r.pct.toFixed(1)}%)</td>
+          <td class="no-print"><button type="button" class="btn btn-danger btn-sm" onclick="deleteWastageRecord('${r.id}')">🗑</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function pushWastageToCloud() {
+    const url = FIREBASE_PARAMS_URL.replace('.json', '/wastage.json');
+    fetch(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(wastageRecords)
+    }).catch(() => {});
+  }
+
+  function pullWastageFromCloud() {
+    const url = FIREBASE_PARAMS_URL.replace('.json', '/wastage.json');
+    fetch(url).then(r => r.json()).then(data => {
+      if (Array.isArray(data)) {
+        wastageRecords = data;
+        localStorage.setItem(WASTAGE_KEY, JSON.stringify(wastageRecords));
+        renderWastageRecords();
+      }
+    }).catch(() => {});
+  }
+
+  renderWastageRecords();
+  pullWastageFromCloud();
+
+</script>
+</body>
+</html>
