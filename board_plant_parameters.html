@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Board Plant ERP — Full Process & PLC Parameters (Mobile Portrait)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Board Plant ERP — Full Process & PLC Parameters (Cloud Synced)</title>
 <style>
   :root {
     --primary: #1e3a8a;
@@ -12,231 +12,199 @@
     --accent: #d97706;
     --danger: #dc2626;
     --success: #16a34a;
-    --bg: #cbd5e1;
+    --bg: #f1f5f9;
     --card: #ffffff;
-    --border: #334155;
+    --border: #cbd5e1;
     --text: #0f172a;
-    --muted: #475569;
+    --muted: #64748b;
   }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); font-size: 14px; }
-  body { padding: 8px; padding-bottom: 85px; }
-
-  header, .toolbar, .container {
-    width: 100%;
-    max-width: 500px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; padding-bottom: 65px; }
   header {
-    background: linear-gradient(135deg, #090d16, #1e3a8a);
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
     color: #fff;
-    padding: 12px 14px;
-    border-radius: 12px;
-    margin-bottom: 8px;
-    border-left: 5px solid #22c55e;
+    padding: 16px 24px;
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
   }
-  header h1 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.3; }
-  header .sub { font-size: 11px; color: #93c5fd; line-height: 1.35; }
-  .hdr-meta { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.1); padding: 5px 9px; border-radius: 6px; font-size: 11.5px; }
-
+  header h1 { margin: 0; font-size: 19px; }
+  header .sub { font-size: 12px; color: #93c5fd; margin-top: 3px; }
   .toolbar {
-    background: #ffffff;
-    padding: 10px;
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 10px;
+    background: #fff;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
   }
-  .toolbar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
-  .toolbar-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
-  .toolbar-actions .btn-success { grid-column: span 2; justify-content: center; min-height: 42px; font-size: 14px; }
-
+  .container { max-width: 1500px; margin: 18px auto; padding: 0 16px; }
   .card {
     background: var(--card);
-    border-radius: 12px;
-    border: 2px solid var(--border);
-    padding: 11px;
-    margin-bottom: 10px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
   }
   .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
-    padding-bottom: 7px;
-    border-bottom: 2px solid #0f172a;
-    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+    flex-wrap: wrap;
+    gap: 10px;
   }
-  .card-header h2 { margin: 0; font-size: 14px; font-weight: 800; color: var(--primary); line-height: 1.3; flex: 1; }
+  .card-header h2 { margin: 0; font-size: 16px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
   .sub-section-title {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     color: #0f172a;
     background: #e2e8f0;
-    padding: 7px 10px;
-    border-radius: 7px;
-    margin: 12px 0 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    margin: 14px 0 10px;
     border-left: 4px solid var(--primary);
   }
-  .grid-4, .grid-3, .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  .field { display: flex; flex-direction: column; gap: 4px; width: 100%; }
-  .field label { font-size: 12px; font-weight: 700; color: #334155; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11.5px; font-weight: 700; color: #334155; }
   .field input, .field select, .field textarea {
-    width: 100%;
-    padding: 9px 10px;
-    border: 1.5px solid var(--border);
-    border-radius: 7px;
-    font-size: 14px;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
     background: #fff;
-    min-height: 40px;
   }
   .min-max-box {
     background: #f8fafc;
-    border: 1.5px solid var(--border);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 10px;
+    padding: 9px 11px;
   }
-  .min-max-title { font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 6px; display: block; }
-  .min-max-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .min-max-row select, .min-max-row input { width: 100%; padding: 8px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 13.5px; min-height: 38px; }
-  .speed-freq-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
-  .speed-freq-row input { width: 100%; padding: 8px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 13.5px; min-height: 38px; }
-  .gamma-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
-  .belt-25-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .min-max-title { font-size: 11.5px; font-weight: 700; color: #1e293b; margin-bottom: 6px; display: block; }
+  .min-max-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .min-max-row select, .min-max-row input { width: 100%; padding: 6px 7px; border: 1px solid var(--border); border-radius: 5px; font-size: 12.5px; }
+  .speed-freq-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6px; }
+  .speed-freq-row input { width: 100%; padding: 6px 7px; border: 1px solid var(--border); border-radius: 5px; font-size: 12.5px; }
+  .gamma-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 6px; }
+  .belt-25-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; margin-top: 8px; }
   .belt-card {
-    border: 1.5px solid var(--border);
+    border: 1px solid var(--border);
     background: #fff;
-    border-radius: 7px;
-    padding: 6px 4px;
+    border-radius: 6px;
+    padding: 6px;
     text-align: center;
     cursor: pointer;
     transition: 0.15s;
   }
   .belt-card.active-belt { border: 2px solid #1e3a8a; background: #eff6ff; }
-  .belt-card .b-lbl { font-size: 11px; font-weight: 800; color: #1e3a8a; display: block; margin-bottom: 4px; }
-  .belt-card input { width: 100%; padding: 5px 2px; text-align: center; border: 1px solid #cbd5e1; border-radius: 5px; font-weight: 700; font-size: 13px; min-height: 32px; }
+  .belt-card .b-lbl { font-size: 11px; font-weight: 800; color: #1e3a8a; display: block; margin-bottom: 3px; }
+  .belt-card input { width: 100%; padding: 4px; text-align: center; border: 1px solid #cbd5e1; border-radius: 4px; font-weight: 700; font-size: 12px; }
   .gamma-btn {
-    padding: 9px 4px;
-    border: 1.5px solid var(--border);
+    padding: 7px 4px;
+    border: 1px solid var(--border);
     background: #f8fafc;
-    border-radius: 7px;
+    border-radius: 6px;
     font-weight: 700;
     cursor: pointer;
     text-align: center;
-    font-size: 12.5px;
-    min-height: 38px;
+    font-size: 12px;
   }
   .gamma-btn.active-min { background: #0284c7; color: #fff; border-color: #0369a1; }
   .gamma-btn.active-max { background: #d97706; color: #fff; border-color: #b45309; }
   .gamma-btn.in-range { background: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
   .shift-pill {
-    display: flex;
-    width: 100%;
-    border: 1.5px solid var(--border);
-    border-radius: 7px;
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
     overflow: hidden;
   }
   .shift-pill button {
-    flex: 1;
     border: none;
-    padding: 9px 10px;
+    padding: 6px 12px;
     font-weight: 700;
-    font-size: 13px;
+    font-size: 12px;
     cursor: pointer;
     background: #f1f5f9;
     color: #475569;
   }
   .shift-pill button.active-day { background: #f59e0b; color: #fff; }
   .shift-pill button.active-night { background: #1e3a8a; color: #fff; }
-  .pump-toggle { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
-  .pump-toggle label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; cursor: pointer; background: #fff; padding: 8px; border: 1.5px solid var(--border); border-radius: 7px; font-size: 13px; }
+  .pump-toggle { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
+  .pump-toggle label { display: flex; align-items: center; gap: 5px; font-weight: 700; cursor: pointer; background: #fff; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; }
   button.btn {
     cursor: pointer;
     border: none;
-    border-radius: 7px;
-    padding: 10px 12px;
+    border-radius: 6px;
+    padding: 7px 13px;
     font-weight: 700;
-    font-size: 13px;
+    font-size: 12.5px;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     gap: 5px;
-    min-height: 38px;
   }
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-success { background: var(--success); color: #fff; }
   .btn-secondary { background: #e2e8f0; color: #1e293b; }
   .btn-danger { background: #fee2e2; color: var(--danger); }
-  .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 32px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { border: 1px solid var(--border); padding: 6px 4px; text-align: center; }
-  th { background: #e2e8f0; font-weight: 700; color: #1e293b; font-size: 11px; }
-  .wood-pct-input { width: 65px; padding: 6px 4px; text-align: center; border: 1.5px solid var(--border); border-radius: 5px; font-weight: 700; font-size: 13px; }
-  .badge { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; display: inline-block; }
+  .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid var(--border); padding: 7px; text-align: center; }
+  th { background: #e2e8f0; font-weight: 700; color: #1e293b; font-size: 11.5px; }
+  .wood-pct-input { width: 80px; padding: 4px; text-align: center; border: 1px solid var(--border); border-radius: 4px; font-weight: 700; }
+  .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
   .badge-ok { background: #dcfce7; color: #166534; }
   .badge-warn { background: #fef3c7; color: #92400e; }
   .badge-err { background: #fee2e2; color: #991b1b; }
-  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .section-toggle { min-width: 36px; height: 34px; border: 1.5px solid #94a3b8; border-radius: 7px; background: #eff6ff; color: #1e3a8a; font-size: 20px; font-weight: 900; cursor: pointer; line-height: 1; }
-  .section-content { min-width: 0; }
+  .table-wrap { overflow-x: auto; }
   @media print {
     .no-print, .toolbar, #cloud-sync-bar, button { display: none !important; }
-    body { background: #fff; padding: 0; }
-    .container { max-width: 100%; }
+    body { background: #fff; }
     .card { box-shadow: none; border: 1px solid #000; break-inside: avoid; }
-      }
-
-/* KMI report sharing toolbar */
-#kmiShareBar{position:sticky;top:0;z-index:99999;background:#fff;border:2px solid #16a34a;border-radius:10px;padding:9px;margin:8px auto;max-width:980px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-#kmiShareBar select,#kmiShareBar button{min-height:40px;border-radius:7px;padding:8px 12px;font-size:13px;font-weight:800;border:1px solid #334155}
-#kmiShareBar select{background:#fff;color:#0f172a;min-width:105px}
-#kmiShareBtn{background:#16a34a;color:#fff;border:0!important}
-#kmiPrintBtn{background:#1d4ed8;color:#fff;border:0!important}
-@media print{#kmiShareBar{display:none!important}}
+  }
 </style>
 </head>
 <body>
-
-<div id="kmiShareBar" class="no-print" aria-label="Report sharing options">
-  <label for="kmiShareFormat" style="font-weight:800;margin:0">Share Format:</label>
-  <select id="kmiShareFormat"><option value="JPEG">JPEG</option><option value="PDF">PDF</option></select>
-  <button type="button" id="kmiShareBtn" onclick="kmiShareCurrentReport()">📲 WhatsApp Share</button>
-  <button type="button" id="kmiPrintBtn" onclick="kmiPrintCurrentReport()">🖨 Print Preview</button>
-</div>
-
 <header>
   <div>
     <h1>🏭 BOARD PLANT ERP — Full Line Process & PLC Control Parameters</h1>
     <div class="sub">Chipper | Defibrator | Dryer | Forming & Pre-Press | Press Belts (1–25) & PLC Stroke Settings | Sanding</div>
   </div>
-  <div style="display:flex; justify-content:space-between; width:100%; font-size:12px; border-top:1px solid rgba(255,255,255,0.2); padding-top:6px;">
-    <div><strong>Shift:</strong> <span id="headerShiftLabel">☀ DAY SHIFT</span></div>
+  <div style="text-align:right; font-size:12px;">
+    <div><strong>Active Shift Mode:</strong> <span id="headerShiftLabel">☀ DAY SHIFT</span></div>
     <div id="headerDateLabel"></div>
   </div>
 </header>
 
 <div class="toolbar no-print">
-  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;">
-    <div class="field">
+  <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+    <div class="field" style="flex-direction:row; align-items:center; gap:6px;">
       <label>Date:</label>
       <input type="date" id="recDate">
     </div>
-    <div class="field">
-      <label>Thickness (PLC Linked):</label>
+    <div class="field" style="flex-direction:row; align-items:center; gap:6px;">
+      <label>Shift:</label>
+      <div class="shift-pill">
+        <button type="button" id="btnShiftDay" class="active-day" onclick="setGlobalShift('Day')">☀ Day Shift</button>
+        <button type="button" id="btnShiftNight" onclick="setGlobalShift('Night')">🌙 Night Shift</button>
+      </div>
+    </div>
+    <div class="field" style="flex-direction:row; align-items:center; gap:6px;">
+      <label>Production Thickness (PLC Linked):</label>
       <select id="prodThickness" onchange="onThicknessChange()" style="font-weight:800; color:var(--primary); border:2px solid var(--primary);">
         <option value="5">5 mm</option>
         <option value="6">6 mm</option>
@@ -256,36 +224,13 @@
     </div>
   </div>
 
-  <div class="field">
-    <label>Shift:</label>
-    <div class="shift-pill">
-      <button type="button" id="btnShiftDay" class="active-day" onclick="setGlobalShift('Day')">☀ Day Shift</button>
-      <button type="button" id="btnShiftNight" onclick="setGlobalShift('Night')">🌙 Night Shift</button>
-    </div>
-  </div>
-
-  <div class="field">
-    <label>Production Mode</label>
-    <select id="paramProductionMode" onchange="toggleParamTrialFields()">
-      <option value="Regular Production">Regular Production</option>
-      <option value="Trial Production">Trial Production</option>
-    </select>
-  </div>
-
-  <div class="field">
-    <label>Parameter Remarks</label>
-    <input id="paramRemarks" type="text" placeholder="Enter running production / trial parameter remarks">
-  </div>
-
-  <div id="paramTrialObservations" class="grid-2" style="display:none; width:100%;">
-    <div class="field"><label>Trial – Positive Observations</label><textarea id="paramPositive" rows="2" placeholder="Positive parameter / production results"></textarea></div>
-    <div class="field"><label>Trial – Negative Observations</label><textarea id="paramNegative" rows="2" placeholder="Problems / negative parameter observations"></textarea></div>
-  </div>
-
-  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;">
+  <div style="display:flex; flex-wrap:wrap; gap:8px;">
     <button type="button" class="btn btn-secondary" onclick="exportCSV()">📄 Export CSV</button>
-    <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Print Report</button>
-    <button type="button" class="btn btn-success" style="grid-column:span 2;" onclick="saveRecord()">✔ Save Parameter Sheet</button>
+    <label class="no-print" for="kmiParamShareFormat" style="font-weight:800;">Share Format:</label>
+    <select class="no-print" id="kmiParamShareFormat" style="width:auto;min-width:82px;background:#fff;color:#111827;padding:6px;border:1px solid #94a3b8;border-radius:5px;"><option value="JPEG">JPEG</option><option value="PDF">PDF</option></select>
+    <button type="button" class="btn btn-success no-print" id="kmiParamShareBtn" onclick="kmiShareProcessParametersVisual()">📲 WhatsApp Share</button>
+    <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Print Preview</button>
+    <button type="button" class="btn btn-success" onclick="saveRecord()">✔ Save Parameter Sheet</button>
   </div>
 </div>
 
@@ -338,7 +283,6 @@
       </table>
     </div>
   </div>
-
   <!-- 2. DEFIBRATOR SECTION -->
   <div class="card">
     <div class="card-header">
@@ -440,6 +384,7 @@
       </div>
     </div>
   </div>
+
   <!-- 3. DRYER SECTION -->
   <div class="card">
     <div class="card-header">
@@ -546,7 +491,6 @@
       </div>
     </div>
   </div>
-
   <!-- 4. FORMING & PRE-PRESS SECTION -->
   <div class="card">
     <div class="card-header">
@@ -727,7 +671,6 @@
       </div>
     </div>
   </div>
-
   <!-- 5. HOT PRESS & PLC PARAMETERS SECTION -->
   <div class="card">
     <div class="card-header">
@@ -825,7 +768,6 @@
         </select>
       </div>
     </div>
-
     <div class="sub-section-title">D. Press PLC Stroke, Pressure, Time & Thickness Targets (Linked to <span id="plcSubThickLbl">12 mm</span>)</div>
     <div class="grid-3" style="margin-bottom:12px;">
       <div class="min-max-box" style="border-top:3px solid #1e3a8a;">
@@ -992,7 +934,7 @@
     </div>
   </div>
 
-  <!-- 6. SANDING SECTION -->
+   <!-- 6. SANDING SECTION -->
   <div class="card">
     <div class="card-header">
       <h2>✨ 6. SANDING SECTION — 5-Head Grit Setup, Finish Thickness & Weight Targets</h2>
@@ -1080,8 +1022,7 @@
         <thead>
           <tr>
             <th>Date / Shift</th>
-            <th>Thickness / Version</th>
-            <th>Changed At</th>
+            <th>Thickness</th>
             <th>Chipper Recipe & Mesh</th>
             <th>Defibrator & Dryer</th>
             <th>Forming & Pre-Press</th>
@@ -1092,22 +1033,139 @@
           </tr>
         </thead>
         <tbody id="savedRecordsBody">
-          <tr><td colspan="10">No parameter records saved yet.</td></tr>
+          <tr><td colspan="9">No parameter records saved yet.</td></tr>
         </tbody>
       </table>
     </div>
   </div>
+</div>
+  <!-- 7. SANDING & CUTTING WASTAGE REPORT -->
+  <div class="card">
+    <div class="card-header">
+      <h2>♻ 7. SANDING & CUTTING WASTAGE REPORT (English ERP Module)</h2>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="badge badge-warn" id="wastageTotalKgBadge">Total Wastage: 0.00 kg</span>
+        <button type="button" class="btn btn-success btn-sm" onclick="saveWastageRecord()">✔ Save Wastage Report</button>
+      </div>
+    </div>
 
+    <div class="grid-4" style="margin-bottom:12px;">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="wstDate">
+      </div>
+      <div class="field">
+        <label>Shift</label>
+        <select id="wstShift">
+          <option value="Day">Day Shift</option>
+          <option value="Night">Night Shift</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Production (Thickness / Batch)</label>
+        <input type="text" id="wstProduction" placeholder="e.g., 12mm / Batch A">
+      </div>
+      <div class="field">
+        <label>Time</label>
+        <input type="time" id="wstTime">
+      </div>
+    </div>
 
+    <div class="table-wrap" style="margin-bottom:12px;">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left; width:34%;">Parameter Description</th>
+            <th style="width:33%; background:#dbeafe; color:#1e3a8a;">Bundle No. 1</th>
+            <th style="width:33%; background:#fef3c7; color:#92400e;">Bundle No. 2 (Optional)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align:left; font-weight:700;">Total Sheets (Pcs)</td>
+            <td><input type="number" min="1" id="wstSheets1" value="50" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;"></td>
+            <td><input type="number" min="0" id="wstSheets2" value="0" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;"></td>
+          </tr>
+          <tr>
+            <td style="text-align:left; font-weight:700;">Unsanded Bundle Weight (kg) [Input]</td>
+            <td><input type="number" step="0.01" id="wstUnsanded1" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #0284c7;"></td>
+            <td><input type="number" step="0.01" id="wstUnsanded2" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #d97706;"></td>
+          </tr>
+          <tr style="background:#f8fafc;">
+            <td style="text-align:left; color:var(--muted);">Unsanded Weight Avg / Sheet (kg)</td>
+            <td id="wstUnsandedAvg1" style="font-weight:700;">0.00</td>
+            <td id="wstUnsandedAvg2" style="font-weight:700;">0.00</td>
+          </tr>
+          <tr>
+            <td style="text-align:left; font-weight:700;">Sanded Bundle Weight (kg) [Input]</td>
+            <td><input type="number" step="0.01" id="wstSanded1" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #0284c7;"></td>
+            <td><input type="number" step="0.01" id="wstSanded2" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #d97706;"></td>
+          </tr>
+          <tr style="background:#f8fafc;">
+            <td style="text-align:left; color:var(--muted);">Sanded Weight Avg / Sheet (kg)</td>
+            <td id="wstSandedAvg1" style="font-weight:700;">0.00</td>
+            <td id="wstSandedAvg2" style="font-weight:700;">0.00</td>
+          </tr>
+          <tr>
+            <td style="text-align:left; font-weight:700;">Sticks / Trimming Weight (kg) [Input]</td>
+            <td><input type="number" step="0.01" id="wstSticks1" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #0284c7;"></td>
+            <td><input type="number" step="0.01" id="wstSticks2" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #d97706;"></td>
+          </tr>
+          <tr style="background:#f8fafc;">
+            <td style="text-align:left; color:var(--muted);">Sticks Avg Weight / Sheet (kg)</td>
+            <td id="wstSticksAvg1" style="font-weight:700;">0.00</td>
+            <td id="wstSticksAvg2" style="font-weight:700;">0.00</td>
+          </tr>
+          <tr style="background:#fff7ed;">
+            <td style="text-align:left; font-weight:800; color:#b45309;">Dust Weight (kg) [Auto: Unsanded − Sanded − Sticks]</td>
+            <td id="wstDust1" style="font-weight:800; color:#b45309;">0.00 kg</td>
+            <td id="wstDust2" style="font-weight:800; color:#b45309;">0.00 kg</td>
+          </tr>
+          <tr style="background:#fff7ed;">
+            <td style="text-align:left; color:#92400e;">Dust Avg Weight / Sheet (kg)</td>
+            <td id="wstDustAvg1" style="font-weight:700; color:#92400e;">0.00</td>
+            <td id="wstDustAvg2" style="font-weight:700; color:#92400e;">0.00</td>
+          </tr>
+          <tr style="background:#fee2e2; font-weight:800; color:#991b1b;">
+            <td style="text-align:left;">Total Wastage Avg / Sheet (Sticks + Dust)</td>
+            <td id="wstTotalAvg1">0.00 kg / sheet</td>
+            <td id="wstTotalAvg2">0.00 kg / sheet</td>
+          </tr>
+          <tr style="background:#1e293b; color:#fff; font-weight:800;">
+            <td style="text-align:left;">TOTAL WASTAGE QUANTITY (kg) [Bundle 1 + Bundle 2]</td>
+            <td colspan="2" id="wstGrandTotalCell" style="font-size:15px; color:#fde047;">0.00 kg (0.0% of Unsanded Input)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-section-title">Saved Sanding & Cutting Wastage Reports</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date / Shift / Time</th>
+            <th>Production</th>
+            <th>Bundle 1 (Sheets | Unsanded → Sanded)</th>
+            <th>Bundle 1 Sticks / Dust / Avg</th>
+            <th>Bundle 2 Summary</th>
+            <th>Total Wastage (kg)</th>
+            <th class="no-print">Action</th>
+          </tr>
+        </thead>
+        <tbody id="savedWastageBody">
+          <tr><td colspan="7">No wastage reports saved yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
 
 <!-- AUTO CLOUD SYNC STATUS BAR -->
-<div id="cloud-sync-bar" style="position:fixed; bottom:8px; left:8px; right:8px; background:#1e293b; color:#fff; padding:8px 12px; border-radius:8px; font-family:sans-serif; font-size:12px; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.25); display:flex; align-items:center; justify-content:space-between; gap:8px;">
-  <div style="display:flex; align-items:center; gap:6px;">
-    <span id="cloud-dot" style="height:10px; width:10px; background:#f59e0b; border-radius:50%; display:inline-block;"></span>
-    <span id="cloud-status">Connecting to Parameter Cloud...</span>
-  </div>
-  <button id="syncNowBtn" type="button" onclick="pushToCloud()" style="background:#0284c7; color:#fff; border:none; border-radius:5px; padding:5px 10px; font-size:11px; cursor:pointer; font-weight:700;">🔄 Sync</button>
+<div id="cloud-sync-bar" style="position:fixed; bottom:12px; right:12px; background:#1e293b; color:#fff; padding:8px 14px; border-radius:8px; font-family:sans-serif; font-size:13px; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.25); display:flex; align-items:center; gap:8px;">
+  <span id="cloud-dot" style="height:10px; width:10px; background:#f59e0b; border-radius:50%; display:inline-block;"></span>
+  <span id="cloud-status">Connecting to Parameter Cloud...</span>
+  <button id="syncNowBtn" type="button" onclick="pushToCloud()" style="background:#0284c7; color:#fff; border:none; border-radius:4px; padding:3px 8px; font-size:11px; cursor:pointer; font-weight:700;">🔄 Sync</button>
 </div>
 <script>
   const STORAGE_KEY = 'board_plant_params_erp_v3';
@@ -1170,46 +1228,18 @@
     populateRangeSelect('plcP1Min', 150, 200, 2, ' Bar', 165);
     populateRangeSelect('plcP1Max', 150, 200, 2, ' Bar', 185);
   }
-  const THICKNESS_STATE_KEY = 'board_plant_thickness_state_v1';
-  let thicknessStates = JSON.parse(localStorage.getItem(THICKNESS_STATE_KEY) || '{}');
-  let previousThickness = String(document.getElementById('prodThickness').value || '12');
-
-  function captureThicknessState() {
-    const state = { fields:{}, woodPercentages:{...woodPercentages}, preloader25Speeds:[...preloader25Speeds] };
-    document.querySelectorAll('.container input[id],.container select[id],.container textarea[id]').forEach(el=>{
-      if (['recDate','prodThickness','editRecordId'].includes(el.id)) return;
-      state.fields[el.id] = el.type === 'checkbox' ? el.checked : el.value;
-    });
-    return state;
-  }
-
-  function applyThicknessState(state) {
-    if (!state) return false;
-    Object.entries(state.fields || {}).forEach(([id,value])=>{const el=document.getElementById(id);if(el){if(el.type==='checkbox')el.checked=!!value;else el.value=value;}});
-    woodPercentages = {...woodPercentages,...(state.woodPercentages||{})};
-    if(Array.isArray(state.preloader25Speeds)) preloader25Speeds=[...state.preloader25Speeds];
-    renderWoodTable(); renderPreloader25Grid(); return true;
-  }
 
   function onThicknessChange() {
-    const th = String(document.getElementById('prodThickness').value || '12');
-    if (previousThickness && previousThickness !== th && !document.getElementById('editRecordId').value) {
-      thicknessStates[previousThickness] = captureThicknessState();
-      localStorage.setItem(THICKNESS_STATE_KEY, JSON.stringify(thicknessStates));
-    }
+    const th = parseFloat(document.getElementById('prodThickness').value) || 12;
     document.getElementById('plcThicknessBadge').textContent = `PLC Linked Thickness: ${th} mm`;
     document.getElementById('plcSubThickLbl').textContent = `${th} mm`;
     if (!document.getElementById('editRecordId').value) {
-      const restored = applyThicknessState(thicknessStates[th]);
-      if (!restored) {
-        document.getElementById('plcThick1Mm').value = (Number(th) + 1.8).toFixed(1);
-        document.getElementById('plcThick2Mm').value = (Number(th) + 0.8).toFixed(1);
-        document.getElementById('plcThick3Mm').value = (Number(th) + 0.5).toFixed(1);
-        document.getElementById('afterPressThickMin').value = (Number(th) + 0.35).toFixed(2);
-        document.getElementById('afterPressThickMax').value = (Number(th) + 0.65).toFixed(2);
-      }
+      document.getElementById('plcThick1Mm').value = (th + 1.8).toFixed(1);
+      document.getElementById('plcThick2Mm').value = (th + 0.8).toFixed(1);
+      document.getElementById('plcThick3Mm').value = (th + 0.5).toFixed(1);
+      document.getElementById('afterPressThickMin').value = (th + 0.35).toFixed(2);
+      document.getElementById('afterPressThickMax').value = (th + 0.65).toFixed(2);
     }
-    previousThickness = th;
   }
 
   function renderGammaButtons() {
@@ -1385,7 +1415,7 @@
     return true;
   }
 
-  function saveRecord() {
+    function saveRecord() {
     const totalWood = woodSpecies.reduce((sum, w) => sum + (parseFloat(woodPercentages[w]) || 0), 0);
     if (Math.abs(totalWood - 100) > 0.01) {
       alert(`Wood Recipe total is ${totalWood}%. Please adjust wood percentages so they equal 100%.`);
@@ -1435,15 +1465,10 @@
 
     const editId = val('editRecordId');
     const rec = {
-      id: 'param_' + Date.now(),
-      changedAt: new Date().toISOString(),
+      id: editId || 'param_' + Date.now(),
       date: val('recDate') || today,
       shift: activeShift,
       thickness: val('prodThickness'),
-      productionMode: val('paramProductionMode') || 'Regular Production',
-      remarks: val('paramRemarks').trim(),
-      positive: val('paramPositive').trim(),
-      negative: val('paramNegative').trim(),
       chipper: {
         meshMm: val('chipperMeshMm'),
         recipe: activeWoods,
@@ -1563,13 +1588,13 @@
       }
     };
 
-    const sameThickness = records.filter(r => String(r.thickness) === String(rec.thickness));
-    rec.revision = sameThickness.length + 1;
-    rec.versionLabel = `${rec.thickness}mm parameter ${rec.revision}`;
-    thicknessStates[String(rec.thickness)] = captureThicknessState();
-    localStorage.setItem(THICKNESS_STATE_KEY, JSON.stringify(thicknessStates));
-    records.unshift(rec);
-    if (editId) document.getElementById('editRecordId').value = '';
+    if (editId) {
+      const idx = records.findIndex(r => r.id === editId);
+      if (idx !== -1) records[idx] = rec;
+      document.getElementById('editRecordId').value = '';
+    } else {
+      records.unshift(rec);
+    }
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     renderRecords();
@@ -1584,11 +1609,6 @@
     setVal('recDate', r.date);
     setGlobalShift(r.shift);
     setVal('prodThickness', r.thickness);
-    setVal('paramProductionMode', r.productionMode || 'Regular Production');
-    setVal('paramRemarks', r.remarks || '');
-    setVal('paramPositive', r.positive || '');
-    setVal('paramNegative', r.negative || '');
-    toggleParamTrialFields();
     document.getElementById('plcThicknessBadge').textContent = `PLC Linked Thickness: ${r.thickness} mm`;
     document.getElementById('plcSubThickLbl').textContent = `${r.thickness} mm`;
 
@@ -1730,7 +1750,7 @@
     document.getElementById('recordCountBadge').textContent = records.length + ' Records';
     const tbody = document.getElementById('savedRecordsBody');
     if (!records.length) {
-      tbody.innerHTML = '<tr><td colspan="10">No parameter records saved yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9">No parameter records saved yet.</td></tr>';
       return;
     }
     tbody.innerHTML = records.map(r => {
@@ -1744,8 +1764,7 @@
       return `
         <tr>
           <td><strong>${r.date}</strong><br><span class="badge ${r.shift === 'Day' ? 'badge-warn' : 'badge-ok'}">${r.shift}</span></td>
-          <td><strong>${escapeHtml(r.versionLabel || (r.thickness + "mm parameter"))}</strong><br>${r.thickness} mm</td>
-          <td>${r.changedAt ? new Date(r.changedAt).toLocaleString() : "—"}<br><strong>${escapeHtml(r.productionMode || "Regular Production")}</strong><br>${escapeHtml(r.remarks || "—")}<br>${r.productionMode === "Trial Production" ? `<strong>Positive:</strong> ${escapeHtml(r.positive || "—")}<br><strong>Negative:</strong> ${escapeHtml(r.negative || "—")}` : ""}</td>
+          <td><strong>${r.thickness} mm</strong></td>
           <td style="text-align:left; font-size:11.5px;">${escapeHtml(woodTxt)}<br><strong>Mesh: ${r.chipper.meshMm} mm</strong></td>
           <td style="text-align:left; font-size:11.5px;">
             Gamma: ${df.gammaMin}–${df.gammaMax} | Dig: ${df.digLevelMin}–${df.digLevelMax}%<br>
@@ -1854,10 +1873,6 @@
               : cloudData[STORAGE_KEY];
             localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
           }
-          if (cloudData[THICKNESS_STATE_KEY]) {
-            thicknessStates = typeof cloudData[THICKNESS_STATE_KEY] === 'string' ? JSON.parse(cloudData[THICKNESS_STATE_KEY]) : cloudData[THICKNESS_STATE_KEY];
-            localStorage.setItem(THICKNESS_STATE_KEY, JSON.stringify(thicknessStates));
-          }
           if (cloudData[WOOD_LIST_KEY]) {
             const cWoods = typeof cloudData[WOOD_LIST_KEY] === 'string'
               ? JSON.parse(cloudData[WOOD_LIST_KEY])
@@ -1889,10 +1904,6 @@
     const payload = {};
     payload[STORAGE_KEY] = JSON.stringify(records);
     payload[WOOD_LIST_KEY] = JSON.stringify(woodSpecies);
-    payload[THICKNESS_STATE_KEY] = JSON.stringify(thicknessStates);
-    // Preserve the separate sanding wastage child node when the parameters page saves the parent Firebase object.
-    try { payload.wastage = JSON.parse(localStorage.getItem('board_plant_wastage_v1') || '[]'); }
-    catch (e) { payload.wastage = []; }
 
     fetch(FIREBASE_PARAMS_URL, {
       method: 'PUT',
@@ -1910,34 +1921,6 @@
       });
   }
 
-  function setupSectionToggles() {
-    document.querySelectorAll('.card').forEach((card) => {
-      const header = card.querySelector(':scope > .card-header');
-      if (!header || header.querySelector('.section-toggle')) return;
-      const body = document.createElement('div');
-      body.className = 'section-content';
-      body.dataset.sectionBody = '1';
-      const nodes = [...card.children].filter(n => n !== header);
-      nodes.forEach(n => body.appendChild(n));
-      card.appendChild(body);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'section-toggle no-print';
-      btn.textContent = '−';
-      btn.title = 'Collapse section';
-      btn.setAttribute('aria-expanded', 'true');
-      btn.addEventListener('click', () => {
-        const open = body.hidden;
-        body.hidden = !open;
-        btn.textContent = open ? '−' : '+';
-        btn.title = open ? 'Collapse section' : 'Expand section';
-        btn.setAttribute('aria-expanded', String(open));
-      });
-      header.appendChild(btn);
-    });
-  }
-
-  setupSectionToggles();
   initDropdowns();
   renderGammaButtons();
   renderPreloader25Grid();
@@ -1945,90 +1928,220 @@
   onThicknessChange();
   renderRecords();
   pullFromCloud();
+  const WASTAGE_KEY = 'board_plant_wastage_v1';
+  let wastageRecords = JSON.parse(localStorage.getItem(WASTAGE_KEY) || '[]');
+  document.getElementById('wstDate').value = today;
 
-  function toggleParamTrialFields() {
-    const el = document.getElementById('paramTrialObservations');
-    if (el) el.style.display = val('paramProductionMode') === 'Trial Production' ? 'grid' : 'none';
+  function calcBundleWastage(idx) {
+    const sheets = parseFloat(val('wstSheets' + idx)) || 0;
+    const unsanded = parseFloat(val('wstUnsanded' + idx)) || 0;
+    const sanded = parseFloat(val('wstSanded' + idx)) || 0;
+    const sticks = parseFloat(val('wstSticks' + idx)) || 0;
+
+    const dust = Math.max(0, unsanded - sanded - sticks);
+    const totalWastageKg = sticks + dust;
+
+    const unsandedAvg = sheets > 0 ? unsanded / sheets : 0;
+    const sandedAvg = sheets > 0 ? sanded / sheets : 0;
+    const sticksAvg = sheets > 0 ? sticks / sheets : 0;
+    const dustAvg = sheets > 0 ? dust / sheets : 0;
+    const totalAvg = sticksAvg + dustAvg;
+
+    document.getElementById('wstUnsandedAvg' + idx).textContent = unsandedAvg.toFixed(2);
+    document.getElementById('wstSandedAvg' + idx).textContent = sandedAvg.toFixed(2);
+    document.getElementById('wstSticksAvg' + idx).textContent = sticksAvg.toFixed(3);
+    document.getElementById('wstDust' + idx).textContent = dust.toFixed(2) + ' kg';
+    document.getElementById('wstDustAvg' + idx).textContent = dustAvg.toFixed(3);
+    document.getElementById('wstTotalAvg' + idx).textContent = totalAvg.toFixed(2) + ' kg / sheet';
+
+    return { sheets, unsanded, sanded, sticks, dust, totalWastageKg, unsandedAvg, sandedAvg, sticksAvg, dustAvg, totalAvg };
   }
-  toggleParamTrialFields();
 
+  function recalcWastage() {
+    const b1 = calcBundleWastage(1);
+    const b2 = calcBundleWastage(2);
+    const grandWastage = b1.totalWastageKg + b2.totalWastageKg;
+    const grandUnsanded = b1.unsanded + b2.unsanded;
+    const pct = grandUnsanded > 0 ? (grandWastage / grandUnsanded) * 100 : 0;
+
+    document.getElementById('wastageTotalKgBadge').textContent = `Total Wastage: ${grandWastage.toFixed(2)} kg`;
+    document.getElementById('wstGrandTotalCell').textContent = `${grandWastage.toFixed(2)} kg (${pct.toFixed(1)}% of Unsanded Input)`;
+    return { b1, b2, grandWastage, pct };
+  }
+
+  function saveWastageRecord() {
+    const res = recalcWastage();
+    if (res.b1.unsanded <= 0 && res.b2.unsanded <= 0) {
+      alert('Please enter Unsanded Bundle Weight for at least Bundle No. 1.');
+      return;
+    }
+    const rec = {
+      id: 'wst_' + Date.now(),
+      date: val('wstDate') || today,
+      shift: val('wstShift'),
+      production: val('wstProduction').trim() || (val('prodThickness') + ' mm'),
+      time: val('wstTime'),
+      b1: res.b1,
+      b2: res.b2,
+      grandWastage: res.grandWastage,
+      pct: res.pct
+    };
+    wastageRecords.unshift(rec);
+    localStorage.setItem(WASTAGE_KEY, JSON.stringify(wastageRecords));
+    renderWastageRecords();
+    pushWastageToCloud();
+    alert('✔ Sanding & Cutting Wastage Report Saved!');
+  }
+
+  function deleteWastageRecord(id) {
+    if (!confirm('Delete this wastage report?')) return;
+    wastageRecords = wastageRecords.filter(r => r.id !== id);
+    localStorage.setItem(WASTAGE_KEY, JSON.stringify(wastageRecords));
+    renderWastageRecords();
+    pushWastageToCloud();
+  }
+
+  function renderWastageRecords() {
+    const tbody = document.getElementById('savedWastageBody');
+    if (!wastageRecords.length) {
+      tbody.innerHTML = '<tr><td colspan="7">No wastage reports saved yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = wastageRecords.map(r => {
+      const b1 = r.b1 || {};
+      const b2 = r.b2 || {};
+      const b2Txt = b2.unsanded > 0
+        ? `${b2.sheets} pcs | ${b2.unsanded}→${b2.sanded}kg | Wastage: ${b2.totalWastageKg.toFixed(2)}kg (${b2.totalAvg.toFixed(2)}/sh)`
+        : '—';
+      return `
+        <tr>
+          <td><strong>${r.date}</strong><br>${r.shift} ${r.time ? '| ' + r.time : ''}</td>
+          <td><strong>${escapeHtml(r.production)}</strong></td>
+          <td>${b1.sheets} pcs | <strong>${b1.unsanded}</strong> → <strong>${b1.sanded}</strong> kg</td>
+          <td>Sticks: ${b1.sticks}kg | Dust: ${b1.dust.toFixed(2)}kg<br><strong>Avg: ${b1.totalAvg.toFixed(2)} kg/sheet</strong></td>
+          <td style="font-size:11.5px;">${b2Txt}</td>
+          <td style="font-weight:800; color:#dc2626;">${r.grandWastage.toFixed(2)} kg (${r.pct.toFixed(1)}%)</td>
+          <td class="no-print"><button type="button" class="btn btn-danger btn-sm" onclick="deleteWastageRecord('${r.id}')">🗑</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function pushWastageToCloud() {
+    const url = FIREBASE_PARAMS_URL.replace('.json', '/wastage.json');
+    fetch(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(wastageRecords)
+    }).catch(() => {});
+  }
+
+  function pullWastageFromCloud() {
+    const url = FIREBASE_PARAMS_URL.replace('.json', '/wastage.json');
+    fetch(url).then(r => r.json()).then(data => {
+      if (Array.isArray(data)) {
+        wastageRecords = data;
+        localStorage.setItem(WASTAGE_KEY, JSON.stringify(wastageRecords));
+        renderWastageRecords();
+      }
+    }).catch(() => {});
+  }
+
+  renderWastageRecords();
+  pullWastageFromCloud();
 
 </script>
-
 <script>
 (function(){
-  function activeReportDocument(){
-    return document;
+  function loadHtml2Canvas(){
+    if(window.html2canvas) return Promise.resolve(window.html2canvas);
+    if(window.__kmiHtml2CanvasPromise) return window.__kmiHtml2CanvasPromise;
+    window.__kmiHtml2CanvasPromise=new Promise((resolve,reject)=>{
+      const s=document.createElement('script');
+      s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+      s.onload=()=>window.html2canvas?resolve(window.html2canvas):reject(new Error('Report image engine did not load.'));
+      s.onerror=()=>reject(new Error('Could not load the report image engine. Connect to the internet and try again.'));
+      document.head.appendChild(s);
+    });
+    return window.__kmiHtml2CanvasPromise;
   }
-  function esc(v){return String(v??'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));}
-  function reportText(doc){
-    const clone=doc.body.cloneNode(true);
-    clone.querySelectorAll('script,style,button,.no-print,.toolbar,#cloud-sync-bar,#c-bar').forEach(n=>n.remove());
-    const orig=[...doc.body.querySelectorAll('input,select,textarea')], copies=[...clone.querySelectorAll('input,select,textarea')];
-    orig.forEach((el,i)=>{
-      const cp=copies[i]; if(!cp)return;
-      let val='';
-      if(el.tagName==='SELECT') val=el.selectedOptions?.[0]?.textContent||el.value||'';
-      else if(el.type==='checkbox'||el.type==='radio') val=el.checked?'Yes':'No';
-      else val=el.value||'';
-      const sp=doc.createElement('span'); sp.textContent=val||'—'; cp.replaceWith(sp);
+  function copyValues(source,clone){
+    const a=[...source.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea')],b=[...clone.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea')];
+    a.forEach((el,i)=>{const cp=b[i];if(!cp)return;let value='';
+      if(el.tagName==='SELECT') value=el.selectedOptions?.[0]?.textContent?.trim()||el.value||'';
+      else if(el.type==='checkbox'||el.type==='radio') value=el.checked?'Yes':'No';
+      else value=el.value||'';
+      const box=document.createElement('div');box.className=(cp.className||'')+' kmi-report-value';
+      box.textContent=value||'—';box.style.cssText=(cp.getAttribute('style')||'')+';display:block!important;min-height:26px;padding:5px 7px;border:1px solid #94a3b8;border-radius:4px;background:#fff;color:#111827;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;';
+      cp.replaceWith(box);
     });
-    let txt=(clone.innerText||clone.textContent||'').replace(/\u00a0/g,' ').split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
-    const fields=[];
-    orig.forEach(el=>{
-      const lab=el.closest('.field,.form-group,.input-group,td,div')?.querySelector('label')?.innerText||el.getAttribute('aria-label')||el.name||el.id;
-      let val=el.tagName==='SELECT'?(el.selectedOptions?.[0]?.textContent||el.value):(el.type==='checkbox'||el.type==='radio'?(el.checked?'Yes':'No'):el.value);
-      if(lab&&String(val||'').trim()) fields.push(lab+': '+val);
-    });
-    const title=doc.title||'KMI ERP Report';
-    return {title,lines:[title,'KMI ERP Report Export','',...txt,'','--- Current Input Values ---',...fields]};
   }
-  function makeJpeg(lines){
-    const width=1800, margin=70, font=27, lineH=40, maxW=width-margin*2;
-    const c=document.createElement('canvas'),ctx=c.getContext('2d');
-    const wrapped=[];
-    lines.forEach((line,idx)=>{
-      const text=String(line||' '); ctx.font=idx===0?'bold 38px Arial':'24px Arial';
-      const words=text.split(/\s+/); let cur='';
-      words.forEach(w=>{const test=cur?cur+' '+w:w;if(ctx.measureText(test).width>maxW&&cur){wrapped.push({text:cur,bold:idx===0});cur=w;}else cur=test;});
-      wrapped.push({text:cur,bold:idx===0});
-    });
-    const height=Math.max(900,100+wrapped.length*lineH);
-    if(height>30000) throw new Error('Report is too long for one JPEG. Please use Print Preview and Save as PDF.');
-    c.width=width;c.height=height;ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);let y=70;
-    wrapped.forEach(row=>{ctx.font=row.bold?'bold 38px Arial':'24px Arial';ctx.fillStyle='#111827';ctx.fillText(row.text,margin,y);y+=lineH;});
-    return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve({blob:b,height}):reject(new Error('Could not create JPEG image.')),'image/jpeg',.94));
+  function cleanReport(root,clone){
+    copyValues(root,clone);
+    clone.querySelectorAll('script,button,.no-print,[id*="cloud-sync"],.actions-col,.no-share,.toolbar').forEach(n=>n.remove());
+    clone.querySelectorAll('input,select,textarea').forEach(n=>n.remove());
+    clone.querySelectorAll('.table-wrap').forEach(n=>{n.style.overflow='visible';n.style.width='100%';});
+    clone.querySelectorAll('table').forEach(n=>{n.style.width='100%';n.style.borderCollapse='collapse';n.style.tableLayout='auto';});
+    clone.querySelectorAll('th,td').forEach(n=>{n.style.border='1px solid #334155';n.style.padding='6px 5px';n.style.color='#111827';n.style.whiteSpace='normal';n.style.wordBreak='break-word';});
+    clone.style.cssText+=';display:block!important;width:1500px!important;max-width:none!important;margin:0!important;padding:18px!important;background:#fff!important;color:#111827!important;box-sizing:border-box!important;';
+    return clone;
+  }
+  function buildStage(){
+    const stage=document.createElement('div');stage.id='kmiVisualShareStage';
+    stage.style.cssText='position:fixed;left:-20000px;top:0;width:1500px;z-index:-1;background:#fff;color:#111827;padding:12px;';
+    const style=document.createElement('style');
+    style.textContent=`#kmiVisualShareStage *{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}#kmiVisualShareStage .container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important}#kmiVisualShareStage .card,#kmiVisualShareStage .panel,#kmiVisualShareStage fieldset{width:100%!important;max-width:none!important;overflow:visible!important;box-shadow:none!important;break-inside:avoid!important;background:#fff!important;margin:0 0 12px!important}#kmiVisualShareStage .grid-4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}#kmiVisualShareStage .grid-3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}#kmiVisualShareStage .grid-2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#kmiVisualShareStage .kpi-grid,#kmiVisualShareStage .stats-grid,#kmiVisualShareStage .cards{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}#kmiVisualShareStage table{width:100%!important;border-collapse:collapse!important;table-layout:auto!important;background:#fff!important}#kmiVisualShareStage th{background:#e2e8f0!important;color:#111827!important;font-weight:800!important}#kmiVisualShareStage .sub-section-title{background:#e2e8f0!important;color:#111827!important}#kmiVisualShareStage .print-only-header{display:block!important;margin-bottom:14px!important}`;
+    stage.appendChild(style);return stage;
+  }
+  function blobFromCanvas(canvas,type='image/jpeg'){
+    return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not export the report image.')),type,.95));
   }
   function jpegAsPdf(blob,w,h){
-    return blob.arrayBuffer().then(buf=>{const bytes=new Uint8Array(buf),parts=[],offs=[0];let pos=0;const add=x=>{const b=typeof x==='string'?new TextEncoder().encode(x):x;parts.push(b);pos+=b.length;};
-      add('%PDF-1.4\n');const obj=(n,body)=>{offs[n]=pos;add(n+' 0 obj\n'+body+'\nendobj\n');};
-      obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+w+' '+h+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
-      offs[4]=pos;add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');add(bytes);add('\nendstream\nendobj\n');
-      const stream='q\n'+w+' 0 0 '+h+' 0 0 cm\n/Im0 Do\nQ';obj(5,'<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');const xref=pos;add('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)add(String(offs[i]).padStart(10,'0')+' 00000 n \n');add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');return new Blob(parts,{type:'application/pdf'});
+    return blob.arrayBuffer().then(buf=>{
+      const bytes=new Uint8Array(buf),parts=[],offsets=[0];let pos=0;
+      const add=v=>{const b=typeof v==='string'?new TextEncoder().encode(v):v;parts.push(b);pos+=b.length;};
+      add('%PDF-1.4\n');
+      const obj=(n,body)=>{offsets[n]=pos;add(n+' 0 obj\n'+body+'\nendobj\n');};
+      obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+      obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+w+' '+h+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+      offsets[4]=pos;add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');add(bytes);add('\nendstream\nendobj\n');
+      const stream='q\n'+w+' 0 0 '+h+' 0 0 cm\n/Im0 Do\nQ';obj(5,'<< /Length '+new TextEncoder().encode(stream).length+' >>\nstream\n'+stream+'\nendstream');
+      const xref=pos;add('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');return new Blob(parts,{type:'application/pdf'});
     });
   }
-  window.kmiPrintCurrentReport=function(){const d=activeReportDocument();try{d.defaultView.print();}catch(e){window.print();}};
-  window.kmiShareCurrentReport=async function(){
-    const btn=document.getElementById('kmiShareBtn');
+  async function makeVisualReport(rootSelector,includeHeader){
+    const h2c=await loadHtml2Canvas();
+    const root=document.querySelector(rootSelector);if(!root)throw new Error('Report area was not found.');
+    const stage=buildStage();
+    if(includeHeader){const header=document.querySelector('body > header');if(header){const hc=header.cloneNode(true);hc.style.cssText='display:flex!important;width:100%!important;margin:0 0 12px!important;box-shadow:none!important;';stage.appendChild(cleanReport(header,hc));}}
+    const clone=cleanReport(root,root.cloneNode(true));stage.appendChild(clone);document.body.appendChild(stage);
     try{
-      if(btn){btn.disabled=true;btn.textContent='Preparing report…';}
-      const d=activeReportDocument(), data=reportText(d); const rendered=await makeJpeg(data.lines); const jpg=rendered.blob;
-      const fmt=document.getElementById('kmiShareFormat')?.value||'JPEG';
-      let blob=jpg,ext='jpg',mime='image/jpeg';
-      if(fmt==='PDF'){blob=await jpegAsPdf(jpg,1800,rendered.height);ext='pdf';mime='application/pdf';}
-      const safe=(data.title||'KMI_Report').replace(/[^a-z0-9_-]+/gi,'_');
-      const file=new File([blob],safe+'.'+ext,{type:mime});
-      if(navigator.canShare&&navigator.canShare({files:[file]})) await navigator.share({files:[file],title:data.title});
-      else{
-        const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
-        window.open('https://wa.me/?text='+encodeURIComponent('Please attach the downloaded '+ext.toUpperCase()+' KMI report.'),'_blank');
-        alert('Report downloaded. Attach the downloaded '+ext.toUpperCase()+' file in WhatsApp.');
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const height=Math.ceil(stage.scrollHeight+24);if(height<180||height>28000)throw new Error('Report is too long or empty to export. Use Print Preview for this report.');
+      const canvas=await h2c(stage,{backgroundColor:'#ffffff',scale:1,width:1500,height,windowWidth:1500,windowHeight:Math.min(height,30000),logging:false,useCORS:true,allowTaint:false});
+      const blob=await blobFromCanvas(canvas);return {blob,width:canvas.width,height:canvas.height};
+    }finally{stage.remove();}
+  }
+  async function shareVisualReport(cfg){
+    const btn=document.getElementById(cfg.buttonId),format=document.getElementById(cfg.formatId)?.value||'JPEG';
+    try{
+      if(btn){btn.disabled=true;btn.textContent='Creating visual report…';}
+      const result=await makeVisualReport(cfg.rootSelector,cfg.includeHeader);
+      let blob=result.blob,ext='jpg',mime='image/jpeg';
+      if(format==='PDF'){blob=await jpegAsPdf(blob,result.width,result.height);ext='pdf';mime='application/pdf';}
+      const file=new File([blob],cfg.fileBase+'.'+ext,{type:mime});
+      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:cfg.title});
+      }else{
+        const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+        alert('Visual report file downloaded. Open WhatsApp and attach this JPG/PDF. This browser does not support direct file sharing.');
       }
-    }catch(e){if(e&&e.name==='AbortError')return;alert('WhatsApp report sharing failed: '+(e.message||e));}
+    }catch(e){if(e?.name!=='AbortError')alert('Visual report could not be shared: '+(e?.message||e));}
     finally{if(btn){btn.disabled=false;btn.textContent='📲 WhatsApp Share';}}
-  };
+  }
+  window.kmiSharePowderVisual=()=>shareVisualReport({buttonId:'kmiShareBtn',formatId:'kmiShareFormat',rootSelector:'#powderFormWrap',includeHeader:false,fileBase:'KMI_Powder_Glue_Print_Preview',title:'KMI Powder & Glue Print Preview'});
+  window.kmiShareProcessParametersVisual=()=>shareVisualReport({buttonId:'kmiParamShareBtn',formatId:'kmiParamShareFormat',rootSelector:'.container',includeHeader:true,fileBase:'KMI_Process_Parameters_Print_Preview',title:'KMI Process Parameters Print Preview'});
 })();
 </script>
-
 </body>
 </html>
