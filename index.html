@@ -262,7 +262,7 @@
                 </td>
               </tr>
               <tr>
-                <td><strong>4. QC Lab &amp; Wood Moisture Suite</strong><br><small style="color:#64748b;">qc_lab.html</small></td>
+                <td><strong>4. QC Lab &amp; Moisture Suite</strong><br><small style="color:#64748b;">qc_lab.html</small></td>
                 <td>
                   <select id="perm_qc">
                     <option value="write">✔ Write &amp; Read</option>
@@ -272,15 +272,11 @@
                 </td>
               </tr>
               <tr>
-                <td><strong>5. QC Mechanical &amp; Moisture</strong><br><small style="color:#64748b;">qc_mechanical_moisture.html</small></td>
-                <td><select id="perm_qc_mech"><option value="write">✔ Write &amp; Read</option><option value="read">👁 Read-Only</option><option value="none">🚫 No Access</option></select></td>
-              </tr>
-              <tr>
-                <td><strong>6. QC Physical &amp; Surface</strong><br><small style="color:#64748b;">qc_physical_surface.html</small></td>
+                <td><strong>5. QC Physical &amp; Surface</strong><br><small style="color:#64748b;">qc_physical_surface.html</small></td>
                 <td><select id="perm_qc_phys"><option value="write">✔ Write &amp; Read</option><option value="read">👁 Read-Only</option><option value="none">🚫 No Access</option></select></td>
               </tr>
               <tr>
-                <td><strong>7. Fresh Wood Moisture</strong><br><small style="color:#64748b;">fresh_wood_moisture.html</small></td>
+                <td><strong>6. Fresh Wood Moisture</strong><br><small style="color:#64748b;">fresh_wood_moisture.html</small></td>
                 <td><select id="perm_qc_wood"><option value="write">✔ Write &amp; Read</option><option value="read">👁 Read-Only</option><option value="none">🚫 No Access</option></select></td>
               </tr>
               <tr>
@@ -331,10 +327,9 @@
       <button id="tabProd" onclick="openTab('production_erp_fixed.html', this)">1. Production &amp; Stoppage</button>
       <button id="tabSort" onclick="openTab('sorting_erp_fixed.html', this)">2. Shift Sorting &amp; Grading</button>
       <button id="tabPow" onclick="openTab('powder_glue.html', this)">3. Powder &amp; Glue</button>
-      <button id="tabQc" onclick="openTab('qc_lab.html', this)">4. QC Lab &amp; Moisture Suite (Legacy)</button>
-      <button onclick="openTab('qc_mechanical_moisture.html', this)">5. QC Mechanical &amp; Moisture</button>
-      <button onclick="openTab('qc_physical_surface.html', this)">6. QC Physical &amp; Surface</button>
-      <button onclick="openTab('fresh_wood_moisture.html', this)">7. Fresh Wood Moisture</button>
+      <button id="tabQc" onclick="openTab('qc_lab.html', this)">4. QC Lab &amp; Moisture Suite</button>
+      <button onclick="openTab('qc_physical_surface.html', this)">5. QC Physical &amp; Surface</button>
+      <button onclick="openTab('fresh_wood_moisture.html', this)">6. Fresh Wood Moisture</button>
       <button id="tabParam" onclick="openTab('board_plant_parameters.html', this)">11. Process Parameters</button>
       <button id="tabWst" onclick="openTab('Sanding Wastage Report.html', this)">12. Sanding Wastage Report</button>
     </nav>
@@ -367,7 +362,7 @@
     const LOCAL_USERS_KEY = "kmi_erp_users_cache";
     const SAVED_CRED_KEY = "kmi_erp_saved_login";
     const ACTIVE_SESSION_KEY = "kmi_erp_active_user";
-    const ALL_MODULES = ["prod", "sort", "pow", "qc", "qc_mech", "qc_phys", "qc_wood", "param", "wst"];
+    const ALL_MODULES = ["prod", "sort", "pow", "qc", "qc_phys", "qc_wood", "param", "wst"];
 
     function openDrawer() {
       document.getElementById("sideDrawer").classList.add("open");
@@ -392,7 +387,7 @@
           const inherited =
             (m === "wst" && val == null) ? raw.perms.param :
             (m === "sort" && val == null) ? raw.perms.prod :
-            (["qc_mech", "qc_phys", "qc_wood"].includes(m) && val == null) ? raw.perms.qc : val;
+            (["qc_phys", "qc_wood"].includes(m) && val == null) ? raw.perms.qc : val;
           perms[m] = (inherited === "write" || inherited === "read") ? inherited : "none";
         });
       } else {
@@ -401,7 +396,7 @@
         ALL_MODULES.forEach(m => {
           const allowed = legacyFiles.includes(m) ||
             (m === "sort" && legacyFiles.includes("prod")) ||
-            (["qc_mech", "qc_phys", "qc_wood"].includes(m) && legacyFiles.includes("qc")) ||
+            (["qc_phys", "qc_wood"].includes(m) && legacyFiles.includes("qc")) ||
             (m === "wst" && legacyFiles.includes("param"));
           perms[m] = allowed ? legacyMode : "none";
         });
@@ -528,7 +523,6 @@
       "sorting_erp_fixed.html": "sort",
       "powder_glue.html": "pow",
       "qc_lab.html": "qc",
-      "qc_mechanical_moisture.html": "qc_mech",
       "qc_physical_surface.html": "qc_phys",
       "fresh_wood_moisture.html": "qc_wood",
       "board_plant_parameters.html": "param",
@@ -657,7 +651,6 @@
         sort: "2.Sorting",
         pow: "3.Powder&Glue",
         qc: "4.QC Legacy",
-        qc_mech: "5.QC Mechanical",
         qc_phys: "6.QC Physical",
         qc_wood: "7.Wood Moisture",
         param: "11.Parameters",
