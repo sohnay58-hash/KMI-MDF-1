@@ -171,6 +171,17 @@
   .badge-warn { background: #fef3c7; color: #92400e; }
   .badge-err { background: #fee2e2; color: #991b1b; }
   .table-wrap { overflow-x: auto; }
+
+  .section-toggle { margin-left:auto; min-width:38px; height:32px; border:1px solid #94a3b8; border-radius:7px; background:#eff6ff; color:#1e3a8a; font-size:20px; line-height:1; font-weight:900; cursor:pointer; }
+  .section-body[hidden] { display:none !important; }
+  .mode-card { border:2px solid #93c5fd; background:#f8fbff; }
+  .mode-buttons { display:flex; gap:8px; flex-wrap:wrap; }
+  .mode-btn { border:1px solid #94a3b8; border-radius:8px; padding:9px 18px; font-weight:800; background:#fff; cursor:pointer; }
+  .mode-btn.active { background:#1e3a8a; border-color:#1e3a8a; color:#fff; }
+  .trial-remarks { display:none; margin-top:12px; }
+  .trial-remarks.show { display:grid; }
+  .trial-remarks textarea { width:100%; min-height:95px; resize:vertical; padding:9px; border:1px solid var(--border); border-radius:7px; font:inherit; }
+  .remark-positive { border-left:4px solid #16a34a; } .remark-negative { border-left:4px solid #dc2626; }
   @media print {
     .no-print, .toolbar, #cloud-sync-bar, button { display: none !important; }
     body { background: #fff; }
@@ -182,7 +193,7 @@
 <header>
   <div>
     <h1>🏭 BOARD PLANT ERP — Full Line Process & PLC Control Parameters</h1>
-    <div class="sub">Chipper | Defibrator | Dryer | Forming & Pre-Press | Press Belts (1–25) & PLC Stroke Settings | Sanding</div>
+    <div class="sub">Chipper | Defibrator | Dryer | Forming & Pre-Press | Press Belts (1–25) & PLC Stroke Settings | Sanding Parameters</div>
   </div>
   <div style="text-align:right; font-size:12px;">
     <div><strong>Active Shift Mode:</strong> <span id="headerShiftLabel">☀ DAY SHIFT</span></div>
@@ -236,6 +247,18 @@
 
 <div class="container">
   <input type="hidden" id="editRecordId" value="">
+
+  <div class="card mode-card" id="productionModeCard">
+    <div class="card-header" style="margin-bottom:8px;"><h2>Production Type</h2><span class="badge badge-ok" id="productionModeBadge">REGULAR PRODUCTION</span></div>
+    <div class="mode-buttons no-print">
+      <button type="button" class="mode-btn active" id="regularProductionBtn" onclick="setProductionMode('Regular')">Regular Production</button>
+      <button type="button" class="mode-btn" id="trialProductionBtn" onclick="setProductionMode('Trial')">Trial Production</button>
+    </div>
+    <div class="grid-2 trial-remarks" id="trialRemarksBox">
+      <div class="field remark-positive"><label>Positive Observations</label><textarea id="trialPositiveRemarks" placeholder="Enter positive trial observations..."></textarea></div>
+      <div class="field remark-negative"><label>Negative Observations</label><textarea id="trialNegativeRemarks" placeholder="Enter negative trial observations..."></textarea></div>
+    </div>
+  </div>
 
   <!-- 1. CHIPPER SECTION -->
   <div class="card">
@@ -1017,6 +1040,7 @@
       <h2>📋 Saved Full-Line Production & PLC Parameter Sheets</h2>
       <span class="badge badge-ok" id="recordCountBadge">0 Records</span>
     </div>
+    <div id="thicknessVersionStatus" style="margin:0 0 10px;padding:9px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:7px;color:#1e3a8a;font-weight:700;">Select a thickness to load its latest saved parameter version. Every save creates a new numbered version.</div>
     <div class="table-wrap">
       <table>
         <thead>
@@ -1029,136 +1053,18 @@
             <th>Press Belts & Thermo Oil</th>
             <th>PLC Press Cycle & After-Press</th>
             <th>Sanding</th>
+            <th>Production Type / Trial Observations</th>
             <th class="no-print">Actions</th>
           </tr>
         </thead>
         <tbody id="savedRecordsBody">
-          <tr><td colspan="9">No parameter records saved yet.</td></tr>
+          <tr><td colspan="10">No parameter records saved yet.</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </div>
-  <!-- 7. SANDING & CUTTING WASTAGE REPORT -->
-  <div class="card">
-    <div class="card-header">
-      <h2>♻ 7. SANDING & CUTTING WASTAGE REPORT (English ERP Module)</h2>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <span class="badge badge-warn" id="wastageTotalKgBadge">Total Wastage: 0.00 kg</span>
-        <button type="button" class="btn btn-success btn-sm" onclick="saveWastageRecord()">✔ Save Wastage Report</button>
-      </div>
-    </div>
 
-    <div class="grid-4" style="margin-bottom:12px;">
-      <div class="field">
-        <label>Date</label>
-        <input type="date" id="wstDate">
-      </div>
-      <div class="field">
-        <label>Shift</label>
-        <select id="wstShift">
-          <option value="Day">Day Shift</option>
-          <option value="Night">Night Shift</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Production (Thickness / Batch)</label>
-        <input type="text" id="wstProduction" placeholder="e.g., 12mm / Batch A">
-      </div>
-      <div class="field">
-        <label>Time</label>
-        <input type="time" id="wstTime">
-      </div>
-    </div>
-
-    <div class="table-wrap" style="margin-bottom:12px;">
-      <table>
-        <thead>
-          <tr>
-            <th style="text-align:left; width:34%;">Parameter Description</th>
-            <th style="width:33%; background:#dbeafe; color:#1e3a8a;">Bundle No. 1</th>
-            <th style="width:33%; background:#fef3c7; color:#92400e;">Bundle No. 2 (Optional)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="text-align:left; font-weight:700;">Total Sheets (Pcs)</td>
-            <td><input type="number" min="1" id="wstSheets1" value="50" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;"></td>
-            <td><input type="number" min="0" id="wstSheets2" value="0" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;"></td>
-          </tr>
-          <tr>
-            <td style="text-align:left; font-weight:700;">Unsanded Bundle Weight (kg) [Input]</td>
-            <td><input type="number" step="0.01" id="wstUnsanded1" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #0284c7;"></td>
-            <td><input type="number" step="0.01" id="wstUnsanded2" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #d97706;"></td>
-          </tr>
-          <tr style="background:#f8fafc;">
-            <td style="text-align:left; color:var(--muted);">Unsanded Weight Avg / Sheet (kg)</td>
-            <td id="wstUnsandedAvg1" style="font-weight:700;">0.00</td>
-            <td id="wstUnsandedAvg2" style="font-weight:700;">0.00</td>
-          </tr>
-          <tr>
-            <td style="text-align:left; font-weight:700;">Sanded Bundle Weight (kg) [Input]</td>
-            <td><input type="number" step="0.01" id="wstSanded1" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #0284c7;"></td>
-            <td><input type="number" step="0.01" id="wstSanded2" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #d97706;"></td>
-          </tr>
-          <tr style="background:#f8fafc;">
-            <td style="text-align:left; color:var(--muted);">Sanded Weight Avg / Sheet (kg)</td>
-            <td id="wstSandedAvg1" style="font-weight:700;">0.00</td>
-            <td id="wstSandedAvg2" style="font-weight:700;">0.00</td>
-          </tr>
-          <tr>
-            <td style="text-align:left; font-weight:700;">Sticks / Trimming Weight (kg) [Input]</td>
-            <td><input type="number" step="0.01" id="wstSticks1" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #0284c7;"></td>
-            <td><input type="number" step="0.01" id="wstSticks2" placeholder="kg" oninput="recalcWastage()" style="width:120px;padding:5px;text-align:center;font-weight:700;border:2px solid #d97706;"></td>
-          </tr>
-          <tr style="background:#f8fafc;">
-            <td style="text-align:left; color:var(--muted);">Sticks Avg Weight / Sheet (kg)</td>
-            <td id="wstSticksAvg1" style="font-weight:700;">0.00</td>
-            <td id="wstSticksAvg2" style="font-weight:700;">0.00</td>
-          </tr>
-          <tr style="background:#fff7ed;">
-            <td style="text-align:left; font-weight:800; color:#b45309;">Dust Weight (kg) [Auto: Unsanded − Sanded − Sticks]</td>
-            <td id="wstDust1" style="font-weight:800; color:#b45309;">0.00 kg</td>
-            <td id="wstDust2" style="font-weight:800; color:#b45309;">0.00 kg</td>
-          </tr>
-          <tr style="background:#fff7ed;">
-            <td style="text-align:left; color:#92400e;">Dust Avg Weight / Sheet (kg)</td>
-            <td id="wstDustAvg1" style="font-weight:700; color:#92400e;">0.00</td>
-            <td id="wstDustAvg2" style="font-weight:700; color:#92400e;">0.00</td>
-          </tr>
-          <tr style="background:#fee2e2; font-weight:800; color:#991b1b;">
-            <td style="text-align:left;">Total Wastage Avg / Sheet (Sticks + Dust)</td>
-            <td id="wstTotalAvg1">0.00 kg / sheet</td>
-            <td id="wstTotalAvg2">0.00 kg / sheet</td>
-          </tr>
-          <tr style="background:#1e293b; color:#fff; font-weight:800;">
-            <td style="text-align:left;">TOTAL WASTAGE QUANTITY (kg) [Bundle 1 + Bundle 2]</td>
-            <td colspan="2" id="wstGrandTotalCell" style="font-size:15px; color:#fde047;">0.00 kg (0.0% of Unsanded Input)</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="sub-section-title">Saved Sanding & Cutting Wastage Reports</div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Date / Shift / Time</th>
-            <th>Production</th>
-            <th>Bundle 1 (Sheets | Unsanded → Sanded)</th>
-            <th>Bundle 1 Sticks / Dust / Avg</th>
-            <th>Bundle 2 Summary</th>
-            <th>Total Wastage (kg)</th>
-            <th class="no-print">Action</th>
-          </tr>
-        </thead>
-        <tbody id="savedWastageBody">
-          <tr><td colspan="7">No wastage reports saved yet.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
 </div>
 
 <!-- AUTO CLOUD SYNC STATUS BAR -->
@@ -1233,13 +1139,28 @@
     const th = parseFloat(document.getElementById('prodThickness').value) || 12;
     document.getElementById('plcThicknessBadge').textContent = `PLC Linked Thickness: ${th} mm`;
     document.getElementById('plcSubThickLbl').textContent = `${th} mm`;
-    if (!document.getElementById('editRecordId').value) {
-      document.getElementById('plcThick1Mm').value = (th + 1.8).toFixed(1);
-      document.getElementById('plcThick2Mm').value = (th + 0.8).toFixed(1);
-      document.getElementById('plcThick3Mm').value = (th + 0.5).toFixed(1);
-      document.getElementById('afterPressThickMin').value = (th + 0.35).toFixed(2);
-      document.getElementById('afterPressThickMax').value = (th + 0.65).toFixed(2);
+    if (document.getElementById('editRecordId').value) return;
+    // Restore the latest saved parameter set for this thickness. Each thickness
+    // keeps its own last-used settings; changing thickness never overwrites them.
+    const latest = records
+      .filter(r => String(r.thickness) === String(th))
+      .sort((a,b) => String(b.createdAt || b.id).localeCompare(String(a.createdAt || a.id)))[0];
+    if (latest) {
+      editRecord(latest.id);
+      document.getElementById('editRecordId').value = '';
+      const v = latest.versionNo || records.filter(r => String(r.thickness) === String(th)).length;
+      const stamp = latest.createdAt ? new Date(latest.createdAt).toLocaleString() : 'Previous saved record';
+      const info = document.getElementById('thicknessVersionStatus');
+      if (info) info.textContent = `Loaded ${th} mm — Parameter ${v} | Last changed: ${stamp}`;
+      return;
     }
+    document.getElementById('plcThick1Mm').value = (th + 1.8).toFixed(1);
+    document.getElementById('plcThick2Mm').value = (th + 0.8).toFixed(1);
+    document.getElementById('plcThick3Mm').value = (th + 0.5).toFixed(1);
+    document.getElementById('afterPressThickMin').value = (th + 0.35).toFixed(2);
+    document.getElementById('afterPressThickMax').value = (th + 0.65).toFixed(2);
+    const info = document.getElementById('thicknessVersionStatus');
+    if (info) info.textContent = `No saved parameter history for ${th} mm yet. Current values will be the starting settings.`;
   }
 
   function renderGammaButtons() {
@@ -1465,10 +1386,15 @@
 
     const editId = val('editRecordId');
     const rec = {
-      id: editId || 'param_' + Date.now(),
+      id: 'param_' + Date.now(),
       date: val('recDate') || today,
       shift: activeShift,
       thickness: val('prodThickness'),
+      versionNo: Math.max(0, ...records.filter(r => String(r.thickness) === String(val('prodThickness'))).map(r => Number(r.versionNo) || 0)) + 1,
+      versionLabel: `Parameter ${Math.max(0, ...records.filter(r => String(r.thickness) === String(val('prodThickness'))).map(r => Number(r.versionNo) || 0)) + 1}`,
+      createdAt: new Date().toISOString(),
+      productionType: productionMode,
+      trialRemarks: { positive: val('trialPositiveRemarks').trim(), negative: val('trialNegativeRemarks').trim() },
       chipper: {
         meshMm: val('chipperMeshMm'),
         recipe: activeWoods,
@@ -1588,18 +1514,17 @@
       }
     };
 
-    if (editId) {
-      const idx = records.findIndex(r => r.id === editId);
-      if (idx !== -1) records[idx] = rec;
-      document.getElementById('editRecordId').value = '';
-    } else {
-      records.unshift(rec);
-    }
+    // Saving always creates a new version, preserving the previous settings
+    // and the exact date/time of every change for this thickness.
+    records.unshift(rec);
+    document.getElementById('editRecordId').value = '';
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     renderRecords();
     pushToCloud();
-    alert('✔ Full-Line Process & PLC Parameter Sheet Saved & Synced to Cloud!');
+    const status = document.getElementById('thicknessVersionStatus');
+    if (status) status.textContent = `Saved ${rec.thickness} mm — ${rec.versionLabel} | Changed: ${new Date(rec.createdAt).toLocaleString()}`;
+    alert(`✔ ${rec.thickness} mm ${rec.versionLabel} saved. Previous versions are preserved.`);
   }
 
   function editRecord(id) {
@@ -1609,6 +1534,9 @@
     setVal('recDate', r.date);
     setGlobalShift(r.shift);
     setVal('prodThickness', r.thickness);
+    if (typeof setProductionMode === 'function') setProductionMode(r.productionType || 'Regular');
+    setVal('trialPositiveRemarks', r.trialRemarks?.positive || '');
+    setVal('trialNegativeRemarks', r.trialRemarks?.negative || '');
     document.getElementById('plcThicknessBadge').textContent = `PLC Linked Thickness: ${r.thickness} mm`;
     document.getElementById('plcSubThickLbl').textContent = `${r.thickness} mm`;
 
@@ -1750,7 +1678,7 @@
     document.getElementById('recordCountBadge').textContent = records.length + ' Records';
     const tbody = document.getElementById('savedRecordsBody');
     if (!records.length) {
-      tbody.innerHTML = '<tr><td colspan="9">No parameter records saved yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10">No parameter records saved yet.</td></tr>';
       return;
     }
     tbody.innerHTML = records.map(r => {
@@ -1764,7 +1692,7 @@
       return `
         <tr>
           <td><strong>${r.date}</strong><br><span class="badge ${r.shift === 'Day' ? 'badge-warn' : 'badge-ok'}">${r.shift}</span></td>
-          <td><strong>${r.thickness} mm</strong></td>
+          <td><strong>${r.thickness} mm</strong><br><span class="badge badge-ok">${escapeHtml(r.versionLabel || ('Parameter ' + (r.versionNo || 'Legacy')))}</span><br><small>${r.createdAt ? new Date(r.createdAt).toLocaleString() : 'Time not recorded'}</small></td>
           <td style="text-align:left; font-size:11.5px;">${escapeHtml(woodTxt)}<br><strong>Mesh: ${r.chipper.meshMm} mm</strong></td>
           <td style="text-align:left; font-size:11.5px;">
             Gamma: ${df.gammaMin}–${df.gammaMax} | Dig: ${df.digLevelMin}–${df.digLevelMax}%<br>
@@ -1792,6 +1720,10 @@
             Thick: ${sd.finishThickMin || '-'}–${sd.finishThickMax || '-'} mm<br>
             Wt: ${sd.finishWeightMin || '-'}–${sd.finishWeightMax || '-'} kg
           </td>
+          <td style="text-align:left;font-size:11.5px;">
+            <strong>${escapeHtml(r.productionType || 'Regular')} Production</strong>
+            ${r.productionType === 'Trial' ? `<br><span style="color:#166534;font-weight:700;">Positive:</span> ${escapeHtml(r.trialRemarks?.positive || '—')}<br><span style="color:#991b1b;font-weight:700;">Negative:</span> ${escapeHtml(r.trialRemarks?.negative || '—')}` : ''}
+          </td>
           <td class="no-print">
             <button type="button" class="btn btn-secondary btn-sm" onclick="editRecord('${r.id}')">✏</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">🗑</button>
@@ -1804,7 +1736,7 @@
   function exportCSV() {
     if (!records.length) return alert('No saved records to export.');
     const headers = [
-      'Date','Shift','Thickness_mm','Chipper_Mesh_mm','Wood_Recipe',
+      'Date','Shift','Production_Type','Trial_Positive_Observations','Trial_Negative_Observations','Thickness_mm','Chipper_Mesh_mm','Wood_Recipe',
       'Gamma_Min','Gamma_Max','Dig_Lvl_Min','Dig_Lvl_Max','Dig_Press_Min','Dig_Press_Max','Dig_Temp_Min','Dig_Temp_Max',
       'Defi_Ring_Min','Defi_Ring_Max','Defi_Load_Min','Defi_Load_Max','Dryer_Inlet_Max_C',
       'Dryer_Out_Min','Dryer_Out_Max','HotGas_Min','HotGas_Max','BoilerExh_Min','BoilerExh_Max','ThermalOil_Min','ThermalOil_Max',
@@ -1828,7 +1760,7 @@
       const df = r.defibrator || {}, dr = r.dryer || {}, fm = r.forming || {}, pr = r.press || {}, sd = r.sanding || {};
       const woodStr = Object.entries(r.chipper.recipe || {}).map(([k, v]) => `${k}:${v}%`).join(' | ');
       const row = [
-        r.date, r.shift, r.thickness, r.chipper.meshMm, `"${woodStr}"`,
+        r.date, r.shift, r.productionType || 'Regular', `"${(r.trialRemarks?.positive || '').replaceAll('\"','\"\"')}"`, `"${(r.trialRemarks?.negative || '').replaceAll('\"','\"\"')}"`, r.thickness, r.chipper.meshMm, `"${woodStr}"`,
         df.gammaMin, df.gammaMax, df.digLevelMin, df.digLevelMax, df.digPressMin, df.digPressMax, df.digTempMin, df.digTempMax,
         df.ringMin, df.ringMax, df.loadMin, df.loadMax, df.dryerInletMax,
         dr.outletMin, dr.outletMax, dr.hotGasMin, dr.hotGasMax, dr.boilerExhaustMin, dr.boilerExhaustMax, dr.thermalOilMin, dr.thermalOilMax,
@@ -1884,6 +1816,7 @@
             }
           }
           renderRecords();
+          if (!document.getElementById('editRecordId').value) onThicknessChange();
           statusText.innerText = 'Parameter Cloud Synced';
           statusDot.style.background = '#22c55e';
         } else if (records.length > 0) {
@@ -1928,127 +1861,6 @@
   onThicknessChange();
   renderRecords();
   pullFromCloud();
-  const WASTAGE_KEY = 'board_plant_wastage_v1';
-  let wastageRecords = JSON.parse(localStorage.getItem(WASTAGE_KEY) || '[]');
-  document.getElementById('wstDate').value = today;
-
-  function calcBundleWastage(idx) {
-    const sheets = parseFloat(val('wstSheets' + idx)) || 0;
-    const unsanded = parseFloat(val('wstUnsanded' + idx)) || 0;
-    const sanded = parseFloat(val('wstSanded' + idx)) || 0;
-    const sticks = parseFloat(val('wstSticks' + idx)) || 0;
-
-    const dust = Math.max(0, unsanded - sanded - sticks);
-    const totalWastageKg = sticks + dust;
-
-    const unsandedAvg = sheets > 0 ? unsanded / sheets : 0;
-    const sandedAvg = sheets > 0 ? sanded / sheets : 0;
-    const sticksAvg = sheets > 0 ? sticks / sheets : 0;
-    const dustAvg = sheets > 0 ? dust / sheets : 0;
-    const totalAvg = sticksAvg + dustAvg;
-
-    document.getElementById('wstUnsandedAvg' + idx).textContent = unsandedAvg.toFixed(2);
-    document.getElementById('wstSandedAvg' + idx).textContent = sandedAvg.toFixed(2);
-    document.getElementById('wstSticksAvg' + idx).textContent = sticksAvg.toFixed(3);
-    document.getElementById('wstDust' + idx).textContent = dust.toFixed(2) + ' kg';
-    document.getElementById('wstDustAvg' + idx).textContent = dustAvg.toFixed(3);
-    document.getElementById('wstTotalAvg' + idx).textContent = totalAvg.toFixed(2) + ' kg / sheet';
-
-    return { sheets, unsanded, sanded, sticks, dust, totalWastageKg, unsandedAvg, sandedAvg, sticksAvg, dustAvg, totalAvg };
-  }
-
-  function recalcWastage() {
-    const b1 = calcBundleWastage(1);
-    const b2 = calcBundleWastage(2);
-    const grandWastage = b1.totalWastageKg + b2.totalWastageKg;
-    const grandUnsanded = b1.unsanded + b2.unsanded;
-    const pct = grandUnsanded > 0 ? (grandWastage / grandUnsanded) * 100 : 0;
-
-    document.getElementById('wastageTotalKgBadge').textContent = `Total Wastage: ${grandWastage.toFixed(2)} kg`;
-    document.getElementById('wstGrandTotalCell').textContent = `${grandWastage.toFixed(2)} kg (${pct.toFixed(1)}% of Unsanded Input)`;
-    return { b1, b2, grandWastage, pct };
-  }
-
-  function saveWastageRecord() {
-    const res = recalcWastage();
-    if (res.b1.unsanded <= 0 && res.b2.unsanded <= 0) {
-      alert('Please enter Unsanded Bundle Weight for at least Bundle No. 1.');
-      return;
-    }
-    const rec = {
-      id: 'wst_' + Date.now(),
-      date: val('wstDate') || today,
-      shift: val('wstShift'),
-      production: val('wstProduction').trim() || (val('prodThickness') + ' mm'),
-      time: val('wstTime'),
-      b1: res.b1,
-      b2: res.b2,
-      grandWastage: res.grandWastage,
-      pct: res.pct
-    };
-    wastageRecords.unshift(rec);
-    localStorage.setItem(WASTAGE_KEY, JSON.stringify(wastageRecords));
-    renderWastageRecords();
-    pushWastageToCloud();
-    alert('✔ Sanding & Cutting Wastage Report Saved!');
-  }
-
-  function deleteWastageRecord(id) {
-    if (!confirm('Delete this wastage report?')) return;
-    wastageRecords = wastageRecords.filter(r => r.id !== id);
-    localStorage.setItem(WASTAGE_KEY, JSON.stringify(wastageRecords));
-    renderWastageRecords();
-    pushWastageToCloud();
-  }
-
-  function renderWastageRecords() {
-    const tbody = document.getElementById('savedWastageBody');
-    if (!wastageRecords.length) {
-      tbody.innerHTML = '<tr><td colspan="7">No wastage reports saved yet.</td></tr>';
-      return;
-    }
-    tbody.innerHTML = wastageRecords.map(r => {
-      const b1 = r.b1 || {};
-      const b2 = r.b2 || {};
-      const b2Txt = b2.unsanded > 0
-        ? `${b2.sheets} pcs | ${b2.unsanded}→${b2.sanded}kg | Wastage: ${b2.totalWastageKg.toFixed(2)}kg (${b2.totalAvg.toFixed(2)}/sh)`
-        : '—';
-      return `
-        <tr>
-          <td><strong>${r.date}</strong><br>${r.shift} ${r.time ? '| ' + r.time : ''}</td>
-          <td><strong>${escapeHtml(r.production)}</strong></td>
-          <td>${b1.sheets} pcs | <strong>${b1.unsanded}</strong> → <strong>${b1.sanded}</strong> kg</td>
-          <td>Sticks: ${b1.sticks}kg | Dust: ${b1.dust.toFixed(2)}kg<br><strong>Avg: ${b1.totalAvg.toFixed(2)} kg/sheet</strong></td>
-          <td style="font-size:11.5px;">${b2Txt}</td>
-          <td style="font-weight:800; color:#dc2626;">${r.grandWastage.toFixed(2)} kg (${r.pct.toFixed(1)}%)</td>
-          <td class="no-print"><button type="button" class="btn btn-danger btn-sm" onclick="deleteWastageRecord('${r.id}')">🗑</button></td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  function pushWastageToCloud() {
-    const url = FIREBASE_PARAMS_URL.replace('.json', '/wastage.json');
-    fetch(url, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(wastageRecords)
-    }).catch(() => {});
-  }
-
-  function pullWastageFromCloud() {
-    const url = FIREBASE_PARAMS_URL.replace('.json', '/wastage.json');
-    fetch(url).then(r => r.json()).then(data => {
-      if (Array.isArray(data)) {
-        wastageRecords = data;
-        localStorage.setItem(WASTAGE_KEY, JSON.stringify(wastageRecords));
-        renderWastageRecords();
-      }
-    }).catch(() => {});
-  }
-
-  renderWastageRecords();
-  pullWastageFromCloud();
 
 </script>
 <script>
@@ -2142,6 +1954,39 @@
   window.kmiSharePowderVisual=()=>shareVisualReport({buttonId:'kmiShareBtn',formatId:'kmiShareFormat',rootSelector:'#powderFormWrap',includeHeader:false,fileBase:'KMI_Powder_Glue_Print_Preview',title:'KMI Powder & Glue Print Preview'});
   window.kmiShareProcessParametersVisual=()=>shareVisualReport({buttonId:'kmiParamShareBtn',formatId:'kmiParamShareFormat',rootSelector:'.container',includeHeader:true,fileBase:'KMI_Process_Parameters_Print_Preview',title:'KMI Process Parameters Print Preview'});
 })();
+</script>
+
+<script>
+  let productionMode = 'Regular';
+  function setProductionMode(mode) {
+    productionMode = mode === 'Trial' ? 'Trial' : 'Regular';
+    const trial = productionMode === 'Trial';
+    document.getElementById('regularProductionBtn')?.classList.toggle('active', !trial);
+    document.getElementById('trialProductionBtn')?.classList.toggle('active', trial);
+    const box = document.getElementById('trialRemarksBox');
+    if (box) box.classList.toggle('show', trial);
+    const badge = document.getElementById('productionModeBadge');
+    if (badge) { badge.textContent = trial ? 'TRIAL PRODUCTION' : 'REGULAR PRODUCTION'; badge.className = 'badge ' + (trial ? 'badge-warn' : 'badge-ok'); }
+  }
+  (function setupSectionToggles(){
+    const container = document.querySelector('.container');
+    if (!container) return;
+    const cards = Array.from(container.children).filter(el => el.classList?.contains('card') && el.querySelector('.card-header h2'));
+    cards.forEach((card, index) => {
+      const header = card.querySelector(':scope > .card-header');
+      if (!header || header.querySelector('.section-toggle')) return;
+      const body = document.createElement('div'); body.className = 'section-body'; body.id = 'paramSectionBody' + index;
+      const nodes = Array.from(card.children).filter(n => n !== header);
+      nodes.forEach(n => body.appendChild(n)); card.appendChild(body);
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'section-toggle no-print'; btn.textContent = '−'; btn.setAttribute('aria-expanded','true'); btn.setAttribute('aria-label','Collapse section');
+      btn.addEventListener('click', () => { const isOpen = !body.hidden; body.hidden = isOpen; btn.textContent = isOpen ? '+' : '−'; btn.setAttribute('aria-expanded', String(!isOpen)); btn.setAttribute('aria-label', isOpen ? 'Expand section' : 'Collapse section'); });
+      header.appendChild(btn);
+    });
+  })();
+  const initialThicknessRecord = records
+    .filter(r => String(r.thickness) === String(document.getElementById('prodThickness').value))
+    .sort((a,b) => String(b.createdAt || b.id).localeCompare(String(a.createdAt || a.id)))[0];
+  setProductionMode(initialThicknessRecord?.productionType || 'Regular');
 </script>
 </body>
 </html>
