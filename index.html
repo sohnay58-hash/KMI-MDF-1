@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>KMI Board Plant — Master Production &amp; QC ERP</title>
-  <link rel="manifest" href="manifest.json">
-
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     body { display: flex; flex-direction: column; height: 100vh; background: #0f172a; overflow: hidden; }
+    
+    /* Top Header */
     header {
       background: linear-gradient(135deg, #090d16, #1e3a8a);
       color: #fff;
@@ -16,31 +16,135 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #1e293b;
+      border-bottom: 2px solid #22c55e;
       gap: 8px;
-      flex-wrap: wrap;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
     }
-    header h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.3px; }
-    .hdr-right { display: flex; align-items: center; gap: 6px; }
-    .badge { font-size: 11px; padding: 3px 8px; border-radius: 12px; background: #1e293b; color: #38bdf8; border: 1px solid #334155; font-weight: 700; }
-    .hbtn { padding: 5px 10px; border: none; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; color: #fff; }
-    nav { display: flex; background: #1e293b; overflow-x: auto; border-bottom: 2px solid #0f172a; }
-    nav button {
-      flex: 1;
-      padding: 10px 10px;
-      border: none;
-      background: transparent;
-      color: #94a3b8;
-      font-size: 12px;
-      font-weight: 700;
+    .hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .drawer-toggle-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(255,255,255,0.25);
+      color: #fff;
+      font-size: 20px;
+      width: 38px;
+      height: 36px;
+      border-radius: 7px;
       cursor: pointer;
-      border-bottom: 3px solid transparent;
-      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
       transition: 0.15s;
     }
-    nav button:hover { color: #e2e8f0; background: rgba(255,255,255,0.05); }
-    nav button.active { color: #fff; border-bottom: 3px solid #22c55e; background: #334155; }
+    .drawer-toggle-btn:hover { background: rgba(255,255,255,0.22); }
+    .hdr-titles { min-width: 0; }
+    header h1 { font-size: 14.5px; font-weight: 800; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .active-page-subtitle { font-size: 11px; color: #38bdf8; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    
+    .hdr-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 12px; background: #1e293b; color: #38bdf8; border: 1px solid #334155; font-weight: 700; }
+    .hbtn { padding: 6px 10px; border: none; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; color: #fff; }
+
+    /* Side Drawer Menu & Backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.65);
+      z-index: 9990;
+      backdrop-filter: blur(2px);
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: -290px;
+      width: 280px;
+      max-width: 82vw;
+      height: 100%;
+      background: #1e293b;
+      color: #fff;
+      z-index: 9995;
+      display: flex;
+      flex-direction: column;
+      transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 4px 0 20px rgba(0,0,0,0.5);
+      border-right: 2px solid #334155;
+    }
+    .side-drawer.open { left: 0; }
+
+    .drawer-header {
+      background: linear-gradient(135deg, #090d16, #1e3a8a);
+      padding: 16px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #22c55e;
+    }
+    .drawer-header h2 { font-size: 15px; font-weight: 800; color: #fff; margin: 0; }
+    .drawer-header small { font-size: 11px; color: #93c5fd; display: block; margin-top: 2px; }
+    .drawer-close-btn {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .drawer-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .drawer-nav button {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.45);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .drawer-nav button:hover {
+      background: #334155;
+      color: #fff;
+    }
+    .drawer-nav button.active {
+      background: #16a34a;
+      color: #fff;
+      border-color: #86efac;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35);
+    }
+
+    .drawer-footer {
+      padding: 12px 14px;
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      font-size: 11px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     iframe { flex: 1; width: 100%; border: none; background: #f1f5f9; }
+    
+    /* Modals */
     .overlay { position: fixed; inset: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; z-index: 99999; padding: 16px; }
     .box { background: #fff; width: 100%; max-width: 460px; border-radius: 10px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
     .box h2 { font-size: 17px; color: #0f172a; margin-bottom: 4px; }
@@ -90,6 +194,7 @@
       </form>
     </div>
   </div>
+
   <!-- ADMIN USER CONTROL PANEL -->
   <div id="adminModal" class="overlay" style="background:rgba(15,23,42,0.85); display:none;">
     <div class="box" style="max-width:620px; max-height:92vh; overflow-y:auto;">
@@ -190,31 +295,63 @@
     </div>
   </div>
 
-  <!-- MAIN ERP HEADER & MENU -->
+  <!-- SIDE MENU DRAWER -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="sideDrawer" class="side-drawer">
+    <div class="drawer-header">
+      <div>
+        <h2>🏭 KMI ERP Menu</h2>
+        <small>Select Report Module</small>
+      </div>
+      <button type="button" class="drawer-close-btn" onclick="closeDrawer()">&times;</button>
+    </div>
+    <nav id="mainNav" class="drawer-nav">
+      <button id="tabProd" onclick="openTab('production_sorting.html', this)">1. Production &amp; Sorting</button>
+      <button id="tabPow" onclick="openTab('powder_glue.html', this)">2. Powder &amp; Glue</button>
+      <button id="tabQc" onclick="openTab('qc_lab.html', this)">3. QC Lab &amp; Moisture Suite</button>
+      <button id="tabAtt" onclick="openTab('labour_production_operating_staff.html', this)">4. Labour &amp; Operating Staff</button>
+      <button id="tabParam" onclick="openTab('board_plant_parameters.html', this)">5. Process Parameters &amp; Wastage</button>
+    </nav>
+    <div class="drawer-footer">
+      <span>KMI Board Plant</span>
+      <button type="button" class="hbtn" style="background:#dc2626;" onclick="doLogout()">Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN ERP HEADER -->
   <header>
-    <h1>🏭 KMI Board Plant — Master ERP</h1>
+    <div class="hdr-left">
+      <button type="button" class="drawer-toggle-btn" onclick="openDrawer()" aria-label="Open Menu">&#9776;</button>
+      <div class="hdr-titles">
+        <h1>🏭 KMI Board Plant — Master ERP</h1>
+        <div id="activeModuleTitle" class="active-page-subtitle">1. Production &amp; Sorting</div>
+      </div>
+    </div>
     <div class="hdr-right">
       <span id="uBadge" class="badge">Guest</span>
-      <button id="admBtn" class="hbtn" style="background:#0284c7; display:none;" onclick="openAdmin()">⚙️ Admin Users</button>
+      <button id="admBtn" class="hbtn" style="background:#0284c7; display:none;" onclick="openAdmin()">⚙️ Admin</button>
       <button class="hbtn" style="background:#dc2626;" onclick="doLogout()">Logout</button>
     </div>
   </header>
 
-  <nav id="mainNav">
-    <button id="tabProd" onclick="openTab('production_sorting.html', this)">1. Production &amp; Sorting</button>
-    <button id="tabPow" onclick="openTab('powder_glue.html', this)">2. Powder &amp; Glue</button>
-    <button id="tabQc" onclick="openTab('qc_lab.html', this)">3. QC Lab &amp; Moisture Suite</button>
-    <button id="tabAtt" onclick="openTab('labour_production_operating_staff.html', this)">4. Labour &amp; Operating Staff</button>
-    <button id="tabParam" onclick="openTab('board_plant_parameters.html', this)">5. Process Parameters &amp; Wastage</button>
-  </nav>
-
   <iframe id="erp-frame" src="" onload="applyPermissions()"></iframe>
+
   <script>
     const USERS_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20va21pX2VycF91c2Vycy5qc29u");
     const LOCAL_USERS_KEY = "kmi_erp_users_cache";
     const SAVED_CRED_KEY = "kmi_erp_saved_login";
     const ACTIVE_SESSION_KEY = "kmi_erp_active_user";
     const ALL_MODULES = ["prod", "pow", "qc", "att", "param"];
+
+    function openDrawer() {
+      document.getElementById("sideDrawer").classList.add("open");
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+
+    function closeDrawer() {
+      document.getElementById("sideDrawer").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
 
     function normalizeUser(raw) {
       if (!raw || typeof raw !== "object") return null;
@@ -278,16 +415,16 @@
       const perms = user.perms;
 
       const tabs = [
-        { key: "prod", btn: document.getElementById("tabProd"), file: "production_sorting.html", label: "1. Production & Sorting" },
-        { key: "pow", btn: document.getElementById("tabPow"), file: "powder_glue.html", label: "2. Powder & Glue" },
-        { key: "qc", btn: document.getElementById("tabQc"), file: "qc_lab.html", label: "3. QC Lab & Moisture Suite" },
-        { key: "att", btn: document.getElementById("tabAtt"), file: "labour_production_operating_staff.html", label: "4. Labour & Operating Staff" },
-        { key: "param", btn: document.getElementById("tabParam"), file: "board_plant_parameters.html", label: "5. Process Parameters & Wastage" }
+        { key: "prod", btn: document.getElementById("tabProd"), file: "production_sorting.html", label: "📊 1. Production & Sorting" },
+        { key: "pow", btn: document.getElementById("tabPow"), file: "powder_glue.html", label: "🧪 2. Powder & Glue" },
+        { key: "qc", btn: document.getElementById("tabQc"), file: "qc_lab.html", label: "🔬 3. QC Lab & Moisture Suite" },
+        { key: "att", btn: document.getElementById("tabAtt"), file: "labour_production_operating_staff.html", label: "👷 4. Labour & Operating Staff" },
+        { key: "param", btn: document.getElementById("tabParam"), file: "board_plant_parameters.html", label: "⚙️ 5. Process Parameters & Wastage" }
       ];
 
       tabs.forEach(t => {
         const level = perms[t.key];
-        t.btn.style.display = level !== "none" ? "block" : "none";
+        t.btn.style.display = level !== "none" ? "flex" : "none";
         t.btn.innerText = level === "read" ? `${t.label} (👁 View)` : t.label;
       });
 
@@ -302,11 +439,13 @@
       if (firstAllowed) {
         firstAllowed.btn.classList.add("active");
         activeModuleKey = firstAllowed.key;
+        document.getElementById("activeModuleTitle").innerText = firstAllowed.btn.innerText;
         if (!frame.src.endsWith(firstAllowed.file)) frame.src = firstAllowed.file;
         else applyPermissions();
       } else {
         activeModuleKey = null;
         frame.src = "";
+        document.getElementById("activeModuleTitle").innerText = "No Access";
         alert("No report module is assigned to your account. Please contact Admin.");
       }
     }
@@ -333,6 +472,7 @@
     }
 
     function doLogout() {
+      closeDrawer();
       currentUser = null;
       activeModuleKey = null;
       sessionStorage.removeItem(ACTIVE_SESSION_KEY);
@@ -347,6 +487,7 @@
       }
       document.getElementById("loginModal").style.display = "flex";
     }
+
     const FILE_TO_MODULE = {
       "production_sorting.html": "prod",
       "powder_glue.html": "pow",
@@ -364,6 +505,8 @@
       document.getElementById("erp-frame").src = page;
       document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
+      document.getElementById("activeModuleTitle").innerText = btn.innerText;
+      closeDrawer();
     }
 
     function lockDocumentInputs(doc) {
@@ -466,6 +609,7 @@
       saveUsersCloud();
       renderUsers();
     }
+
     function renderUsers() {
       const tb = document.getElementById("uTable");
       tb.innerHTML = "";
@@ -514,11 +658,5 @@
       } catch (e) {}
     })();
   </script>
-  <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  }
-</script>
-
 </body>
 </html>
