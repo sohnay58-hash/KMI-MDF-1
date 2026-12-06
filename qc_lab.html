@@ -71,9 +71,25 @@
     .tab-viewport { height: auto !important; overflow: visible !important; }
     .module-frame.active { height: auto !important; min-height: 100vh !important; }
   }
+
+/* KMI report sharing toolbar */
+#kmiShareBar{position:sticky;top:0;z-index:99999;background:#fff;border:2px solid #16a34a;border-radius:10px;padding:9px;margin:8px auto;max-width:980px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#kmiShareBar select,#kmiShareBar button{min-height:40px;border-radius:7px;padding:8px 12px;font-size:13px;font-weight:800;border:1px solid #334155}
+#kmiShareBar select{background:#fff;color:#0f172a;min-width:105px}
+#kmiShareBtn{background:#16a34a;color:#fff;border:0!important}
+#kmiPrintBtn{background:#1d4ed8;color:#fff;border:0!important}
+@media print{#kmiShareBar{display:none!important}}
 </style>
 </head>
 <body>
+
+<div id="kmiShareBar" class="no-print" aria-label="Report sharing options">
+  <label for="kmiShareFormat" style="font-weight:800;margin:0">Share Format:</label>
+  <select id="kmiShareFormat"><option value="JPEG">JPEG</option><option value="PDF">PDF</option></select>
+  <button type="button" id="kmiShareBtn" onclick="kmiShareCurrentReport()">📲 WhatsApp Share</button>
+  <button type="button" id="kmiPrintBtn" onclick="kmiPrintCurrentReport()">🖨 Print Preview</button>
+</div>
+
 
 <div class="master-nav">
   <div class="brand-title">
@@ -242,7 +258,6 @@
     <button class="btn" style="background:#64748b" onclick="clearDraft()">🧹 Clear Current Form</button>
     <button class="btn" style="background:#0284c7" onclick="window.print()">🖨️ Print Official Report</button>
     <button class="btn" style="background:#334155" onclick="expCSV()">📥 Export CSV</button>
-    <button class="btn" style="background:#25D366" onclick="shareWA()">📲 Share Report via WhatsApp</button>
   </div>
   <div class="card no-print">
     <h2>Saved QC Lab Reports & Monthly Averages</h2>
@@ -536,7 +551,6 @@ loadDraft(); calc(); render();
     <button type="button" class="btn" style="background:#64748b" onclick="clearDraft()">🧹 Clear Current Form</button>
     <button type="button" class="btn" style="background:#0284c7" onclick="window.print()">🖨️ Print Official Report</button>
     <button type="button" class="btn" style="background:#334155" onclick="expCSV()">📥 Export CSV</button>
-    <button type="button" class="btn" style="background:#25D366; grid-column:span 2;" onclick="shareWA()">📲 Share Report via WhatsApp</button>
   </div>
   <div class="card no-print">
     <h2>Saved Physical & Surface Test Reports</h2>
@@ -790,7 +804,6 @@ loadDraft(); calc(); render();
     <button type="button" class="btn" style="background:#64748b;" onclick="clearForm()">🧹 Clear Form</button>
     <button type="button" class="btn" style="background:#0284c7;" onclick="window.print()">🖨️ Print Official Report</button>
     <button type="button" class="btn" style="background:#334155;" onclick="exportCSV()">📥 Export CSV</button>
-    <button type="button" class="btn" style="background:#25D366;" onclick="shareWA()">📲 Share via WhatsApp</button>
   </div>
   <div class="card no-print">
     <h2>4. Saved Fresh Wood Moisture Reports</h2>
@@ -931,5 +944,83 @@ loadDraftOrDefault(); renderHistory(); pullFromCloud(); setInterval(() => pullFr
     switchMasterTab(lastTab);
   }
 </script>
+
+<script>
+(function(){
+  function activeReportDocument(){
+    const frames=[...document.querySelectorAll('.module-frame')];
+    const active=frames.find(f=>f.classList.contains('active'))||frames[0];
+    try{return active && active.contentDocument ? active.contentDocument : document;}catch(e){return document;}
+  }
+  function esc(v){return String(v??'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));}
+  function reportText(doc){
+    const clone=doc.body.cloneNode(true);
+    clone.querySelectorAll('script,style,button,.no-print,.toolbar,#cloud-sync-bar,#c-bar').forEach(n=>n.remove());
+    const orig=[...doc.body.querySelectorAll('input,select,textarea')], copies=[...clone.querySelectorAll('input,select,textarea')];
+    orig.forEach((el,i)=>{
+      const cp=copies[i]; if(!cp)return;
+      let val='';
+      if(el.tagName==='SELECT') val=el.selectedOptions?.[0]?.textContent||el.value||'';
+      else if(el.type==='checkbox'||el.type==='radio') val=el.checked?'Yes':'No';
+      else val=el.value||'';
+      const sp=doc.createElement('span'); sp.textContent=val||'—'; cp.replaceWith(sp);
+    });
+    let txt=(clone.innerText||clone.textContent||'').replace(/\u00a0/g,' ').split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+    const fields=[];
+    orig.forEach(el=>{
+      const lab=el.closest('.field,.form-group,.input-group,td,div')?.querySelector('label')?.innerText||el.getAttribute('aria-label')||el.name||el.id;
+      let val=el.tagName==='SELECT'?(el.selectedOptions?.[0]?.textContent||el.value):(el.type==='checkbox'||el.type==='radio'?(el.checked?'Yes':'No'):el.value);
+      if(lab&&String(val||'').trim()) fields.push(lab+': '+val);
+    });
+    const title=doc.title||'KMI ERP Report';
+    return {title,lines:[title,'KMI ERP Report Export','',...txt,'','--- Current Input Values ---',...fields]};
+  }
+  function makeJpeg(lines){
+    const width=1800, margin=70, font=27, lineH=40, maxW=width-margin*2;
+    const c=document.createElement('canvas'),ctx=c.getContext('2d');
+    const wrapped=[];
+    lines.forEach((line,idx)=>{
+      const text=String(line||' '); ctx.font=idx===0?'bold 38px Arial':'24px Arial';
+      const words=text.split(/\s+/); let cur='';
+      words.forEach(w=>{const test=cur?cur+' '+w:w;if(ctx.measureText(test).width>maxW&&cur){wrapped.push({text:cur,bold:idx===0});cur=w;}else cur=test;});
+      wrapped.push({text:cur,bold:idx===0});
+    });
+    const height=Math.max(900,100+wrapped.length*lineH);
+    if(height>30000) throw new Error('Report is too long for one JPEG. Please use Print Preview and Save as PDF.');
+    c.width=width;c.height=height;ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);let y=70;
+    wrapped.forEach(row=>{ctx.font=row.bold?'bold 38px Arial':'24px Arial';ctx.fillStyle='#111827';ctx.fillText(row.text,margin,y);y+=lineH;});
+    return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve({blob:b,height}):reject(new Error('Could not create JPEG image.')),'image/jpeg',.94));
+  }
+  function jpegAsPdf(blob,w,h){
+    return blob.arrayBuffer().then(buf=>{const bytes=new Uint8Array(buf),parts=[],offs=[0];let pos=0;const add=x=>{const b=typeof x==='string'?new TextEncoder().encode(x):x;parts.push(b);pos+=b.length;};
+      add('%PDF-1.4\n');const obj=(n,body)=>{offs[n]=pos;add(n+' 0 obj\n'+body+'\nendobj\n');};
+      obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+w+' '+h+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+      offs[4]=pos;add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');add(bytes);add('\nendstream\nendobj\n');
+      const stream='q\n'+w+' 0 0 '+h+' 0 0 cm\n/Im0 Do\nQ';obj(5,'<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');const xref=pos;add('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)add(String(offs[i]).padStart(10,'0')+' 00000 n \n');add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');return new Blob(parts,{type:'application/pdf'});
+    });
+  }
+  window.kmiPrintCurrentReport=function(){const d=activeReportDocument();try{d.defaultView.print();}catch(e){window.print();}};
+  window.kmiShareCurrentReport=async function(){
+    const btn=document.getElementById('kmiShareBtn');
+    try{
+      if(btn){btn.disabled=true;btn.textContent='Preparing report…';}
+      const d=activeReportDocument(), data=reportText(d); const rendered=await makeJpeg(data.lines); const jpg=rendered.blob;
+      const fmt=document.getElementById('kmiShareFormat')?.value||'JPEG';
+      let blob=jpg,ext='jpg',mime='image/jpeg';
+      if(fmt==='PDF'){blob=await jpegAsPdf(jpg,1800,rendered.height);ext='pdf';mime='application/pdf';}
+      const safe=(data.title||'KMI_Report').replace(/[^a-z0-9_-]+/gi,'_');
+      const file=new File([blob],safe+'.'+ext,{type:mime});
+      if(navigator.canShare&&navigator.canShare({files:[file]})) await navigator.share({files:[file],title:data.title});
+      else{
+        const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
+        window.open('https://wa.me/?text='+encodeURIComponent('Please attach the downloaded '+ext.toUpperCase()+' KMI report.'),'_blank');
+        alert('Report downloaded. Attach the downloaded '+ext.toUpperCase()+' file in WhatsApp.');
+      }
+    }catch(e){if(e&&e.name==='AbortError')return;alert('WhatsApp report sharing failed: '+(e.message||e));}
+    finally{if(btn){btn.disabled=false;btn.textContent='📲 WhatsApp Share';}}
+  };
+})();
+</script>
+
 </body>
 </html>

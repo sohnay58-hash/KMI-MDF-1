@@ -189,8 +189,10 @@
       <button type="button" onclick="backupJSON()">Backup (.json)</button>
       <button type="button" onclick="document.getElementById('restoreFile').click()">Restore (.json)</button>
       <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreJSON(event)">
-      <button type="button" onclick="window.print()" style="background:#ffffff; color:#000000;">🖨 Print Summary</button>
-      <button type="button" onclick="downloadPDF()" style="background:#ef4444; color:#ffffff;">📄 Download PDF</button>
+      <label for="kmiShareFormat" style="font-size:11px;font-weight:800;color:#fff!important;">Share Format:</label>
+      <select id="kmiShareFormat" aria-label="Share format" style="width:auto!important;min-width:82px!important;background:#fff!important;color:#000!important;"><option value="JPEG">JPEG</option><option value="PDF">PDF</option></select>
+      <button type="button" id="kmiShareBtn" onclick="kmiShareCurrentReport()" style="background:#16a34a!important;color:#fff!important;">📲 WhatsApp Share</button>
+      <button type="button" id="kmiPrintBtn" onclick="kmiPrintCurrentReport()" style="background:#1d4ed8!important;color:#fff!important;">🖨 Print Preview</button>
     </div>
   </div>
 
@@ -1208,36 +1210,80 @@ const FIREBASE_REST_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIu
 </style>
 
 <script>
-(function() {
-  const tb = document.querySelector(".toolbar");
-  if (tb && !document.getElementById("waShareBtn")) {
-    const btn = document.createElement("button");
-    btn.id = "waShareBtn";
-    btn.type = "button";
-    btn.innerText = "📲 WhatsApp";
-    btn.style.cssText = "background:#25D366 !important; color:#ffffff !important; border:none !important;";
-    btn.onclick = function() {
-      const m = document.getElementById("filterMonth")?.value || "All";
-      const p1 = document.getElementById("kpiP1Consumed")?.innerText || "0";
-      const p1b = document.getElementById("kpiP1Bal")?.innerText || "0";
-      const p2 = document.getElementById("kpiP2Consumed")?.innerText || "0";
-      const p2b = document.getElementById("kpiP2Bal")?.innerText || "0";
-      const bds = document.getElementById("kpiTotalBoards")?.innerText || "0";
-      const pow = document.getElementById("kpiTotalPow")?.innerText || "0";
-      const glue = document.getElementById("kpiGlueAvg")?.innerText || "0";
-      const wood = document.getElementById("kpiWoodAvg")?.innerText || "0";
-      const msg = `*🏭 KMI BOARD PLANT — POWDER & GLUE SUMMARY*\n` +
-                  `📅 Period: *${m}*\n` +
-                  `📦 Total Boards: *${bds}*\n` +
-                  `🔵 Powder 1 Used: *${p1}* (Bal: ${p1b} Bags)\n` +
-                  `🟣 Powder 2 Used: *${p2}* (Bal: ${p2b} Bags)\n` +
-                  `🧪 Overall Powder: *${pow}*\n` +
-                  `🧴 Avg Glue: *${glue}*\n` +
-                  `🪵 Avg Wood: *${wood}*`;
-      window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
-    };
-    tb.appendChild(btn);
+(function(){
+  function reportLines(){
+    const root=document.getElementById('powderFormWrap')||document.body;
+    const clone=root.cloneNode(true);
+    clone.querySelectorAll('script,style,button,.no-print,#kmiShareFormat').forEach(n=>n.remove());
+    const originals=[...root.querySelectorAll('input,select,textarea')];
+    const copies=[...clone.querySelectorAll('input,select,textarea')];
+    originals.forEach((el,i)=>{
+      const cp=copies[i]; if(!cp)return;
+      let value='';
+      if(el.tagName==='SELECT') value=el.selectedOptions?.[0]?.textContent||el.value||'';
+      else if(el.type==='checkbox'||el.type==='radio') value=el.checked?'Yes':'No';
+      else value=el.value||'';
+      const span=document.createElement('span'); span.textContent=value||'—'; cp.replaceWith(span);
+    });
+    const text=(clone.innerText||clone.textContent||'').replace(/\u00a0/g,' ').split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+    return ['KMI BOARD PLANT — POWDER, WATER & GLUE REPORT', 'Period: '+(document.getElementById('filterMonth')?.value||'All Months'), '', ...text];
   }
+  function makeJpeg(lines){
+    const width=1800, margin=70, lineH=40, maxW=width-margin*2;
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    const rows=[];
+    lines.forEach((line,i)=>{
+      ctx.font=i===0?'bold 38px Arial':'24px Arial';
+      const words=String(line||' ').split(/\s+/); let current='';
+      words.forEach(word=>{const test=current?current+' '+word:word;if(ctx.measureText(test).width>maxW&&current){rows.push({text:current,bold:i===0});current=word;}else current=test;});
+      rows.push({text:current,bold:i===0});
+    });
+    const height=Math.max(900,100+rows.length*lineH);
+    if(height>30000) throw new Error('Report is too long for one JPEG. Use Print Preview and save as PDF.');
+    canvas.width=width;canvas.height=height;ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+    let y=70; rows.forEach(row=>{ctx.font=row.bold?'bold 38px Arial':'24px Arial';ctx.fillStyle='#111827';ctx.fillText(row.text,margin,y);y+=lineH;});
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve({blob,height}):reject(new Error('Could not create JPEG report.')),'image/jpeg',.94));
+  }
+  function jpegAsPdf(blob,w,h){
+    return blob.arrayBuffer().then(buf=>{
+      const bytes=new Uint8Array(buf),parts=[],offsets=[0];let pos=0;
+      const add=value=>{const b=typeof value==='string'?new TextEncoder().encode(value):value;parts.push(b);pos+=b.length;};
+      add('%PDF-1.4\n');
+      const obj=(n,body)=>{offsets[n]=pos;add(n+' 0 obj\n'+body+'\nendobj\n');};
+      obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+      obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+      obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+w+' '+h+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+      offsets[4]=pos;add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');add(bytes);add('\nendstream\nendobj\n');
+      const stream='q\n'+w+' 0 0 '+h+' 0 0 cm\n/Im0 Do\nQ';obj(5,'<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+      const xref=pos;add('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+      add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');return new Blob(parts,{type:'application/pdf'});
+    });
+  }
+  window.kmiPrintCurrentReport=function(){
+    const meta=document.getElementById('printMeta');
+    if(meta) meta.textContent='Period: '+(document.getElementById('filterMonth')?.value||'All Months')+' | Generated: '+new Date().toLocaleString();
+    window.print();
+  };
+  window.kmiShareCurrentReport=async function(){
+    const button=document.getElementById('kmiShareBtn');
+    try{
+      if(button){button.disabled=true;button.textContent='Preparing report…';}
+      const lines=reportLines(),rendered=await makeJpeg(lines);
+      const format=document.getElementById('kmiShareFormat')?.value||'JPEG';
+      let blob=rendered.blob,extension='jpg',mime='image/jpeg';
+      if(format==='PDF'){blob=await jpegAsPdf(blob,1800,rendered.height);extension='pdf';mime='application/pdf';}
+      const file=new File([blob],'KMI_Powder_Glue_Report.'+extension,{type:mime});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:'KMI Powder & Glue Report'});
+      }else{
+        const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),15000);
+        window.open('https://wa.me/?text='+encodeURIComponent('Please attach the downloaded '+extension.toUpperCase()+' KMI Powder & Glue report.'),'_blank');
+        alert('Report downloaded. Attach the downloaded '+extension.toUpperCase()+' file in WhatsApp.');
+      }
+    }catch(error){if(error?.name!=='AbortError')alert('WhatsApp report sharing failed: '+(error?.message||error));}
+    finally{if(button){button.disabled=false;button.textContent='📲 WhatsApp Share';}}
+  };
 })();
 </script>
 
