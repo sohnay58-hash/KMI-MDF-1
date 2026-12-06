@@ -262,7 +262,7 @@
                 </td>
               </tr>
               <tr>
-                <td><strong>4. QC Lab &amp; Moisture Suite</strong><br><small style="color:#64748b;">qc_lab.html</small></td>
+                <td><strong>4. QC Mechanical &amp; Moisture</strong><br><small style="color:#64748b;">qc_mechanical_moisture.html</small></td>
                 <td>
                   <select id="perm_qc">
                     <option value="write">✔ Write &amp; Read</option>
@@ -335,7 +335,7 @@
       <button id="tabProd" onclick="openTab('production_erp_fixed.html', this)">1. Production &amp; Stoppage</button>
       <button id="tabSort" onclick="openTab('sorting_erp_fixed.html', this)">2. Shift Sorting &amp; Grading</button>
       <button id="tabPow" onclick="openTab('powder_glue.html', this)">3. Powder &amp; Glue</button>
-      <button id="tabQc" onclick="openTab('qc_lab.html', this)">4. QC Lab &amp; Moisture Suite</button>
+      <button id="tabQc" onclick="openTab('qc_mechanical_moisture.html', this)">4. QC Mechanical &amp; Moisture</button>
       <button onclick="openTab('qc_physical_surface.html', this)">5. QC Physical &amp; Surface</button>
       <button onclick="openTab('fresh_wood_moisture.html', this)">6. Fresh Wood Moisture</button>
       <button id="tabLabour" onclick="openTab('labour_attendance.html', this)">7. Labour Attendance</button>
@@ -459,7 +459,9 @@
         { key: "prod", btn: document.getElementById("tabProd"), file: "production_erp_fixed.html", label: "📊 1. Production & Stoppage" },
         { key: "sort", btn: document.getElementById("tabSort"), file: "sorting_erp_fixed.html", label: "🪵 2. Shift Sorting & Grading" },
         { key: "pow", btn: document.getElementById("tabPow"), file: "powder_glue.html", label: "🧪 3. Powder & Glue" },
-        { key: "qc", btn: document.getElementById("tabQc"), file: "qc_lab.html", label: "🔬 4. QC Lab & Moisture Suite" },
+        { key: "qc", btn: document.getElementById("tabQc"), file: "qc_mechanical_moisture.html", label: "🔬 4. QC Mechanical & Moisture" },
+        { key: "qc_phys", btn: document.querySelector("#mainNav button[onclick*=\"qc_physical_surface.html\"]"), file: "qc_physical_surface.html", label: "🧱 5. QC Physical & Surface" },
+        { key: "qc_wood", btn: document.querySelector("#mainNav button[onclick*=\"fresh_wood_moisture.html\"]"), file: "fresh_wood_moisture.html", label: "🌲 6. Fresh Wood Moisture" },
         { key: "labour", btn: document.getElementById("tabLabour"), file: "labour_attendance.html", label: "👷 7. Labour Attendance" },
         { key: "staff", btn: document.getElementById("tabStaff"), file: "production_operating_staff.html", label: "🧑‍🏭 8. Production Staff Attendance" },
         { key: "param", btn: document.getElementById("tabParam"), file: "board_plant_parameters.html", label: "⚙️ 11. Process Parameters" },
@@ -537,6 +539,7 @@
       "sorting_erp_fixed.html": "sort",
       "powder_glue.html": "pow",
       "qc_lab.html": "qc",
+      "qc_mechanical_moisture.html": "qc",
       "qc_physical_surface.html": "qc_phys",
       "fresh_wood_moisture.html": "qc_wood",
       "labour_attendance.html": "labour",
@@ -666,8 +669,8 @@
         prod: "1.Production",
         sort: "2.Sorting",
         pow: "3.Powder&Glue",
-        qc: "4.QC Legacy",
-        qc_phys: "6.QC Physical",
+        qc: "4.QC Mechanical",
+        qc_phys: "5.QC Physical",
         qc_wood: "6.Wood Moisture",
         labour: "7.Labour Attendance",
         staff: "8.Production Staff Attendance",

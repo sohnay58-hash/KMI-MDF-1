@@ -1211,38 +1211,84 @@ const FIREBASE_REST_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIu
 
 <script>
 (function(){
-  function reportLines(){
-    const root=document.getElementById('powderFormWrap')||document.body;
-    const clone=root.cloneNode(true);
-    clone.querySelectorAll('script,style,button,.no-print,#kmiShareFormat').forEach(n=>n.remove());
-    const originals=[...root.querySelectorAll('input,select,textarea')];
-    const copies=[...clone.querySelectorAll('input,select,textarea')];
-    originals.forEach((el,i)=>{
-      const cp=copies[i]; if(!cp)return;
+  function setPrintMeta(){
+    const meta=document.getElementById('printMeta');
+    if(meta) meta.textContent='Period: '+(document.getElementById('filterMonth')?.value||'All Months')+' | Generated: '+new Date().toLocaleString();
+  }
+  function copyLiveValues(source, clone){
+    const src=[...source.querySelectorAll('input,select,textarea')];
+    const dst=[...clone.querySelectorAll('input,select,textarea')];
+    src.forEach((el,i)=>{
+      const cp=dst[i]; if(!cp)return;
       let value='';
       if(el.tagName==='SELECT') value=el.selectedOptions?.[0]?.textContent||el.value||'';
       else if(el.type==='checkbox'||el.type==='radio') value=el.checked?'Yes':'No';
       else value=el.value||'';
-      const span=document.createElement('span'); span.textContent=value||'—'; cp.replaceWith(span);
+      const span=document.createElement('span');
+      span.textContent=value||'—';
+      span.style.cssText='display:inline-block;min-height:1.25em;white-space:pre-wrap;overflow-wrap:anywhere;color:#111827;font:inherit;font-weight:700;';
+      cp.replaceWith(span);
     });
-    const text=(clone.innerText||clone.textContent||'').replace(/\u00a0/g,' ').split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
-    return ['KMI BOARD PLANT — POWDER, WATER & GLUE REPORT', 'Period: '+(document.getElementById('filterMonth')?.value||'All Months'), '', ...text];
   }
-  function makeJpeg(lines){
-    const width=1800, margin=70, lineH=40, maxW=width-margin*2;
-    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-    const rows=[];
-    lines.forEach((line,i)=>{
-      ctx.font=i===0?'bold 38px Arial':'24px Arial';
-      const words=String(line||' ').split(/\s+/); let current='';
-      words.forEach(word=>{const test=current?current+' '+word:word;if(ctx.measureText(test).width>maxW&&current){rows.push({text:current,bold:i===0});current=word;}else current=test;});
-      rows.push({text:current,bold:i===0});
-    });
-    const height=Math.max(900,100+rows.length*lineH);
-    if(height>30000) throw new Error('Report is too long for one JPEG. Use Print Preview and save as PDF.');
-    canvas.width=width;canvas.height=height;ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
-    let y=70; rows.forEach(row=>{ctx.font=row.bold?'bold 38px Arial':'24px Arial';ctx.fillStyle='#111827';ctx.fillText(row.text,margin,y);y+=lineH;});
-    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve({blob,height}):reject(new Error('Could not create JPEG report.')),'image/jpeg',.94));
+  function buildPrintPreviewClone(){
+    const root=document.getElementById('powderFormWrap')||document.body;
+    const clone=root.cloneNode(true);
+    copyLiveValues(root,clone);
+    clone.querySelectorAll('script,button,.no-print,#kmiShareFormat,[id*="cloud-sync"],.actions-col').forEach(n=>n.remove());
+    clone.querySelectorAll('input,select,textarea').forEach(n=>n.remove());
+    clone.style.cssText='display:block!important;width:1500px!important;max-width:none!important;margin:0!important;padding:18px!important;background:#fff!important;color:#111827!important;box-sizing:border-box!important;';
+    const printCss=`
+      *{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+      html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111827!important}
+      .no-print,button,#cloud-sync-bar,.actions-col{display:none!important}
+      .container,.wrap,main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important}
+      .print-only-header{display:block!important;margin-bottom:14px!important}
+      .card,.panel,.section,fieldset,.form-box{width:100%!important;max-width:none!important;overflow:visible!important;box-shadow:none!important;break-inside:avoid!important;margin:0 0 12px 0!important;background:#fff!important}
+      .kpi-grid,.stats-grid,.cards{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+      table{width:100%!important;border-collapse:collapse!important;table-layout:auto!important;font-size:12px!important;background:#fff!important}
+      th,td{white-space:normal!important;word-break:break-word!important;border:1px solid #111827!important;padding:5px 4px!important;color:#111827!important}
+      th{background:#e2e8f0!important;color:#111827!important}
+      label{white-space:normal!important;overflow:visible!important}
+      span{overflow-wrap:anywhere!important}
+    `;
+    return {clone,printCss};
+  }
+  function makeXhtmlDocument(clone,css,width,height){
+    const root=document.createElement('div');
+    root.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
+    root.style.cssText='width:'+width+'px;height:'+height+'px;overflow:hidden;background:#fff;padding:12px;';
+    const style=document.createElement('style');
+    style.textContent=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n')+'\n'+css;
+    root.append(style,clone.cloneNode(true));
+    return root;
+  }
+  async function renderPrintPreviewJpeg(){
+    const {clone,printCss}=buildPrintPreviewClone();
+    const width=1500;
+    // Measure the same cleaned report clone that will be rendered.
+    const measure=document.createElement('div');
+    measure.style.cssText='position:fixed;left:-20000px;top:0;width:'+width+'px;background:#fff;';
+    const style=document.createElement('style');
+    style.textContent=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n')+'\n'+printCss;
+    measure.append(style,clone);
+    document.body.appendChild(measure);
+    const height=Math.ceil(measure.scrollHeight+30);
+    measure.remove();
+    if(height<150||height>26000) throw new Error('Report preview is too long or empty to create as one image. Use Print Preview to print or save it.');
+    const xhtml=makeXhtmlDocument(clone,printCss,width,height);
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="'+width+'" height="'+height+'"><foreignObject x="0" y="0" width="100%" height="100%">'+new XMLSerializer().serializeToString(xhtml)+'</foreignObject></svg>';
+    const svgBlob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
+    const url=URL.createObjectURL(svgBlob);
+    try{
+      const img=new Image();
+      await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('This browser could not render the visual print preview. Update Chrome and try again.'));img.src=url;});
+      const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+      const ctx=canvas.getContext('2d');
+      if(!ctx) throw new Error('Could not create the report image.');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.drawImage(img,0,0);
+      const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not export the print-preview image.')),'image/jpeg',.95));
+      return {blob,width,height};
+    }finally{URL.revokeObjectURL(url);}
   }
   function jpegAsPdf(blob,w,h){
     return blob.arrayBuffer().then(buf=>{
@@ -1259,29 +1305,26 @@ const FIREBASE_REST_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIu
       add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');return new Blob(parts,{type:'application/pdf'});
     });
   }
-  window.kmiPrintCurrentReport=function(){
-    const meta=document.getElementById('printMeta');
-    if(meta) meta.textContent='Period: '+(document.getElementById('filterMonth')?.value||'All Months')+' | Generated: '+new Date().toLocaleString();
-    window.print();
-  };
+  window.kmiPrintCurrentReport=function(){setPrintMeta();window.print();};
   window.kmiShareCurrentReport=async function(){
     const button=document.getElementById('kmiShareBtn');
     try{
-      if(button){button.disabled=true;button.textContent='Preparing report…';}
-      const lines=reportLines(),rendered=await makeJpeg(lines);
+      if(button){button.disabled=true;button.textContent='Creating print-preview file…';}
+      setPrintMeta();
+      const rendered=await renderPrintPreviewJpeg();
       const format=document.getElementById('kmiShareFormat')?.value||'JPEG';
       let blob=rendered.blob,extension='jpg',mime='image/jpeg';
-      if(format==='PDF'){blob=await jpegAsPdf(blob,1800,rendered.height);extension='pdf';mime='application/pdf';}
-      const file=new File([blob],'KMI_Powder_Glue_Report.'+extension,{type:mime});
-      if(navigator.canShare&&navigator.canShare({files:[file]})){
-        await navigator.share({files:[file],title:'KMI Powder & Glue Report'});
+      if(format==='PDF'){blob=await jpegAsPdf(blob,rendered.width,rendered.height);extension='pdf';mime='application/pdf';}
+      const file=new File([blob],'KMI_Powder_Glue_Print_Preview.'+extension,{type:mime});
+      // Share the actual report file only. Never open a WhatsApp text/paragraph link.
+      if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
+        await navigator.share({files:[file],title:'KMI Powder & Glue Print Preview'});
       }else{
         const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),15000);
-        window.open('https://wa.me/?text='+encodeURIComponent('Please attach the downloaded '+extension.toUpperCase()+' KMI Powder & Glue report.'),'_blank');
-        alert('Report downloaded. Attach the downloaded '+extension.toUpperCase()+' file in WhatsApp.');
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+        alert('Your visual print-preview '+extension.toUpperCase()+' file has been downloaded. Open WhatsApp, choose the chat, and attach this file. This browser does not support direct file sharing.');
       }
-    }catch(error){if(error?.name!=='AbortError')alert('WhatsApp report sharing failed: '+(error?.message||error));}
+    }catch(error){if(error?.name!=='AbortError')alert('Print-preview sharing failed: '+(error?.message||error));}
     finally{if(button){button.disabled=false;button.textContent='📲 WhatsApp Share';}}
   };
 })();
