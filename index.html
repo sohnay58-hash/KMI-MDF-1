@@ -280,6 +280,14 @@
                 <td><select id="perm_qc_wood"><option value="write">✔ Write &amp; Read</option><option value="read">👁 Read-Only</option><option value="none">🚫 No Access</option></select></td>
               </tr>
               <tr>
+                <td><strong>7. Labour Attendance</strong><br><small style="color:#64748b;">labour_attendance.html</small></td>
+                <td><select id="perm_labour"><option value="write">✔ Write &amp; Read</option><option value="read">👁 Read-Only</option><option value="none">🚫 No Access</option></select></td>
+              </tr>
+              <tr>
+                <td><strong>8. Production Staff Attendance</strong><br><small style="color:#64748b;">production_operating_staff.html</small></td>
+                <td><select id="perm_staff"><option value="write">✔ Write &amp; Read</option><option value="read">👁 Read-Only</option><option value="none">🚫 No Access</option></select></td>
+              </tr>
+              <tr>
                 <td><strong>11. Process Parameters</strong><br><small style="color:#64748b;">board_plant_parameters.html</small></td>
                 <td>
                   <select id="perm_param">
@@ -330,6 +338,8 @@
       <button id="tabQc" onclick="openTab('qc_lab.html', this)">4. QC Lab &amp; Moisture Suite</button>
       <button onclick="openTab('qc_physical_surface.html', this)">5. QC Physical &amp; Surface</button>
       <button onclick="openTab('fresh_wood_moisture.html', this)">6. Fresh Wood Moisture</button>
+      <button id="tabLabour" onclick="openTab('labour_attendance.html', this)">7. Labour Attendance</button>
+      <button id="tabStaff" onclick="openTab('production_operating_staff.html', this)">8. Production Staff Attendance</button>
       <button id="tabParam" onclick="openTab('board_plant_parameters.html', this)">11. Process Parameters</button>
       <button id="tabWst" onclick="openTab('Sanding Wastage Report.html', this)">12. Sanding Wastage Report</button>
     </nav>
@@ -362,7 +372,7 @@
     const LOCAL_USERS_KEY = "kmi_erp_users_cache";
     const SAVED_CRED_KEY = "kmi_erp_saved_login";
     const ACTIVE_SESSION_KEY = "kmi_erp_active_user";
-    const ALL_MODULES = ["prod", "sort", "pow", "qc", "qc_phys", "qc_wood", "param", "wst"];
+    const ALL_MODULES = ["prod", "sort", "pow", "qc", "qc_phys", "qc_wood", "labour", "staff", "param", "wst"];
 
     function openDrawer() {
       document.getElementById("sideDrawer").classList.add("open");
@@ -387,7 +397,8 @@
           const inherited =
             (m === "wst" && val == null) ? raw.perms.param :
             (m === "sort" && val == null) ? raw.perms.prod :
-            (["qc_phys", "qc_wood"].includes(m) && val == null) ? raw.perms.qc : val;
+            (["qc_phys", "qc_wood"].includes(m) && val == null) ? raw.perms.qc :
+            (["labour", "staff"].includes(m) && val == null) ? raw.perms.att : val;
           perms[m] = (inherited === "write" || inherited === "read") ? inherited : "none";
         });
       } else {
@@ -396,6 +407,7 @@
         ALL_MODULES.forEach(m => {
           const allowed = legacyFiles.includes(m) ||
             (m === "sort" && legacyFiles.includes("prod")) ||
+            (["labour", "staff"].includes(m) && legacyFiles.includes("att")) ||
             (["qc_phys", "qc_wood"].includes(m) && legacyFiles.includes("qc")) ||
             (m === "wst" && legacyFiles.includes("param"));
           perms[m] = allowed ? legacyMode : "none";
@@ -448,6 +460,8 @@
         { key: "sort", btn: document.getElementById("tabSort"), file: "sorting_erp_fixed.html", label: "🪵 2. Shift Sorting & Grading" },
         { key: "pow", btn: document.getElementById("tabPow"), file: "powder_glue.html", label: "🧪 3. Powder & Glue" },
         { key: "qc", btn: document.getElementById("tabQc"), file: "qc_lab.html", label: "🔬 4. QC Lab & Moisture Suite" },
+        { key: "labour", btn: document.getElementById("tabLabour"), file: "labour_attendance.html", label: "👷 7. Labour Attendance" },
+        { key: "staff", btn: document.getElementById("tabStaff"), file: "production_operating_staff.html", label: "🧑‍🏭 8. Production Staff Attendance" },
         { key: "param", btn: document.getElementById("tabParam"), file: "board_plant_parameters.html", label: "⚙️ 11. Process Parameters" },
         { key: "wst", btn: document.getElementById("tabWst"), file: "Sanding Wastage Report.html", label: "♻️ 12. Sanding Wastage Report" }
       ];
@@ -525,6 +539,8 @@
       "qc_lab.html": "qc",
       "qc_physical_surface.html": "qc_phys",
       "fresh_wood_moisture.html": "qc_wood",
+      "labour_attendance.html": "labour",
+      "production_operating_staff.html": "staff",
       "board_plant_parameters.html": "param",
       "Sanding Wastage Report.html": "wst"
     };
@@ -652,7 +668,9 @@
         pow: "3.Powder&Glue",
         qc: "4.QC Legacy",
         qc_phys: "6.QC Physical",
-        qc_wood: "7.Wood Moisture",
+        qc_wood: "6.Wood Moisture",
+        labour: "7.Labour Attendance",
+        staff: "8.Production Staff Attendance",
         param: "11.Parameters",
         wst: "12.Sanding Wastage"
       };
