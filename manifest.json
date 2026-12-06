@@ -1,4 +1,5 @@
 {
+  "id": "/KMI-MDF-1/",
   "name": "KMI Board Plant Master ERP",
   "short_name": "KMI ERP",
   "description": "KMI Group MDF-1 Production, Sorting, Powder, QC Lab, Staff Attendance and Process Parameters ERP",
@@ -10,10 +11,16 @@
   "theme_color": "#1e3a8a",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231e3a8a'/%3E%3Ctext x='256' y='290' font-family='Arial,sans-serif' font-size='180' font-weight='bold' fill='%2322c55e' text-anchor='middle'%3EKMI%3C/text%3E%3Ctext x='256' y='390' font-family='Arial,sans-serif' font-size='72' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EERP%3C/text%3E%3C/svg%3E",
+      "src": "/KMI-MDF-1/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/KMI-MDF-1/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
