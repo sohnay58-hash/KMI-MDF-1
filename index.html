@@ -272,9 +272,19 @@
                 </td>
               </tr>
               <tr>
-                <td><strong>5. Process Parameters &amp; Wastage</strong><br><small style="color:#64748b;">board_plant_parameters.html</small></td>
+                <td><strong>5. Process Parameters</strong><br><small style="color:#64748b;">board_plant_parameters.html</small></td>
                 <td>
                   <select id="perm_param">
+                    <option value="write">✔ Write &amp; Read</option>
+                    <option value="read">👁 Read-Only</option>
+                    <option value="none">🚫 No Access</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>6. Sanding Wastage Report</strong><br><small style="color:#64748b;">Sanding Wastage Report.html</small></td>
+                <td>
+                  <select id="perm_wst">
                     <option value="write">✔ Write &amp; Read</option>
                     <option value="read">👁 Read-Only</option>
                     <option value="none">🚫 No Access</option>
@@ -310,7 +320,8 @@
       <button id="tabPow" onclick="openTab('powder_glue.html', this)">2. Powder &amp; Glue</button>
       <button id="tabQc" onclick="openTab('qc_lab.html', this)">3. QC Lab &amp; Moisture Suite</button>
       <button id="tabAtt" onclick="openTab('labour_production_operating_staff.html', this)">4. Labour &amp; Operating Staff</button>
-      <button id="tabParam" onclick="openTab('board_plant_parameters.html', this)">5. Process Parameters &amp; Wastage</button>
+      <button id="tabParam" onclick="openTab('board_plant_parameters.html', this)">5. Process Parameters</button>
+      <button id="tabWst" onclick="openTab('Sanding Wastage Report.html', this)">6. Sanding Wastage Report</button>
     </nav>
     <div class="drawer-footer">
       <span>KMI Board Plant</span>
@@ -341,7 +352,7 @@
     const LOCAL_USERS_KEY = "kmi_erp_users_cache";
     const SAVED_CRED_KEY = "kmi_erp_saved_login";
     const ACTIVE_SESSION_KEY = "kmi_erp_active_user";
-    const ALL_MODULES = ["prod", "pow", "qc", "att", "param"];
+    const ALL_MODULES = ["prod", "pow", "qc", "att", "param", "wst"];
 
     function openDrawer() {
       document.getElementById("sideDrawer").classList.add("open");
@@ -363,13 +374,15 @@
       } else if (raw.perms && typeof raw.perms === "object") {
         ALL_MODULES.forEach(m => {
           const val = raw.perms[m];
-          perms[m] = (val === "write" || val === "read") ? val : "none";
+          const inherited = (m === "wst" && raw.perms[m] == null) ? raw.perms.param : val;
+          perms[m] = (inherited === "write" || inherited === "read") ? inherited : "none";
         });
       } else {
         const legacyFiles = Array.isArray(raw.files) ? raw.files : ["prod", "pow", "qc", "att"];
         const legacyMode = raw.r === "readonly" ? "read" : "write";
         ALL_MODULES.forEach(m => {
-          perms[m] = legacyFiles.includes(m) ? legacyMode : "none";
+          const allowed = legacyFiles.includes(m) || (m === "wst" && legacyFiles.includes("param"));
+          perms[m] = allowed ? legacyMode : "none";
         });
       }
 
@@ -377,7 +390,7 @@
       return { ...raw, perms, files };
     }
 
-    let usersList = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[{"u":"admin","p":"kmi786","r":"admin","perms":{"prod":"write","pow":"write","qc":"write","att":"write","param":"write"}}]')
+    let usersList = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[{"u":"admin","p":"kmi786","r":"admin","perms":{"prod":"write","pow":"write","qc":"write","att":"write","param":"write","wst":"write"}}]')
       .map(normalizeUser)
       .filter(Boolean);
 
@@ -419,7 +432,8 @@
         { key: "pow", btn: document.getElementById("tabPow"), file: "powder_glue.html", label: "🧪 2. Powder & Glue" },
         { key: "qc", btn: document.getElementById("tabQc"), file: "qc_lab.html", label: "🔬 3. QC Lab & Moisture Suite" },
         { key: "att", btn: document.getElementById("tabAtt"), file: "labour_production_operating_staff.html", label: "👷 4. Labour & Operating Staff" },
-        { key: "param", btn: document.getElementById("tabParam"), file: "board_plant_parameters.html", label: "⚙️ 5. Process Parameters & Wastage" }
+        { key: "param", btn: document.getElementById("tabParam"), file: "board_plant_parameters.html", label: "⚙️ 5. Process Parameters" },
+        { key: "wst", btn: document.getElementById("tabWst"), file: "Sanding Wastage Report.html", label: "♻️ 6. Sanding Wastage Report" }
       ];
 
       tabs.forEach(t => {
@@ -493,7 +507,8 @@
       "powder_glue.html": "pow",
       "qc_lab.html": "qc",
       "labour_production_operating_staff.html": "att",
-      "board_plant_parameters.html": "param"
+      "board_plant_parameters.html": "param",
+      "Sanding Wastage Report.html": "wst"
     };
 
     function openTab(page, btn) {
@@ -618,7 +633,8 @@
         pow: "2.Powder&Glue",
         qc: "3.QC Lab Suite",
         att: "4.Attendance",
-        param: "5.Parameters&Wastage"
+        param: "5.Parameters",
+        wst: "6.Sanding Wastage"
       };
       usersList.forEach(raw => {
         const x = normalizeUser(raw);
