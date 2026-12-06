@@ -185,7 +185,7 @@
   .limit-low{background:#dbeafe!important;color:#1e40af!important;font-weight:800}
   .limit-high{background:#fee2e2!important;color:#991b1b!important;font-weight:800}
   .limit-ok{background:#dcfce7!important;color:#166534!important;font-weight:800}
-  .wst-bundle-time{min-width:118px}
+  .wst-bundle-time{min-width:0;width:100%;box-sizing:border-box}
   .wst-target-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
   .wst-target-grid .field{min-width:0}
   .wst-report-preview{background:#fff;color:#111;padding:18px;border:1px solid #cbd5e1;border-radius:8px}
@@ -208,7 +208,15 @@
     .table-wrap td[colspan]{display:block;text-align:center!important}.table-wrap td[colspan]:before{content:none}
     .table-wrap input{max-width:58%;min-width:0!important}.table-wrap .wood-pct-input{width:58%}
     .wst-target-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #wastageBundleTable{min-width:760px}.wst-mobile-note{display:block!important}
+    .wastage-desktop-table{display:none!important}#wastageBundleMobile{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;width:100%}
+    .wastage-mobile-card{border:1px solid #cbd5e1;border-radius:8px;padding:7px;background:#f8fafc;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+    .wastage-mobile-card h4{grid-column:1/-1;margin:0;padding-bottom:5px;border-bottom:1px solid #cbd5e1;font-size:12px;color:#1e3a8a}
+    .wastage-mobile-field{min-width:0;display:flex;flex-direction:column;gap:2px}.wastage-mobile-field label{font-size:9px;line-height:1.1;font-weight:700;color:#334155;overflow-wrap:anywhere;min-height:20px}
+    .wastage-mobile-field input{width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:6px 2px;font-size:11px;text-align:center;border:1px solid #cbd5e1;border-radius:4px;background:#fff}
+    .wastage-mobile-output{font-weight:800;background:#e2e8f0;border-radius:4px;padding:6px 2px;text-align:center;font-size:10px;min-height:14px;overflow-wrap:anywhere}
+    .wastage-mobile-field.wide{grid-column:span 2}.wst-mobile-note{display:block!important}
+    @media(max-width:480px){.wastage-mobile-card{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:360px){.wastage-mobile-card{grid-template-columns:repeat(2,minmax(0,1fr))}.wastage-mobile-field.wide{grid-column:1/-1}}
     .wst-report-preview{padding:9px;overflow:hidden}.wst-report-preview table{min-width:700px}
     .sub-section-title{font-size:12px;padding:7px 9px}
     #cloud-sync-bar{left:8px;right:8px;bottom:6px;justify-content:center;font-size:11px;padding:7px}
@@ -1141,9 +1149,10 @@
     <div id="wastageReportPreview" class="wst-report-preview">
       <h2>SANDING & CUTTING WASTAGE REPORT</h2>
       <div id="wastageReportMeta"></div>
-      <div class="table-wrap" style="margin-bottom:12px;overflow-x:auto;">
+      <div class="table-wrap wastage-desktop-table" style="margin-bottom:12px;overflow-x:auto;">
         <table id="wastageBundleTable"><thead></thead><tbody></tbody></table>
       </div>
+      <div id="wastageBundleMobile" class="wastage-mobile-cards" style="display:none"></div>
       <div id="wastageReportTotal" style="font-weight:800;text-align:right"></div>
       <div id="wastageReportRemarks" style="margin-top:10px"></div>
     </div>
@@ -2012,11 +2021,16 @@
   }
   function renderWastageEditor(){
     const table=document.getElementById('wastageBundleTable');
-    table.querySelector('thead').innerHTML='<tr><th>Parameter</th>'+Array.from({length:wastageBundleCount},(_,i)=>`<th>Bundle ${i+1}</th>`).join('')+'</tr>';
     const rows=[['Bundle Time','Time','time'],['Sheets (Pcs)','Sheets','number'],['Unsanded Weight (kg)','Unsanded','number'],['Unsanded Board Thickness Avg (mm)','UnsandedThick','number'],['Sanded Weight (kg)','Sanded','number'],['Sanded Board Thickness Avg (mm)','SandedThick','number'],['Sticks / Trimming Weight (kg)','Sticks','number'],['Unsanded Avg / Sheet (kg)','UnsandedAvg','output'],['Sanded Avg / Sheet (kg)','SandedAvg','output'],['Dust Weight (kg)','Dust','output'],['Dust Avg / Sheet (kg)','DustAvg','output'],['Total Wastage Avg / Sheet (kg)','TotalAvg','output'],['Total Wastage (kg)','Total','output']];
+    table.querySelector('thead').innerHTML='<tr><th>Parameter</th>'+Array.from({length:wastageBundleCount},(_,i)=>`<th>Bundle ${i+1}</th>`).join('')+'</tr>';
     table.querySelector('tbody').innerHTML=rows.map(([label,key,type])=>`<tr><td>${label}</td>${Array.from({length:wastageBundleCount},(_,i)=>{let n=i+1;return type==='output'?`<td id="wst${key}${n}">0.00</td>`:`<td><input class="wst-input ${key==='Time'?'wst-bundle-time':''}" type="${type}" min="0" step="0.01" id="wst${key}${n}" ${key==='Sheets'?'value="50"':''} ${key==='Time'?'value="'+(n===1?val('wstTime'):'')+'"':''} placeholder="${key==='Time'?'Time':'Enter'}" oninput="recalcWastage()"></td>`}).join('')}</tr>`).join('');
+    const mobile=document.getElementById('wastageBundleMobile');
+    const fields=[['Bundle Time','Time','time'],['Sheets (Pcs)','Sheets','number'],['Unsanded Weight (kg)','Unsanded','number'],['Unsanded Board Thickness Avg (mm)','UnsandedThick','number'],['Sanded Weight (kg)','Sanded','number'],['Sanded Board Thickness Avg (mm)','SandedThick','number'],['Sticks / Trimming Weight (kg)','Sticks','number'],['Unsanded Avg / Sheet (kg)','UnsandedAvg','output'],['Sanded Avg / Sheet (kg)','SandedAvg','output'],['Dust Weight (kg)','Dust','output'],['Dust Avg / Sheet (kg)','DustAvg','output'],['Total Wastage Avg / Sheet (kg)','TotalAvg','output'],['Total Wastage (kg)','Total','output']];
+    mobile.innerHTML=Array.from({length:wastageBundleCount},(_,i)=>{const n=i+1;return `<section class="wastage-mobile-card"><h4>Bundle ${n}</h4>${fields.map(([label,key,type])=>`<div class="wastage-mobile-field ${key==='Time'?'wide':''}"><label>${label}</label>${type==='output'?`<div class="wastage-mobile-output" id="wst${key}${n}">0.00</div>`:`<input class="wst-input" type="${type}" min="0" step="0.01" id="wst${key}${n}" ${key==='Sheets'?'value="50"':''} ${key==='Time'?'value="'+(n===1?val('wstTime'):'')+'"':''} placeholder="${key==='Time'?'Select time':'Enter value'}" oninput="recalcWastage()">`}</div>`).join('')}</section>`}).join('');
     recalcWastage();
   }
+  let wastageMobileMode=window.matchMedia('(max-width: 700px)').matches;
+  window.addEventListener('resize',()=>{const next=window.matchMedia('(max-width: 700px)').matches;if(next!==wastageMobileMode){wastageMobileMode=next;renderWastageEditor();}});
   function getLimitStatus(v,min,max){if(min>0&&v<min)return 'limit-low';if(max>0&&v>max)return 'limit-high';if(min>0||max>0)return 'limit-ok';return '';}
   function calcBundleWastage(idx){
     const get=k=>parseFloat(val('wst'+k+idx))||0;
