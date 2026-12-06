@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Board Plant ERP — Full Process & PLC Parameters (Cloud Synced)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Board Plant ERP — Full Process & PLC Parameters (Mobile Portrait)</title>
 <style>
   :root {
     --primary: #1e3a8a;
@@ -12,216 +12,216 @@
     --accent: #d97706;
     --danger: #dc2626;
     --success: #16a34a;
-    --bg: #f1f5f9;
+    --bg: #cbd5e1;
     --card: #ffffff;
-    --border: #cbd5e1;
+    --border: #334155;
     --text: #0f172a;
-    --muted: #64748b;
+    --muted: #475569;
   }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; padding-bottom: 65px; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); font-size: 14px; }
+  body { padding: 8px; padding-bottom: 85px; }
+
+  header, .toolbar, .container {
+    width: 100%;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
   header {
-    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    background: linear-gradient(135deg, #090d16, #1e3a8a);
     color: #fff;
-    padding: 16px 24px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    border-left: 5px solid #22c55e;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
   }
-  header h1 { margin: 0; font-size: 19px; }
-  header .sub { font-size: 12px; color: #93c5fd; margin-top: 3px; }
+  header h1 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.3; }
+  header .sub { font-size: 11px; color: #93c5fd; line-height: 1.35; }
+  .hdr-meta { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.1); padding: 5px 9px; border-radius: 6px; font-size: 11.5px; }
+
   .toolbar {
-    background: #fff;
-    padding: 12px 24px;
-    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+    padding: 10px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
     display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
   }
-  .container { max-width: 1500px; margin: 18px auto; padding: 0 16px; }
+  .toolbar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .toolbar-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+  .toolbar-actions .btn-success { grid-column: span 2; justify-content: center; min-height: 42px; font-size: 14px; }
+
   .card {
     background: var(--card);
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    padding: 16px;
-    margin-bottom: 18px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    padding: 11px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
   }
   .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #e2e8f0;
-    flex-wrap: wrap;
-    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 7px;
+    border-bottom: 2px solid #0f172a;
+    gap: 8px;
   }
-  .card-header h2 { margin: 0; font-size: 16px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+  .card-header h2 { margin: 0; font-size: 14px; font-weight: 800; color: var(--primary); line-height: 1.3; flex: 1; }
   .sub-section-title {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     color: #0f172a;
     background: #e2e8f0;
-    padding: 6px 12px;
-    border-radius: 6px;
-    margin: 14px 0 10px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    margin: 12px 0 8px;
     border-left: 4px solid var(--primary);
   }
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
-  .field { display: flex; flex-direction: column; gap: 4px; }
-  .field label { font-size: 11.5px; font-weight: 700; color: #334155; }
+  .grid-4, .grid-3, .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .field label { font-size: 12px; font-weight: 700; color: #334155; }
   .field input, .field select, .field textarea {
-    padding: 7px 9px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 13px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-size: 14px;
     background: #fff;
+    min-height: 40px;
   }
   .min-max-box {
     background: #f8fafc;
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     border-radius: 8px;
-    padding: 9px 11px;
+    padding: 10px;
   }
-  .min-max-title { font-size: 11.5px; font-weight: 700; color: #1e293b; margin-bottom: 6px; display: block; }
-  .min-max-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .min-max-row select, .min-max-row input { width: 100%; padding: 6px 7px; border: 1px solid var(--border); border-radius: 5px; font-size: 12.5px; }
-  .speed-freq-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6px; }
-  .speed-freq-row input { width: 100%; padding: 6px 7px; border: 1px solid var(--border); border-radius: 5px; font-size: 12.5px; }
-  .gamma-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 6px; }
-  .belt-25-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; margin-top: 8px; }
+  .min-max-title { font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 6px; display: block; }
+  .min-max-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .min-max-row select, .min-max-row input { width: 100%; padding: 8px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 13.5px; min-height: 38px; }
+  .speed-freq-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
+  .speed-freq-row input { width: 100%; padding: 8px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 13.5px; min-height: 38px; }
+  .gamma-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+  .belt-25-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
   .belt-card {
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
     background: #fff;
-    border-radius: 6px;
-    padding: 6px;
+    border-radius: 7px;
+    padding: 6px 4px;
     text-align: center;
     cursor: pointer;
     transition: 0.15s;
   }
   .belt-card.active-belt { border: 2px solid #1e3a8a; background: #eff6ff; }
-  .belt-card .b-lbl { font-size: 11px; font-weight: 800; color: #1e3a8a; display: block; margin-bottom: 3px; }
-  .belt-card input { width: 100%; padding: 4px; text-align: center; border: 1px solid #cbd5e1; border-radius: 4px; font-weight: 700; font-size: 12px; }
+  .belt-card .b-lbl { font-size: 11px; font-weight: 800; color: #1e3a8a; display: block; margin-bottom: 4px; }
+  .belt-card input { width: 100%; padding: 5px 2px; text-align: center; border: 1px solid #cbd5e1; border-radius: 5px; font-weight: 700; font-size: 13px; min-height: 32px; }
   .gamma-btn {
-    padding: 7px 4px;
-    border: 1px solid var(--border);
+    padding: 9px 4px;
+    border: 1.5px solid var(--border);
     background: #f8fafc;
-    border-radius: 6px;
+    border-radius: 7px;
     font-weight: 700;
     cursor: pointer;
     text-align: center;
-    font-size: 12px;
+    font-size: 12.5px;
+    min-height: 38px;
   }
   .gamma-btn.active-min { background: #0284c7; color: #fff; border-color: #0369a1; }
   .gamma-btn.active-max { background: #d97706; color: #fff; border-color: #b45309; }
   .gamma-btn.in-range { background: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
   .shift-pill {
-    display: inline-flex;
-    border: 1px solid var(--border);
-    border-radius: 6px;
+    display: flex;
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
     overflow: hidden;
   }
   .shift-pill button {
+    flex: 1;
     border: none;
-    padding: 6px 12px;
+    padding: 9px 10px;
     font-weight: 700;
-    font-size: 12px;
+    font-size: 13px;
     cursor: pointer;
     background: #f1f5f9;
     color: #475569;
   }
   .shift-pill button.active-day { background: #f59e0b; color: #fff; }
   .shift-pill button.active-night { background: #1e3a8a; color: #fff; }
-  .pump-toggle { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
-  .pump-toggle label { display: flex; align-items: center; gap: 5px; font-weight: 700; cursor: pointer; background: #fff; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; }
+  .pump-toggle { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+  .pump-toggle label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; cursor: pointer; background: #fff; padding: 8px; border: 1.5px solid var(--border); border-radius: 7px; font-size: 13px; }
   button.btn {
     cursor: pointer;
     border: none;
-    border-radius: 6px;
-    padding: 7px 13px;
+    border-radius: 7px;
+    padding: 10px 12px;
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: 13px;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
+    min-height: 38px;
   }
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-success { background: var(--success); color: #fff; }
   .btn-secondary { background: #e2e8f0; color: #1e293b; }
   .btn-danger { background: #fee2e2; color: var(--danger); }
-  .btn-sm { padding: 4px 9px; font-size: 11.5px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { border: 1px solid var(--border); padding: 7px; text-align: center; }
-  th { background: #e2e8f0; font-weight: 700; color: #1e293b; font-size: 11.5px; }
-  .wood-pct-input { width: 80px; padding: 4px; text-align: center; border: 1px solid var(--border); border-radius: 4px; font-weight: 700; }
-  .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 32px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid var(--border); padding: 6px 4px; text-align: center; }
+  th { background: #e2e8f0; font-weight: 700; color: #1e293b; font-size: 11px; }
+  .wood-pct-input { width: 65px; padding: 6px 4px; text-align: center; border: 1.5px solid var(--border); border-radius: 5px; font-weight: 700; font-size: 13px; }
+  .badge { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; display: inline-block; }
   .badge-ok { background: #dcfce7; color: #166534; }
   .badge-warn { background: #fef3c7; color: #92400e; }
   .badge-err { background: #fee2e2; color: #991b1b; }
-  .table-wrap { overflow-x: auto; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .section-toggle { min-width: 36px; height: 34px; border: 1.5px solid #94a3b8; border-radius: 7px; background: #eff6ff; color: #1e3a8a; font-size: 20px; font-weight: 900; cursor: pointer; line-height: 1; }
+  .section-content { min-width: 0; }
+  .report-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+  .wst-input { width: 100%; min-width: 0; padding: 8px 4px; text-align: center; border: 1.5px solid var(--border); border-radius: 6px; font-size: 13px; }
+  .limit-low { background: #dbeafe !important; color: #1e40af !important; font-weight: 800; }
+  .limit-high { background: #fee2e2 !important; color: #991b1b !important; font-weight: 800; }
+  .limit-ok { background: #dcfce7 !important; color: #166534 !important; font-weight: 800; }
+  .wst-bundle-time { min-width: 0; width: 100%; box-sizing: border-box; }
+  .wst-target-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+  .wst-target-grid .field { min-width: 0; }
+  .wst-report-preview { background: #fff; color: #111; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; overflow-x: auto; }
+  .wst-report-preview h2 { text-align: center; margin: 0 0 10px; font-size: 15px; }
+  .wst-report-preview table { font-size: 11px; min-width: 520px; }
+  .wst-report-preview th, .wst-report-preview td { padding: 5px; }
+  .wastage-desktop-table { display: none !important; }
+  #wastageBundleMobile { display: grid !important; grid-template-columns: 1fr; gap: 10px; width: 100%; }
+  .wastage-mobile-card { border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 9px; background: #f8fafc; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .wastage-mobile-card h4 { grid-column: 1 / -1; margin: 0; padding-bottom: 5px; border-bottom: 1px solid #cbd5e1; font-size: 13px; color: #1e3a8a; }
+  .wastage-mobile-field { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .wastage-mobile-field label { font-size: 10px; line-height: 1.15; font-weight: 700; color: #334155; }
+  .wastage-mobile-field input { width: 100%; padding: 7px 3px; font-size: 12.5px; text-align: center; border: 1.5px solid #cbd5e1; border-radius: 5px; background: #fff; min-height: 34px; }
+  .wastage-mobile-output { font-weight: 800; background: #e2e8f0; border-radius: 5px; padding: 7px 3px; text-align: center; font-size: 11.5px; min-height: 34px; display: flex; align-items: center; justify-content: center; }
+  .wastage-mobile-field.wide { grid-column: 1 / -1; }
   @media print {
     .no-print, .toolbar, #cloud-sync-bar, button { display: none !important; }
-    body { background: #fff; }
+    body { background: #fff; padding: 0; }
+    .container { max-width: 100%; }
     .card { box-shadow: none; border: 1px solid #000; break-inside: avoid; }
+    .wastage-desktop-table { display: block !important; }
+    #wastageBundleMobile { display: none !important; }
   }
-
-  .section-toggle{min-width:34px;height:32px;border:1px solid #94a3b8;border-radius:7px;background:#eff6ff;color:#1e3a8a;font-size:20px;font-weight:900;cursor:pointer;line-height:1}
-  .card-header{margin-bottom:12px}
-  .section-content{min-width:0}
-  .report-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
-  .wst-input{width:100%;min-width:0;padding:7px 4px;text-align:center;border:1px solid var(--border);border-radius:5px}
-  .limit-low{background:#dbeafe!important;color:#1e40af!important;font-weight:800}
-  .limit-high{background:#fee2e2!important;color:#991b1b!important;font-weight:800}
-  .limit-ok{background:#dcfce7!important;color:#166534!important;font-weight:800}
-  .wst-bundle-time{min-width:0;width:100%;box-sizing:border-box}
-  .wst-target-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
-  .wst-target-grid .field{min-width:0}
-  .wst-report-preview{background:#fff;color:#111;padding:18px;border:1px solid #cbd5e1;border-radius:8px}
-  .wst-report-preview h2{text-align:center;margin:0 0 12px}
-  .wst-report-preview table{font-size:11px}
-  .wst-report-preview th,.wst-report-preview td{padding:5px}
-  @media(max-width:700px){
-    body{font-size:13px;overflow-x:hidden}.container{padding:0 8px;margin:10px auto}
-    header{padding:12px;gap:8px}header h1{font-size:16px}.toolbar{padding:9px;gap:8px;position:static}
-    .toolbar>div{width:100%}.toolbar .field{flex-wrap:wrap}.toolbar input,.toolbar select{max-width:100%}
-    .card{padding:10px;margin-bottom:12px;border-radius:8px}.card-header{align-items:flex-start}.card-header h2{font-size:14px;flex:1;min-width:0}
-    .grid-2,.grid-3,.grid-4{grid-template-columns:minmax(0,1fr)!important;gap:9px}
-    .gamma-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.belt-25-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-    .min-max-row,.speed-freq-row{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .table-wrap{overflow:visible}.table-wrap table{display:block;width:100%;max-width:100%;}
-    .table-wrap thead{display:none}.table-wrap tbody,.table-wrap tr{display:block;width:100%}
-    .table-wrap tr{border:1px solid var(--border);border-radius:7px;margin:8px 0;padding:5px;background:#fff}
-    .table-wrap td{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:right!important;width:100%;border:0;border-bottom:1px solid #e2e8f0;padding:7px 4px;overflow-wrap:anywhere}
-    .table-wrap td:last-child{border-bottom:0}.table-wrap td:before{content:attr(data-label);font-weight:700;color:#334155;text-align:left;flex:1;min-width:40%;}
-    .table-wrap td[colspan]{display:block;text-align:center!important}.table-wrap td[colspan]:before{content:none}
-    .table-wrap input{max-width:58%;min-width:0!important}.table-wrap .wood-pct-input{width:58%}
-    .wst-target-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .wastage-desktop-table{display:none!important}#wastageBundleMobile{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;width:100%}
-    .wastage-mobile-card{border:1px solid #cbd5e1;border-radius:8px;padding:7px;background:#f8fafc;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-    .wastage-mobile-card h4{grid-column:1/-1;margin:0;padding-bottom:5px;border-bottom:1px solid #cbd5e1;font-size:12px;color:#1e3a8a}
-    .wastage-mobile-field{min-width:0;display:flex;flex-direction:column;gap:2px}.wastage-mobile-field label{font-size:9px;line-height:1.1;font-weight:700;color:#334155;overflow-wrap:anywhere;min-height:20px}
-    .wastage-mobile-field input{width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:6px 2px;font-size:11px;text-align:center;border:1px solid #cbd5e1;border-radius:4px;background:#fff}
-    .wastage-mobile-output{font-weight:800;background:#e2e8f0;border-radius:4px;padding:6px 2px;text-align:center;font-size:10px;min-height:14px;overflow-wrap:anywhere}
-    .wastage-mobile-field.wide{grid-column:span 2}.wst-mobile-note{display:block!important}
-    @media(max-width:480px){.wastage-mobile-card{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    @media(max-width:360px){.wastage-mobile-card{grid-template-columns:repeat(2,minmax(0,1fr))}.wastage-mobile-field.wide{grid-column:1/-1}}
-    .wst-report-preview{padding:9px;overflow:hidden}.wst-report-preview table{min-width:700px}
-    .sub-section-title{font-size:12px;padding:7px 9px}
-    #cloud-sync-bar{left:8px;right:8px;bottom:6px;justify-content:center;font-size:11px;padding:7px}
-  }
-  @media print{.wst-report-preview{border:0}.no-print,.toolbar,#cloud-sync-bar,button{display:none!important}body{padding:0}}
 </style>
 </head>
 <body>
@@ -230,27 +230,20 @@
     <h1>🏭 BOARD PLANT ERP — Full Line Process & PLC Control Parameters</h1>
     <div class="sub">Chipper | Defibrator | Dryer | Forming & Pre-Press | Press Belts (1–25) & PLC Stroke Settings | Sanding</div>
   </div>
-  <div style="text-align:right; font-size:12px;">
-    <div><strong>Active Shift Mode:</strong> <span id="headerShiftLabel">☀ DAY SHIFT</span></div>
+  <div style="display:flex; justify-content:space-between; width:100%; font-size:12px; border-top:1px solid rgba(255,255,255,0.2); padding-top:6px;">
+    <div><strong>Shift:</strong> <span id="headerShiftLabel">☀ DAY SHIFT</span></div>
     <div id="headerDateLabel"></div>
   </div>
 </header>
 
 <div class="toolbar no-print">
-  <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
-    <div class="field" style="flex-direction:row; align-items:center; gap:6px;">
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;">
+    <div class="field">
       <label>Date:</label>
       <input type="date" id="recDate">
     </div>
-    <div class="field" style="flex-direction:row; align-items:center; gap:6px;">
-      <label>Shift:</label>
-      <div class="shift-pill">
-        <button type="button" id="btnShiftDay" class="active-day" onclick="setGlobalShift('Day')">☀ Day Shift</button>
-        <button type="button" id="btnShiftNight" onclick="setGlobalShift('Night')">🌙 Night Shift</button>
-      </div>
-    </div>
-    <div class="field" style="flex-direction:row; align-items:center; gap:6px;">
-      <label>Production Thickness (PLC Linked):</label>
+    <div class="field">
+      <label>Thickness (PLC Linked):</label>
       <select id="prodThickness" onchange="onThicknessChange()" style="font-weight:800; color:var(--primary); border:2px solid var(--primary);">
         <option value="5">5 mm</option>
         <option value="6">6 mm</option>
@@ -270,21 +263,36 @@
     </div>
   </div>
 
-  <div class="field" style="min-width:220px;max-width:100%;">
+  <div class="field">
+    <label>Shift:</label>
+    <div class="shift-pill">
+      <button type="button" id="btnShiftDay" class="active-day" onclick="setGlobalShift('Day')">☀ Day Shift</button>
+      <button type="button" id="btnShiftNight" onclick="setGlobalShift('Night')">🌙 Night Shift</button>
+    </div>
+  </div>
+
+  <div class="field">
     <label>Production Mode</label>
-    <select id="paramProductionMode" onchange="toggleParamTrialFields()"><option value="Regular Production">Regular Production</option><option value="Trial Production">Trial Production</option></select>
+    <select id="paramProductionMode" onchange="toggleParamTrialFields()">
+      <option value="Regular Production">Regular Production</option>
+      <option value="Trial Production">Trial Production</option>
+    </select>
   </div>
-  <div class="field" style="min-width:220px;flex:1;">
-    <label>Parameter Remarks</label><input id="paramRemarks" type="text" placeholder="Enter running production / trial parameter remarks">
+
+  <div class="field">
+    <label>Parameter Remarks</label>
+    <input id="paramRemarks" type="text" placeholder="Enter running production / trial parameter remarks">
   </div>
-  <div id="paramTrialObservations" class="grid-2" style="display:none;width:100%;">
+
+  <div id="paramTrialObservations" class="grid-2" style="display:none; width:100%;">
     <div class="field"><label>Trial – Positive Observations</label><textarea id="paramPositive" rows="2" placeholder="Positive parameter / production results"></textarea></div>
     <div class="field"><label>Trial – Negative Observations</label><textarea id="paramNegative" rows="2" placeholder="Problems / negative parameter observations"></textarea></div>
   </div>
-  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;">
     <button type="button" class="btn btn-secondary" onclick="exportCSV()">📄 Export CSV</button>
     <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Print Report</button>
-    <button type="button" class="btn btn-success" onclick="saveRecord()">✔ Save Parameter Sheet</button>
+    <button type="button" class="btn btn-success" style="grid-column:span 2;" onclick="saveRecord()">✔ Save Parameter Sheet</button>
   </div>
 </div>
 
@@ -337,6 +345,7 @@
       </table>
     </div>
   </div>
+
   <!-- 2. DEFIBRATOR SECTION -->
   <div class="card">
     <div class="card-header">
@@ -438,7 +447,6 @@
       </div>
     </div>
   </div>
-
   <!-- 3. DRYER SECTION -->
   <div class="card">
     <div class="card-header">
@@ -545,6 +553,7 @@
       </div>
     </div>
   </div>
+
   <!-- 4. FORMING & PRE-PRESS SECTION -->
   <div class="card">
     <div class="card-header">
@@ -725,6 +734,7 @@
       </div>
     </div>
   </div>
+
   <!-- 5. HOT PRESS & PLC PARAMETERS SECTION -->
   <div class="card">
     <div class="card-header">
@@ -822,6 +832,7 @@
         </select>
       </div>
     </div>
+
     <div class="sub-section-title">D. Press PLC Stroke, Pressure, Time & Thickness Targets (Linked to <span id="plcSubThickLbl">12 mm</span>)</div>
     <div class="grid-3" style="margin-bottom:12px;">
       <div class="min-max-box" style="border-top:3px solid #1e3a8a;">
@@ -988,7 +999,7 @@
     </div>
   </div>
 
-   <!-- 6. SANDING SECTION -->
+  <!-- 6. SANDING SECTION -->
   <div class="card">
     <div class="card-header">
       <h2>✨ 6. SANDING SECTION — 5-Head Grit Setup, Finish Thickness & Weight Targets</h2>
@@ -1093,12 +1104,12 @@
       </table>
     </div>
   </div>
-</div>
+
   <!-- 7. SANDING & CUTTING WASTAGE REPORT -->
   <div class="card">
     <div class="card-header">
       <h2>♻ 7. SANDING & CUTTING WASTAGE REPORT (English ERP Module)</h2>
-      <div style="display:flex; gap:8px; align-items:center;">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <span class="badge badge-warn" id="wastageTotalKgBadge">Total Wastage: 0.00 kg</span>
         <button type="button" class="btn btn-success btn-sm" onclick="saveWastageRecord()">✔ Save Wastage Report</button>
       </div>
@@ -1152,8 +1163,8 @@
       <div class="table-wrap wastage-desktop-table" style="margin-bottom:12px;overflow-x:auto;">
         <table id="wastageBundleTable"><thead></thead><tbody></tbody></table>
       </div>
-      <div id="wastageBundleMobile" class="wastage-mobile-cards" style="display:none"></div>
-      <div id="wastageReportTotal" style="font-weight:800;text-align:right"></div>
+      <div id="wastageBundleMobile" class="wastage-mobile-cards"></div>
+      <div id="wastageReportTotal" style="font-weight:800;text-align:right;margin-top:8px;"></div>
       <div id="wastageReportRemarks" style="margin-top:10px"></div>
     </div>
 
@@ -1180,10 +1191,12 @@
 </div>
 
 <!-- AUTO CLOUD SYNC STATUS BAR -->
-<div id="cloud-sync-bar" style="position:fixed; bottom:12px; right:12px; background:#1e293b; color:#fff; padding:8px 14px; border-radius:8px; font-family:sans-serif; font-size:13px; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.25); display:flex; align-items:center; gap:8px;">
-  <span id="cloud-dot" style="height:10px; width:10px; background:#f59e0b; border-radius:50%; display:inline-block;"></span>
-  <span id="cloud-status">Connecting to Parameter Cloud...</span>
-  <button id="syncNowBtn" type="button" onclick="pushToCloud()" style="background:#0284c7; color:#fff; border:none; border-radius:4px; padding:3px 8px; font-size:11px; cursor:pointer; font-weight:700;">🔄 Sync</button>
+<div id="cloud-sync-bar" style="position:fixed; bottom:8px; left:8px; right:8px; background:#1e293b; color:#fff; padding:8px 12px; border-radius:8px; font-family:sans-serif; font-size:12px; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.25); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+  <div style="display:flex; align-items:center; gap:6px;">
+    <span id="cloud-dot" style="height:10px; width:10px; background:#f59e0b; border-radius:50%; display:inline-block;"></span>
+    <span id="cloud-status">Connecting to Parameter Cloud...</span>
+  </div>
+  <button id="syncNowBtn" type="button" onclick="pushToCloud()" style="background:#0284c7; color:#fff; border:none; border-radius:5px; padding:5px 10px; font-size:11px; cursor:pointer; font-weight:700;">🔄 Sync</button>
 </div>
 <script>
   const STORAGE_KEY = 'board_plant_params_erp_v3';
@@ -1246,10 +1259,10 @@
     populateRangeSelect('plcP1Min', 150, 200, 2, ' Bar', 165);
     populateRangeSelect('plcP1Max', 150, 200, 2, ' Bar', 185);
   }
-
   const THICKNESS_STATE_KEY = 'board_plant_thickness_state_v1';
   let thicknessStates = JSON.parse(localStorage.getItem(THICKNESS_STATE_KEY) || '{}');
   let previousThickness = String(document.getElementById('prodThickness').value || '12');
+
   function captureThicknessState() {
     const state = { fields:{}, woodPercentages:{...woodPercentages}, preloader25Speeds:[...preloader25Speeds] };
     document.querySelectorAll('.container input[id],.container select[id],.container textarea[id]').forEach(el=>{
@@ -1258,6 +1271,7 @@
     });
     return state;
   }
+
   function applyThicknessState(state) {
     if (!state) return false;
     Object.entries(state.fields || {}).forEach(([id,value])=>{const el=document.getElementById(id);if(el){if(el.type==='checkbox')el.checked=!!value;else el.value=value;}});
@@ -1265,6 +1279,7 @@
     if(Array.isArray(state.preloader25Speeds)) preloader25Speeds=[...state.preloader25Speeds];
     renderWoodTable(); renderPreloader25Grid(); return true;
   }
+
   function onThicknessChange() {
     const th = String(document.getElementById('prodThickness').value || '12');
     if (previousThickness && previousThickness !== th && !document.getElementById('editRecordId').value) {
@@ -1459,7 +1474,7 @@
     return true;
   }
 
-    function saveRecord() {
+  function saveRecord() {
     const totalWood = woodSpecies.reduce((sum, w) => sum + (parseFloat(woodPercentages[w]) || 0), 0);
     if (Math.abs(totalWood - 100) > 0.01) {
       alert(`Wood Recipe total is ${totalWood}%. Please adjust wood percentages so they equal 100%.`);
@@ -1642,7 +1657,6 @@
     rec.versionLabel = `${rec.thickness}mm parameter ${rec.revision}`;
     thicknessStates[String(rec.thickness)] = captureThicknessState();
     localStorage.setItem(THICKNESS_STATE_KEY, JSON.stringify(thicknessStates));
-    // Saving an edited sheet creates a new revision; older versions remain in the history.
     records.unshift(rec);
     if (editId) document.getElementById('editRecordId').value = '';
 
@@ -1982,15 +1996,29 @@
       });
   }
 
-
-  // Every ERP card can be expanded (+) or collapsed (−).
-  function setupSectionToggles(){
-    document.querySelectorAll('.card').forEach((card,index)=>{
-      const header=card.querySelector(':scope > .card-header'); if(!header || header.querySelector('.section-toggle')) return;
-      const body=document.createElement('div'); body.className='section-content'; body.dataset.sectionBody='1';
-      const nodes=[...card.children].filter(n=>n!==header); nodes.forEach(n=>body.appendChild(n)); card.appendChild(body);
-      const btn=document.createElement('button'); btn.type='button'; btn.className='section-toggle no-print'; btn.textContent='−'; btn.title='Collapse section'; btn.setAttribute('aria-expanded','true');
-      btn.addEventListener('click',()=>{const open=body.hidden;body.hidden=!open;btn.textContent=open?'−':'+';btn.title=open?'Collapse section':'Expand section';btn.setAttribute('aria-expanded',String(open));});
+  function setupSectionToggles() {
+    document.querySelectorAll('.card').forEach((card) => {
+      const header = card.querySelector(':scope > .card-header');
+      if (!header || header.querySelector('.section-toggle')) return;
+      const body = document.createElement('div');
+      body.className = 'section-content';
+      body.dataset.sectionBody = '1';
+      const nodes = [...card.children].filter(n => n !== header);
+      nodes.forEach(n => body.appendChild(n));
+      card.appendChild(body);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'section-toggle no-print';
+      btn.textContent = '−';
+      btn.title = 'Collapse section';
+      btn.setAttribute('aria-expanded', 'true');
+      btn.addEventListener('click', () => {
+        const open = body.hidden;
+        body.hidden = !open;
+        btn.textContent = open ? '−' : '+';
+        btn.title = open ? 'Collapse section' : 'Expand section';
+        btn.setAttribute('aria-expanded', String(open));
+      });
       header.appendChild(btn);
     });
   }
@@ -2003,93 +2031,311 @@
   onThicknessChange();
   renderRecords();
   pullFromCloud();
-  function toggleParamTrialFields(){const el=document.getElementById('paramTrialObservations');if(el)el.style.display=val('paramProductionMode')==='Trial Production'?'grid':'none';}
+
+  function toggleParamTrialFields() {
+    const el = document.getElementById('paramTrialObservations');
+    if (el) el.style.display = val('paramProductionMode') === 'Trial Production' ? 'grid' : 'none';
+  }
   toggleParamTrialFields();
 
   const WASTAGE_KEY = 'board_plant_wastage_v1';
   let wastageRecords = JSON.parse(localStorage.getItem(WASTAGE_KEY) || '[]');
   let wastageBundleCount = 2;
   document.getElementById('wstDate').value = today;
-  document.getElementById('wstTime').value = new Date().toTimeString().slice(0,5);
-  const wstModeEl=document.getElementById('wstProductionMode');
-  function updateTrialFields(){document.getElementById('wstTrialObservations').style.display=wstModeEl.value==='Trial Production'?'grid':'none';recalcWastage();}
-  wstModeEl.addEventListener('change',updateTrialFields);
-  ['wstDate','wstShift','wstProduction','wstTime','wstProductionMode','wstRemarks','wstPositive','wstNegative','wstSticksMin','wstSticksMax','wstDustMin','wstDustMax'].forEach(id=>document.getElementById(id).addEventListener('input',recalcWastage));
-  function addWastageBundle(){
-    const previous={};document.querySelectorAll('#wastageBundleTable input').forEach(el=>previous[el.id]=el.value);
-    wastageBundleCount++;renderWastageEditor();Object.entries(previous).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v;});recalcWastage();
-  }
-  function renderWastageEditor(){
-    const table=document.getElementById('wastageBundleTable');
-    const rows=[['Bundle Time','Time','time'],['Sheets (Pcs)','Sheets','number'],['Unsanded Weight (kg)','Unsanded','number'],['Unsanded Board Thickness Avg (mm)','UnsandedThick','number'],['Sanded Weight (kg)','Sanded','number'],['Sanded Board Thickness Avg (mm)','SandedThick','number'],['Sticks / Trimming Weight (kg)','Sticks','number'],['Unsanded Avg / Sheet (kg)','UnsandedAvg','output'],['Sanded Avg / Sheet (kg)','SandedAvg','output'],['Dust Weight (kg)','Dust','output'],['Dust Avg / Sheet (kg)','DustAvg','output'],['Total Wastage Avg / Sheet (kg)','TotalAvg','output'],['Total Wastage (kg)','Total','output']];
-    table.querySelector('thead').innerHTML='<tr><th>Parameter</th>'+Array.from({length:wastageBundleCount},(_,i)=>`<th>Bundle ${i+1}</th>`).join('')+'</tr>';
-    table.querySelector('tbody').innerHTML=rows.map(([label,key,type])=>`<tr><td>${label}</td>${Array.from({length:wastageBundleCount},(_,i)=>{let n=i+1;return type==='output'?`<td id="wst${key}${n}">0.00</td>`:`<td><input class="wst-input ${key==='Time'?'wst-bundle-time':''}" type="${type}" min="0" step="0.01" id="wst${key}${n}" ${key==='Sheets'?'value="50"':''} ${key==='Time'?'value="'+(n===1?val('wstTime'):'')+'"':''} placeholder="${key==='Time'?'Time':'Enter'}" oninput="recalcWastage()"></td>`}).join('')}</tr>`).join('');
-    const mobile=document.getElementById('wastageBundleMobile');
-    const fields=[['Bundle Time','Time','time'],['Sheets (Pcs)','Sheets','number'],['Unsanded Weight (kg)','Unsanded','number'],['Unsanded Board Thickness Avg (mm)','UnsandedThick','number'],['Sanded Weight (kg)','Sanded','number'],['Sanded Board Thickness Avg (mm)','SandedThick','number'],['Sticks / Trimming Weight (kg)','Sticks','number'],['Unsanded Avg / Sheet (kg)','UnsandedAvg','output'],['Sanded Avg / Sheet (kg)','SandedAvg','output'],['Dust Weight (kg)','Dust','output'],['Dust Avg / Sheet (kg)','DustAvg','output'],['Total Wastage Avg / Sheet (kg)','TotalAvg','output'],['Total Wastage (kg)','Total','output']];
-    mobile.innerHTML=Array.from({length:wastageBundleCount},(_,i)=>{const n=i+1;return `<section class="wastage-mobile-card"><h4>Bundle ${n}</h4>${fields.map(([label,key,type])=>`<div class="wastage-mobile-field ${key==='Time'?'wide':''}"><label>${label}</label>${type==='output'?`<div class="wastage-mobile-output" id="wst${key}${n}">0.00</div>`:`<input class="wst-input" type="${type}" min="0" step="0.01" id="wst${key}${n}" ${key==='Sheets'?'value="50"':''} ${key==='Time'?'value="'+(n===1?val('wstTime'):'')+'"':''} placeholder="${key==='Time'?'Select time':'Enter value'}" oninput="recalcWastage()">`}</div>`).join('')}</section>`}).join('');
+  document.getElementById('wstTime').value = new Date().toTimeString().slice(0, 5);
+  const wstModeEl = document.getElementById('wstProductionMode');
+
+  function updateTrialFields() {
+    document.getElementById('wstTrialObservations').style.display = wstModeEl.value === 'Trial Production' ? 'grid' : 'none';
     recalcWastage();
   }
-  let wastageMobileMode=window.matchMedia('(max-width: 700px)').matches;
-  window.addEventListener('resize',()=>{const next=window.matchMedia('(max-width: 700px)').matches;if(next!==wastageMobileMode){wastageMobileMode=next;renderWastageEditor();}});
-  function getLimitStatus(v,min,max){if(min>0&&v<min)return 'limit-low';if(max>0&&v>max)return 'limit-high';if(min>0||max>0)return 'limit-ok';return '';}
-  function calcBundleWastage(idx){
-    const get=k=>parseFloat(val('wst'+k+idx))||0;
-    const sheets=get('Sheets'),unsanded=get('Unsanded'),sanded=get('Sanded'),sticks=get('Sticks');
-    const dust=Math.max(0,unsanded-sanded-sticks),totalWastageKg=sticks+dust;
-    const unsandedAvg=sheets?unsanded/sheets:0,sandedAvg=sheets?sanded/sheets:0,sticksAvg=sheets?sticks/sheets:0,dustAvg=sheets?dust/sheets:0,totalAvg=sticksAvg+dustAvg;
-    const put=(k,v)=>{const e=document.getElementById('wst'+k+idx);if(e)e.textContent=Number(v).toFixed(2)};
-    put('UnsandedAvg',unsandedAvg);put('SandedAvg',sandedAvg);put('Dust',dust);put('DustAvg',dustAvg);put('TotalAvg',totalAvg);put('Total',totalWastageKg);
-    const sticksCell=document.getElementById('wstSticks'+idx)?.parentElement,dustCell=document.getElementById('wstDust'+idx)?.parentElement;
-    if(sticksCell)sticksCell.className=getLimitStatus(sticks,parseFloat(val('wstSticksMin'))||0,parseFloat(val('wstSticksMax'))||0);
-    if(dustCell)dustCell.className=getLimitStatus(dust,parseFloat(val('wstDustMin'))||0,parseFloat(val('wstDustMax'))||0);
-    return {time:val('wstTime'+idx),sheets,unsanded,sanded,sticks,dust,totalWastageKg,unsandedAvg,sandedAvg,sticksAvg,dustAvg,totalAvg,unsandedThickness:get('UnsandedThick'),sandedThickness:get('SandedThick'),sticksStatus:getLimitStatus(sticks,parseFloat(val('wstSticksMin'))||0,parseFloat(val('wstSticksMax'))||0),dustStatus:getLimitStatus(dust,parseFloat(val('wstDustMin'))||0,parseFloat(val('wstDustMax'))||0)};
+  wstModeEl.addEventListener('change', updateTrialFields);
+  ['wstDate', 'wstShift', 'wstProduction', 'wstTime', 'wstProductionMode', 'wstRemarks', 'wstPositive', 'wstNegative', 'wstSticksMin', 'wstSticksMax', 'wstDustMin', 'wstDustMax'].forEach(id => document.getElementById(id).addEventListener('input', recalcWastage));
+
+  function addWastageBundle() {
+    const previous = {};
+    document.querySelectorAll('#wastageBundleMobile input, #wastageBundleTable input').forEach(el => previous[el.id] = el.value);
+    wastageBundleCount++;
+    renderWastageEditor();
+    Object.entries(previous).forEach(([id, v]) => {
+      document.querySelectorAll('#' + id).forEach(el => el.value = v);
+    });
+    recalcWastage();
   }
-  function recalcWastage(){
-    const bundles=Array.from({length:wastageBundleCount},(_,i)=>calcBundleWastage(i+1));
-    const grandWastage=bundles.reduce((a,b)=>a+b.totalWastageKg,0),grandUnsanded=bundles.reduce((a,b)=>a+b.unsanded,0),pct=grandUnsanded?(grandWastage/grandUnsanded)*100:0;
-    document.getElementById('wastageTotalKgBadge').textContent=`Total Wastage: ${grandWastage.toFixed(2)} kg`;
-    document.getElementById('wastageReportMeta').innerHTML=`<strong>Date:</strong> ${escapeHtml(val('wstDate'))} &nbsp; <strong>Shift:</strong> ${escapeHtml(val('wstShift'))} &nbsp; <strong>Production:</strong> ${escapeHtml(val('wstProduction')||val('prodThickness')+'mm')} &nbsp; <strong>Mode:</strong> ${escapeHtml(val('wstProductionMode'))}`;
-    document.getElementById('wastageReportTotal').textContent=`Total Wastage: ${grandWastage.toFixed(2)} kg (${pct.toFixed(1)}% of unsanded input)`;
-    const trial=val('wstProductionMode')==='Trial Production';
-    document.getElementById('wastageReportRemarks').innerHTML=`<strong>Remarks:</strong> ${escapeHtml(val('wstRemarks')||'—')}<br>${trial?`<strong>Positive observations:</strong> ${escapeHtml(val('wstPositive')||'—')}<br><strong>Negative observations:</strong> ${escapeHtml(val('wstNegative')||'—')}`:''}<br><strong>Targets:</strong> Sticks ${val('wstSticksMin')||0}–${val('wstSticksMax')||0} kg; Dust ${val('wstDustMin')||0}–${val('wstDustMax')||0} kg per bundle`;
-    return {bundles,grandWastage,pct};
+
+  function renderWastageEditor() {
+    const table = document.getElementById('wastageBundleTable');
+    const rows = [
+      ['Bundle Time', 'Time', 'time'],
+      ['Sheets (Pcs)', 'Sheets', 'number'],
+      ['Unsanded Weight (kg)', 'Unsanded', 'number'],
+      ['Unsanded Board Thickness Avg (mm)', 'UnsandedThick', 'number'],
+      ['Sanded Weight (kg)', 'Sanded', 'number'],
+      ['Sanded Board Thickness Avg (mm)', 'SandedThick', 'number'],
+      ['Sticks / Trimming Weight (kg)', 'Sticks', 'number'],
+      ['Unsanded Avg / Sheet (kg)', 'UnsandedAvg', 'output'],
+      ['Sanded Avg / Sheet (kg)', 'SandedAvg', 'output'],
+      ['Dust Weight (kg)', 'Dust', 'output'],
+      ['Dust Avg / Sheet (kg)', 'DustAvg', 'output'],
+      ['Total Wastage Avg / Sheet (kg)', 'TotalAvg', 'output'],
+      ['Total Wastage (kg)', 'Total', 'output']
+    ];
+    table.querySelector('thead').innerHTML = '<tr><th>Parameter</th>' + Array.from({ length: wastageBundleCount }, (_, i) => `<th>Bundle ${i + 1}</th>`).join('') + '</tr>';
+    table.querySelector('tbody').innerHTML = rows.map(([label, key, type]) => `<tr><td>${label}</td>${Array.from({ length: wastageBundleCount }, (_, i) => {
+      let n = i + 1;
+      return type === 'output' ? `<td data-wst-out="wst${key}${n}">0.00</td>` : `<td><input class="wst-input ${key === 'Time' ? 'wst-bundle-time' : ''}" type="${type}" min="0" step="0.01" data-wst-in="wst${key}${n}" ${key === 'Sheets' ? 'value="50"' : ''} ${key === 'Time' ? 'value="' + (n === 1 ? val('wstTime') : '') + '"' : ''} placeholder="${key === 'Time' ? 'Time' : 'Enter'}" oninput="syncWstInput(this)"></td>`;
+    }).join('')}</tr>`).join('');
+
+    const mobile = document.getElementById('wastageBundleMobile');
+    mobile.innerHTML = Array.from({ length: wastageBundleCount }, (_, i) => {
+      const n = i + 1;
+      return `<section class="wastage-mobile-card"><h4>Bundle ${n}</h4>${rows.map(([label, key, type]) => `<div class="wastage-mobile-field ${key === 'Time' ? 'wide' : ''}"><label>${label}</label>${type === 'output' ? `<div class="wastage-mobile-output" id="wst${key}${n}" data-wst-out="wst${key}${n}">0.00</div>` : `<input class="wst-input" type="${type}" min="0" step="0.01" id="wst${key}${n}" data-wst-in="wst${key}${n}" ${key === 'Sheets' ? 'value="50"' : ''} ${key === 'Time' ? 'value="' + (n === 1 ? val('wstTime') : '') + '"' : ''} placeholder="${key === 'Time' ? 'Select time' : 'Enter value'}" oninput="syncWstInput(this)">`}</div>`).join('')}</section>`;
+    }).join('');
+    recalcWastage();
   }
-  function saveWastageRecord(){
-    const res=recalcWastage();if(!res.bundles.some(b=>b.unsanded>0)){alert('Please enter Unsanded Bundle Weight for at least one bundle.');return;}
-    const rec={id:'wst_'+Date.now(),date:val('wstDate')||today,shift:val('wstShift'),production:val('wstProduction').trim()||(val('prodThickness')+' mm'),time:val('wstTime'),productionMode:val('wstProductionMode'),remarks:val('wstRemarks'),positive:val('wstPositive'),negative:val('wstNegative'),targets:{sticksMin:val('wstSticksMin'),sticksMax:val('wstSticksMax'),dustMin:val('wstDustMin'),dustMax:val('wstDustMax')},bundles:res.bundles,grandWastage:res.grandWastage,pct:res.pct};
-    rec.b1=rec.bundles[0]||{};rec.b2=rec.bundles[1]||{};wastageRecords.unshift(rec);localStorage.setItem(WASTAGE_KEY,JSON.stringify(wastageRecords));renderWastageRecords();pushWastageToCloud();alert('Sanding & Cutting Wastage Report Saved.');
+
+  function syncWstInput(el) {
+    const key = el.getAttribute('data-wst-in');
+    document.querySelectorAll(`[data-wst-in="${key}"]`).forEach(target => {
+      if (target !== el) target.value = el.value;
+    });
+    recalcWastage();
   }
-  function deleteWastageRecord(id){if(!confirm('Delete this wastage report?'))return;wastageRecords=wastageRecords.filter(r=>r.id!==id);localStorage.setItem(WASTAGE_KEY,JSON.stringify(wastageRecords));renderWastageRecords();pushWastageToCloud();}
-  function renderWastageRecords(){
-    const tbody=document.getElementById('savedWastageBody');if(!wastageRecords.length){tbody.innerHTML='<tr><td colspan="7">No wastage reports saved yet.</td></tr>';return;}
-    tbody.innerHTML=wastageRecords.map(r=>{const bs=r.bundles||[r.b1||{},r.b2||{}];const summary=bs.map((b,i)=>`B${i+1} (${b.time||'time —'}): ${b.sheets||0} pcs, ${Number(b.unsanded||0).toFixed(2)}→${Number(b.sanded||0).toFixed(2)}kg, sticks ${Number(b.sticks||0).toFixed(2)}kg, dust ${Number(b.dust||0).toFixed(2)}kg, wastage ${Number(b.totalWastageKg||0).toFixed(2)}kg`).join('<br>');return `<tr><td><strong>${r.date}</strong><br>${r.shift} ${r.time||''}</td><td>${escapeHtml(r.production)}<br><strong>${escapeHtml(r.productionMode||'Regular Production')}</strong><br>${escapeHtml(r.remarks||'')}</td><td colspan="3">${summary}</td><td><strong>${Number(r.grandWastage||0).toFixed(2)} kg (${Number(r.pct||0).toFixed(1)}%)</strong></td><td class="no-print"><button class="btn btn-secondary btn-sm" onclick="loadWastageRecord('${r.id}')">View</button> <button class="btn btn-danger btn-sm" onclick="deleteWastageRecord('${r.id}')">Delete</button></td></tr>`}).join('');
+
+  function getLimitStatus(v, min, max) {
+    if (min > 0 && v < min) return 'limit-low';
+    if (max > 0 && v > max) return 'limit-high';
+    if (min > 0 || max > 0) return 'limit-ok';
+    return '';
   }
-  function loadWastageRecord(id){
-    const r=wastageRecords.find(x=>x.id===id);if(!r)return;const bs=r.bundles||[r.b1||{},r.b2||{}];wastageBundleCount=Math.max(2,bs.length);renderWastageEditor();
-    ['wstDate','wstShift','wstProduction','wstTime'].forEach(k=>{const key=k.replace('wst','').toLowerCase();document.getElementById(k).value=r[key]||''});
-    document.getElementById('wstProductionMode').value=r.productionMode||'Regular Production';document.getElementById('wstRemarks').value=r.remarks||'';document.getElementById('wstPositive').value=r.positive||'';document.getElementById('wstNegative').value=r.negative||'';
-    const t=r.targets||{};[['wstSticksMin','sticksMin'],['wstSticksMax','sticksMax'],['wstDustMin','dustMin'],['wstDustMax','dustMax']].forEach(([id,k])=>document.getElementById(id).value=t[k]??0);
-    bs.forEach((b,i)=>{let n=i+1;[['Time','time'],['Sheets','sheets'],['Unsanded','unsanded'],['Sanded','sanded'],['Sticks','sticks'],['UnsandedThick','unsandedThickness'],['SandedThick','sandedThickness']].forEach(([a,c])=>{const el=document.getElementById('wst'+a+n);if(el)el.value=b[c]??''})});updateTrialFields();recalcWastage();document.getElementById('wastageReportPreview').scrollIntoView({behavior:'smooth'});
+
+  function calcBundleWastage(idx) {
+    const get = k => parseFloat(val('wst' + k + idx)) || 0;
+    const sheets = get('Sheets'), unsanded = get('Unsanded'), sanded = get('Sanded'), sticks = get('Sticks');
+    const dust = Math.max(0, unsanded - sanded - sticks), totalWastageKg = sticks + dust;
+    const unsandedAvg = sheets ? unsanded / sheets : 0, sandedAvg = sheets ? sanded / sheets : 0, sticksAvg = sheets ? sticks / sheets : 0, dustAvg = sheets ? dust / sheets : 0, totalAvg = sticksAvg + dustAvg;
+    const put = (k, v) => {
+      document.querySelectorAll(`[data-wst-out="wst${k}${idx}"]`).forEach(e => e.textContent = Number(v).toFixed(2));
+    };
+    put('UnsandedAvg', unsandedAvg);
+    put('SandedAvg', sandedAvg);
+    put('Dust', dust);
+    put('DustAvg', dustAvg);
+    put('TotalAvg', totalAvg);
+    put('Total', totalWastageKg);
+
+    const sticksStatus = getLimitStatus(sticks, parseFloat(val('wstSticksMin')) || 0, parseFloat(val('wstSticksMax')) || 0);
+    const dustStatus = getLimitStatus(dust, parseFloat(val('wstDustMin')) || 0, parseFloat(val('wstDustMax')) || 0);
+    const sticksEl = document.getElementById('wstSticks' + idx);
+    if (sticksEl) sticksEl.className = 'wst-input ' + sticksStatus;
+    document.querySelectorAll(`[data-wst-out="wstDust${idx}"]`).forEach(el => {
+      el.className = (el.tagName === 'TD' ? '' : 'wastage-mobile-output ') + dustStatus;
+    });
+
+    return {
+      time: val('wstTime' + idx),
+      sheets,
+      unsanded,
+      sanded,
+      sticks,
+      dust,
+      totalWastageKg,
+      unsandedAvg,
+      sandedAvg,
+      sticksAvg,
+      dustAvg,
+      totalAvg,
+      unsandedThickness: get('UnsandedThick'),
+      sandedThickness: get('SandedThick'),
+      sticksStatus,
+      dustStatus
+    };
   }
-  function printWastageReport(){const preview=document.getElementById('wastageReportPreview');const win=window.open('','_blank');if(!win){alert('Please allow pop-ups to print the report.');return;}win.document.write(`<html><head><title>Sanding & Cutting Wastage Report</title><style>body{font-family:Arial;padding:18px}table{width:100%;border-collapse:collapse;font-size:12px}td,th{border:1px solid #999;padding:6px;text-align:center}h2{text-align:center}</style></head><body>${preview.outerHTML}</body></html>`);win.document.close();win.focus();setTimeout(()=>win.print(),400);}
-  async function shareWastageReport(format){
-    const preview=document.getElementById('wastageReportPreview');
-    if(format==='pdf'){
-      try{if(!window.html2pdf){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);});}
-        const blob=await html2pdf().set({margin:8,filename:`Wastage_Report_${val('wstDate')||today}.pdf`,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'}}).from(preview).outputPdf('blob');const file=new File([blob],`Wastage_Report_${val('wstDate')||today}.pdf`,{type:'application/pdf'});
-        if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sanding & Cutting Wastage Report',text:'Wastage report'});}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();window.open('https://wa.me/?text='+encodeURIComponent('Sanding & Cutting Wastage Report PDF is downloaded and ready to attach.'),'_blank');}
-      }catch(e){alert('PDF creation is unavailable. Use Print / Save PDF from the report preview.');}return;
+
+  function recalcWastage() {
+    const bundles = Array.from({ length: wastageBundleCount }, (_, i) => calcBundleWastage(i + 1));
+    const grandWastage = bundles.reduce((a, b) => a + b.totalWastageKg, 0), grandUnsanded = bundles.reduce((a, b) => a + b.unsanded, 0), pct = grandUnsanded ? (grandWastage / grandUnsanded) * 100 : 0;
+    document.getElementById('wastageTotalKgBadge').textContent = `Total Wastage: ${grandWastage.toFixed(2)} kg`;
+    document.getElementById('wastageReportMeta').innerHTML = `<strong>Date:</strong> ${escapeHtml(val('wstDate'))} &nbsp; <strong>Shift:</strong> ${escapeHtml(val('wstShift'))} &nbsp; <strong>Production:</strong> ${escapeHtml(val('wstProduction') || val('prodThickness') + 'mm')} &nbsp; <strong>Mode:</strong> ${escapeHtml(val('wstProductionMode'))}`;
+    document.getElementById('wastageReportTotal').textContent = `Total Wastage: ${grandWastage.toFixed(2)} kg (${pct.toFixed(1)}% of unsanded input)`;
+    const trial = val('wstProductionMode') === 'Trial Production';
+    document.getElementById('wastageReportRemarks').innerHTML = `<strong>Remarks:</strong> ${escapeHtml(val('wstRemarks') || '—')}<br>${trial ? `<strong>Positive observations:</strong> ${escapeHtml(val('wstPositive') || '—')}<br><strong>Negative observations:</strong> ${escapeHtml(val('wstNegative') || '—')}` : ''}<br><strong>Targets:</strong> Sticks ${val('wstSticksMin') || 0}–${val('wstSticksMax') || 0} kg; Dust ${val('wstDustMin') || 0}–${val('wstDustMax') || 0} kg per bundle`;
+    return { bundles, grandWastage, pct };
+  }
+
+  function saveWastageRecord() {
+    const res = recalcWastage();
+    if (!res.bundles.some(b => b.unsanded > 0)) {
+      alert('Please enter Unsanded Bundle Weight for at least one bundle.');
+      return;
     }
-    try{if(!window.html2canvas){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);});}
-      const canvas=await html2canvas(preview,{scale:2,backgroundColor:'#ffffff'});const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.95));const file=new File([blob],`Wastage_Report_${val('wstDate')||today}.jpg`,{type:'image/jpeg'});
-      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Sanding & Cutting Wastage Report',text:'Wastage report'});}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();window.open('https://wa.me/?text='+encodeURIComponent('Sanding & Cutting Wastage Report attached.'),'_blank');}
-    }catch(e){alert('JPEG generation/sharing is not supported in this browser. Use Print / Save PDF instead.');}
+    const rec = {
+      id: 'wst_' + Date.now(),
+      date: val('wstDate') || today,
+      shift: val('wstShift'),
+      production: val('wstProduction').trim() || (val('prodThickness') + ' mm'),
+      time: val('wstTime'),
+      productionMode: val('wstProductionMode'),
+      remarks: val('wstRemarks'),
+      positive: val('wstPositive'),
+      negative: val('wstNegative'),
+      targets: { sticksMin: val('wstSticksMin'), sticksMax: val('wstSticksMax'), dustMin: val('wstDustMin'), dustMax: val('wstDustMax') },
+      bundles: res.bundles,
+      grandWastage: res.grandWastage,
+      pct: res.pct
+    };
+    rec.b1 = rec.bundles[0] || {};
+    rec.b2 = rec.bundles[1] || {};
+    wastageRecords.unshift(rec);
+    localStorage.setItem(WASTAGE_KEY, JSON.stringify(wastageRecords));
+    renderWastageRecords();
+    pushWastageToCloud();
+    alert('Sanding & Cutting Wastage Report Saved.');
   }
-  function pushWastageToCloud(){const url=FIREBASE_PARAMS_URL.replace('.json','/wastage.json');fetch(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(wastageRecords)}).catch(()=>{});}
-  function pullWastageFromCloud(){const url=FIREBASE_PARAMS_URL.replace('.json','/wastage.json');fetch(url).then(r=>r.json()).then(data=>{if(Array.isArray(data)){wastageRecords=data;localStorage.setItem(WASTAGE_KEY,JSON.stringify(wastageRecords));renderWastageRecords();}}).catch(()=>{});}
-  renderWastageEditor();updateTrialFields();renderWastageRecords();pullWastageFromCloud();
 
+  function deleteWastageRecord(id) {
+    if (!confirm('Delete this wastage report?')) return;
+    wastageRecords = wastageRecords.filter(r => r.id !== id);
+    localStorage.setItem(WASTAGE_KEY, JSON.stringify(wastageRecords));
+    renderWastageRecords();
+    pushWastageToCloud();
+  }
 
+  function renderWastageRecords() {
+    const tbody = document.getElementById('savedWastageBody');
+    if (!wastageRecords.length) {
+      tbody.innerHTML = '<tr><td colspan="7">No wastage reports saved yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = wastageRecords.map(r => {
+      const bs = r.bundles || [r.b1 || {}, r.b2 || {}];
+      const summary = bs.map((b, i) => `B${i + 1} (${b.time || 'time —'}): ${b.sheets || 0} pcs, ${Number(b.unsanded || 0).toFixed(2)}→${Number(b.sanded || 0).toFixed(2)}kg, sticks ${Number(b.sticks || 0).toFixed(2)}kg, dust ${Number(b.dust || 0).toFixed(2)}kg, wastage ${Number(b.totalWastageKg || 0).toFixed(2)}kg`).join('<br>');
+      return `<tr><td><strong>${r.date}</strong><br>${r.shift} ${r.time || ''}</td><td>${escapeHtml(r.production)}<br><strong>${escapeHtml(r.productionMode || 'Regular Production')}</strong><br>${escapeHtml(r.remarks || '')}</td><td colspan="3">${summary}</td><td><strong>${Number(r.grandWastage || 0).toFixed(2)} kg (${Number(r.pct || 0).toFixed(1)}%)</strong></td><td class="no-print"><button class="btn btn-secondary btn-sm" onclick="loadWastageRecord('${r.id}')">View</button> <button class="btn btn-danger btn-sm" onclick="deleteWastageRecord('${r.id}')">Delete</button></td></tr>`;
+    }).join('');
+  }
+
+  function loadWastageRecord(id) {
+    const r = wastageRecords.find(x => x.id === id);
+    if (!r) return;
+    const bs = r.bundles || [r.b1 || {}, r.b2 || {}];
+    wastageBundleCount = Math.max(2, bs.length);
+    renderWastageEditor();
+    ['wstDate', 'wstShift', 'wstProduction', 'wstTime'].forEach(k => {
+      const key = k.replace('wst', '').toLowerCase();
+      document.getElementById(k).value = r[key] || '';
+    });
+    document.getElementById('wstProductionMode').value = r.productionMode || 'Regular Production';
+    document.getElementById('wstRemarks').value = r.remarks || '';
+    document.getElementById('wstPositive').value = r.positive || '';
+    document.getElementById('wstNegative').value = r.negative || '';
+    const t = r.targets || {};
+    [['wstSticksMin', 'sticksMin'], ['wstSticksMax', 'sticksMax'], ['wstDustMin', 'dustMin'], ['wstDustMax', 'dustMax']].forEach(([id, k]) => document.getElementById(id).value = t[k] ?? 0);
+    bs.forEach((b, i) => {
+      let n = i + 1;
+      [['Time', 'time'], ['Sheets', 'sheets'], ['Unsanded', 'unsanded'], ['Sanded', 'sanded'], ['Sticks', 'sticks'], ['UnsandedThick', 'unsandedThickness'], ['SandedThick', 'sandedThickness']].forEach(([a, c]) => {
+        document.querySelectorAll(`[data-wst-in="wst${a}${n}"]`).forEach(el => el.value = b[c] ?? '');
+      });
+    });
+    updateTrialFields();
+    recalcWastage();
+    document.getElementById('wastageReportPreview').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function printWastageReport() {
+    const preview = document.getElementById('wastageReportPreview');
+    const win = window.open('', '_blank');
+    if (!win) {
+      alert('Please allow pop-ups to print the report.');
+      return;
+    }
+    win.document.write(`<html><head><title>Sanding & Cutting Wastage Report</title><style>body{font-family:Arial;padding:18px}table{width:100%;border-collapse:collapse;font-size:12px}td,th{border:1px solid #999;padding:6px;text-align:center}h2{text-align:center}.wastage-mobile-cards{display:none!important}</style></head><body>${preview.outerHTML}</body></html>`);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 400);
+  }
+
+  async function shareWastageReport(format) {
+    const preview = document.getElementById('wastageReportPreview');
+    if (format === 'pdf') {
+      try {
+        if (!window.html2pdf) {
+          await new Promise((resolve, reject) => {
+            const sc = document.createElement('script');
+            sc.src = 'https://cloudflare.com';
+            sc.onload = resolve;
+            sc.onerror = reject;
+            document.head.appendChild(sc);
+          });
+        }
+        const blob = await html2pdf().set({
+          margin: 8,
+          filename: `Wastage_Report_${val('wstDate') || today}.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        }).from(preview).outputPdf('blob');
+        const file = new File([blob], `Wastage_Report_${val('wstDate') || today}.pdf`, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Sanding & Cutting Wastage Report', text: 'Wastage report' });
+        } else {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = file.name;
+          a.click();
+          window.open('https://wa.me' + encodeURIComponent('Sanding & Cutting Wastage Report PDF is downloaded and ready to attach.'), '_blank');
+        }
+      } catch (e) {
+        alert('PDF creation is unavailable. Use Print / Save PDF from the report preview.');
+      }
+      return;
+    }
+    try {
+      if (!window.html2canvas) {
+        await new Promise((resolve, reject) => {
+          const sc = document.createElement('script');
+          sc.src = 'https://cloudflare.com';
+          sc.onload = resolve;
+          sc.onerror = reject;
+          document.head.appendChild(sc);
+        });
+      }
+      const canvas = await html2canvas(preview, { scale: 2, backgroundColor: '#ffffff' });
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+      const file = new File([blob], `Wastage_Report_${val('wstDate') || today}.jpg`, { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Sanding & Cutting Wastage Report', text: 'Wastage report' });
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = file.name;
+        a.click();
+        window.open('https://wa.me' + encodeURIComponent('Sanding & Cutting Wastage Report attached.'), '_blank');
+      }
+    } catch (e) {
+      alert('JPEG generation/sharing is not supported in this browser. Use Print / Save PDF instead.');
+    }
+  }
+
+  function pushWastageToCloud() {
+    const url = FIREBASE_PARAMS_URL.replace('.json', '/wastage.json');
+    fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(wastageRecords) }).catch(() => {});
+  }
+
+  function pullWastageFromCloud() {
+    const url = FIREBASE_PARAMS_URL.replace('.json', '/wastage.json');
+    fetch(url).then(r => r.json()).then(data => {
+      if (Array.isArray(data)) {
+        wastageRecords = data;
+        localStorage.setItem(WASTAGE_KEY, JSON.stringify(wastageRecords));
+        renderWastageRecords();
+      }
+    }).catch(() => {});
+  }
+
+  renderWastageEditor();
+  updateTrialFields();
+  renderWastageRecords();
+  pullWastageFromCloud();
 </script>
 </body>
 </html>
