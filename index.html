@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KMI Board Plant — Master Production &amp; QC ERP</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { display: flex; flex-direction: column; height: 100vh; background: #0f172a; overflow: hidden; }
+    
+    /* Top Header */
+    header {
+      background: linear-gradient(135deg, #090d16, #1e3a8a);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #22c55e;
+      gap: 8px;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .drawer-toggle-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(255,255,255,0.25);
+      color: #fff;
+      font-size: 20px;
+      width: 38px;
+      height: 36px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: 0.15s;
+    }
+    .drawer-toggle-btn:hover { background: rgba(255,255,255,0.22); }
+    .hdr-titles { min-width: 0; }
+    header h1 { font-size: 14.5px; font-weight: 800; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .active-page-subtitle { font-size: 11px; color: #38bdf8; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    
+    .hdr-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 12px; background: #1e293b; color: #38bdf8; border: 1px solid #334155; font-weight: 700; }
+    .hbtn { padding: 6px 10px; border: none; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; color: #fff; }
+
+    /* Side Drawer Menu & Backdrop */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.65);
+      z-index: 9990;
+      backdrop-filter: blur(2px);
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: -290px;
+      width: 280px;
+      max-width: 82vw;
+      height: 100%;
+      background: #1e293b;
+      color: #fff;
+      z-index: 9995;
+      display: flex;
+      flex-direction: column;
+      transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 4px 0 20px rgba(0,0,0,0.5);
+      border-right: 2px solid #334155;
+    }
+    .side-drawer.open { left: 0; }
+
+    .drawer-header {
+      background: linear-gradient(135deg, #090d16, #1e3a8a);
+      padding: 16px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #22c55e;
+    }
+    .drawer-header h2 { font-size: 15px; font-weight: 800; color: #fff; margin: 0; }
+    .drawer-header small { font-size: 11px; color: #93c5fd; display: block; margin-top: 2px; }
+    .drawer-close-btn {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .drawer-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .drawer-nav button {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.45);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .drawer-nav button:hover {
+      background: #334155;
+      color: #fff;
+    }
+    .drawer-nav button.active {
+      background: #16a34a;
+      color: #fff;
+      border-color: #86efac;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35);
+    }
+
+    .drawer-footer {
+      padding: 12px 14px;
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      font-size: 11px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    iframe { flex: 1; width: 100%; border: none; background: #f1f5f9; }
+    
+    /* Modals */
+    .overlay { position: fixed; inset: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; z-index: 99999; padding: 16px; }
+    .box { background: #fff; width: 100%; max-width: 460px; border-radius: 10px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    .box h2 { font-size: 17px; color: #0f172a; margin-bottom: 4px; }
+    .box p { font-size: 12px; color: #64748b; margin-bottom: 14px; }
+    .fld { margin-bottom: 10px; }
+    .fld label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 3px; }
+    .fld input[type="text"], .fld input[type="password"], .fld select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+    .perm-table { width: 100%; border-collapse: collapse; margin-top: 4px; background: #fff; }
+    .perm-table th, .perm-table td { border: 1px solid #cbd5e1; padding: 6px 8px; font-size: 12px; text-align: left; }
+    .perm-table th { background: #e2e8f0; color: #0f172a; font-weight: 800; }
+    .perm-table select { padding: 4px 6px; font-size: 11.5px; font-weight: 700; border-radius: 5px; border: 1px solid #94a3b8; width: 100%; }
+    .chk-item { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #0f172a; cursor: pointer; }
+    .chk-item input { width: 16px; height: 16px; accent-color: #16a34a; }
+    .btn-full { width: 100%; padding: 10px; background: #0284c7; color: #fff; border: none; border-radius: 6px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px; text-align: left; }
+    th { background: #f8fafc; }
+    .tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; margin: 1px; }
+    .tag-write { background: #dcfce7; color: #166534; }
+    .tag-read { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginModal" class="overlay">
+    <div class="box">
+      <h2>🔐 KMI Production &amp; QC ERP Login</h2>
+      <p>Enter your authorized username and password to continue</p>
+      <form onsubmit="event.preventDefault(); doLogin();" autocomplete="on">
+        <div class="fld">
+          <label>Username</label>
+          <input type="text" id="lUser" name="username" autocomplete="username" placeholder="Enter username">
+        </div>
+        <div class="fld">
+          <label>Password</label>
+          <input type="password" id="lPass" name="password" autocomplete="current-password" placeholder="Enter password">
+        </div>
+        <div class="fld">
+          <label class="chk-item">
+            <input type="checkbox" id="rememberMe" checked>
+            <span>Auto-Save Password &amp; Stay Logged In</span>
+          </label>
+        </div>
+        <div id="lErr" style="color:#dc2626; font-size:12px; margin-bottom:8px; display:none;">Invalid username or password!</div>
+        <button type="submit" class="btn-full">Login to ERP</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN USER CONTROL PANEL -->
+  <div id="adminModal" class="overlay" style="background:rgba(15,23,42,0.85); display:none;">
+    <div class="box" style="max-width:620px; max-height:92vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2>⚙️ Admin User &amp; Per-Report Access Control</h2>
+        <button class="hbtn" style="background:#dc2626;" onclick="document.getElementById('adminModal').style.display='none'">Close</button>
+      </div>
+      <div style="background:#f8fafc; padding:12px; border-radius:6px; border:1px solid #cbd5e1; margin-bottom:12px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+          <div class="fld"><label>Username</label><input type="text" id="nUser" placeholder="e.g. sohail"></div>
+          <div class="fld"><label>Password</label><input type="text" id="nPass" placeholder="e.g. 1234"></div>
+          <div class="fld"><label>Account Type</label>
+            <select id="nRole" onchange="toggleAdminRolePreset()">
+              <option value="custom">Custom Per-Report Access</option>
+              <option value="admin">Admin (Full Control + All)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fld">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:4px;">
+            <label style="margin:0;">Per-Report Permission (Write &amp; Read / Read-Only / No Access):</label>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="hbtn" style="background:#16a34a; padding:3px 7px; font-size:10px;" onclick="setAllModulePerms('write')">All Write</button>
+              <button type="button" class="hbtn" style="background:#d97706; padding:3px 7px; font-size:10px;" onclick="setAllModulePerms('read')">All Read-Only</button>
+              <button type="button" class="hbtn" style="background:#64748b; padding:3px 7px; font-size:10px;" onclick="setAllModulePerms('none')">Clear All</button>
+            </div>
+          </div>
+          <table class="perm-table">
+            <thead>
+              <tr>
+                <th>ERP Module / Report</th>
+                <th style="width:165px;">Access Level</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Production &amp; Stoppage</strong><br><small style="color:#64748b;">production_erp.html</small></td>
+                <td>
+                  <select id="perm_prod">
+                    <option value="write">✔ Write &amp; Read</option>
+                    <option value="read">👁 Read-Only</option>
+                    <option value="none">🚫 No Access</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>2. Shift Sorting &amp; Grading</strong><br><small style="color:#64748b;">sorting_erp.html</small></td>
+                <td>
+                  <select id="perm_sort">
+                    <option value="write">✔ Write &amp; Read</option>
+                    <option value="read">👁 Read-Only</option>
+                    <option value="none">🚫 No Access</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>3. Powder &amp; Glue</strong><br><small style="color:#64748b;">powder_glue.html</small></td>
+                <td>
+                  <select id="perm_pow">
+                    <option value="write">✔ Write &amp; Read</option>
+                    <option value="read">👁 Read-Only</option>
+                    <option value="none">🚫 No Access</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>4. QC Lab &amp; Wood Moisture Suite</strong><br><small style="color:#64748b;">qc_lab.html</small></td>
+                <td>
+                  <select id="perm_qc">
+                    <option value="write">✔ Write &amp; Read</option>
+                    <option value="read">👁 Read-Only</option>
+                    <option value="none">🚫 No Access</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>5. QC Mechanical &amp; Moisture</strong><br><small style="color:#64748b;">qc_mechanical_moisture.html</small></td>
+                <td><select id="perm_qc_mech"><option value="write">✔ Write &amp; Read</option><option value="read">👁 Read-Only</option><option value="none">🚫 No Access</option></select></td>
+              </tr>
+              <tr>
+                <td><strong>6. QC Physical &amp; Surface</strong><br><small style="color:#64748b;">qc_physical_surface.html</small></td>
+                <td><select id="perm_qc_phys"><option value="write">✔ Write &amp; Read</option><option value="read">👁 Read-Only</option><option value="none">🚫 No Access</option></select></td>
+              </tr>
+              <tr>
+                <td><strong>7. Fresh Wood Moisture</strong><br><small style="color:#64748b;">fresh_wood_moisture.html</small></td>
+                <td><select id="perm_qc_wood"><option value="write">✔ Write &amp; Read</option><option value="read">👁 Read-Only</option><option value="none">🚫 No Access</option></select></td>
+              </tr>
+              <tr>
+                <td><strong>8. Labour Attendance</strong><br><small style="color:#64748b;">labour_attendance.html</small></td>
+                <td><select id="perm_att_lab"><option value="write">✔ Write &amp; Read</option><option value="read">👁 Read-Only</option><option value="none">🚫 No Access</option></select></td>
+              </tr>
+              <tr>
+                <td><strong>9. Production Operating Staff</strong><br><small style="color:#64748b;">production_operating_staff.html</small></td>
+                <td><select id="perm_att_prod"><option value="write">✔ Write &amp; Read</option><option value="read">👁 Read-Only</option><option value="none">🚫 No Access</option></select></td>
+              </tr>
+              <tr>
+                <td><strong>10. Labour &amp; Operating Staff (Legacy Combined)</strong><br><small style="color:#64748b;">labour_production_operating_staff.html</small></td>
+                <td>
+                  <select id="perm_att">
+                    <option value="write">✔ Write &amp; Read</option>
+                    <option value="read">👁 Read-Only</option>
+                    <option value="none">🚫 No Access</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>11. Process Parameters</strong><br><small style="color:#64748b;">board_plant_parameters.html</small></td>
+                <td>
+                  <select id="perm_param">
+                    <option value="write">✔ Write &amp; Read</option>
+                    <option value="read">👁 Read-Only</option>
+                    <option value="none">🚫 No Access</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>12. Sanding Wastage Report</strong><br><small style="color:#64748b;">Sanding Wastage Report.html</small></td>
+                <td>
+                  <select id="perm_wst">
+                    <option value="write">✔ Write &amp; Read</option>
+                    <option value="read">👁 Read-Only</option>
+                    <option value="none">🚫 No Access</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="btn-full" style="background:#16a34a;" onclick="addUser()">+ Save / Update User</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>User</th><th>Pass</th><th>Role</th><th>Report Permissions</th><th>Action</th></tr></thead>
+          <tbody id="uTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDE MENU DRAWER -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="sideDrawer" class="side-drawer">
+    <div class="drawer-header">
+      <div>
+        <h2>🏭 KMI ERP Menu</h2>
+        <small>Select Report Module</small>
+      </div>
+      <button type="button" class="drawer-close-btn" onclick="closeDrawer()">&times;</button>
+    </div>
+    <nav id="mainNav" class="drawer-nav">
+      <button id="tabProd" onclick="openTab('production_erp_fixed.html', this)">1. Production &amp; Stoppage</button>
+      <button id="tabSort" onclick="openTab('sorting_erp_fixed.html', this)">2. Shift Sorting &amp; Grading</button>
+      <button id="tabPow" onclick="openTab('powder_glue.html', this)">3. Powder &amp; Glue</button>
+      <button id="tabQc" onclick="openTab('qc_lab.html', this)">4. QC Lab &amp; Moisture Suite (Legacy)</button>
+      <button onclick="openTab('qc_mechanical_moisture.html', this)">5. QC Mechanical &amp; Moisture</button>
+      <button onclick="openTab('qc_physical_surface.html', this)">6. QC Physical &amp; Surface</button>
+      <button onclick="openTab('fresh_wood_moisture.html', this)">7. Fresh Wood Moisture</button>
+      <button onclick="openTab('labour_attendance.html', this)">8. Labour Attendance</button>
+      <button onclick="openTab('production_operating_staff.html', this)">9. Production Operating Staff</button>
+      <button id="tabAtt" onclick="openTab('labour_production_operating_staff.html', this)">10. Labour &amp; Operating Staff (Legacy)</button>
+      <button id="tabParam" onclick="openTab('board_plant_parameters.html', this)">11. Process Parameters</button>
+      <button id="tabWst" onclick="openTab('Sanding Wastage Report.html', this)">12. Sanding Wastage Report</button>
+    </nav>
+    <div class="drawer-footer">
+      <span>KMI Board Plant</span>
+      <button type="button" class="hbtn" style="background:#dc2626;" onclick="doLogout()">Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN ERP HEADER -->
+  <header>
+    <div class="hdr-left">
+      <button type="button" class="drawer-toggle-btn" onclick="openDrawer()" aria-label="Open Menu">&#9776;</button>
+      <div class="hdr-titles">
+        <h1>🏭 KMI Board Plant — Master ERP</h1>
+        <div id="activeModuleTitle" class="active-page-subtitle">1. Production &amp; Sorting</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <span id="uBadge" class="badge">Guest</span>
+      <button id="admBtn" class="hbtn" style="background:#0284c7; display:none;" onclick="openAdmin()">⚙️ Admin</button>
+      <button class="hbtn" style="background:#dc2626;" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <iframe id="erp-frame" src="" onload="applyPermissions()"></iframe>
+
+  <script>
+    const USERS_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20va21pX2VycF91c2Vycy5qc29u");
+    const LOCAL_USERS_KEY = "kmi_erp_users_cache";
+    const SAVED_CRED_KEY = "kmi_erp_saved_login";
+    const ACTIVE_SESSION_KEY = "kmi_erp_active_user";
+    const ALL_MODULES = ["prod", "sort", "pow", "qc", "qc_mech", "qc_phys", "qc_wood", "att", "att_lab", "att_prod", "param", "wst"];
+
+    function openDrawer() {
+      document.getElementById("sideDrawer").classList.add("open");
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+
+    function closeDrawer() {
+      document.getElementById("sideDrawer").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    function normalizeUser(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const isAdmin = raw.r === "admin";
+      const perms = {};
+
+      if (isAdmin) {
+        ALL_MODULES.forEach(m => { perms[m] = "write"; });
+      } else if (raw.perms && typeof raw.perms === "object") {
+        ALL_MODULES.forEach(m => {
+          const val = raw.perms[m];
+          const inherited =
+            (m === "wst" && val == null) ? raw.perms.param :
+            (m === "sort" && val == null) ? raw.perms.prod :
+            (["qc_mech", "qc_phys", "qc_wood"].includes(m) && val == null) ? raw.perms.qc :
+            (["att_lab", "att_prod"].includes(m) && val == null) ? raw.perms.att : val;
+          perms[m] = (inherited === "write" || inherited === "read") ? inherited : "none";
+        });
+      } else {
+        const legacyFiles = Array.isArray(raw.files) ? raw.files : ["prod", "pow", "qc", "att"];
+        const legacyMode = raw.r === "readonly" ? "read" : "write";
+        ALL_MODULES.forEach(m => {
+          const allowed = legacyFiles.includes(m) ||
+            (m === "sort" && legacyFiles.includes("prod")) ||
+            (["qc_mech", "qc_phys", "qc_wood"].includes(m) && legacyFiles.includes("qc")) ||
+            (["att_lab", "att_prod"].includes(m) && legacyFiles.includes("att")) ||
+            (m === "wst" && legacyFiles.includes("param"));
+          perms[m] = allowed ? legacyMode : "none";
+        });
+      }
+
+      const files = ALL_MODULES.filter(m => perms[m] !== "none");
+      return { ...raw, perms, files };
+    }
+
+    let usersList = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[{"u":"admin","p":"kmi786","r":"admin","perms":{"prod":"write","pow":"write","qc":"write","att":"write","param":"write","wst":"write"}}]')
+      .map(normalizeUser)
+      .filter(Boolean);
+
+    let currentUser = null;
+    let activeModuleKey = null;
+
+    fetch(USERS_URL)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          usersList = data.map(normalizeUser).filter(Boolean);
+          localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(usersList));
+          if (currentUser) {
+            const refreshed = usersList.find(x => x.u.toLowerCase() === currentUser.u.toLowerCase());
+            if (refreshed) applyUserAccess(refreshed);
+          }
+        } else {
+          saveUsersCloud();
+        }
+      })
+      .catch(() => {});
+
+    function saveUsersCloud() {
+      localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(usersList));
+      fetch(USERS_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(usersList)
+      }).catch(() => {});
+    }
+
+    function applyUserAccess(found) {
+      const user = normalizeUser(found);
+      currentUser = user;
+      const perms = user.perms;
+
+      const tabs = [
+        { key: "prod", btn: document.getElementById("tabProd"), file: "production_erp.html", label: "📊 1. Production & Stoppage" },
+        { key: "sort", btn: document.getElementById("tabSort"), file: "sorting_erp.html", label: "🪵 2. Shift Sorting & Grading" },
+        { key: "pow", btn: document.getElementById("tabPow"), file: "powder_glue.html", label: "🧪 3. Powder & Glue" },
+        { key: "qc", btn: document.getElementById("tabQc"), file: "qc_lab.html", label: "🔬 4. QC Lab & Moisture Suite" },
+        { key: "att", btn: document.getElementById("tabAtt"), file: "labour_production_operating_staff.html", label: "👷 5. Labour & Operating Staff" },
+        { key: "param", btn: document.getElementById("tabParam"), file: "board_plant_parameters.html", label: "⚙️ 11. Process Parameters" },
+        { key: "wst", btn: document.getElementById("tabWst"), file: "Sanding Wastage Report.html", label: "♻️ 12. Sanding Wastage Report" }
+      ];
+
+      tabs.forEach(t => {
+        const level = perms[t.key];
+        t.btn.style.display = level !== "none" ? "flex" : "none";
+        t.btn.innerText = level === "read" ? `${t.label} (👁 View)` : t.label;
+      });
+
+      document.getElementById("loginModal").style.display = "none";
+      document.getElementById("uBadge").innerText = user.u + (user.r === "admin" ? " (ADMIN)" : "");
+      document.getElementById("admBtn").style.display = (user.r === "admin") ? "inline-block" : "none";
+
+      const frame = document.getElementById("erp-frame");
+      document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
+
+      const firstAllowed = tabs.find(t => perms[t.key] !== "none");
+      if (firstAllowed) {
+        firstAllowed.btn.classList.add("active");
+        activeModuleKey = firstAllowed.key;
+        document.getElementById("activeModuleTitle").innerText = firstAllowed.btn.innerText;
+        if (!frame.src.endsWith(firstAllowed.file)) frame.src = firstAllowed.file;
+        else applyPermissions();
+      } else {
+        activeModuleKey = null;
+        frame.src = "";
+        document.getElementById("activeModuleTitle").innerText = "No Access";
+        alert("No report module is assigned to your account. Please contact Admin.");
+      }
+    }
+
+    function doLogin() {
+      const u = document.getElementById("lUser").value.trim().toLowerCase();
+      const p = document.getElementById("lPass").value.trim();
+      const remember = document.getElementById("rememberMe").checked;
+
+      const found = usersList.find(x => x.u.toLowerCase() === u && x.p === p);
+      if (!found) {
+        document.getElementById("lErr").style.display = "block";
+        return;
+      }
+      document.getElementById("lErr").style.display = "none";
+
+      if (remember) {
+        localStorage.setItem(SAVED_CRED_KEY, JSON.stringify({ u: found.u, p: found.p }));
+      } else {
+        localStorage.removeItem(SAVED_CRED_KEY);
+      }
+      sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(found));
+      applyUserAccess(found);
+    }
+
+    function doLogout() {
+      closeDrawer();
+      currentUser = null;
+      activeModuleKey = null;
+      sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+      document.getElementById("erp-frame").src = "";
+      try {
+        const saved = JSON.parse(localStorage.getItem(SAVED_CRED_KEY) || "null");
+        document.getElementById("lUser").value = saved ? saved.u : "";
+        document.getElementById("lPass").value = saved ? saved.p : "";
+      } catch (e) {
+        document.getElementById("lUser").value = "";
+        document.getElementById("lPass").value = "";
+      }
+      document.getElementById("loginModal").style.display = "flex";
+    }
+
+    const FILE_TO_MODULE = {
+      "production_erp_fixed.html": "prod",
+      "sorting_erp_fixed.html": "sort",
+      "powder_glue.html": "pow",
+      "qc_lab.html": "qc",
+      "qc_mechanical_moisture.html": "qc_mech",
+      "qc_physical_surface.html": "qc_phys",
+      "fresh_wood_moisture.html": "qc_wood",
+      "labour_attendance.html": "att_lab",
+      "production_operating_staff.html": "att_prod",
+      "labour_production_operating_staff.html": "att",
+      "board_plant_parameters.html": "param",
+      "Sanding Wastage Report.html": "wst"
+    };
+
+    function openTab(page, btn) {
+      if (!currentUser) return;
+      const modKey = FILE_TO_MODULE[page];
+      if (!modKey || currentUser.perms[modKey] === "none") return;
+
+      activeModuleKey = modKey;
+      document.getElementById("erp-frame").src = page;
+      document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("activeModuleTitle").innerText = btn.innerText;
+      closeDrawer();
+    }
+
+    function lockDocumentInputs(doc) {
+      if (!doc || doc.getElementById("kmiReadonlyLock")) return;
+      const style = doc.createElement("style");
+      style.id = "kmiReadonlyLock";
+      style.innerHTML = `
+        input:not([type="month"]):not([type="date"]), select, textarea { pointer-events: none !important; background: #f8fafc !important; }
+        button:not(#syncNowBtn):not(#waShareBtn):not(#waPrintBtn):not(.tab-btn) { display: none !important; }
+      `;
+      doc.head.appendChild(style);
+    }
+
+    function applyPermissions() {
+      if (!currentUser || !activeModuleKey) return;
+      const level = currentUser.perms[activeModuleKey];
+      if (level !== "read") return;
+
+      try {
+        const mainDoc = document.getElementById("erp-frame").contentDocument;
+        if (!mainDoc) return;
+        lockDocumentInputs(mainDoc);
+        mainDoc.querySelectorAll("iframe").forEach(subFrame => {
+          subFrame.addEventListener("load", () => {
+            try { lockDocumentInputs(subFrame.contentDocument); } catch (e) {}
+          });
+          try { lockDocumentInputs(subFrame.contentDocument); } catch (e) {}
+        });
+      } catch (e) {}
+    }
+
+    function setAllModulePerms(val) {
+      ALL_MODULES.forEach(m => {
+        const sel = document.getElementById("perm_" + m);
+        if (sel) sel.value = val;
+      });
+    }
+
+    function toggleAdminRolePreset() {
+      const role = document.getElementById("nRole").value;
+      if (role === "admin") {
+        setAllModulePerms("write");
+      }
+    }
+
+    function openAdmin() {
+      renderUsers();
+      document.getElementById("adminModal").style.display = "flex";
+    }
+
+    function addUser() {
+      const u = document.getElementById("nUser").value.trim();
+      const p = document.getElementById("nPass").value.trim();
+      const r = document.getElementById("nRole").value;
+
+      if (!u || !p) return alert("Enter username and password");
+
+      const perms = {};
+      if (r === "admin") {
+        ALL_MODULES.forEach(m => { perms[m] = "write"; });
+      } else {
+        ALL_MODULES.forEach(m => {
+          perms[m] = document.getElementById("perm_" + m).value;
+        });
+      }
+
+      const files = ALL_MODULES.filter(m => perms[m] !== "none");
+      if (r !== "admin" && files.length === 0) {
+        return alert("Assign at least one report (Write & Read or Read-Only) for this user!");
+      }
+
+      const hasWrite = files.some(m => perms[m] === "write");
+      const legacyRole = r === "admin" ? "admin" : (hasWrite ? "input" : "readonly");
+
+      usersList = usersList.filter(x => x.u.toLowerCase() !== u.toLowerCase());
+      usersList.push(normalizeUser({ u, p, r: legacyRole, perms, files }));
+      saveUsersCloud();
+      renderUsers();
+      document.getElementById("nUser").value = "";
+      document.getElementById("nPass").value = "";
+      document.getElementById("nRole").value = "custom";
+    }
+
+    function editUser(u) {
+      const found = usersList.find(x => x.u === u);
+      if (!found) return;
+      const user = normalizeUser(found);
+      document.getElementById("nUser").value = user.u;
+      document.getElementById("nPass").value = user.p;
+      document.getElementById("nRole").value = user.r === "admin" ? "admin" : "custom";
+      ALL_MODULES.forEach(m => {
+        const sel = document.getElementById("perm_" + m);
+        if (sel) sel.value = user.perms[m] || "none";
+      });
+    }
+
+    function delUser(u) {
+      if (u.toLowerCase() === "admin") return alert("Main admin cannot be deleted");
+      usersList = usersList.filter(x => x.u !== u);
+      saveUsersCloud();
+      renderUsers();
+    }
+
+    function renderUsers() {
+      const tb = document.getElementById("uTable");
+      tb.innerHTML = "";
+      const names = {
+        prod: "1.Production",
+        sort: "2.Sorting",
+        pow: "3.Powder&Glue",
+        qc: "4.QC Legacy",
+        qc_mech: "5.QC Mechanical",
+        qc_phys: "6.QC Physical",
+        qc_wood: "7.Wood Moisture",
+        att_lab: "8.Labour Attendance",
+        att_prod: "9.Production Staff",
+        att: "10.Attendance Legacy",
+        param: "11.Parameters",
+        wst: "12.Sanding Wastage"
+      };
+      usersList.forEach(raw => {
+        const x = normalizeUser(raw);
+        const badges = ALL_MODULES
+          .filter(k => x.perms[k] !== "none")
+          .map(k => {
+            const isWrite = x.perms[k] === "write";
+            const cls = isWrite ? "tag tag-write" : "tag tag-read";
+            const icon = isWrite ? "✔W" : "👁R";
+            return `<span class="${cls}">${names[k]} (${icon})</span>`;
+          }).join(" ");
+
+        tb.innerHTML += `<tr>
+          <td><strong>${x.u}</strong></td>
+          <td>${x.p}</td>
+          <td>${x.r === "admin" ? "ADMIN" : "CUSTOM"}</td>
+          <td>${badges || '<span style="color:#94a3b8;">None</span>'}</td>
+          <td style="white-space:nowrap;">
+            <button class="hbtn" style="background:#0284c7; padding:3px 6px;" onclick="editUser('${x.u}')">Edit</button>
+            <button class="hbtn" style="background:#dc2626; padding:3px 6px;" onclick="delUser('${x.u}')">Del</button>
+          </td>
+        </tr>`;
+      });
+    }
+
+    (function autoLoginBoot() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SAVED_CRED_KEY) || "null");
+        if (saved && saved.u && saved.p) {
+          document.getElementById("lUser").value = saved.u;
+          document.getElementById("lPass").value = saved.p;
+          const found = usersList.find(x => x.u.toLowerCase() === saved.u.toLowerCase() && x.p === saved.p);
+          if (found) {
+            applyUserAccess(found);
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
