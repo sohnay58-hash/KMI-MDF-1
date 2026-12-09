@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kmi-erp-v2';
+const CACHE_NAME = 'kmi-live-v105';
 const ASSETS = [
   '/KMI-MDF-1/',
   '/KMI-MDF-1/index.html',
