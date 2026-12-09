@@ -73,7 +73,7 @@
   }
 
   /* Zero-gap floating top command dock */
-  .nexus-header {
+  .KMI-header {
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -94,7 +94,7 @@
     gap: 10px;
   }
 
-  .nexus-brand {
+  .KMI-brand {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -416,7 +416,7 @@
 
 
   @media (max-width: 768px) {
-    .nexus-header { padding: 8px 10px; }
+    .KMI-header { padding: 8px 10px; }
     .brand-meta h1 { font-size: 13.5px; }
     .header-controls { width: 100%; justify-content: flex-start; gap: 5px; }
     .header-controls button { padding: 6px 9px; font-size: 11px; min-height: 36px; }
@@ -516,7 +516,7 @@
     .kpi-grid-5 { grid-template-columns: repeat(2, 1fr); }
   }
   @media print {
-    .nexus-header, .no-print { display: none !important; }
+    .KMI-header, .no-print { display: none !important; }
     body { background: #fff !important; color: #000 !important; }
     .card-3d { box-shadow: none !important; border: 1px solid #999 !important; background: #fff !important; }
   }
@@ -530,7 +530,7 @@
     <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
       <button type="button" class="btn-primary" style="padding:6px 10px;" onclick="switchView('viewAllModules')" title="All Modules Hub">☰</button><div class="cube-badge">3D</div>
       <div>
-        <div style="font-size:16px; font-weight:800;">NEXUS MDF-1 • 3D AI ERP</div>
+        <div style="font-size:16px; font-weight:800;">KMI MDF-1 • 3D AI ERP</div>
         <div style="font-size:11px; color:var(--accent);">Smart Operations • Digital Twin • Cloud Sync</div>
       </div>
     </div>
@@ -596,12 +596,12 @@
   </div>
 </div>
 <!-- ZERO-GAP FLOATING TOP COMMAND DOCK -->
-<header class="nexus-header no-print">
+<header class="KMI-header no-print">
   <div class="header-row-1">
-    <div class="nexus-brand">
+    <div class="KMI-brand">
       <button type="button" class="btn-primary" style="padding:6px 10px;" onclick="switchView('viewAllModules')" title="All Modules Hub">☰</button><div class="cube-badge">3D</div>
       <div class="brand-meta">
-        <h1>NEXUS MDF-1 • 3D AI Plant ERP <span class="status-chip">● LIVE 3D TWIN</span></h1>
+        <h1>KMI MDF-1 • 3D AI Plant ERP <span class="status-chip">● LIVE 3D TWIN</span></h1>
         <small>12h Shift • 25 Boards/Press • 2440×1220 mm • Cloud Synced</small>
       </div>
     </div>
@@ -2076,9 +2076,9 @@
   const KEY_STAFF = 'kmi_production_operating_staff_v1';
   const KEY_USERS = 'kmi_erp_users_cache';
   const KEY_SAVED_AUTH = 'kmi_erp_saved_login';
-  const KEY_THEME = 'nexus_mdf_theme_v1';
-  const KEY_SIM_PRESETS = 'nexus_3d_sim_presets_v1';
-  const KEY_RECIPE_SIMS = 'nexus_recipe_simulations_v1';
+  const KEY_THEME = 'KMI_mdf_theme_v1';
+  const KEY_SIM_PRESETS = 'KMI_3d_sim_presets_v1';
+  const KEY_RECIPE_SIMS = 'KMI_recipe_simulations_v1';
 
   // ALL 11 FIREBASE REALTIME DATABASE ENDPOINTS
   const BASE_DB = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20v");
@@ -2160,10 +2160,10 @@
   document.getElementById('reportMonth').value = '';
   if (document.getElementById('cfgDailyTargetM3')) document.getElementById('cfgDailyTargetM3').value = dailyTargetM3;
 
-  function nexusToast(msg) {
-    let t = document.getElementById('nexusToastBox');
+  function KMIToast(msg) {
+    let t = document.getElementById('KMIToastBox');
     if (!t) {
-      t = document.createElement('div'); t.id = 'nexusToastBox';
+      t = document.createElement('div'); t.id = 'KMIToastBox';
       t.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:99999;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:10px 16px;border-radius:10px;font-weight:700;font-size:12px;box-shadow:0 10px 25px rgba(0,0,0,0.5);';
       document.body.appendChild(t);
     }
@@ -2792,7 +2792,7 @@
 
   function saveProdRecord() {
     const date = document.getElementById('prodDate').value;
-    if (!date) return nexusToast('Select Production Date');
+    if (!date) return KMIToast('Select Production Date');
     const calc = recalcProdForm();
     const editId = document.getElementById('editProdId').value;
     const rec = {
@@ -3151,9 +3151,9 @@
 
   function saveSortRecord() {
     const date = document.getElementById('sortDate').value;
-    if (!date) return nexusToast('Select Sorting Date');
+    if (!date) return KMIToast('Select Sorting Date');
     const d = calcShiftSortTable('day'), n = calcShiftSortTable('night');
-    if (!d.rows.length && !n.rows.length) return nexusToast('Enter at least one thickness and board count.');
+    if (!d.rows.length && !n.rows.length) return KMIToast('Enter at least one thickness and board count.');
     const editId = document.getElementById('editSortId').value;
     const rec = { id: editId || 'sort_' + Date.now(), date: date, segment: document.getElementById('sortSegment').value || 'Standard', day: d.rows, night: n.rows };
     if (editId) {
@@ -3269,7 +3269,7 @@
     const powderType = document.getElementById('invPowderType').value;
     const bags = parseFloat(document.getElementById('invBags').value);
     const note = document.getElementById('invNote').value.trim();
-    if (!date || isNaN(bags) || bags <= 0) return nexusToast('Enter valid date and bags received.');
+    if (!date || isNaN(bags) || bags <= 0) return KMIToast('Enter valid date and bags received.');
     powderState.inventory = powderState.inventory || [];
     powderState.inventory.push({ id: String(Date.now()), date: date, powderType: powderType, bags: bags, note: note });
     powderState.inventory.sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
@@ -3291,10 +3291,10 @@
 
   function savePowderRecord() {
     const date = document.getElementById('powDate').value;
-    if (!date) return nexusToast('Select Date');
+    if (!date) return KMIToast('Select Date');
     const dp = parseInt(document.getElementById('powDayPress').value) || 0;
     const np = parseInt(document.getElementById('powNightPress').value) || 0;
-    if (dp + np === 0) return nexusToast('Enter Day or Night Presses');
+    if (dp + np === 0) return KMIToast('Enter Day or Night Presses');
     const editId = document.getElementById('editPowId').value;
     const rec = {
       id: editId || String(Date.now()),
@@ -3712,7 +3712,7 @@
 
   function saveQcPhysRecord() {
     const res = calcQcPhys();
-    if (!res.samples.length) return nexusToast('Add at least one sample row.');
+    if (!res.samples.length) return KMIToast('Add at least one sample row.');
     const editId = document.getElementById('editQc2Id').value;
     const rec = {
       id: editId ? Number(editId) || editId : Date.now(),
@@ -3888,7 +3888,7 @@
 
   function saveWoodMoistRecord() {
     const sum = recalcWoodMoist();
-    if (!sum.totalSamples) return nexusToast('Enter at least one valid chip sample weight.');
+    if (!sum.totalSamples) return KMIToast('Enter at least one valid chip sample weight.');
     const editId = document.getElementById('editFwId').value;
     const rec = {
       id: editId ? Number(editId) || editId : Date.now(),
@@ -4284,7 +4284,7 @@
     if (empType === 'staff') {
       const name = document.getElementById('stfNewName').value.trim();
       const code = document.getElementById('stfNewCode').value.trim();
-      if (!name || !code) return nexusToast('Enter Operator Name and Code.');
+      if (!name || !code) return KMIToast('Enter Operator Name and Code.');
       staffState.employees.push({
         id: 's_' + Date.now(), name: name, code: code,
         shift: document.getElementById('stfNewShift').value,
@@ -4300,7 +4300,7 @@
     } else {
       const name = document.getElementById('attNewName').value.trim();
       const code = document.getElementById('attNewCode').value.trim();
-      if (!name || !code) return nexusToast('Enter Worker Name and Code.');
+      if (!name || !code) return KMIToast('Enter Worker Name and Code.');
       labourState.employees.push({
         id: 'w_' + Date.now(), name: name, code: code,
         shift: document.getElementById('attNewShift').value,
@@ -4565,7 +4565,7 @@
 
   function applySpeedToAll25Belts() {
     const val = document.getElementById('bulkBeltSpeed').value.trim();
-    if (!val) return nexusToast('Enter a speed value first.');
+    if (!val) return KMIToast('Enter a speed value first.');
     belt25Speeds = new Array(25).fill(val);
     initBelt25Grid();
   }
@@ -4861,7 +4861,7 @@
 
   function saveSandingRecord() {
     const calc = recalcSanding();
-    if (!calc.bundles.length) return nexusToast('Add at least one bundle.');
+    if (!calc.bundles.length) return KMIToast('Add at least one bundle.');
     const editId = document.getElementById('editSndId').value;
     const rec = {
       id: editId ? Number(editId) || editId : Date.now(),
@@ -5064,7 +5064,7 @@
     const machine = document.getElementById('woMachine').value.trim();
     const location = document.getElementById('woLocation').value.trim();
     const task = document.getElementById('woTaskDesc').value.trim();
-    if (!machine || !task) return nexusToast('Enter Machine Name and Fault / Task Description.');
+    if (!machine || !task) return KMIToast('Enter Machine Name and Fault / Task Description.');
 
     const editId = document.getElementById('editWoId').value;
     const existing = editId ? workOrders.find(function(x) { return String(x.id) === String(editId); }) : null;
@@ -5688,7 +5688,7 @@
     aTag.href = URL.createObjectURL(blob);
     aTag.download = fname;
     aTag.click();
-    nexusToast('Report image (graph + table) downloaded. Attach it in WhatsApp!');
+    KMIToast('Report image (graph + table) downloaded. Attach it in WhatsApp!');
     window.open('https://wa.me/?text=' + encodeURIComponent(lastReportShareText), '_blank');
   }
 
@@ -5699,7 +5699,7 @@
     const u = document.getElementById('admNewUser').value.trim();
     const p = document.getElementById('admNewPass').value.trim();
     const r = document.getElementById('admNewRole').value;
-    if (!u || !p) return nexusToast('Enter username and password.');
+    if (!u || !p) return KMIToast('Enter username and password.');
     usersList = usersList.filter(function(x) { return String(x.u).toLowerCase() !== u.toLowerCase(); });
     usersList.push({ u: u, p: p, r: r });
     store.set(KEY_USERS, JSON.stringify(usersList));
@@ -5719,7 +5719,7 @@
   }
 
   function deleteAdminUser(u) {
-    if (String(u).toLowerCase() === 'admin') return nexusToast('Main admin account cannot be deleted.');
+    if (String(u).toLowerCase() === 'admin') return KMIToast('Main admin account cannot be deleted.');
     if (false && !('Delete user ' + u + '?')) return;
     usersList = usersList.filter(function(x) { return x.u !== u; });
     store.set(KEY_USERS, JSON.stringify(usersList));
@@ -5980,7 +5980,7 @@
     });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    a.download = 'NEXUS_MDF1_ERP_' + (month || 'All') + '.csv';
+    a.download = 'KMI_MDF1_ERP_' + (month || 'All') + '.csv';
     a.click();
   }
 
@@ -6003,7 +6003,7 @@
     };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(fullBackup, null, 2)], { type: 'application/json' }));
-    a.download = 'NEXUS_MDF1_Complete_Backup_' + todayStr + '.json';
+    a.download = 'KMI_MDF1_Complete_Backup_' + todayStr + '.json';
     a.click();
   }
 
@@ -6025,7 +6025,7 @@
     const month = document.getElementById('reportMonth').value || 'All Active Records';
     const latestQc = qc1Records[0] ? ('Den: ' + qc1Records[0].den + ' | BS: ' + qc1Records[0].bs + ' | IB: ' + qc1Records[0].ib + ' | Moist: ' + qc1Records[0].mo) : 'No QC entry';
     const msg =
-      '*🌐 NEXUS MDF-1 • 3D AI PLANT ERP REPORT*\n' +
+      '*🌐 KMI MDF-1 • 3D AI PLANT ERP REPORT*\n' +
       '📅 Period: *' + month + '*\n' +
       '━━━━━━━━━━━━━━━━━━━━━━\n' +
       '*1. PRODUCTION & EFFICIENCY*\n' +
@@ -6231,10 +6231,10 @@
           _sessionPoppedNotifs[ev.id] = true;
           if (!silentInit) {
             const msg = '🔔 ' + ev.author + ' ' + ev.action + ' ' + ev.moduleName + (ev.detail ? ' (' + ev.detail + ')' : '');
-            nexusToast(msg);
+            KMIToast(msg);
             try {
               if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-                new Notification('NEXUS MDF-1 Update', { body: msg });
+                new Notification('KMI MDF-1 Update', { body: msg });
               }
             } catch (e) {}
           }
