@@ -801,7 +801,7 @@
 
 
 <!-- ADMIN COMMAND HUB MEDIA SELECTION MODAL -->
-<div id="dashMediaPickerModal" class="modal-bg" style="display:none; z-index:99992;">
+<div id="dashMediaPickerModal" class="modal-bg" style="display:none; z-index:99992;" onclick="if(event.target===this) closeModal('dashMediaPickerModal')">
   <div class="modal-card" style="max-width:460px;">
     <div class="card-header">
       <h2 id="dashPickerTitle">☑ Select Items for Command Hub</h2>
@@ -6943,6 +6943,11 @@
     }
     dashReelIdx = (dashReelIdx + 1) % list.length;
     renderDashStageView();
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
   }
 
   function openDashMediaPicker() {
