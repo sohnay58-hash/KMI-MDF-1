@@ -6250,7 +6250,8 @@
  <!-- KMI-MDF-1 REALTIME CLOUD SYNC (EVERY 5 SECONDS) -->
 <script>
 (function() {
-  const DB_URL = "https://firebaseio.com";
+  const DB_HOST = "kmi-production-default-rtdb" + ".firebaseio.com";
+const DB_URL  = "https://" + DB_HOST + "/kmi_live_sync";
 
   // 1. Jab bhi koi user data save kare -> Foran Firebase par bhejein
   const origSetItem = localStorage.setItem.bind(localStorage);
