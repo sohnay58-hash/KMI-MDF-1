@@ -5760,12 +5760,19 @@
   }
 
   const KEY_DIRTY_CLOUDS = 'kmi_dirty_clouds_v1';
+  const _memDirty = {};
+  const _pushInFlight = {};
   function getDirtyClouds() {
-    try { return JSON.parse(store.get(KEY_DIRTY_CLOUDS) || '{}'); } catch (e) { return {}; }
+    let d = {};
+    try { d = JSON.parse(store.get(KEY_DIRTY_CLOUDS) || '{}'); } catch (e) { d = {}; }
+    return Object.assign({}, d, _memDirty);
   }
   function markCloudDirty(key, isDirty) {
-    const d = getDirtyClouds();
-    if (isDirty) d[key] = Date.now();
+    if (isDirty) _memDirty[key] = Date.now();
+    else delete _memDirty[key];
+    let d = {};
+    try { d = JSON.parse(store.get(KEY_DIRTY_CLOUDS) || '{}'); } catch (e) { d = {}; }
+    if (isDirty) d[key] = _memDirty[key];
     else delete d[key];
     store.set(KEY_DIRTY_CLOUDS, JSON.stringify(d));
   }
@@ -5847,11 +5854,13 @@
 
   function putCloudJson(dirtyKey, url, bodyObj) {
     markCloudDirty(dirtyKey, true);
+    _pushInFlight[dirtyKey] = (_pushInFlight[dirtyKey] || 0) + 1;
+    const reqSeq = _pushInFlight[dirtyKey];
     setCloudIndicator('Syncing...', '#f59e0b');
     return fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyObj) })
       .then(function(r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        markCloudDirty(dirtyKey, false);
+        if (_pushInFlight[dirtyKey] === reqSeq) markCloudDirty(dirtyKey, false);
         setCloudIndicator('Synced (Live)', '#10b981');
         return true;
       })
@@ -5898,8 +5907,11 @@
   function syncArrayWithCloud(localArr, remoteArr, isDirty) {
     if (!isDirty) {
       const rMap = {};
-      (Array.isArray(remoteArr) ? remoteArr : []).forEach(function(item) {
-        if (item && typeof item === 'object' && item.id != null) rMap[String(item.id)] = item;
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach(function(item, idx) {
+        if (item && typeof item === 'object') {
+          const k = item.id != null ? String(item.id) : ('idx_' + idx + '_' + (item.date || item.d || ''));
+          rMap[k] = item;
+        }
       });
       return Object.values(rMap);
     }
@@ -5917,6 +5929,8 @@
       getJson(URL_WO), getJson(URL_LABOUR), getJson(URL_LABOUR_ALT1), getJson(URL_LABOUR_ALT2),
       getJson(URL_STAFF), getJson(URL_STAFF_ALT1), getJson(URL_STAFF_ALT2)
     ]).then(function(res) {
+      const dirtyNow = getDirtyClouds();
+      Object.keys(dirtyNow).forEach(function(k) { dirtyBefore[k] = dirtyNow[k]; });
       let needPush = [];
       if (res[0] && typeof res[0] === 'object') {
         if (res[0][KEY_PROD] !== undefined) {
