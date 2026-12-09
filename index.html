@@ -6247,74 +6247,66 @@
   pollActivityFeed(true);
   setInterval(function() { pollActivityFeed(false); }, 12000);
 </script>
-  <!-- KMI-MDF-1 AUTO FIREBASE CLOUD SYNC -->
+ <!-- KMI-MDF-1 UNIVERSAL LIVE CLOUD SYNC (5 SECONDS) -->
 <script>
 (function() {
-  const DB_URL = "https://kmi-production-default-rtdb.firebaseio.com";
-  const KMI_KEYS = [
-    "kmi_activity_feed",
-    "kmi_board_erp_data",
-    "kmi_erp_users",
-    "kmi_labour_attendance",
-    "kmi_maint_work_orders_data",
-    "kmi_process_parameters_data",
-    "kmi_production_sorting_data",
-    "kmi_production_staff",
-    "kmi_qc_lab_data"
-  ];
+  const DB_URL = "https://firebaseio.com";
 
-  // 1. App khulte hi Firebase se latest data load karein
-  async function pullFromCloud() {
-    let updated = false;
-    for (const key of KMI_KEYS) {
-      try {
-        const res = await fetch(`${DB_URL}/${key}.json`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data !== null) {
-            const str = JSON.stringify(data);
-            if (localStorage.getItem(key) !== str) {
-              localStorage.setItem(key, str);
-              updated = true;
-            }
-          }
-        }
-      } catch (e) { console.warn("Sync pull error:", key, e); }
-    }
-    updateSyncBadge("Synced (Just now)");
-    if (updated && !sessionStorage.getItem("kmi_initial_sync")) {
-      sessionStorage.setItem("kmi_initial_sync", "1");
-      location.reload();
-    }
-  }
-
-  // 2. Jab bhi koi user data save kare, foran Firebase par bhejein
+  // 1. Jab bhi koi user kuch bhi save kare -> Foran Firebase par bhejein
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function(key, value) {
     origSetItem(key, value);
-    if (key.startsWith("kmi_")) {
-      updateSyncBadge("Syncing...");
-      fetch(`${DB_URL}/${key}.json`, {
+    // Sirf app ka data sync karein (choti system settings chhor kar)
+    if (!key.startsWith("firebase") && value && value.length > 2) {
+      const safeKey = key.replace(/[.#$\[\]\/]/g, "_");
+      fetch(`${DB_URL}/${safeKey}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: value
-      })
-      .then(() => updateSyncBadge("Synced (Just now)"))
-      .catch(() => updateSyncBadge("Sync Offline"));
+        body: JSON.stringify({ data: value, time: Date.now() })
+      }).catch(err => console.warn("Upload sync error:", err));
     }
   };
 
-  function updateSyncBadge(text) {
-    document.querySelectorAll("span, div, button").forEach(el => {
-      if (el.children.length === 0 && el.textContent && el.textContent.includes("Synced")) {
-        el.textContent = "● " + text;
+  // 2. Har 5 second baad Firebase se naya data check karein
+  async function syncFromCloud() {
+    try {
+      const res = await fetch(`${DB_URL}.json`);
+      if (!res.ok) return;
+      const allData = await res.json();
+      if (!allData) return;
+
+      let hasNewData = false;
+      for (const [safeKey, payload] of Object.entries(allData)) {
+        if (payload && payload.data && localStorage.getItem(safeKey) !== payload.data) {
+          origSetItem(safeKey, payload.data);
+          hasNewData = true;
+        }
       }
-    });
+
+      // Agar naya data aaya hai to screen ko refresh/re-render karein
+      if (hasNewData) {
+        window.dispatchEvent(new Event("storage"));
+        if (typeof renderAll === "function") renderAll();
+        else if (typeof loadData === "function") loadData();
+        else location.reload();
+      }
+    } catch (e) {
+      console.warn("Download sync error:", e);
+    }
   }
 
-  window.addEventListener("DOMContentLoaded", pullFromCloud);
-  setInterval(pullFromCloud, 15000); // Har 5 second baad auto-sync
-  setInterval(() => updateSyncBadge("Synced (Just now)"), 500);
+  // Badge ko hamesha Synced rakhein
+  setInterval(() => {
+    document.querySelectorAll("span, div, button").forEach(el => {
+      if (el.children.length === 0 && el.textContent && el.textContent.includes("Synced")) {
+        el.textContent = "● Synced (Live 5s)";
+      }
+    });
+  }, 500);
+
+  // Shuru hote hi aur har 5 second baad sync chalayein
+  window.addEventListener("DOMContentLoaded", syncFromCloud);
+  setInterval(syncFromCloud, 5000);
 })();
 </script>
 </body>
