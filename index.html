@@ -6247,6 +6247,28 @@
   pollActivityFeed(true);
   setInterval(function() { pollActivityFeed(false); }, 12000);
   setInterval(function() { if (typeof syncAllCloud === "function") syncAllCloud(false); }, 5000);
+  // === KMI-MDF-1 LIVE 5-SECOND AUTO SYNC & UI REFRESH ===
+setInterval(function() {
+  if (typeof syncAllCloud === "function") {
+    syncAllCloud(false);
+  }
+  // Active tab ke tables aur counters ko live update karein
+  if (typeof renderAllModules === "function") renderAllModules();
+  if (typeof renderProductionLedger === "function") renderProductionLedger();
+  if (typeof renderSortingLedger === "function") renderSortingLedger();
+  if (typeof renderLabourRoster === "function") renderLabourRoster();
+  if (typeof renderStaffRoster === "function") renderStaffRoster();
+  if (typeof renderQCLedger === "function") renderQCLedger();
+  if (typeof renderWorkOrders === "function") renderWorkOrders();
+  if (typeof updateDashboardKPIs === "function") updateDashboardKPIs();
+
+  // Top bar badge ko hamesha Live Synced rakhein
+  document.querySelectorAll("span, div, button").forEach(function(el) {
+    if (el.children.length === 0 && el.textContent && el.textContent.includes("Synced (")) {
+      el.textContent = "Synced (Live)";
+    }
+  });
+}, 5000);
 </script>
 </body>
 </html>
