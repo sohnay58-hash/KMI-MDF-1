@@ -452,7 +452,54 @@
     .tbl-box { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   }
   .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
-  .hub-tile {
+  .nav-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #f43f5e;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    margin-left: 5px;
+    box-shadow: 0 0 8px rgba(244, 63, 94, 0.65);
+  }
+  .hub-tile .nav-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    margin-left: 0;
+  }
+  .notif-panel {
+    position: fixed;
+    top: 64px;
+    right: 16px;
+    width: 340px;
+    max-width: calc(100vw - 24px);
+    max-height: 420px;
+    overflow-y: auto;
+    background: var(--surface-1);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    z-index: 99990;
+    padding: 12px;
+    display: none;
+  }
+  .notif-item {
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border-1);
+    background: var(--surface-2);
+    margin-bottom: 6px;
+    cursor: pointer;
+    font-size: 11.5px;
+  }
+  .notif-item:hover { border-color: var(--accent); }
+  .hub-tile { position: relative;
     background: var(--surface-2); border: 1px solid var(--border-1); border-radius: 16px;
     padding: 16px 12px; text-align: center; cursor: pointer; transition: 0.2s;
     display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: var(--shadow-3d);
@@ -566,6 +613,7 @@
         <button type="button" class="btn-xs" onclick="document.getElementById('reportMonth').value=''; renderAllModules();">All</button>
       </div>
 
+      <button type="button" id="notifBellBtn" onclick="toggleNotifPanel()" title="Other Users Report Updates">🔔 <span id="notifTotalBadge" class="nav-badge" style="margin-left:2px;">0</span></button>
       <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Dark / Light View">☀️ Light</button>
       <button type="button" onclick="syncAllCloud(true)" title="Force Sync All 11 Firebase Databases">
         <span id="cloudDot" style="width:8px; height:8px; border-radius:50%; background:#10b981; display:inline-block;"></span>
@@ -600,6 +648,16 @@
   </nav>
 </header>
 
+<div id="notifPanel" class="notif-panel no-print">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <strong style="font-size:12px; color:var(--accent);">🔔 Live Team Report Updates</strong>
+    <div style="display:flex; gap:4px;">
+      <button type="button" class="btn-xs" onclick="markAllNotifsRead()">Clear All</button>
+      <button type="button" class="btn-danger btn-xs" onclick="toggleNotifPanel()">✕</button>
+    </div>
+  </div>
+  <div id="notifListBody" style="font-size:11.5px; color:var(--text-2);">No new updates from other users.</div>
+</div>
 <main class="workspace">
   <!-- ========================================================= -->
 
@@ -2035,6 +2093,8 @@
   const URL_LABOUR = BASE_DB + "kmi_labour_attendance.json";
   const URL_STAFF = BASE_DB + "kmi_production_staff.json";
   const URL_USERS = BASE_DB + "kmi_erp_users.json";
+  const URL_ACTIVITY = BASE_DB + "kmi_activity_feed.json";
+  const KEY_ACTIVITY = "kmi_activity_feed_v1";
 
   // LEGACY FALLBACK ENDPOINTS SO ZERO OLD DATA IS MISSED
   const URL_LABOUR_ALT1 = BASE_DB + "kmi_mdf1_labour_data.json";
@@ -2080,6 +2140,9 @@
   if (!staffState.logs) staffState.logs = staffState.attendance || {};
 
   let usersList = JSON.parse(store.get(KEY_USERS) || '[{"u":"admin","p":"kmi786","r":"admin"}]');
+  let activeUserName = 'admin';
+  let activityFeed = JSON.parse(store.get(KEY_ACTIVITY) || '[]');
+  const _sessionPoppedNotifs = {};
   let dailyTargetM3 = Number(store.get(KEY_TARGET) || 180);
   let belt25Speeds = new Array(25).fill('28.0');
 
@@ -2150,6 +2213,7 @@
     if (viewId === 'viewReports') renderConsolidatedReport();
     if (viewId === 'viewRecipeSim') { resizeRecipe3D(); runRecipeAI(); }
     if (viewId === 'viewDashboard') resizeTwin3D();
+    if (typeof markModuleSeen === 'function') markModuleSeen(viewId);
   }
 
   function saveDailyTarget() {
@@ -2169,8 +2233,11 @@
       return;
     }
     document.getElementById('authErr').style.display = 'none';
+    activeUserName = found.u || 'admin';
     store.set(KEY_SAVED_AUTH, JSON.stringify({ u: found.u, p: found.p }));
     document.getElementById('activeUserLabel').textContent = found.u + (found.r === 'admin' ? ' (ADMIN)' : '');
+    try { if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+    if (typeof renderNotifBadges === 'function') renderNotifBadges();
     document.getElementById('authModal').style.display = 'none';
     const admBtn = document.getElementById('navAdminBtn');
     if (admBtn) admBtn.style.display = found.r === 'admin' ? 'inline-flex' : 'none';
@@ -2744,6 +2811,7 @@
     store.set(KEY_PROD, JSON.stringify(prodRecords));
     resetProdForm();
     renderAllModules();
+    publishActivity('viewProdEntry', '1. Production & Stoppage', editId ? 'updated' : 'added', date);
     pushProdSortCloud();
   }
 
@@ -3098,6 +3166,7 @@
     store.set(KEY_SORT, JSON.stringify(sortRecords));
     resetSortForm();
     renderAllModules();
+    publishActivity('viewSorting', '2. Shift Sorting', editId ? 'updated' : 'added', date);
     pushProdSortCloud();
   }
 
@@ -3208,6 +3277,7 @@
     document.getElementById('invBags').value = '';
     document.getElementById('invNote').value = '';
     renderAllModules();
+    publishActivity('viewPowder', '3. Consumption', 'added stock', powderType + ' (' + bags + ' bags)');
     pushPowderCloud();
   }
 
@@ -3252,6 +3322,7 @@
     store.set(KEY_POWDER, JSON.stringify(powderState));
     resetPowderForm();
     renderAllModules();
+    publishActivity('viewPowder', '3. Consumption', editId ? 'updated' : 'added', date);
     pushPowderCloud();
   }
 
@@ -3437,6 +3508,7 @@
     store.set(KEY_QC1, JSON.stringify(qc1Records));
     resetQcMechForm();
     renderAllModules();
+    publishActivity('viewQcMech', '4. QC Mechanical', editId ? 'updated' : 'added', rec.d);
     pushQc1Cloud();
   }
 
@@ -3663,6 +3735,7 @@
     store.set(KEY_QC2, JSON.stringify(qc2Records));
     resetQcPhysForm();
     renderAllModules();
+    publishActivity('viewQcPhys', '5. QC Physical', editId ? 'updated' : 'added', rec.d);
     pushQc2Cloud();
   }
 
@@ -3838,6 +3911,7 @@
     store.set(KEY_WOOD, JSON.stringify(woodRecords));
     resetWoodMoistForm();
     renderAllModules();
+    publishActivity('viewWoodMoist', '6. Wood Moisture', editId ? 'updated' : 'added', rec.date);
     pushWoodCloud();
   }
 
@@ -4251,10 +4325,12 @@
     if (empType === 'staff') {
       store.set(KEY_STAFF, JSON.stringify(staffState));
       renderStaffAttendanceModule();
+      publishActivity('viewStaff', '8. Operating Staff', 'updated attendance', d);
       pushStaffCloud();
     } else {
       store.set(KEY_LABOUR, JSON.stringify(labourState));
       renderAttendanceModule();
+      publishActivity('viewLabour', '7. Labour Attendance', 'updated attendance', d);
       pushLabourCloud();
     }
   }
@@ -4577,6 +4653,7 @@
     store.set(KEY_PARAM, JSON.stringify(paramRecords));
     resetParamForm();
     renderAllModules();
+    publishActivity('viewParams', '9. Process & PLC Params', editId ? 'updated' : 'added', rec.date);
     pushParamCloud();
   }
 
@@ -4815,6 +4892,7 @@
     store.set(KEY_SANDING, JSON.stringify(sandingRecords));
     resetSandingForm();
     renderAllModules();
+    publishActivity('viewSanding', '10. Sanding Wastage', editId ? 'updated' : 'added', rec.date);
     pushSandingCloud();
   }
 
@@ -5014,6 +5092,7 @@
     store.set(KEY_WO, JSON.stringify(workOrders));
     resetWorkOrderForm();
     renderWorkOrdersModule();
+    publishActivity('viewMaint', '12. Maintenance WOs', editId ? 'updated' : 'added', rec.machine);
     pushWorkOrdersCloud();
   }
 
@@ -6007,7 +6086,166 @@
   initRecipe3D();
   runRecipeAI();
   renderAllModules();
+
+  function getSeenKey() {
+    return 'kmi_seen_activity_' + String(activeUserName || 'admin').toLowerCase();
+  }
+  function getSeenActivityMap() {
+    try { return JSON.parse(store.get(getSeenKey()) || '{}'); } catch (e) { return {}; }
+  }
+  function saveSeenActivityMap(m) {
+    store.set(getSeenKey(), JSON.stringify(m));
+  }
+
+  function publishActivity(moduleId, moduleName, action, detail) {
+    const ev = {
+      id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      module: moduleId,
+      moduleName: moduleName,
+      action: action,
+      detail: detail || '',
+      author: activeUserName || 'admin',
+      ts: Date.now()
+    };
+    activityFeed.unshift(ev);
+    if (activityFeed.length > 120) activityFeed = activityFeed.slice(0, 120);
+    store.set(KEY_ACTIVITY, JSON.stringify(activityFeed));
+    const seen = getSeenActivityMap();
+    seen[ev.id] = true;
+    saveSeenActivityMap(seen);
+    fetch(URL_ACTIVITY, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(activityFeed)
+    }).catch(function() {});
+  }
+
+  function getUnreadOtherUpdates() {
+    const me = String(activeUserName || 'admin').toLowerCase();
+    const seen = getSeenActivityMap();
+    return (activityFeed || []).filter(function(ev) {
+      return ev && ev.id && String(ev.author || '').toLowerCase() !== me && !seen[ev.id];
+    });
+  }
+
+  function renderNotifBadges() {
+    const unread = getUnreadOtherUpdates();
+    const counts = {};
+    unread.forEach(function(ev) {
+      counts[ev.module] = (counts[ev.module] || 0) + 1;
+    });
+
+    document.querySelectorAll('#mainModuleDock .dock-tab[data-view]').forEach(function(tab) {
+      const v = tab.getAttribute('data-view');
+      let b = tab.querySelector('.nav-badge');
+      if (!b) {
+        b = document.createElement('span');
+        b.className = 'nav-badge';
+        tab.appendChild(b);
+      }
+      const c = counts[v] || 0;
+      b.textContent = c;
+      b.style.display = c > 0 ? 'inline-flex' : 'none';
+    });
+
+    document.querySelectorAll('#viewAllModules .hub-tile').forEach(function(tile) {
+      const oc = tile.getAttribute('onclick') || '';
+      const m = oc.match(/switchView\('([^']+)'/);
+      if (!m) return;
+      const v = m[1];
+      let b = tile.querySelector('.nav-badge');
+      if (!b) {
+        b = document.createElement('span');
+        b.className = 'nav-badge';
+        tile.appendChild(b);
+      }
+      const c = counts[v] || 0;
+      b.textContent = c;
+      b.style.display = c > 0 ? 'inline-flex' : 'none';
+    });
+
+    const totBadge = document.getElementById('notifTotalBadge');
+    if (totBadge) {
+      totBadge.textContent = unread.length;
+      totBadge.style.display = unread.length > 0 ? 'inline-flex' : 'none';
+    }
+
+    const listEl = document.getElementById('notifListBody');
+    if (listEl) {
+      listEl.innerHTML = unread.length
+        ? unread.slice(0, 20).map(function(ev) {
+            const tm = new Date(ev.ts || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            return '<div class="notif-item" onclick="openNotifModule(\'' + ev.module + '\')">' +
+              '<div style="display:flex; justify-content:space-between;"><strong style="color:var(--accent);">' + escapeHtml(ev.author) + '</strong><span style="color:var(--text-3);font-size:10px;">' + tm + '</span></div>' +
+              '<div>' + escapeHtml(ev.action) + ' <strong>' + escapeHtml(ev.moduleName) + '</strong>' + (ev.detail ? ' (' + escapeHtml(ev.detail) + ')' : '') + '</div></div>';
+          }).join('')
+        : 'No new updates from other users.';
+    }
+  }
+
+  function openNotifModule(viewId) {
+    const p = document.getElementById('notifPanel');
+    if (p) p.style.display = 'none';
+    switchView(viewId);
+  }
+
+  function toggleNotifPanel() {
+    const p = document.getElementById('notifPanel');
+    if (!p) return;
+    p.style.display = p.style.display === 'block' ? 'none' : 'block';
+    renderNotifBadges();
+  }
+
+  function markModuleSeen(viewId) {
+    const seen = getSeenActivityMap();
+    let changed = false;
+    (activityFeed || []).forEach(function(ev) {
+      if (ev && ev.module === viewId && !seen[ev.id]) {
+        seen[ev.id] = true;
+        changed = true;
+      }
+    });
+    if (changed) {
+      saveSeenActivityMap(seen);
+      renderNotifBadges();
+    }
+  }
+
+  function markAllNotifsRead() {
+    const seen = getSeenActivityMap();
+    (activityFeed || []).forEach(function(ev) { if (ev && ev.id) seen[ev.id] = true; });
+    saveSeenActivityMap(seen);
+    renderNotifBadges();
+  }
+
+  function pollActivityFeed(silentInit) {
+    fetch(URL_ACTIVITY).then(function(r) { return r.ok ? r.json() : null; }).then(function(remote) {
+      if (!remote) return;
+      const arr = normalizeArrayResponse(remote);
+      if (!arr.length) return;
+      activityFeed = mergeById(activityFeed, arr).sort(function(a, b) { return Number(b.ts || 0) - Number(a.ts || 0); }).slice(0, 120);
+      store.set(KEY_ACTIVITY, JSON.stringify(activityFeed));
+      const unread = getUnreadOtherUpdates();
+      unread.forEach(function(ev) {
+        if (!_sessionPoppedNotifs[ev.id]) {
+          _sessionPoppedNotifs[ev.id] = true;
+          if (!silentInit) {
+            const msg = '🔔 ' + ev.author + ' ' + ev.action + ' ' + ev.moduleName + (ev.detail ? ' (' + ev.detail + ')' : '');
+            nexusToast(msg);
+            try {
+              if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                new Notification('NEXUS MDF-1 Update', { body: msg });
+              }
+            } catch (e) {}
+          }
+        }
+      });
+      renderNotifBadges();
+    }).catch(function() {});
+  }
   syncAllCloud(false);
+  pollActivityFeed(true);
+  setInterval(function() { pollActivityFeed(false); }, 12000);
 </script>
 </body>
 </html>
