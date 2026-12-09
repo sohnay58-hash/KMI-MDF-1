@@ -6247,13 +6247,13 @@
   pollActivityFeed(true);
   setInterval(function() { pollActivityFeed(false); }, 12000);
 </script>
- <!-- KMI-MDF-1 REALTIME CLOUD SYNC (EVERY 5 SECONDS) -->
+<!-- KMI-MDF-1 SMOOTH CLOUD SYNC (NO PAGE RELOAD) -->
 <script>
 (function() {
   const DB_HOST = "kmi-production-default-rtdb" + ".firebaseio.com";
-const DB_URL  = "https://" + DB_HOST + "/kmi_live_sync";
+  const DB_URL  = "https://" + DB_HOST + "/kmi_live_sync";
 
-  // 1. Jab bhi koi user data save kare -> Foran Firebase par bhejein
+  // 1. Jab bhi koi user entry save kare -> Foran Firebase par bhejein
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function(key, value) {
     origSetItem(key, value);
@@ -6264,12 +6264,12 @@ const DB_URL  = "https://" + DB_HOST + "/kmi_live_sync";
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ data: value, time: Date.now() })
       })
-      .then(() => updateBadge("● Synced (Live 5s)"))
-      .catch(() => updateBadge("● Sync Error"));
+      .then(() => updateBadge("● Synced (Live)"))
+      .catch(() => updateBadge("● Sync Offline"));
     }
   };
 
-  // 2. Har 5 second baad Firebase se naya data check karein
+  // 2. Har 5 second baad background mein data sync karein (Bina page refresh kiye)
   async function syncFromCloud() {
     try {
       const res = await fetch(`${DB_URL}.json?t=${Date.now()}`);
@@ -6285,15 +6285,15 @@ const DB_URL  = "https://" + DB_HOST + "/kmi_live_sync";
         }
       }
 
-      // Naya data aate hi doosre user ki screen update karein
+      // Sirf tab screen ke tables update karein jab naya data aaye (Page reload NAHI hoga)
       if (hasNewData) {
         window.dispatchEvent(new Event("storage"));
+        if (typeof syncAllCloud === "function") syncAllCloud(false);
         if (typeof renderAll === "function") renderAll();
-        else if (typeof loadData === "function") loadData();
-        else location.reload();
+        if (typeof loadData === "function") loadData();
       }
     } catch (e) {
-      console.warn("Sync pull error:", e);
+      console.warn("Background sync:", e);
     }
   }
 
@@ -6305,7 +6305,7 @@ const DB_URL  = "https://" + DB_HOST + "/kmi_live_sync";
     });
   }
 
-  setInterval(() => updateBadge("● Synced (Live 5s)"), 1000);
+  setInterval(() => updateBadge("● Synced (Live)"), 1000);
   window.addEventListener("DOMContentLoaded", syncFromCloud);
   setInterval(syncFromCloud, 5000);
 })();
