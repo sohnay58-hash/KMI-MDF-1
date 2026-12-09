@@ -3373,7 +3373,7 @@
       const inf = parseFloat(document.getElementById('qcif' + i).value) || 0;
       samples.push({ t: t, l: l, w: w, m: m, bf: bf, inf: inf });
       if (t && l && w && m) { sDen += (m * 1e6) / (t * l * w); cDen++; }
-      if (pt && w && l && bf) { sBs += (bf * 3 * l) / (2 * w * pt * pt); cBs++; }
+      if (l && bf) { sBs += (bf * 3 * l) / 25600; cBs++; }
       if (inf) { sIb += inf / 2500; cIb++; }
     }
     const mw1 = parseFloat(document.getElementById('qcMw1').value) || 0;
