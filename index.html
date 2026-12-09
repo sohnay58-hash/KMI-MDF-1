@@ -327,6 +327,16 @@
     width: 100%;
   }
 
+  input[type="date"], input[type="month"] {
+    color-scheme: dark;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+  }
+  body.light-mode input[type="date"], body.light-mode input[type="month"] {
+    color-scheme: light;
+  }
+
   input:focus, select:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
@@ -713,6 +723,22 @@
       </div>
     </div>
 
+    <!-- THICKNESS-WISE MONTHLY PRODUCTION (DIRECTLY BENEATH MONTHLY PRODUCTION) -->
+    <div class="card-3d" id="dashThicknessProdCard">
+      <div class="card-header">
+        <h2>📏 Thickness-Wise Monthly Production</h2>
+        <span class="badge b-cyan" id="dashThickMonthBadge">All Months</span>
+      </div>
+      <div class="tbl-box">
+        <table>
+          <thead>
+            <tr><th>Thickness (mm)</th><th>Presses</th><th>Boards</th><th>Volume (m³)</th><th>Share %</th></tr>
+          </thead>
+          <tbody id="dashThicknessMonthlyBody"><tr><td colspan="5">No thickness production recorded.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- MONTHLY CONSUMPTION SUMMARY ON FIRST PAGE (GLUE, CALCIUM CARBONATE, WOOD) -->
     <div class="card-3d">
       <div class="card-header">
@@ -731,7 +757,7 @@
           <div class="sub" id="dashConsPowSub">0.00 Tons • 0.0 kg/m³</div>
         </div>
         <div class="kpi-tile">
-          <div class="lbl">🪵 Monthly Wood (Cake×50%)</div>
+          <div class="lbl">🪵 Monthly Wood (Cake×1.5)</div>
           <div class="val" id="dashConsWood" style="color:var(--emerald);">0.0 kg</div>
           <div class="sub" id="dashConsWoodSub">0.00 Tons • 0.0 kg/m³</div>
         </div>
@@ -780,6 +806,23 @@
       <div class="card-3d">
         <div class="card-header"><h2>🏷 Segment & Shift Output</h2></div>
         <div id="segmentProductionFront" style="font-size:12px; line-height:1.8;">No segment data yet.</div>
+      </div>
+    </div>
+
+    <!-- WASTAGE GRAPH & MONTHLY AVG THICKNESS-WISE (ALL IN ONE BOX) -->
+    <div class="card-3d" id="dashWastageBox">
+      <div class="card-header">
+        <h2>♻ Monthly Sanding Wastage Graph & Thickness-Wise Monthly Avg</h2>
+        <span class="badge b-rose" id="dashWastageMonthBadge">All Months</span>
+      </div>
+      <div class="chart-wrap" style="height:220px;"><canvas id="dashWastageChart"></canvas></div>
+      <div class="tbl-box" style="margin-top:10px;">
+        <table>
+          <thead>
+            <tr><th>Thickness (mm)</th><th>Bundles</th><th>Total Wastage (kg)</th><th>Monthly Avg (kg/bdl)</th><th>Avg Wastage %</th></tr>
+          </thead>
+          <tbody id="dashWastageThickBody"><tr><td colspan="5">No sanding wastage data recorded.</td></tr></tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -868,7 +911,7 @@
         <div><span>Total Running Time</span><strong id="stripProdRun">24h 00m</strong></div>
         <div><span>Daily Efficiency</span><strong id="stripProdEff" style="color:var(--emerald);">100.0%</strong></div>
         <div><span>Glue Consumption</span><strong id="stripGlueConsumption" style="color:var(--amber);">0.000 kg</strong></div>
-        <div><span>Wood (Cake×50%)</span><strong id="stripWoodConsumption" style="color:var(--emerald);">0.000 kg</strong></div>
+        <div><span>Wood (Cake×1.5)</span><strong id="stripWoodConsumption" style="color:var(--emerald);">0.000 kg</strong></div>
         <button type="button" class="btn-success" onclick="saveProdRecord()">✔ Save / Update Production</button>
       </div>
     </div>
@@ -1359,7 +1402,12 @@
       </div>
       <div class="kpi-tile">
         <div class="lbl">Attendance Date</div>
-        <input type="date" id="attDate" style="margin-top:4px;" onchange="renderAttendanceModule()">
+        <input type="date" id="attDate" style="margin-top:4px;" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}" onchange="renderAttendanceModule()" oninput="renderAttendanceModule()">
+        <div style="display:flex; gap:4px; margin-top:6px;">
+          <button type="button" class="btn-xs" style="flex:1;" onclick="stepAttDate('attDate', -1)">◀</button>
+          <button type="button" class="btn-xs btn-primary" style="flex:1;" onclick="stepAttDate('attDate', 0)">Today</button>
+          <button type="button" class="btn-xs" style="flex:1;" onclick="stepAttDate('attDate', 1)">▶</button>
+        </div>
       </div>
     </div>
 
@@ -1409,29 +1457,34 @@
   <!-- ========================================================= -->
   <section id="viewStaff" class="view-pane">
     <div class="kpi-grid-5">
-      <div class="kpi-tile">
+      <div class="kpi-tile" style="cursor:pointer;" onclick="setStaffShiftFilter('ALL')" title="Click to show All Shifts">
         <div class="lbl">Operating Staff (Req: 52)</div>
         <div class="val" id="stfTotalPres" style="color:var(--emerald);">0 / 52</div>
         <div class="sub" id="stfTotalSub">Avail: 0 | Absent: 0 | Short: 52</div>
       </div>
-      <div class="kpi-tile">
+      <div class="kpi-tile" style="cursor:pointer;" onclick="setStaffShiftFilter('Shift A')" title="Click to filter Shift A">
         <div class="lbl">Shift A Staff (Req: 24)</div>
         <div class="val" id="stfShiftAPres" style="color:var(--accent);">0 / 24</div>
         <div class="sub" id="stfShiftASub">Avail: 0 | Absent: 0 | Leave: 0</div>
       </div>
-      <div class="kpi-tile">
+      <div class="kpi-tile" style="cursor:pointer;" onclick="setStaffShiftFilter('Shift B')" title="Click to filter Shift B">
         <div class="lbl">Shift B Staff (Req: 24)</div>
         <div class="val" id="stfShiftBPres" style="color:var(--accent-2);">0 / 24</div>
         <div class="sub" id="stfShiftBSub">Avail: 0 | Absent: 0 | Leave: 0</div>
       </div>
-      <div class="kpi-tile">
+      <div class="kpi-tile" style="cursor:pointer;" onclick="setStaffShiftFilter('General')" title="Click to filter General">
         <div class="lbl">General Staff (Req: 4)</div>
         <div class="val" id="stfGenPres" style="color:var(--amber);">0 / 4</div>
         <div class="sub" id="stfGenSub">Avail: 0 | Absent: 0 | Leave: 0</div>
       </div>
       <div class="kpi-tile">
         <div class="lbl">Staff Date</div>
-        <input type="date" id="stfDate" style="margin-top:4px;" onchange="renderStaffAttendanceModule()">
+        <input type="date" id="stfDate" style="margin-top:4px;" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}" onchange="renderStaffAttendanceModule()" oninput="renderStaffAttendanceModule()">
+        <div style="display:flex; gap:4px; margin-top:6px;">
+          <button type="button" class="btn-xs" style="flex:1;" onclick="stepAttDate('stfDate', -1)">◀</button>
+          <button type="button" class="btn-xs btn-primary" style="flex:1;" onclick="stepAttDate('stfDate', 0)">Today</button>
+          <button type="button" class="btn-xs" style="flex:1;" onclick="stepAttDate('stfDate', 1)">▶</button>
+        </div>
       </div>
     </div>
 
@@ -1458,7 +1511,16 @@
     <div class="card-3d">
       <div class="card-header">
         <h2>📋 Operating Staff Roster (Click Name or Profile Button to Upload Photo / Edit Details)</h2>
-        <span class="badge b-green" id="stfRosterCount">0 Staff</span>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;" class="no-print">
+          <input type="text" id="stfSearch" placeholder="Search Name / Code..." style="width:150px;" oninput="renderStaffAttendanceModule()">
+          <select id="stfShiftFilter" style="width:130px;" onchange="renderStaffAttendanceModule()">
+            <option value="ALL">All Shifts</option>
+            <option value="Shift A">Shift A</option>
+            <option value="Shift B">Shift B</option>
+            <option value="General">General</option>
+          </select>
+          <span class="badge b-green" id="stfRosterCount">0 Staff</span>
+        </div>
       </div>
       <div class="tbl-box">
         <table class="mob-cards-tbl">
@@ -2641,7 +2703,7 @@
     document.getElementById('stripProdRun').textContent = fmtMins(totRun);
     document.getElementById('stripProdEff').textContent = totEff.toFixed(1) + '%';
     const cakeWt = Number((document.getElementById('prodCakeWt') || {}).value) || 0;
-    const woodConsumption = (d.boards + n.boards) * (cakeWt * 0.50);
+    const woodConsumption = (d.boards + n.boards) * (cakeWt * 1.5);
     document.getElementById('stripGlueConsumption').textContent = glueConsumption.toFixed(3) + ' kg';
     if (document.getElementById('stripWoodConsumption')) document.getElementById('stripWoodConsumption').textContent = woodConsumption.toFixed(1) + ' kg';
     return { d: d, n: n, totRun: totRun, totStop: totStop, totEff: totEff, dayAvgGlue: dayGlue, nightAvgGlue: nightGlue, glueConsumption: glueConsumption, cakeWt: cakeWt, woodConsumption: woodConsumption };
@@ -2882,8 +2944,8 @@
     const bppD = (powderState.config && powderState.config.boardsPerPress) || 25;
     filtered.forEach(function(r) {
       const bds = Number((r.day && r.day.boards) || 0) + Number((r.night && r.night.boards) || 0);
-      if (r.woodConsumption) mWoodKgDash += Number(r.woodConsumption);
-      else if (r.cakeWt) mWoodKgDash += bds * (Number(r.cakeWt) * 0.50);
+      if (Number(r.cakeWt) > 0) mWoodKgDash += bds * (Number(r.cakeWt) * 1.5);
+      else if (r.woodConsumption) mWoodKgDash += Number(r.woodConsumption);
     });
     (powderState.records || []).filter(function(r) { return !month || String(r.date).indexOf(month) === 0; }).forEach(function(pr) {
       mPowKgDash += (Number(pr.dayBags || 0) + Number(pr.nightBags || 0)) * bagWtD;
@@ -2891,7 +2953,7 @@
       if (mWoodKgDash === 0 && pr.cakeWt) {
         const dp = (pr.dayItems || []).reduce(function(a,x){return a+Number(x.presses||0);},0);
         const np = (pr.nightItems || []).reduce(function(a,x){return a+Number(x.presses||0);},0);
-        mWoodKgDash += ((dp + np) * bppD) * (Number(pr.cakeWt) * 0.50);
+        mWoodKgDash += ((dp + np) * bppD) * (Number(pr.cakeWt) * 1.5);
       }
     });
     if (document.getElementById('dashConsGlue')) {
@@ -2905,6 +2967,18 @@
     }
 
     const tList = Object.entries(thickMap).sort(function(a, b) { return Number(a[0]) - Number(b[0]); });
+    if (document.getElementById('dashThickMonthBadge')) {
+      document.getElementById('dashThickMonthBadge').textContent = month || 'All Months';
+    }
+    if (document.getElementById('dashThicknessMonthlyBody')) {
+      document.getElementById('dashThicknessMonthlyBody').innerHTML = tList.length
+        ? tList.map(function(p) {
+            const pct = m3Tot > 0 ? ((p[1].m3 / m3Tot) * 100).toFixed(1) : '0.0';
+            return '<tr><td><span class="badge b-cyan">' + p[0] + ' mm</span></td><td>' + p[1].press.toLocaleString() + '</td><td><strong>' + p[1].boards.toLocaleString() + '</strong></td><td style="color:var(--emerald);font-weight:700;">' + p[1].m3.toFixed(3) + '</td><td>' + pct + '%</td></tr>';
+          }).join('') +
+          '<tr style="background:rgba(56,189,248,0.12);font-weight:800;"><td>TOTAL</td><td>' + press.toLocaleString() + '</td><td>' + boards.toLocaleString() + '</td><td style="color:var(--emerald);">' + m3Tot.toFixed(3) + '</td><td>100.0%</td></tr>'
+        : '<tr><td colspan="5">No thickness production recorded.</td></tr>';
+    }
     document.getElementById('monthlyBoardsByThickness').innerHTML = tList.length
       ? tList.map(function(p) { return '<div><span class="badge b-cyan">' + p[0] + ' mm</span> <strong>' + p[1].boards.toLocaleString() + '</strong> boards (' + p[1].press + 'p) — <strong style="color:var(--emerald);">' + p[1].m3.toFixed(3) + ' m³</strong></div>'; }).join('')
       : 'No thickness production recorded.';
@@ -2926,6 +3000,7 @@
       : '<tr><td colspan="11">No records found for selected month.</td></tr>';
 
     renderProdCharts(filtered);
+    if (typeof renderDashWastageBox === "function") renderDashWastageBox();
   }
 
   // =========================================================
@@ -3865,25 +3940,113 @@
     document.getElementById('profCnic').value = emp.cnic || '';
     document.getElementById('profMobile').value = emp.mobile || '';
 
-    const monthPrefix = (document.getElementById(empType === 'staff' ? 'stfDate' : 'attDate').value || todayStr).slice(0, 7);
+    const activeDate = document.getElementById(empType === 'staff' ? 'stfDate' : 'attDate').value || todayStr;
+    window._profEditMonth = activeDate.slice(0, 7);
+    window._profSelDate = activeDate;
+    renderEmpProfileMonthCal();
+    document.getElementById('empProfileModal').style.display = 'flex';
+  }
+
+  function selectProfCalDate(dKey) {
+    window._profSelDate = dKey;
+    renderEmpProfileMonthCal();
+  }
+
+  function setProfDateAttendance(dKey, status) {
+    const id = document.getElementById('profEmpId').value;
+    const empType = document.getElementById('profEmpType').value;
+    const dataStore = empType === 'staff' ? staffState : labourState;
+    if (!dataStore.logs[dKey]) dataStore.logs[dKey] = {};
+    const raw = dataStore.logs[dKey][id];
+    const cur = typeof raw === 'string' ? { status: raw, ot: 0 } : (raw || { status: '', ot: 0 });
+    cur.status = (status === '' || cur.status === status) ? '' : status;
+    dataStore.logs[dKey][id] = cur;
+    if (empType === 'staff') {
+      store.set(KEY_STAFF, JSON.stringify(staffState));
+      renderStaffAttendanceModule();
+      pushStaffCloud();
+    } else {
+      store.set(KEY_LABOUR, JSON.stringify(labourState));
+      renderAttendanceModule();
+      pushLabourCloud();
+    }
+    renderEmpProfileMonthCal();
+  }
+
+  function setProfDateOT(dKey, otVal) {
+    const id = document.getElementById('profEmpId').value;
+    const empType = document.getElementById('profEmpType').value;
+    const dataStore = empType === 'staff' ? staffState : labourState;
+    if (!dataStore.logs[dKey]) dataStore.logs[dKey] = {};
+    const raw = dataStore.logs[dKey][id];
+    const cur = typeof raw === 'string' ? { status: raw, ot: 0 } : (raw || { status: '', ot: 0 });
+    cur.ot = parseFloat(otVal) || 0;
+    dataStore.logs[dKey][id] = cur;
+    if (empType === 'staff') {
+      store.set(KEY_STAFF, JSON.stringify(staffState));
+      renderStaffAttendanceModule();
+      pushStaffCloud();
+    } else {
+      store.set(KEY_LABOUR, JSON.stringify(labourState));
+      renderAttendanceModule();
+      pushLabourCloud();
+    }
+    renderEmpProfileMonthCal();
+  }
+
+  function changeProfAttMonth(val) {
+    if (!val) return;
+    window._profEditMonth = val;
+    window._profSelDate = val + '-01';
+    renderEmpProfileMonthCal();
+  }
+
+  function renderEmpProfileMonthCal() {
+    const id = document.getElementById('profEmpId').value;
+    const empType = document.getElementById('profEmpType').value;
+    const dataStore = empType === 'staff' ? staffState : labourState;
+    const monthPrefix = window._profEditMonth || todayStr.slice(0, 7);
+    if (!window._profSelDate || window._profSelDate.indexOf(monthPrefix) !== 0) {
+      window._profSelDate = monthPrefix + '-01';
+    }
+    const selDate = window._profSelDate;
+
     let cntP = 0, cntA = 0, cntL = 0, cntOt = 0;
-    const [yy, mm] = monthPrefix.split('-').map(Number);
-    const daysInMonth = new Date(yy, mm, 0).getDate();
+    const parts = monthPrefix.split('-').map(Number);
+    const daysInMonth = new Date(parts[0], parts[1], 0).getDate();
     let calHtml = '<div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:8px;">';
     for (let day = 1; day <= daysInMonth; day++) {
       const dKey = monthPrefix + '-' + String(day).padStart(2, '0');
-      const rawRec = (dataStore.logs && dataStore.logs[dKey]) ? dataStore.logs[dKey][emp.id] : null;
+      const rawRec = (dataStore.logs && dataStore.logs[dKey]) ? dataStore.logs[dKey][id] : null;
       const st = typeof rawRec === 'string' ? rawRec : (rawRec && rawRec.status ? rawRec.status : '');
       const ot = (rawRec && typeof rawRec === 'object') ? Number(rawRec.ot || 0) : 0;
       if (st === 'P') cntP++;
       else if (st === 'A') cntA++;
       else if (st === 'L') cntL++;
       cntOt += ot;
+      const isSel = dKey === selDate;
       const bg = st === 'P' ? 'rgba(16,185,129,0.22)' : st === 'A' ? 'rgba(244,63,94,0.22)' : st === 'L' ? 'rgba(245,158,11,0.22)' : 'rgba(148,163,184,0.08)';
       const col = st === 'P' ? '#10b981' : st === 'A' ? '#f43f5e' : st === 'L' ? '#f59e0b' : 'var(--text-3)';
-      calHtml += '<div style="padding:3px; border-radius:6px; text-align:center; background:' + bg + '; border:1px solid var(--border-1); font-size:10px;"><div style="color:var(--text-2);">' + day + '</div><strong style="color:' + col + ';">' + (st || '·') + '</strong></div>';
+      const border = isSel ? '2px solid var(--accent)' : '1px solid var(--border-1)';
+      calHtml += '<div onclick="selectProfCalDate(\'' + dKey + '\')" style="cursor:pointer; padding:4px 2px; border-radius:6px; text-align:center; background:' + bg + '; border:' + border + '; font-size:10px;" title="Click to edit ' + dKey + '"><div style="color:var(--text-2);">' + day + '</div><strong style="color:' + col + ';">' + (st || '·') + '</strong>' + (ot > 0 ? '<div style="font-size:8.5px;color:var(--accent);">+' + ot + 'h</div>' : '') + '</div>';
     }
     calHtml += '</div>';
+
+    const selRaw = (dataStore.logs && dataStore.logs[selDate]) ? dataStore.logs[selDate][id] : null;
+    const selSt = typeof selRaw === 'string' ? selRaw : (selRaw && selRaw.status ? selRaw.status : '');
+    const selOt = (selRaw && typeof selRaw === 'object') ? Number(selRaw.ot || 0) : 0;
+
+    const editBar = '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-top:8px; padding:8px; border-radius:8px; background:var(--surface-1); border:1px solid var(--border-1);">' +
+      '<strong style="font-size:11px; color:var(--accent);">Edit Date: ' + selDate + '</strong>' +
+      '<div style="display:flex; gap:4px; align-items:center;">' +
+      '<button type="button" class="btn-xs ' + (selSt === 'P' ? 'btn-success' : '') + '" onclick="setProfDateAttendance(\'' + selDate + '\', \'P\')">P</button>' +
+      '<button type="button" class="btn-xs ' + (selSt === 'A' ? 'btn-danger' : '') + '" onclick="setProfDateAttendance(\'' + selDate + '\', \'A\')">A</button>' +
+      '<button type="button" class="btn-xs ' + (selSt === 'L' ? 'btn-primary' : '') + '" onclick="setProfDateAttendance(\'' + selDate + '\', \'L\')">L</button>' +
+      '<button type="button" class="btn-xs" onclick="setProfDateAttendance(\'' + selDate + '\', \'\')">Clear</button>' +
+      '<span style="font-size:10.5px; margin-left:4px;">OT:</span>' +
+      '<input type="number" step="0.5" min="0" style="width:56px; min-height:24px; padding:2px 4px;" value="' + (selOt || '') + '" placeholder="0" onchange="setProfDateOT(\'' + selDate + '\', this.value)">' +
+      '</div></div>';
+
     let calBox = document.getElementById('profMonthCalBox');
     if (!calBox) {
       calBox = document.createElement('div');
@@ -3892,13 +4055,14 @@
       const stripEl = document.getElementById('profCntP').closest('.summary-strip');
       stripEl.parentNode.insertBefore(calBox, stripEl.nextSibling);
     }
-    calBox.innerHTML = '<div style="font-size:10.5px; font-weight:800; color:var(--accent); text-transform:uppercase;">📅 Month Attendance (' + monthPrefix + ')</div>' + calHtml;
+    calBox.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+      '<div style="font-size:10.5px; font-weight:800; color:var(--accent); text-transform:uppercase;">📅 Month Attendance (Click Date to Edit)</div>' +
+      '<input type="month" value="' + monthPrefix + '" style="width:130px; min-height:26px; padding:2px 6px; font-size:11px;" onchange="changeProfAttMonth(this.value)">' +
+      '</div>' + calHtml + editBar;
     document.getElementById('profCntP').textContent = cntP;
     document.getElementById('profCntA').textContent = cntA;
     document.getElementById('profCntL').textContent = cntL;
     document.getElementById('profCntOt').textContent = cntOt + 'h';
-
-    document.getElementById('empProfileModal').style.display = 'flex';
   }
 
   function closeEmpProfile() {
@@ -4077,8 +4241,8 @@
     const dataStore = empType === 'staff' ? staffState : labourState;
     const d = document.getElementById(empType === 'staff' ? 'stfDate' : 'attDate').value || todayStr;
     if (!dataStore.logs[d]) dataStore.logs[d] = {};
-    const cur = dataStore.logs[d][empId] || { status: 'P', ot: 0 };
-    cur.status = status;
+    const cur = dataStore.logs[d][empId] || { status: '', ot: 0 };
+    cur.status = (cur.status === status) ? '' : status;
     dataStore.logs[d][empId] = cur;
     if (empType === 'staff') {
       store.set(KEY_STAFF, JSON.stringify(staffState));
@@ -4095,7 +4259,7 @@
     const dataStore = empType === 'staff' ? staffState : labourState;
     const d = document.getElementById(empType === 'staff' ? 'stfDate' : 'attDate').value || todayStr;
     if (!dataStore.logs[d]) dataStore.logs[d] = {};
-    const cur = dataStore.logs[d][empId] || { status: 'P', ot: 0 };
+    const cur = dataStore.logs[d][empId] || { status: '', ot: 0 };
     cur.ot = parseFloat(otVal) || 0;
     dataStore.logs[d][empId] = cur;
     if (empType === 'staff') {
@@ -4127,20 +4291,37 @@
     }
   }
 
+  function stepAttDate(inputId, deltaDays) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    if (deltaDays === 0) {
+      el.value = todayStr;
+    } else {
+      const base = el.value || todayStr;
+      const dt = new Date(base + 'T12:00:00');
+      dt.setDate(dt.getDate() + deltaDays);
+      el.value = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+    }
+    if (inputId === 'stfDate') renderStaffAttendanceModule();
+    else renderAttendanceModule();
+  }
+
+  function setStaffShiftFilter(sh) {
+    const sel = document.getElementById('stfShiftFilter');
+    if (sel) sel.value = sh;
+    renderStaffAttendanceModule();
+  }
+
   function printShiftAttendance(empType, shiftName) {
     if (empType === 'labour') {
       document.getElementById('attShiftFilter').value = shiftName;
       renderAttendanceModule();
       setTimeout(function() { window.print(); }, 150);
     } else {
-      const rows = document.querySelectorAll('#stfRosterBody tr');
-      rows.forEach(function(tr) {
-        tr.style.display = tr.innerText.indexOf(shiftName) !== -1 ? '' : 'none';
-      });
-      setTimeout(function() {
-        window.print();
-        rows.forEach(function(tr) { tr.style.display = ''; });
-      }, 150);
+      const sel = document.getElementById('stfShiftFilter');
+      if (sel) sel.value = shiftName;
+      renderStaffAttendanceModule();
+      setTimeout(function() { window.print(); }, 150);
     }
   }
 
@@ -4159,7 +4340,7 @@
     labourState.employees.forEach(function(w) {
       const s = stats[w.shift] || stats['Shift A'];
       s.reg++;
-      const _raw = dayLog[w.id]; const st = typeof _raw === 'string' ? _raw : ((_raw && _raw.status) || 'P');
+      const _raw = dayLog[w.id]; const st = typeof _raw === 'string' ? _raw : ((_raw && _raw.status) || '');
       if (st === 'P') s.p++;
       else if (st === 'A') s.a++;
       else if (st === 'L') s.l++;
@@ -4192,7 +4373,7 @@
 
     document.getElementById('attRosterCount').textContent = filtered.length + ' Workers';
     document.getElementById('attRosterBody').innerHTML = filtered.map(function(w) {
-      const _r = dayLog[w.id]; const rec = typeof _r === 'string' ? { status: _r, ot: 0 } : (_r || { status: 'P', ot: 0 });
+      const _r = dayLog[w.id]; const rec = typeof _r === 'string' ? { status: _r, ot: 0 } : (_r || { status: '', ot: 0 });
       const pic = w.photo || DEFAULT_AVATAR;
       return '<tr>' +
         '<td data-lbl="Code"><div style="display:flex; align-items:center; justify-content:center; gap:6px;"><img src="' + pic + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--accent);"><strong>' + escapeHtml(w.code) + '</strong></div></td>' +
@@ -4221,7 +4402,7 @@
     };
     staffState.employees.forEach(function(w) {
       const s = stats[w.shift] || stats['Shift A'];
-      const _raw = dayLog[w.id]; const st = typeof _raw === 'string' ? _raw : ((_raw && _raw.status) || 'P');
+      const _raw = dayLog[w.id]; const st = typeof _raw === 'string' ? _raw : ((_raw && _raw.status) || '');
       if (st === 'P') s.p++;
       else if (st === 'A') s.a++;
       else if (st === 'L') s.l++;
@@ -4247,9 +4428,16 @@
       }).join('');
     }
 
-    document.getElementById('stfRosterCount').textContent = staffState.employees.length + ' Staff';
-    document.getElementById('stfRosterBody').innerHTML = staffState.employees.map(function(w) {
-      const _r = dayLog[w.id]; const rec = typeof _r === 'string' ? { status: _r, ot: 0 } : (_r || { status: 'P', ot: 0 });
+    const stfQ = (document.getElementById('stfSearch') ? document.getElementById('stfSearch').value : '').toLowerCase();
+    const stfShFilter = document.getElementById('stfShiftFilter') ? document.getElementById('stfShiftFilter').value : 'ALL';
+    const filteredStaff = staffState.employees.filter(function(w) {
+      const matchShift = stfShFilter === 'ALL' || w.shift === stfShFilter;
+      const matchQuery = !stfQ || w.name.toLowerCase().indexOf(stfQ) !== -1 || w.code.toLowerCase().indexOf(stfQ) !== -1;
+      return matchShift && matchQuery;
+    });
+    document.getElementById('stfRosterCount').textContent = filteredStaff.length + ' Staff';
+    document.getElementById('stfRosterBody').innerHTML = filteredStaff.map(function(w) {
+      const _r = dayLog[w.id]; const rec = typeof _r === 'string' ? { status: _r, ot: 0 } : (_r || { status: '', ot: 0 });
       const pic = w.photo || DEFAULT_AVATAR;
       return '<tr>' +
         '<td data-lbl="Code"><div style="display:flex; align-items:center; justify-content:center; gap:6px;"><img src="' + pic + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--emerald);"><strong>' + escapeHtml(w.code) + '</strong></div></td>' +
@@ -4272,8 +4460,8 @@
     const lDate = document.getElementById('attDate').value || todayStr;
     const sDate = document.getElementById('stfDate').value || todayStr;
     let lPres = 0, sPres = 0;
-    labourState.employees.forEach(function(w) { if (((labourState.logs[lDate] && labourState.logs[lDate][w.id] && labourState.logs[lDate][w.id].status) || 'P') === 'P') lPres++; });
-    staffState.employees.forEach(function(w) { if (((staffState.logs[sDate] && staffState.logs[sDate][w.id] && staffState.logs[sDate][w.id].status) || 'P') === 'P') sPres++; });
+    labourState.employees.forEach(function(w) { if (((labourState.logs[lDate] && labourState.logs[lDate][w.id] && labourState.logs[lDate][w.id].status) || '') === 'P') lPres++; });
+    staffState.employees.forEach(function(w) { if (((staffState.logs[sDate] && staffState.logs[sDate][w.id] && staffState.logs[sDate][w.id].status) || '') === 'P') sPres++; });
     document.getElementById('telPlantAtt').textContent = (lPres + sPres) + ' / 112';
   }
 
@@ -4680,6 +4868,103 @@
             '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editSandingRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteSandingRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
       : '<tr><td colspan="10">No sanding wastage reports found.</td></tr>';
+    renderDashWastageBox();
+  }
+
+  let chartDashWastage = null;
+  function renderDashWastageBox() {
+    const month = document.getElementById('reportMonth') ? document.getElementById('reportMonth').value : '';
+    const badge = document.getElementById('dashWastageMonthBadge');
+    if (badge) badge.textContent = month || 'All Months';
+    const filtered = (sandingRecords || []).filter(function(r) { return !month || String(r.date || '').indexOf(month) === 0; });
+
+    const thickMap = {};
+    let grandBundles = 0, grandKg = 0, grandUnsand = 0;
+
+    filtered.forEach(function(r) {
+      if (Array.isArray(r.bundles) && r.bundles.length) {
+        r.bundles.forEach(function(b) {
+          const rawTh = Number(b.sandTh || b.unsandTh || r.avgSandTh || 0);
+          const thKey = rawTh > 0 ? String(Number(rawTh.toFixed(1))) : 'Unspecified';
+          const totKg = Number(b.tot != null ? b.tot : (Number(b.sticks || 0) + Number(b.dust || 0)));
+          const unsandWt = Number(b.unsand || 0);
+          const wpct = Number(b.wpct || 0);
+          if (!thickMap[thKey]) thickMap[thKey] = { bundles: 0, totKg: 0, unsandWt: 0, pctSum: 0 };
+          thickMap[thKey].bundles += 1;
+          thickMap[thKey].totKg += totKg;
+          thickMap[thKey].unsandWt += unsandWt;
+          thickMap[thKey].pctSum += wpct;
+          grandBundles += 1;
+          grandKg += totKg;
+          grandUnsand += unsandWt;
+        });
+      } else {
+        const rawTh = Number(r.avgSandTh || r.avgUnsandTh || 0);
+        const thKey = rawTh > 0 ? String(Number(rawTh.toFixed(1))) : 'Unspecified';
+        const bCnt = Number(r.bundleCount || 1);
+        const totKg = Number(r.total || 0);
+        if (!thickMap[thKey]) thickMap[thKey] = { bundles: 0, totKg: 0, unsandWt: 0, pctSum: 0 };
+        thickMap[thKey].bundles += bCnt;
+        thickMap[thKey].totKg += totKg;
+        thickMap[thKey].pctSum += Number(r.avgShiftPct || 0) * bCnt;
+        grandBundles += bCnt;
+        grandKg += totKg;
+      }
+    });
+
+    const entries = Object.entries(thickMap).sort(function(a, b) {
+      const na = parseFloat(a[0]), nb = parseFloat(b[0]);
+      if (isNaN(na) && isNaN(nb)) return 0;
+      if (isNaN(na)) return 1;
+      if (isNaN(nb)) return -1;
+      return na - nb;
+    });
+
+    const tbody = document.getElementById('dashWastageThickBody');
+    if (tbody) {
+      if (!entries.length) {
+        tbody.innerHTML = '<tr><td colspan="5">No sanding wastage data recorded for selected month.</td></tr>';
+      } else {
+        const grandAvgBdl = grandBundles > 0 ? (grandKg / grandBundles) : 0;
+        const grandAvgPct = grandUnsand > 0 ? (grandKg / grandUnsand) * 100 : 0;
+        tbody.innerHTML = entries.map(function(e) {
+          const lbl = e[0] === 'Unspecified' ? 'Unspecified' : (e[0] + ' mm');
+          const d = e[1];
+          const avgBdl = d.bundles > 0 ? (d.totKg / d.bundles) : 0;
+          const avgPct = d.unsandWt > 0 ? (d.totKg / d.unsandWt) * 100 : (d.bundles > 0 ? d.pctSum / d.bundles : 0);
+          return '<tr><td><span class="badge b-rose">' + lbl + '</span></td><td>' + d.bundles + '</td><td style="color:var(--rose);font-weight:700;">' + d.totKg.toFixed(2) + ' kg</td><td style="color:var(--amber);font-weight:700;">' + avgBdl.toFixed(2) + ' kg/bdl</td><td>' + avgPct.toFixed(2) + '%</td></tr>';
+        }).join('') +
+        '<tr style="background:rgba(244,63,94,0.12);font-weight:800;"><td>TOTAL / AVG</td><td>' + grandBundles + '</td><td style="color:var(--rose);">' + grandKg.toFixed(2) + ' kg</td><td style="color:var(--amber);">' + grandAvgBdl.toFixed(2) + ' kg/bdl</td><td>' + grandAvgPct.toFixed(2) + '%</td></tr>';
+      }
+    }
+
+    const canvas = document.getElementById('dashWastageChart');
+    if (typeof Chart !== 'undefined' && canvas) {
+      const cc = chartColors();
+      if (chartDashWastage) chartDashWastage.destroy();
+      const labels = entries.length ? entries.map(function(e) { return e[0] === 'Unspecified' ? 'Other' : (e[0] + ' mm'); }) : ['No Data'];
+      const avgVals = entries.length ? entries.map(function(e) { return Number((e[1].bundles > 0 ? e[1].totKg / e[1].bundles : 0).toFixed(2)); }) : [];
+      const totVals = entries.length ? entries.map(function(e) { return Number(e[1].totKg.toFixed(2)); }) : [];
+      chartDashWastage = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'Monthly Avg Wastage (kg/bdl)', data: avgVals, backgroundColor: 'rgba(245,158,11,0.85)', borderRadius: 6, yAxisID: 'y' },
+            { label: 'Total Wastage (kg)', data: totVals, backgroundColor: 'rgba(244,63,94,0.75)', borderRadius: 6, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: cc.text, font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: cc.text }, grid: { color: cc.grid } },
+            y: { position: 'left', ticks: { color: '#f59e0b' }, grid: { color: cc.grid }, title: { display: true, text: 'Avg kg/bdl', color: '#f59e0b' } },
+            y1: { position: 'right', ticks: { color: '#f43f5e' }, grid: { drawOnChartArea: false }, title: { display: true, text: 'Total kg', color: '#f43f5e' } }
+          }
+        }
+      });
+    }
   }
 
   // =========================================================
@@ -4824,42 +5109,27 @@
         return '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + '</option>';
       }).join('');
     } else if (activeConsolidatedType === 'production') {
-      sel.innerHTML = '<option value="ALL">All Shifts (Day + Night)</option><option value="day">Day Shift Only</option><option value="night">Night Shift Only</option>';
-    } else if (activeConsolidatedType === 'consumption') {
-      sel.innerHTML = '<option value="ALL">All Powders & Glue</option><option value="Calcium Carbonate No 1">Calcium Carbonate No 1</option><option value="Calcium Carbonate No 2">Calcium Carbonate No 2</option>';
-    } else if (activeConsolidatedType === 'attendance') {
-      sel.innerHTML = '<option value="ALL">All Shifts (Shift A, B & General)</option><option value="Shift A">Shift A</option><option value="Shift B">Shift B</option><option value="General">General Shift</option>';
-    } else if (activeConsolidatedType === 'repeated_faults') {
-      document.getElementById('repActiveTitle').value = 'Repeated Faults & Root Cause Analysis Report';
-      document.getElementById('repGraphHeading').textContent = '🔁 Repeated Faults (Frequency & Downtime Hours)';
-      const fMap = {};
-      prodRecords.filter(function(r) { return r.date >= bounds.start && r.date <= bounds.end; }).forEach(function(r) {
+      const thickSet = {};
+      prodRecords.forEach(function(r) {
         ['day', 'night'].forEach(function(sh) {
-          ((r[sh] && r[sh].stops) || []).forEach(function(st) {
-            if (sub !== 'ALL' && st.dept !== sub) return;
-            const item = (st.detail || st.dept || 'Unspecified').trim();
-            const key = st.dept + '::' + item;
-            const mins = (Number(st.hrs) || 0) * 60 + (Number(st.mins) || 0);
-            if (!fMap[key]) fMap[key] = { dept: st.dept, item: item, count: 0, mins: 0, lastDate: r.date };
-            fMap[key].count += 1; fMap[key].mins += mins;
-            if (r.date > fMap[key].lastDate) fMap[key].lastDate = r.date;
+          ((r[sh] && r[sh].thicks) || []).forEach(function(t) {
+            const mm = Number(t.thick || 0);
+            if (mm > 0) thickSet[mm] = true;
           });
         });
       });
-      const list = Object.values(fMap).sort(function(a, b) { return b.count - a.count || b.mins - a.mins; });
-      const repOnly = list.filter(function(x) { return x.count >= 2; });
-      strip.innerHTML = '<div><span>Repeated Faults (>=2x)</span><strong style="color:var(--rose);">' + repOnly.length + '</strong></div>' +
-        '<div><span>Total Unique Faults</span><strong>' + list.length + '</strong></div>' +
-        '<div><span>Top Fault</span><strong style="color:var(--amber);">' + (list[0] ? escapeHtml(list[0].item) + ' (' + list[0].count + 'x)' : 'None') + '</strong></div>';
-      thead.innerHTML = '<tr><th>Department</th><th>Fault / Machine</th><th>Occurrences</th><th>Total Downtime</th><th>Last Date</th></tr>';
-      tbody.innerHTML = list.length ? list.map(function(x) {
-        return '<tr><td><span class="badge ' + (x.count >= 2 ? 'b-rose' : 'b-cyan') + '">' + escapeHtml(x.dept) + '</span></td><td style="text-align:left;font-weight:700;">' + escapeHtml(x.item) + '</td><td><strong>' + x.count + 'x</strong></td><td style="color:var(--rose);">' + fmtMins(x.mins) + '</td><td>' + x.lastDate + '</td></tr>';
-      }).join('') : '<tr><td colspan="5">No repeated faults found in selected period.</td></tr>';
-      const top = list.slice(0, 8);
-      chartLabels = top.length ? top.map(function(x) { return x.item; }) : ['No Faults'];
-      chartDatasets = [{ label: 'Total Downtime (Mins)', data: top.length ? top.map(function(x) { return x.mins; }) : [], backgroundColor: 'rgba(244,63,94,0.82)', borderRadius: 6 }];
-      lastReportShareText = '*🔁 KMI REPEATED FAULTS REPORT (' + bounds.label + ')*\nRepeated Faults (>=2x): *' + repOnly.length + '*\n' + top.slice(0, 5).map(function(x) { return '• ' + x.item + ' (' + x.dept + '): *' + x.count + 'x* (' + fmtMins(x.mins) + ')'; }).join('\n');
-
+      const thickOpts = Object.keys(thickSet).sort(function(a, b) { return Number(a) - Number(b); }).map(function(mm) {
+        return '<option value="THICK_' + mm + '">' + mm + ' mm Only</option>';
+      }).join('');
+      sel.innerHTML = '<option value="ALL">All Shifts (Day + Night)</option><option value="THICKNESS_WISE">Thickness-Wise Production Breakdown</option><option value="day">Day Shift Only</option><option value="night">Night Shift Only</option>' + thickOpts;
+    } else if (activeConsolidatedType === 'consumption') {
+      sel.innerHTML = '<option value="ALL">All Powders, Glue & Wood</option><option value="Calcium Carbonate No 1">Calcium Carbonate No 1</option><option value="Calcium Carbonate No 2">Calcium Carbonate No 2</option>';
+    } else if (activeConsolidatedType === 'attendance') {
+      sel.innerHTML = '<option value="ALL">All Shifts (Shift A, B & General)</option><option value="Shift A">Shift A</option><option value="Shift B">Shift B</option><option value="General">General Shift</option>';
+    } else if (activeConsolidatedType === 'repeated_faults') {
+      sel.innerHTML = '<option value="ALL">All Departments</option>' + stopDepartments.map(function(d) {
+        return '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + '</option>';
+      }).join('');
     } else if (activeConsolidatedType === 'qc') {
       sel.innerHTML = '<option value="ALL">All Thicknesses (Mech + Phys)</option><option value="18">18 mm</option><option value="17">17 mm</option><option value="16">16 mm</option><option value="12">12 mm</option><option value="9">9 mm</option>';
     }
@@ -4930,84 +5200,127 @@
         sortedDepts.map(function(e) { return '• ' + e[0] + ': *' + e[1].toFixed(2) + ' hrs*'; }).join('\n');
 
     } else if (activeConsolidatedType === 'production') {
-      document.getElementById('repActiveTitle').value = 'Department & Shift-Wise Production Report';
-      document.getElementById('repGraphHeading').textContent = '🏭 Production Volume (m³) by Date & Shift';
+      const isThickWise = sub === 'THICKNESS_WISE';
+      const isSingleThick = sub.indexOf('THICK_') === 0;
+      const targetMm = isSingleThick ? sub.slice(6) : null;
       const rows = [];
       let totP = 0, totB = 0, totM3 = 0;
       const dateVolMap = {};
+      const thSegMap = {};
       prodRecords.filter(function(r) { return r.date >= bounds.start && r.date <= bounds.end; }).sort(function(a, b) { return a.date.localeCompare(b.date); }).forEach(function(r) {
-        ['day', 'night'].filter(function(sh) { return sub === 'ALL' || sh === sub; }).forEach(function(sh) {
+        ['day', 'night'].filter(function(sh) { return isThickWise || isSingleThick || sub === 'ALL' || sh === sub; }).forEach(function(sh) {
           ((r[sh] && r[sh].thicks) || []).forEach(function(t) {
+            if (isSingleThick && String(t.thick) !== String(targetMm)) return;
             const p = Number(t.press || 0), b = Number(t.boards || p * BOARDS_PER_PRESS);
             const m3 = ((Number(t.thick) || 0) / 1000) * BOARD_LENGTH_M * BOARD_WIDTH_M * b;
             totP += p; totB += b; totM3 += m3;
             dateVolMap[r.date] = (dateVolMap[r.date] || 0) + m3;
+            const tk = String(t.thick || 0);
+            if (!thSegMap[tk]) thSegMap[tk] = { p: 0, b: 0, m3: 0 };
+            thSegMap[tk].p += p; thSegMap[tk].b += b; thSegMap[tk].m3 += m3;
             rows.push({ date: r.date, shift: sh === 'day' ? 'Day' : 'Night', seg: r.segment || 'Standard', thick: t.thick, p: p, b: b, m3: m3 });
           });
         });
       });
 
-      strip.innerHTML = '<div><span>Total Presses</span><strong>' + totP.toLocaleString() + '</strong></div>' +
-        '<div><span>Total Boards</span><strong style="color:var(--accent);">' + totB.toLocaleString() + '</strong></div>' +
-        '<div><span>Total Production Volume</span><strong style="color:var(--emerald);">' + totM3.toFixed(3) + ' m³</strong></div>';
+      if (isThickWise) {
+        document.getElementById('repActiveTitle').value = 'Thickness-Wise Production Report';
+        document.getElementById('repGraphHeading').textContent = '📏 Thickness-Wise Production Volume (m³)';
+        const thEntries = Object.entries(thSegMap).filter(function(e) { return Number(e[0]) > 0; }).sort(function(a, b) { return Number(a[0]) - Number(b[0]); });
+        strip.innerHTML = '<div><span>Thicknesses</span><strong>' + thEntries.length + '</strong></div>' +
+          '<div><span>Total Presses</span><strong>' + totP.toLocaleString() + '</strong></div>' +
+          '<div><span>Total Boards</span><strong style="color:var(--accent);">' + totB.toLocaleString() + '</strong></div>' +
+          '<div><span>Total Volume</span><strong style="color:var(--emerald);">' + totM3.toFixed(3) + ' m³</strong></div>';
+        thead.innerHTML = '<tr><th>Thickness (mm)</th><th>Presses</th><th>Boards</th><th>Volume (m³)</th><th>Share %</th></tr>';
+        tbody.innerHTML = thEntries.length ? thEntries.map(function(e) {
+          const pct = totM3 > 0 ? ((e[1].m3 / totM3) * 100).toFixed(1) : '0.0';
+          return '<tr><td><strong>' + e[0] + ' mm</strong></td><td>' + e[1].p.toLocaleString() + '</td><td><strong>' + e[1].b.toLocaleString() + '</strong></td><td style="color:var(--emerald);font-weight:700;">' + e[1].m3.toFixed(3) + '</td><td>' + pct + '%</td></tr>';
+        }).join('') + '<tr style="background:rgba(56,189,248,0.12);font-weight:800;"><td>TOTAL</td><td>' + totP.toLocaleString() + '</td><td>' + totB.toLocaleString() + '</td><td style="color:var(--emerald);">' + totM3.toFixed(3) + ' m³</td><td>100.0%</td></tr>'
+        : '<tr><td colspan="5">No thickness production data for selected period.</td></tr>';
+        chartLabels = thEntries.length ? thEntries.map(function(e) { return e[0] + ' mm'; }) : ['No Data'];
+        chartDatasets = [{ label: 'Volume (m³)', data: thEntries.length ? thEntries.map(function(e) { return Number(e[1].m3.toFixed(2)); }) : [], backgroundColor: 'rgba(16,185,129,0.82)', borderRadius: 6 }];
+        lastReportShareText = '*📏 KMI THICKNESS-WISE PRODUCTION (' + bounds.label + ')*\nPresses: *' + totP + '* | Boards: *' + totB.toLocaleString() + '* | Volume: *' + totM3.toFixed(3) + ' m³*';
+      } else {
+        document.getElementById('repActiveTitle').value = isSingleThick ? ('Production Report — ' + targetMm + ' mm') : 'Department & Shift-Wise Production Report';
+        document.getElementById('repGraphHeading').textContent = '🏭 Production Volume (m³) by Date & Shift';
+        strip.innerHTML = '<div><span>Total Presses</span><strong>' + totP.toLocaleString() + '</strong></div>' +
+          '<div><span>Total Boards</span><strong style="color:var(--accent);">' + totB.toLocaleString() + '</strong></div>' +
+          '<div><span>Total Production Volume</span><strong style="color:var(--emerald);">' + totM3.toFixed(3) + ' m³</strong></div>';
 
-      thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Department / Segment</th><th>Thickness</th><th>Presses</th><th>Boards</th><th>Volume (m³)</th></tr>';
-      tbody.innerHTML = rows.length ? rows.map(function(x) {
-        return '<tr><td><strong>' + x.date + '</strong></td><td>' + x.shift + '</td><td>' + escapeHtml(x.seg) + '</td><td>' + x.thick + ' mm</td><td>' + x.p + '</td><td>' + x.b + '</td><td style="color:var(--emerald);font-weight:700;">' + x.m3.toFixed(3) + '</td></tr>';
-      }).join('') : '<tr><td colspan="7">No production data for selected period.</td></tr>';
+        thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Department / Segment</th><th>Thickness</th><th>Presses</th><th>Boards</th><th>Volume (m³)</th></tr>';
+        tbody.innerHTML = rows.length ? rows.map(function(x) {
+          return '<tr><td><strong>' + x.date + '</strong></td><td>' + x.shift + '</td><td>' + escapeHtml(x.seg) + '</td><td>' + x.thick + ' mm</td><td>' + x.p + '</td><td>' + x.b + '</td><td style="color:var(--emerald);font-weight:700;">' + x.m3.toFixed(3) + '</td></tr>';
+        }).join('') : '<tr><td colspan="7">No production data for selected period.</td></tr>';
 
-      const dKeys = Object.keys(dateVolMap).sort();
-      // Add Thickness-Wise Segregation Summary Row at top of tbody
-      const thSegMap = {};
-      rows.forEach(function(x) {
-        const k = String(x.thick || 0);
-        if (!thSegMap[k]) thSegMap[k] = { p: 0, b: 0, m3: 0 };
-        thSegMap[k].p += x.p; thSegMap[k].b += x.b; thSegMap[k].m3 += x.m3;
-      });
-      const thSegHtml = Object.entries(thSegMap).sort(function(a,b){return Number(a[0])-Number(b[0]);}).map(function(e) {
-        return '<tr style="background:rgba(56,189,248,0.12);"><td colspan="3"><strong>📏 Thickness Segregation: ' + e[0] + ' mm</strong></td><td><strong>' + e[0] + ' mm</strong></td><td><strong>' + e[1].p + '</strong></td><td><strong>' + e[1].b + '</strong></td><td style="color:var(--emerald);font-weight:800;">' + e[1].m3.toFixed(3) + ' m³</td></tr>';
-      }).join('');
-      if (thSegHtml) tbody.innerHTML = thSegHtml + tbody.innerHTML;
+        const dKeys = Object.keys(dateVolMap).sort();
+        const thSegHtml = Object.entries(thSegMap).sort(function(a,b){return Number(a[0])-Number(b[0]);}).map(function(e) {
+          return '<tr style="background:rgba(56,189,248,0.12);"><td colspan="3"><strong>📏 Thickness Segregation: ' + e[0] + ' mm</strong></td><td><strong>' + e[0] + ' mm</strong></td><td><strong>' + e[1].p + '</strong></td><td><strong>' + e[1].b + '</strong></td><td style="color:var(--emerald);font-weight:800;">' + e[1].m3.toFixed(3) + ' m³</td></tr>';
+        }).join('');
+        if (thSegHtml) tbody.innerHTML = thSegHtml + tbody.innerHTML;
 
-      chartLabels = dKeys.length ? dKeys.map(function(d) { return d.slice(5); }) : ['No Data'];
-      chartDatasets = [{ label: 'Production Volume (m³)', data: dKeys.length ? dKeys.map(function(k) { return Number(dateVolMap[k].toFixed(2)); }) : [], backgroundColor: 'rgba(56,189,248,0.82)', borderRadius: 6 }];
-      lastReportShareText = '*🏭 KMI PRODUCTION REPORT (' + bounds.label + ')*\nPresses: *' + totP + '* | Boards: *' + totB.toLocaleString() + '*\nTotal Volume: *' + totM3.toFixed(3) + ' m³*';
+        chartLabels = dKeys.length ? dKeys.map(function(d) { return d.slice(5); }) : ['No Data'];
+        chartDatasets = [{ label: 'Production Volume (m³)', data: dKeys.length ? dKeys.map(function(k) { return Number(dateVolMap[k].toFixed(2)); }) : [], backgroundColor: 'rgba(56,189,248,0.82)', borderRadius: 6 }];
+        lastReportShareText = '*🏭 KMI PRODUCTION REPORT (' + bounds.label + ')*\nPresses: *' + totP + '* | Boards: *' + totB.toLocaleString() + '*\nTotal Volume: *' + totM3.toFixed(3) + ' m³*';
+      }
 
     } else if (activeConsolidatedType === 'consumption') {
-      document.getElementById('repActiveTitle').value = 'Powder, Glue & Power Consumption Report';
-      document.getElementById('repGraphHeading').textContent = '🧪 Daily Powder (kg) & Glue (kg) Consumption';
+      document.getElementById('repActiveTitle').value = 'Powder, Glue, Wood (Cake×1.5) & Power Consumption Report';
+      document.getElementById('repGraphHeading').textContent = '🧪 Daily Powder, Glue & Wood (kg) Consumption';
       const bagWt = (powderState.config && powderState.config.bagWt) || 25;
       const bpp = (powderState.config && powderState.config.boardsPerPress) || 25;
+      const woodByDate = {};
+      prodRecords.filter(function(r) { return r.date >= bounds.start && r.date <= bounds.end; }).forEach(function(r) {
+        const bds = Number((r.day && r.day.boards) || 0) + Number((r.night && r.night.boards) || 0);
+        const w = Number(r.cakeWt) > 0 ? bds * (Number(r.cakeWt) * 1.5) : Number(r.woodConsumption || 0);
+        woodByDate[r.date] = (woodByDate[r.date] || 0) + w;
+      });
       const recs = (powderState.records || []).filter(function(r) {
         return r.date >= bounds.start && r.date <= bounds.end && (sub === 'ALL' || r.powderType === sub);
       }).sort(function(a, b) { return a.date.localeCompare(b.date); });
 
-      let sumPow = 0, sumGlue = 0, sumBds = 0;
+      let sumPow = 0, sumGlue = 0, sumWood = 0, sumBds = 0;
+      const seenDates = {};
       const rows = recs.map(function(r) {
+        seenDates[r.date] = true;
         const dp = (r.dayItems || []).reduce(function(s, x) { return s + Number(x.presses || 0); }, 0);
         const np = (r.nightItems || []).reduce(function(s, x) { return s + Number(x.presses || 0); }, 0);
         const bds = (dp + np) * bpp;
         const powKg = (Number(r.dayBags || 0) + Number(r.nightBags || 0)) * bagWt;
         const glueKg = (dp * bpp * Number(r.dayGlue || 0)) + (np * bpp * Number(r.nightGlue || 0));
-        sumPow += powKg; sumGlue += glueKg; sumBds += bds;
-        return { date: r.date, type: r.powderType, bds: bds, powKg: powKg, glueKg: glueKg, kwh: r.powerKwh || '-' };
+        const woodKg = woodByDate[r.date] !== undefined ? woodByDate[r.date] : (Number(r.cakeWt) > 0 ? bds * (Number(r.cakeWt) * 1.5) : 0);
+        sumPow += powKg; sumGlue += glueKg; sumWood += woodKg; sumBds += bds;
+        return { date: r.date, type: r.powderType, bds: bds, powKg: powKg, glueKg: glueKg, woodKg: woodKg, kwh: r.powerKwh || '-' };
       });
+      if (sub === 'ALL') {
+        prodRecords.filter(function(r) { return r.date >= bounds.start && r.date <= bounds.end && !seenDates[r.date]; }).sort(function(a, b) { return a.date.localeCompare(b.date); }).forEach(function(r) {
+          const bds = Number((r.day && r.day.boards) || 0) + Number((r.night && r.night.boards) || 0);
+          const woodKg = Number(r.cakeWt) > 0 ? bds * (Number(r.cakeWt) * 1.5) : Number(r.woodConsumption || 0);
+          const glueKg = Number(r.glueConsumption || 0);
+          if (bds > 0 || woodKg > 0 || glueKg > 0) {
+            sumGlue += glueKg; sumWood += woodKg; sumBds += bds;
+            rows.push({ date: r.date, type: 'Production Only', bds: bds, powKg: 0, glueKg: glueKg, woodKg: woodKg, kwh: '-' });
+          }
+        });
+        rows.sort(function(a, b) { return a.date.localeCompare(b.date); });
+      }
 
       strip.innerHTML = '<div><span>Total Powder Used</span><strong style="color:var(--accent-2);">' + sumPow.toFixed(1) + ' kg</strong></div>' +
         '<div><span>Total Glue Used</span><strong style="color:var(--amber);">' + sumGlue.toFixed(1) + ' kg</strong></div>' +
-        '<div><span>Avg Glue / Board</span><strong style="color:var(--emerald);">' + (sumBds > 0 ? (sumGlue / sumBds).toFixed(2) : '0.00') + ' kg/bd</strong></div>';
+        '<div><span>Total Wood (Cake×1.5)</span><strong style="color:var(--emerald);">' + sumWood.toFixed(1) + ' kg</strong></div>' +
+        '<div><span>Avg Glue / Board</span><strong>' + (sumBds > 0 ? (sumGlue / sumBds).toFixed(2) : '0.00') + ' kg/bd</strong></div>';
 
-      thead.innerHTML = '<tr><th>Date</th><th>Powder Type</th><th>Boards</th><th>Powder Used (kg)</th><th>Glue Used (kg)</th><th>Power (kWh/m³)</th></tr>';
+      thead.innerHTML = '<tr><th>Date</th><th>Powder Type</th><th>Boards</th><th>Powder (kg)</th><th>Glue (kg)</th><th>Wood (kg)</th><th>Power</th></tr>';
       tbody.innerHTML = rows.length ? rows.map(function(x) {
-        return '<tr><td><strong>' + x.date + '</strong></td><td>' + escapeHtml(x.type) + '</td><td>' + x.bds + '</td><td>' + x.powKg.toFixed(1) + '</td><td>' + x.glueKg.toFixed(1) + '</td><td>' + x.kwh + '</td></tr>';
-      }).join('') : '<tr><td colspan="6">No consumption records for selected period.</td></tr>';
+        return '<tr><td><strong>' + x.date + '</strong></td><td>' + escapeHtml(x.type) + '</td><td>' + x.bds + '</td><td>' + x.powKg.toFixed(1) + '</td><td>' + x.glueKg.toFixed(1) + '</td><td style="color:var(--emerald);font-weight:700;">' + x.woodKg.toFixed(1) + '</td><td>' + x.kwh + '</td></tr>';
+      }).join('') : '<tr><td colspan="7">No consumption records for selected period.</td></tr>';
 
       chartLabels = rows.length ? rows.map(function(x) { return x.date.slice(5); }) : ['No Data'];
       chartDatasets = [
         { label: 'Powder Used (kg)', data: rows.length ? rows.map(function(x) { return x.powKg; }) : [], backgroundColor: 'rgba(129,140,248,0.8)', borderRadius: 6 },
-        { label: 'Glue Used (kg)', data: rows.length ? rows.map(function(x) { return x.glueKg; }) : [], backgroundColor: 'rgba(245,158,11,0.8)', borderRadius: 6 }
+        { label: 'Glue Used (kg)', data: rows.length ? rows.map(function(x) { return x.glueKg; }) : [], backgroundColor: 'rgba(245,158,11,0.8)', borderRadius: 6 },
+        { label: 'Wood Used (kg)', data: rows.length ? rows.map(function(x) { return x.woodKg; }) : [], backgroundColor: 'rgba(16,185,129,0.8)', borderRadius: 6 }
       ];
-      lastReportShareText = '*🧪 KMI CONSUMPTION REPORT (' + bounds.label + ')*\nTotal Powder: *' + sumPow.toFixed(1) + ' kg*\nTotal Glue: *' + sumGlue.toFixed(1) + ' kg*';
+      lastReportShareText = '*🧪 KMI CONSUMPTION REPORT (' + bounds.label + ')*\nPowder: *' + sumPow.toFixed(1) + ' kg* | Glue: *' + sumGlue.toFixed(1) + ' kg* | Wood: *' + sumWood.toFixed(1) + ' kg*';
 
     } else if (activeConsolidatedType === 'attendance') {
       document.getElementById('repActiveTitle').value = 'Shift-Wise Labour & Operating Staff Attendance Report';
@@ -5019,13 +5332,13 @@
       const allPeople = [];
       labourState.employees.forEach(function(w) {
         if (sub !== 'ALL' && w.shift !== sub) return;
-        const st = (lLog[w.id] && lLog[w.id].status) || 'P';
+        const st = (lLog[w.id] && lLog[w.id].status) || '';
         const ot = (lLog[w.id] && lLog[w.id].ot) || 0;
         allPeople.push({ cat: 'Labour', code: w.code, name: w.name, shift: w.shift, dept: w.dept, status: st, ot: ot });
       });
       staffState.employees.forEach(function(w) {
         if (sub !== 'ALL' && w.shift !== sub) return;
-              const st = (sLog[w.id] && sLog[w.id].status) || 'P';
+        const st = (sLog[w.id] && sLog[w.id].status) || '';
         const ot = (sLog[w.id] && sLog[w.id].ot) || 0;
         allPeople.push({ cat: 'Operating Staff', code: w.code, name: w.name, shift: w.shift, dept: w.dept, status: st, ot: ot });
       });
@@ -5040,8 +5353,9 @@
 
       thead.innerHTML = '<tr><th>Category</th><th>Code</th><th>Name</th><th>Shift</th><th>Department</th><th>Status</th><th>OT Hrs</th></tr>';
       tbody.innerHTML = allPeople.map(function(x) {
-        const bCls = x.status === 'P' ? 'b-green' : (x.status === 'A' ? 'b-rose' : 'b-amber');
-        return '<tr><td>' + x.cat + '</td><td><strong>' + escapeHtml(x.code) + '</strong></td><td style="text-align:left;">' + escapeHtml(x.name) + '</td><td>' + escapeHtml(x.shift) + '</td><td>' + escapeHtml(x.dept) + '</td><td><span class="badge ' + bCls + '">' + x.status + '</span></td><td>' + x.ot + 'h</td></tr>';
+        const bCls = x.status === 'P' ? 'b-green' : (x.status === 'A' ? 'b-rose' : (x.status === 'L' ? 'b-amber' : 'b-cyan'));
+        const stLbl = x.status || '-';
+        return '<tr><td>' + x.cat + '</td><td><strong>' + escapeHtml(x.code) + '</strong></td><td style="text-align:left;">' + escapeHtml(x.name) + '</td><td>' + escapeHtml(x.shift) + '</td><td>' + escapeHtml(x.dept) + '</td><td><span class="badge ' + bCls + '">' + stLbl + '</span></td><td>' + x.ot + 'h</td></tr>';
       }).join('');
 
       const shNames = ['Shift A', 'Shift B', 'General'];
@@ -5133,8 +5447,165 @@
     setTimeout(function() { window.print(); }, 200);
   }
 
-  function shareSelectedReportWhatsApp() {
+  async function shareSelectedReportWhatsApp() {
     if (!lastReportShareText) renderConsolidatedReport();
+    const title = (document.getElementById('repActiveTitle') && document.getElementById('repActiveTitle').value) || 'KMI Consolidated Report';
+    const rangeLbl = (document.getElementById('repDateRangeBadge') && document.getElementById('repDateRangeBadge').textContent) || '';
+    const graphTitle = (document.getElementById('repGraphHeading') && document.getElementById('repGraphHeading').textContent) || 'Report Graph';
+
+    const stripEls = Array.from(document.querySelectorAll('#repSummaryStrip > div'));
+    const kpis = stripEls.map(function(d) {
+      const sp = d.querySelector('span');
+      const st = d.querySelector('strong');
+      return { lbl: sp ? sp.textContent.trim() : '', val: st ? st.textContent.trim() : '' };
+    });
+
+    const headCells = Array.from(document.querySelectorAll('#repTableHead th')).map(function(th) { return th.textContent.trim(); });
+    const bodyRows = Array.from(document.querySelectorAll('#repTableBody tr')).map(function(tr) {
+      return Array.from(tr.querySelectorAll('td')).map(function(td) { return td.textContent.trim(); });
+    }).filter(function(r) { return r.length > 0; });
+
+    const chartCanvas = document.getElementById('consolidatedReportChart');
+    const W = 1240;
+    const pad = 36;
+    const headerH = 92;
+    const kpiH = kpis.length ? 86 : 0;
+    const chartBoxH = chartCanvas ? 340 : 0;
+    const rowH = 34;
+    const headH = 38;
+    const maxRows = Math.min(bodyRows.length, 45);
+    const tableH = headCells.length ? (headH + Math.max(1, maxRows) * rowH + 24) : 0;
+    const H = headerH + kpiH + chartBoxH + tableH + 64;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, W, headerH);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(0, headerH - 4, W, 4);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 26px Arial, sans-serif';
+    ctx.fillText('KMI BOARD PLANT — ' + title.toUpperCase(), pad, 42);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '16px Arial, sans-serif';
+    ctx.fillText('Period: ' + (rangeLbl || 'All') + '   |   Generated: ' + new Date().toLocaleDateString(), pad, 70);
+
+    let curY = headerH + 18;
+
+    if (kpis.length) {
+      const gap = 14;
+      const boxW = (W - pad * 2 - gap * (kpis.length - 1)) / kpis.length;
+      kpis.forEach(function(k, i) {
+        const x = pad + i * (boxW + gap);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x, curY, boxW, 68);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x, curY, boxW, 68);
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 13px Arial, sans-serif';
+        ctx.fillText(k.lbl.toUpperCase(), x + 14, curY + 24);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 22px Arial, sans-serif';
+        ctx.fillText(k.val, x + 14, curY + 52);
+      });
+      curY += kpiH;
+    }
+
+    if (chartCanvas && chartCanvas.width > 0 && chartCanvas.height > 0) {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(pad, curY, W - pad * 2, chartBoxH - 14);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pad, curY, W - pad * 2, chartBoxH - 14);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 16px Arial, sans-serif';
+      ctx.fillText(graphTitle, pad + 16, curY + 26);
+
+      const gX = pad + 16, gY = curY + 38, gW = W - pad * 2 - 32, gH = chartBoxH - 64;
+      ctx.fillStyle = '#0b1528';
+      ctx.fillRect(gX, gY, gW, gH);
+      ctx.drawImage(chartCanvas, gX + 8, gY + 6, gW - 16, gH - 12);
+      curY += chartBoxH;
+    }
+
+    if (headCells.length) {
+      const tblW = W - pad * 2;
+      const colW = tblW / headCells.length;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(pad, curY, tblW, headH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px Arial, sans-serif';
+      headCells.forEach(function(h, idx) {
+        const txt = h.length > 22 ? h.slice(0, 20) + '..' : h;
+        ctx.fillText(txt, pad + idx * colW + 10, curY + 24);
+      });
+      curY += headH;
+
+      const drawRows = bodyRows.slice(0, maxRows);
+      if (!drawRows.length) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(pad, curY, tblW, rowH);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeRect(pad, curY, tblW, rowH);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '14px Arial, sans-serif';
+        ctx.fillText('No rows recorded for selected period.', pad + 12, curY + 22);
+        curY += rowH;
+      } else {
+        drawRows.forEach(function(row, rIdx) {
+          const isTotal = row[0] && (row[0].indexOf('TOTAL') !== -1 || row[0].indexOf('Thickness Segregation') !== -1);
+          ctx.fillStyle = isTotal ? '#e0f2fe' : (rIdx % 2 === 0 ? '#ffffff' : '#f8fafc');
+          ctx.fillRect(pad, curY, tblW, rowH);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(pad, curY, tblW, rowH);
+
+          const spanCount = row.length === 1 ? headCells.length : 1;
+          row.forEach(function(cell, cIdx) {
+            if (cIdx >= headCells.length) return;
+            const cx = pad + cIdx * colW;
+            if (cIdx > 0 && spanCount === 1) {
+              ctx.beginPath(); ctx.moveTo(cx, curY); ctx.lineTo(cx, curY + rowH); ctx.stroke();
+            }
+            ctx.fillStyle = isTotal ? '#0369a1' : '#0f172a';
+            ctx.font = (isTotal || cIdx === 0) ? 'bold 13.5px Arial, sans-serif' : '13.5px Arial, sans-serif';
+            const maxChars = Math.max(10, Math.floor((colW * spanCount) / 8.5));
+            const txt = cell.length > maxChars ? cell.slice(0, maxChars - 2) + '..' : cell;
+            ctx.fillText(txt, cx + 10, curY + 22);
+          });
+          curY += rowH;
+        });
+      }
+      if (bodyRows.length > maxRows) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'italic 13px Arial, sans-serif';
+        ctx.fillText('Showing first ' + maxRows + ' of ' + bodyRows.length + ' rows (use Print / PDF for full multi-page list).', pad, curY + 20);
+      }
+    }
+
+    const blob = await new Promise(function(res) { canvas.toBlob(res, 'image/jpeg', 0.92); });
+    const fname = 'KMI_' + activeConsolidatedType + '_' + (rangeLbl || 'report').replace(/[^a-z0-9_-]+/gi, '_') + '.jpg';
+    const file = new File([blob], fname, { type: 'image/jpeg' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: title, text: lastReportShareText });
+        return;
+      } catch (e) {}
+    }
+
+    const aTag = document.createElement('a');
+    aTag.href = URL.createObjectURL(blob);
+    aTag.download = fname;
+    aTag.click();
+    nexusToast('Report image (graph + table) downloaded. Attach it in WhatsApp!');
     window.open('https://wa.me/?text=' + encodeURIComponent(lastReportShareText), '_blank');
   }
 
@@ -5190,6 +5661,30 @@
     if (elDot) elDot.style.background = color;
   }
 
+  const KEY_DIRTY_CLOUDS = 'kmi_dirty_clouds_v1';
+  function getDirtyClouds() {
+    try { return JSON.parse(store.get(KEY_DIRTY_CLOUDS) || '{}'); } catch (e) { return {}; }
+  }
+  function markCloudDirty(key, isDirty) {
+    const d = getDirtyClouds();
+    if (isDirty) d[key] = Date.now();
+    else delete d[key];
+    store.set(KEY_DIRTY_CLOUDS, JSON.stringify(d));
+  }
+
+  function mergePeopleLogs(remoteLogs, localLogs) {
+    const out = {};
+    const r = (remoteLogs && typeof remoteLogs === 'object') ? remoteLogs : {};
+    const l = (localLogs && typeof localLogs === 'object') ? localLogs : {};
+    Object.keys(r).forEach(function(dt) {
+      out[dt] = Object.assign({}, r[dt] || {});
+    });
+    Object.keys(l).forEach(function(dt) {
+      out[dt] = Object.assign({}, out[dt] || {}, l[dt] || {});
+    });
+    return out;
+  }
+
   function mergeById(localArr, remoteArr) {
     const map = {};
     (Array.isArray(remoteArr) ? remoteArr : []).forEach(function(item) {
@@ -5201,7 +5696,10 @@
     (Array.isArray(localArr) ? localArr : []).forEach(function(item) {
       if (item && typeof item === 'object') {
         const k = String(item.id || (item.date + '_' + (item.shift || item.sh || '') + '_' + Math.random()));
-        if (!map[k]) map[k] = item;
+        const existing = map[k];
+        if (!existing || Number(item.updatedAt || 0) >= Number(existing.updatedAt || 0)) {
+          map[k] = item;
+        }
       }
     });
     return Object.values(map);
@@ -5237,125 +5735,150 @@
     return null;
   }
 
-  function pushProdSortCloud() {
+  function putCloudJson(dirtyKey, url, bodyObj) {
+    markCloudDirty(dirtyKey, true);
     setCloudIndicator('Syncing...', '#f59e0b');
+    return fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyObj) })
+      .then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        markCloudDirty(dirtyKey, false);
+        setCloudIndicator('Synced (' + prodRecords.length + 'd)', '#10b981');
+        return true;
+      })
+      .catch(function() {
+        setCloudIndicator('Local Saved (Offline)', '#f43f5e');
+        return false;
+      });
+  }
+
+  function pushProdSortCloud() {
     const payload = {};
     payload[KEY_PROD] = JSON.stringify(prodRecords);
     payload[KEY_SORT] = JSON.stringify(sortRecords);
-    fetch(URL_PROD_SORT, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then(function() { setCloudIndicator('Synced', '#10b981'); })
-      .catch(function() { setCloudIndicator('Offline', '#f43f5e'); });
+    return putCloudJson('prodsort', URL_PROD_SORT, payload);
   }
 
   function pushPowderCloud() {
     const payload = {};
     payload[KEY_POWDER] = JSON.stringify(powderState);
-    fetch(URL_POWDER, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then(function() { setCloudIndicator('Synced', '#10b981'); });
+    return putCloudJson('powder', URL_POWDER, payload);
   }
 
-  function pushQc1Cloud() {
-    fetch(URL_QC1, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(qc1Records) })
-      .then(function() { setCloudIndicator('Synced', '#10b981'); });
-  }
-
-  function pushQc2Cloud() {
-    fetch(URL_QC2, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(qc2Records) })
-      .then(function() { setCloudIndicator('Synced', '#10b981'); });
-  }
-
-  function pushWoodCloud() {
-    fetch(URL_WOOD, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(woodRecords) })
-      .then(function() { setCloudIndicator('Synced', '#10b981'); });
-  }
-
-  function pushSandingCloud() {
-    fetch(URL_SANDING, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sandingRecords) })
-      .then(function() { setCloudIndicator('Synced', '#10b981'); });
-  }
-
-  function pushWorkOrdersCloud() {
-    fetch(URL_WO, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(workOrders) })
-      .then(function() { setCloudIndicator('Synced', '#10b981'); });
-  }
+  function pushQc1Cloud() { return putCloudJson('qc1', URL_QC1, qc1Records); }
+  function pushQc2Cloud() { return putCloudJson('qc2', URL_QC2, qc2Records); }
+  function pushWoodCloud() { return putCloudJson('wood', URL_WOOD, woodRecords); }
+  function pushSandingCloud() { return putCloudJson('sanding', URL_SANDING, sandingRecords); }
+  function pushWorkOrdersCloud() { return putCloudJson('wo', URL_WO, workOrders); }
 
   function pushParamCloud() {
     const payload = {};
     payload[KEY_PARAM] = JSON.stringify(paramRecords);
-    fetch(URL_PARAM, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then(function() { setCloudIndicator('Synced', '#10b981'); });
+    return putCloudJson('param', URL_PARAM, payload);
   }
 
   function pushLabourCloud() {
-    fetch(URL_LABOUR, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ employees: labourState.employees, logs: labourState.logs, attendance: labourState.logs }) })
-      .then(function() { setCloudIndicator('Synced', '#10b981'); });
+    return putCloudJson('labour', URL_LABOUR, { employees: labourState.employees, logs: labourState.logs, attendance: labourState.logs });
   }
 
   function pushStaffCloud() {
-    fetch(URL_STAFF, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ employees: staffState.employees, logs: staffState.logs, attendance: staffState.logs }) })
-      .then(function() { setCloudIndicator('Synced', '#10b981'); });
+    return putCloudJson('staff', URL_STAFF, { employees: staffState.employees, logs: staffState.logs, attendance: staffState.logs });
   }
 
-    function syncAllCloud(manual) {
+  function syncAllCloud(manual) {
     if (manual) setCloudIndicator('Syncing All...', '#f59e0b');
     const getJson = function(u) { return fetch(u).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }); };
+    const dirtyBefore = getDirtyClouds();
     Promise.all([
       getJson(URL_PROD_SORT), getJson(URL_POWDER), getJson(URL_QC1), getJson(URL_QC2),
       getJson(URL_WOOD), getJson(URL_SANDING), getJson(URL_PARAM), getJson(URL_USERS),
       getJson(URL_WO), getJson(URL_LABOUR), getJson(URL_LABOUR_ALT1), getJson(URL_LABOUR_ALT2),
       getJson(URL_STAFF), getJson(URL_STAFF_ALT1), getJson(URL_STAFF_ALT2)
     ]).then(function(res) {
+      let needPush = [];
       if (res[0] && typeof res[0] === 'object') {
         if (res[0][KEY_PROD]) {
-          const rProd = typeof res[0][KEY_PROD] === 'string' ? JSON.parse(res[0][KEY_PROD]) : res[0][KEY_PROD];
-          prodRecords = mergeById(prodRecords, normalizeArrayResponse(rProd)).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+          const rProd = normalizeArrayResponse(typeof res[0][KEY_PROD] === 'string' ? JSON.parse(res[0][KEY_PROD]) : res[0][KEY_PROD]);
+          const localLen = prodRecords.length;
+          prodRecords = mergeById(prodRecords, rProd).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
           store.set(KEY_PROD, JSON.stringify(prodRecords));
-        }
+          if (dirtyBefore.prodsort || localLen > rProd.length) needPush.push(pushProdSortCloud());
+        } else if (prodRecords.length) { needPush.push(pushProdSortCloud()); }
         if (res[0][KEY_SORT]) {
-          const rSort = typeof res[0][KEY_SORT] === 'string' ? JSON.parse(res[0][KEY_SORT]) : res[0][KEY_SORT];
-          sortRecords = mergeById(sortRecords, normalizeArrayResponse(rSort)).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+          const rSort = normalizeArrayResponse(typeof res[0][KEY_SORT] === 'string' ? JSON.parse(res[0][KEY_SORT]) : res[0][KEY_SORT]);
+          const localLenS = sortRecords.length;
+          sortRecords = mergeById(sortRecords, rSort).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
           store.set(KEY_SORT, JSON.stringify(sortRecords));
-        }
+          if (localLenS > rSort.length) needPush.push(pushProdSortCloud());
+        } else if (sortRecords.length) { needPush.push(pushProdSortCloud()); }
+      } else if (prodRecords.length || sortRecords.length) {
+        needPush.push(pushProdSortCloud());
       }
+
       if (res[1] && res[1][KEY_POWDER]) {
         const rPow = typeof res[1][KEY_POWDER] === 'string' ? JSON.parse(res[1][KEY_POWDER]) : res[1][KEY_POWDER];
+        const lPowLen = (powderState.records || []).length;
         powderState.inventory = mergeById(powderState.inventory, rPow.inventory || []);
         powderState.records = mergeById(powderState.records, rPow.records || []).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
         store.set(KEY_POWDER, JSON.stringify(powderState));
+        if (dirtyBefore.powder || lPowLen > (rPow.records || []).length) needPush.push(pushPowderCloud());
+      } else if ((powderState.records || []).length || (powderState.inventory || []).length) {
+        needPush.push(pushPowderCloud());
       }
+
       const rQc1 = normalizeArrayResponse(res[2]);
-      if (rQc1.length) { qc1Records = mergeById(qc1Records, rQc1); store.set(KEY_QC1, JSON.stringify(qc1Records)); }
+      if (rQc1.length) { const l=qc1Records.length; qc1Records = mergeById(qc1Records, rQc1); store.set(KEY_QC1, JSON.stringify(qc1Records)); if (dirtyBefore.qc1 || l > rQc1.length) needPush.push(pushQc1Cloud()); }
+      else if (qc1Records.length) needPush.push(pushQc1Cloud());
+
       const rQc2 = normalizeArrayResponse(res[3]);
-      if (rQc2.length) { qc2Records = mergeById(qc2Records, rQc2); store.set(KEY_QC2, JSON.stringify(qc2Records)); }
+      if (rQc2.length) { const l=qc2Records.length; qc2Records = mergeById(qc2Records, rQc2); store.set(KEY_QC2, JSON.stringify(qc2Records)); if (dirtyBefore.qc2 || l > rQc2.length) needPush.push(pushQc2Cloud()); }
+      else if (qc2Records.length) needPush.push(pushQc2Cloud());
+
       const rWood = normalizeArrayResponse(res[4]);
-      if (rWood.length) { woodRecords = mergeById(woodRecords, rWood); store.set(KEY_WOOD, JSON.stringify(woodRecords)); }
+      if (rWood.length) { const l=woodRecords.length; woodRecords = mergeById(woodRecords, rWood); store.set(KEY_WOOD, JSON.stringify(woodRecords)); if (dirtyBefore.wood || l > rWood.length) needPush.push(pushWoodCloud()); }
+      else if (woodRecords.length) needPush.push(pushWoodCloud());
+
       const rSand = normalizeArrayResponse(res[5]);
-      if (rSand.length) { sandingRecords = mergeById(sandingRecords, rSand); store.set(KEY_SANDING, JSON.stringify(sandingRecords)); }
+      if (rSand.length) { const l=sandingRecords.length; sandingRecords = mergeById(sandingRecords, rSand); store.set(KEY_SANDING, JSON.stringify(sandingRecords)); if (dirtyBefore.sanding || l > rSand.length) needPush.push(pushSandingCloud()); }
+      else if (sandingRecords.length) needPush.push(pushSandingCloud());
+
       if (res[6] && res[6][KEY_PARAM]) {
-        const rPar = typeof res[6][KEY_PARAM] === 'string' ? JSON.parse(res[6][KEY_PARAM]) : res[6][KEY_PARAM];
-        paramRecords = mergeById(paramRecords, normalizeArrayResponse(rPar));
-        store.set(KEY_PARAM, JSON.stringify(paramRecords));
-      }
+        const rPar = normalizeArrayResponse(typeof res[6][KEY_PARAM] === 'string' ? JSON.parse(res[6][KEY_PARAM]) : res[6][KEY_PARAM]);
+        const l=paramRecords.length; paramRecords = mergeById(paramRecords, rPar); store.set(KEY_PARAM, JSON.stringify(paramRecords));
+        if (dirtyBefore.param || l > rPar.length) needPush.push(pushParamCloud());
+      } else if (paramRecords.length) needPush.push(pushParamCloud());
+
       const rUsers = normalizeArrayResponse(res[7]);
       if (rUsers.length) { usersList = rUsers; store.set(KEY_USERS, JSON.stringify(usersList)); }
+
       const rWo = normalizeArrayResponse(res[8]);
-      if (rWo.length) { workOrders = mergeById(workOrders, rWo); store.set(KEY_WO, JSON.stringify(workOrders)); }
+      if (rWo.length) { const l=workOrders.length; workOrders = mergeById(workOrders, rWo); store.set(KEY_WO, JSON.stringify(workOrders)); if (dirtyBefore.wo || l > rWo.length) needPush.push(pushWorkOrdersCloud()); }
+      else if (workOrders.length) needPush.push(pushWorkOrdersCloud());
+
       const labParsed = extractPeopleState(res[9], KEY_LABOUR) || extractPeopleState(res[10], KEY_LABOUR) || extractPeopleState(res[11], KEY_LABOUR);
       if (labParsed) {
         labourState.employees = mergeById(labourState.employees, labParsed.employees);
-        labourState.logs = Object.assign({}, labParsed.logs, labourState.logs);
+        labourState.logs = mergePeopleLogs(labParsed.logs, labourState.logs);
         store.set(KEY_LABOUR, JSON.stringify(labourState));
-      }
+        if (dirtyBefore.labour) needPush.push(pushLabourCloud());
+      } else if (Object.keys(labourState.logs || {}).length) { needPush.push(pushLabourCloud()); }
+
       const stfParsed = extractPeopleState(res[12], KEY_STAFF) || extractPeopleState(res[13], KEY_STAFF) || extractPeopleState(res[14], KEY_STAFF);
       if (stfParsed) {
         staffState.employees = mergeById(staffState.employees, stfParsed.employees);
-        staffState.logs = Object.assign({}, stfParsed.logs, staffState.logs);
+        staffState.logs = mergePeopleLogs(stfParsed.logs, staffState.logs);
         store.set(KEY_STAFF, JSON.stringify(staffState));
+        if (dirtyBefore.staff) needPush.push(pushStaffCloud());
+      } else if (Object.keys(staffState.logs || {}).length) { needPush.push(pushStaffCloud()); }
+
+      if (manual && !needPush.length) {
+        needPush = [pushProdSortCloud(), pushPowderCloud(), pushQc1Cloud(), pushQc2Cloud(), pushWoodCloud(), pushSandingCloud(), pushParamCloud(), pushWorkOrdersCloud(), pushLabourCloud(), pushStaffCloud()];
       }
-      renderAllModules();
-      setCloudIndicator('Synced (' + prodRecords.length + 'd)', '#10b981');
+      Promise.all(needPush).then(function() {
+        renderAllModules();
+        setCloudIndicator('Synced (' + prodRecords.length + 'd)', '#10b981');
+      });
     }).catch(function() {
-      setCloudIndicator('Offline Mode', '#f43f5e');
+      setCloudIndicator('Local Saved (Offline)', '#f43f5e');
     });
   }
 
