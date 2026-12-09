@@ -3292,11 +3292,15 @@
     const inv = powderState.inventory || [];
     const recs = powderState.records || [];
 
+    const isPowder2 = function(pt) {
+      const s = String(pt || '').toLowerCase().replace(/\./g, '').trim();
+      return /(?:no\s*2|powder\s*2|#2|\bp2\b|\s2$|^2$)/.test(s);
+    };
     let recP1 = 0, recP2 = 0, usedAllP1 = 0, usedAllP2 = 0;
-    inv.forEach(function(x) { if (x.powderType === 'Calcium Carbonate No 1') recP1 += Number(x.bags || 0); else recP2 += Number(x.bags || 0); });
+    inv.forEach(function(x) { if (isPowder2(x.powderType)) recP2 += Number(x.bags || 0); else recP1 += Number(x.bags || 0); });
     recs.forEach(function(r) {
       const b = Number(r.dayBags || 0) + Number(r.nightBags || 0);
-      if (r.powderType === 'Calcium Carbonate No 1') usedAllP1 += b; else usedAllP2 += b;
+      if (isPowder2(r.powderType)) usedAllP2 += b; else usedAllP1 += b;
     });
 
     const filtered = recs.filter(function(r) { return !month || String(r.date).indexOf(month) === 0; });
