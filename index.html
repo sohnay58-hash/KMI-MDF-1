@@ -430,10 +430,32 @@
   .avatar-ring { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: #1e293b; }
 
 
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  img, video, svg {
+    max-width: 100%;
+  }
+
+  .chart-wrap canvas {
+    max-width: 100% !important;
+  }
+
   .workspace, .view-pane, .card-3d, .kpi-tile, .f-group, .chart-wrap, .tbl-box,
-  .grid-2 > *, .grid-3 > *, .twin-stage > * {
+  .grid-2 > *, .grid-3 > *, .twin-stage > *, .header-row-1, .module-dock, .card-header, .card-header h2 {
     min-width: 0;
     max-width: 100%;
+  }
+
+  .card-header h2 {
+    flex-wrap: wrap;
+    word-break: break-word;
+  }
+
+  .mob-cards-tbl td {
+    flex-wrap: wrap;
   }
 
   @media (max-width: 768px) {
@@ -541,17 +563,207 @@
   }
 
   @media (max-width: 1100px) {
-    .twin-stage, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-    .kpi-grid-5 { grid-template-columns: repeat(2, 1fr); }
+    .twin-stage, .grid-3, .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    .kpi-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+
+  @media (max-width: 480px) {
+    #stfSearch, #stfShiftFilter, #bulkBeltSpeed { width: 100% !important; max-width: 100% !important; }
+    .mob-cards-tbl td input, .mob-cards-tbl td select { width: 100% !important; max-width: 100% !important; }
+    .modal-bg { padding: 8px; }
+    .modal-card { padding: 14px 12px; }
   }
   @media print {
     .KMI-header, .no-print { display: none !important; }
     body { background: #fff !important; color: #000 !important; }
     .card-3d { box-shadow: none !important; border: 1px solid #999 !important; background: #fff !important; }
   }
+
+  /* ANIMATED KMI STARTUP SPLASH */
+  #kmiSplash {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    background: radial-gradient(circle at center, #0f1f3d 0%, #030712 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    transition: opacity 0.55s ease, visibility 0.55s ease;
+  }
+  #kmiSplash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .splash-logo-wrap {
+    width: 132px;
+    height: 132px;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #f3e612;
+    border: 3px solid #38bdf8;
+    box-shadow: 0 0 40px rgba(56, 189, 248, 0.55), 0 0 80px rgba(129, 140, 248, 0.35);
+    animation: kmiLogoPop 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards, kmiLogoPulse 2s ease-in-out infinite alternate;
+  }
+  .splash-logo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .splash-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #f8fafc;
+    letter-spacing: 0.4px;
+    text-align: center;
+    animation: kmiFadeUp 0.8s ease 0.2s both;
+  }
+  .splash-sub {
+    font-size: 12px;
+    color: #38bdf8;
+    font-weight: 700;
+    animation: kmiFadeUp 0.8s ease 0.35s both;
+  }
+  .splash-bar {
+    width: 180px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.2);
+    overflow: hidden;
+  }
+  .splash-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #10b981, #818cf8);
+    animation: kmiBarFill 2.0s ease forwards;
+  }
+  @keyframes kmiLogoPop {
+    0% { transform: scale(0.35) rotateY(-180deg); opacity: 0; }
+    65% { transform: scale(1.08) rotateY(10deg); opacity: 1; }
+    100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+  }
+  @keyframes kmiLogoPulse {
+    from { box-shadow: 0 0 28px rgba(56, 189, 248, 0.45); }
+    to { box-shadow: 0 0 55px rgba(56, 189, 248, 0.85), 0 0 90px rgba(129, 140, 248, 0.45); }
+  }
+  @keyframes kmiFadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes kmiBarFill {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+
+  /* HOME SLIDESHOW & REELS */
+  .home-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 420px;
+    background: #030712;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .home-stage img, .home-stage video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .home-thumb-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 2px 4px;
+  }
+  .home-thumb {
+    position: relative;
+    width: 74px;
+    height: 54px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--border-1);
+    flex-shrink: 0;
+    cursor: pointer;
+    background: #0b1222;
+  }
+  .home-thumb.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+  }
+  .home-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .home-thumb-del {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 18px;
+    height: 18px;
+    min-height: 18px !important;
+    padding: 0 !important;
+    border-radius: 50%;
+    background: rgba(244, 63, 94, 0.9);
+    color: #fff;
+    font-size: 10px;
+    border: none;
+  }
+  .reel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 185px;
+    overflow-y: auto;
+    margin-top: 8px;
+  }
+  .reel-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border-1);
+    background: var(--surface-2);
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .reel-item.active {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.14);
+  }
+
+  /* PER-MODULE READ-ONLY ENFORCEMENT (ADMIN CONTROLS EACH MEMBER & MODULE) */
+  .view-pane.pane-readonly > .card-3d.no-print,
+  .view-pane.pane-readonly .grid-2.no-print,
+  .view-pane.pane-readonly td.no-print,
+  .view-pane.pane-readonly th.no-print,
+  .view-pane.pane-readonly div.no-print[style*="justify-content:space-between"] {
+    display: none !important;
+  }
 </style>
 </head>
 <body>
+
+<!-- ANIMATED KMI STARTUP SPLASH -->
+<div id="kmiSplash" onclick="hideKmiSplash()">
+  <div class="splash-logo-wrap"><img src="data:image/png;base64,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" alt="KMI Group"></div>
+  <div class="splash-title">KMI MDF-1 • 3D AI Plant ERP</div>
+  <div class="splash-sub">MDF &amp; LAMINATED BOARDS • CLOUD SYNCED</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  <div style="font-size:10.5px; color:#64748b;">Tap anywhere to skip</div>
+</div>
+
 
 <!-- ROLE-BASED AUTH LOGIN OVERLAY -->
 <div id="authModal" class="modal-bg" style="display:flex;">
@@ -565,15 +777,38 @@
     </div>
     <div class="f-group" style="margin-bottom:10px;">
       <label>Username</label>
-      <input type="text" id="authUser" placeholder="admin">
+      <input type="text" id="authUser" placeholder="Username">
     </div>
     <div class="f-group" style="margin-bottom:12px;">
       <label>Password</label>
       <input type="password" id="authPass" placeholder="••••••">
     </div>
+    <label style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:11.5px; color:var(--accent); font-weight:700; cursor:pointer;"><input type="checkbox" id="authEnableBio" style="width:auto; min-height:auto;"> 👆 Enable Fingerprint / FaceID on this device</label>
     <div id="authErr" style="color:var(--rose); font-size:11.5px; margin-bottom:10px; display:none;">Invalid username or password!</div>
     <button type="button" class="btn-primary" style="width:100%;" onclick="erpLogin()">🔐 Launch 3D ERP Command Center</button>
-    <div style="font-size:11px; color:var(--text-3); margin-top:10px; text-align:center;">Admin Login: <strong>admin</strong> / <strong>kmi786</strong></div>
+    <button type="button" id="bioLoginBtn" class="btn-success" style="width:100%; margin-top:8px; display:none;" onclick="erpBiometricLogin()">👆 Login with Fingerprint / FaceID</button>
+  </div>
+</div>
+
+
+<!-- 5-MINUTE AUTO-LOCK SCREEN (NON-ADMIN USERS) -->
+<div id="appLockModal" class="modal-bg" style="display:none; z-index:99995;">
+  <div class="modal-card" style="max-width:390px; text-align:center;">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom:14px;">
+      <div class="cube-badge" style="width:56px; height:56px;"><img src="data:image/png;base64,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" alt="KMI Logo"></div>
+      <div style="font-size:16px; font-weight:800;">🔒 App Locked (5 Min Idle)</div>
+      <div style="font-size:11.5px; color:var(--accent); font-weight:700;" id="lockUserLabel">User: operator</div>
+    </div>
+    <button type="button" id="lockBioBtn" class="btn-success" style="width:100%; margin-bottom:10px; display:none;" onclick="unlockWithBiometric()">👆 Unlock with Fingerprint / FaceID</button>
+    <div class="f-group" style="text-align:left; margin-bottom:10px;">
+      <label>Password (if Fingerprint not enabled)</label>
+      <input type="password" id="lockPassInput" placeholder="Enter password to unlock">
+    </div>
+    <label id="lockEnableBioWrap" style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:11.5px; color:var(--accent); font-weight:700; cursor:pointer; text-align:left;">
+      <input type="checkbox" id="lockEnableBioChk" style="width:auto; min-height:auto;"> 👆 Enable Fingerprint for next unlock
+    </label>
+    <div id="lockErr" style="color:var(--rose); font-size:11.5px; margin-bottom:8px; display:none;">Incorrect password!</div>
+    <button type="button" class="btn-primary" style="width:100%;" onclick="unlockWithPassword()">🔓 Unlock App</button>
   </div>
 </div>
 
@@ -653,12 +888,14 @@
       <button type="button" class="btn-primary" onclick="printCurrentView()">🖨 Print</button>
       <button type="button" class="btn-success" onclick="shareCurrentViewWhatsApp()">📲 WhatsApp</button>
       <span style="font-size:11px; font-weight:700; color:var(--accent); padding:0 4px;" id="activeUserLabel">Admin</span>
+      <button type="button" id="bioSetupBtn" class="btn-xs" onclick="toggleBiometricSetup()" title="Enable or Disable Fingerprint Login">👆 Fingerprint</button>
       <button type="button" class="btn-danger btn-xs" onclick="erpLogout()">Logout</button>
     </div>
   </div>
 
   <!-- HORIZONTAL 14-MODULE DOCK -->
   <nav class="module-dock" id="mainModuleDock">
+    <button type="button" class="dock-tab" data-view="viewHome" onclick="switchView('viewHome', this)">🏠 Home</button>
     <button type="button" class="dock-tab active" data-view="viewDashboard" onclick="switchView('viewDashboard', this)">🌐 3D Command Hub</button>
     <button type="button" class="dock-tab" data-view="viewProdEntry" onclick="switchView('viewProdEntry', this)">🏭 1. Production & Stoppage</button>
     <button type="button" class="dock-tab" data-view="viewSorting" onclick="switchView('viewSorting', this)">🪵 2. Shift Sorting</button>
@@ -698,6 +935,7 @@
         <button type="button" class="btn-primary btn-xs" onclick="switchView('viewDashboard')">🏠 Back to 3D Hub</button>
       </div>
       <div class="hub-grid">
+        <div class="hub-tile" onclick="switchView('viewHome')"><div class="hub-ico">🏠</div><strong>Home Media</strong><small style="color:var(--text-2);">Slideshow &amp; Reels</small></div>
         <div class="hub-tile" onclick="switchView('viewDashboard')"><div class="hub-ico">🌐</div><strong>3D Command Hub</strong><small style="color:var(--text-2);">Live 3D Twin & KPIs</small></div>
         <div class="hub-tile" onclick="switchView('viewProdEntry')"><div class="hub-ico">🏭</div><strong>1. Production & Stop</strong><small style="color:var(--text-2);">Press, Cake & Faults</small></div>
         <div class="hub-tile" onclick="switchView('viewSorting')"><div class="hub-ico">🪵</div><strong>2. Shift Sorting</strong><small style="color:var(--text-2);">A-Grade & Burst</small></div>
@@ -716,32 +954,124 @@
     </div>
   </section>
 
+
+  <!-- ========================================================= -->
+  <!-- VIEW HOME: PICTURE SLIDESHOW & SELECTABLE REELS PLAYER    -->
+  <!-- ========================================================= -->
+  <section id="viewHome" class="view-pane">
+    <div class="card-3d">
+      <div class="card-header">
+        <h2>🏠 KMI Home — Picture Slideshow &amp; Reels</h2>
+        <div id="homeAdminControls" style="display:none; flex-wrap:wrap; gap:6px; align-items:center;">
+          <label class="btn-primary" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border-radius:8px; font-size:11.5px; font-weight:700; min-height:32px;">
+            📸 Add Pictures
+            <input type="file" id="homePhotoInput" accept="image/*" multiple style="display:none;" onchange="handleHomeMediaUpload(event, 'photo')">
+          </label>
+          <label class="btn-success" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border-radius:8px; font-size:11.5px; font-weight:700; min-height:32px;">
+            🎬 Add Reels / Videos
+            <input type="file" id="homeReelInput" accept="video/*" multiple style="display:none;" onchange="handleHomeMediaUpload(event, 'reel')">
+          </label>
+          <button type="button" class="btn-danger btn-xs" onclick="clearAllHomeMedia()">🗑 Clear All</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- PICTURE SLIDESHOW -->
+        <div class="card-3d" style="border-top:3px solid var(--accent);">
+          <div class="card-header">
+            <h2>📸 Picture Slideshow</h2>
+            <span class="badge b-cyan" id="homePhotoCountBadge">0 Photos</span>
+          </div>
+          <div class="home-stage" id="homeSlideStage">
+            <div style="color:var(--text-3); font-size:12px; text-align:center; padding:20px;">
+              No pictures added yet.<br>Click <strong>📸 Add Pictures</strong> above to start slideshow.
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-top:10px;">
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn-xs" onclick="prevHomeSlide()">⏮ Prev</button>
+              <button type="button" class="btn-primary btn-xs" id="homeSlidePlayBtn" onclick="toggleHomeSlidePlay()">⏸ Pause</button>
+              <button type="button" class="btn-xs" onclick="nextHomeSlide()">⏭ Next</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:10.5px; color:var(--text-2);">Speed:</span>
+              <select id="homeSlideSpeed" style="width:76px; min-height:26px; padding:2px 4px;" onchange="restartHomeSlideTimer()">
+                <option value="2000">2 sec</option>
+                <option value="3500" selected>3.5 sec</option>
+                <option value="5000">5 sec</option>
+                <option value="8000">8 sec</option>
+              </select>
+              <button type="button" class="btn-xs" onclick="fullscreenHomeEl('homeSlideStage')">⛶ Full</button>
+            </div>
+          </div>
+          <div class="home-thumb-strip" id="homePhotoThumbs"></div>
+        </div>
+
+        <!-- REELS / VIDEO PLAYER -->
+        <div class="card-3d" style="border-top:3px solid var(--emerald);">
+          <div class="card-header">
+            <h2>🎬 Reels &amp; Video Player</h2>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <label style="font-size:11px; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                <input type="checkbox" id="homeReelAutoNext" checked style="width:auto; min-height:auto;"> Auto-Next
+              </label>
+              <span class="badge b-green" id="homeReelCountBadge">0 Reels</span>
+            </div>
+          </div>
+          <div class="home-stage" id="homeReelStage">
+            <video id="homeReelVideo" controls playsinline style="display:none;" onended="onHomeReelEnded()"></video>
+            <div id="homeReelEmpty" style="color:var(--text-3); font-size:12px; text-align:center; padding:20px;">
+              No reels/videos selected yet.<br>Click <strong>🎬 Add Reels / Videos</strong> above to add &amp; play.
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--text-2); margin-top:8px; font-weight:700;">Select a Reel to Play:</div>
+          <div class="reel-list" id="homeReelList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- VIEW 0: 3D COMMAND HUB & INTERACTIVE DIGITAL TWIN         -->
   <!-- ========================================================= -->
   <section id="viewDashboard" class="view-pane active">
     <div class="twin-stage">
-      <!-- THREE.JS FULL 3D INTERACTIVE PLANT SIMULATION -->
-      <div class="webgl-wrap">
-        <canvas id="threeTwinCanvas"></canvas>
-
-        <div class="twin-hud-top">
-          <div class="hud-pill">🎮 3D Digital Twin • Drag to Orbit • Scroll to Zoom</div>
-          <div style="display:flex; flex-wrap:wrap; gap:4px; pointer-events:auto;">
-            <button type="button" class="btn-xs btn-primary" id="simModeBtn_speed" onclick="set3DSimMode('speed', this)">⚡ Prod Speed</button>
-            <button type="button" class="btn-xs" id="simModeBtn_glue" onclick="set3DSimMode('glue', this)">🧪 Glue Flow</button>
-            <button type="button" class="btn-xs" id="simModeBtn_wood" onclick="set3DSimMode('wood', this)">🌲 Wood Chips</button>
-            <button type="button" class="btn-xs" id="simModeBtn_press" onclick="set3DSimMode('press', this)">🔥 Hot Press</button>
-            <button type="button" class="btn-xs" id="simModeBtn_sand" onclick="set3DSimMode('sand', this)">✨ 5-Head Sanding</button>
-            <button type="button" class="btn-xs btn-warn" onclick="addCustom3DSimPreset()">+ Add 3D Sim</button>
-          </div>
+      <!-- MAIN STAGE: PICTURE SLIDESHOW (DEFAULT) / REELS / 3D DIGITAL TWIN (ADMIN SELECTABLE) -->
+      <div class="webgl-wrap" id="dashStageWrap">
+        <div id="dashStageAdminBar" style="display:none; position:absolute; top:8px; right:8px; z-index:25; background:rgba(3,7,18,0.85); backdrop-filter:blur(8px); border:1px solid rgba(56,189,248,0.45); border-radius:999px; padding:3px 8px; align-items:center; gap:5px; max-width:calc(100% - 16px);">
+          <span style="font-size:10px; font-weight:800; color:#38bdf8; white-space:nowrap;">Admin Display:</span>
+          <select id="dashStageModeSel" onchange="setDashStageMode(this.value)" style="width:auto; min-height:24px; padding:2px 6px; font-size:11px; border-radius:999px; background:#0f172a; color:#f8fafc; border:1px solid rgba(148,163,184,0.35);">
+            <option value="slideshow">📸 Picture Slideshow</option>
+            <option value="reels">🎬 Reels / Video</option>
+            <option value="3d">🎮 3D Digital Twin</option>
+          </select>
         </div>
 
-        <div class="twin-hud-bottom">
-          <div>Mode: <strong id="hudSimTitle" style="color:#38bdf8;">Production Line Speed Simulation</strong></div>
-          <div>Line Speed: <strong id="hudLineSpd" style="color:#10b981;">42.1 m/min</strong></div>
-          <div>Glue Rate: <strong id="hudGlueRate" style="color:#f59e0b;">4.85 kg/bd</strong></div>
-          <div>Wood Mix: <strong id="hudWoodRate" style="color:#a78bfa;">36.2 kg/bd</strong></div>
-          <div>Press Temp: <strong id="hudPressTemp" style="color:#f43f5e;">200 °C</strong></div>
+        <div id="dashSlideView" style="width:100%; height:100%; position:relative; display:flex; align-items:center; justify-content:center;"></div>
+
+        <div id="dashReelView" style="display:none; width:100%; height:100%; position:relative; align-items:center; justify-content:center;"></div>
+
+        <div id="dash3dView" style="display:none; width:100%; height:100%; position:relative;">
+          <canvas id="threeTwinCanvas"></canvas>
+
+          <div class="twin-hud-top">
+            <div class="hud-pill">🎮 3D Digital Twin • Drag to Orbit • Scroll to Zoom</div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px; pointer-events:auto;">
+              <button type="button" class="btn-xs btn-primary" id="simModeBtn_speed" onclick="set3DSimMode('speed', this)">⚡ Prod Speed</button>
+              <button type="button" class="btn-xs" id="simModeBtn_glue" onclick="set3DSimMode('glue', this)">🧪 Glue Flow</button>
+              <button type="button" class="btn-xs" id="simModeBtn_wood" onclick="set3DSimMode('wood', this)">🌲 Wood Chips</button>
+              <button type="button" class="btn-xs" id="simModeBtn_press" onclick="set3DSimMode('press', this)">🔥 Hot Press</button>
+              <button type="button" class="btn-xs" id="simModeBtn_sand" onclick="set3DSimMode('sand', this)">✨ 5-Head Sanding</button>
+              <button type="button" class="btn-xs btn-warn" onclick="addCustom3DSimPreset()">+ Add 3D Sim</button>
+            </div>
+          </div>
+
+          <div class="twin-hud-bottom">
+            <div>Mode: <strong id="hudSimTitle" style="color:#38bdf8;">Production Line Speed Simulation</strong></div>
+            <div>Line Speed: <strong id="hudLineSpd" style="color:#10b981;">42.1 m/min</strong></div>
+            <div>Glue Rate: <strong id="hudGlueRate" style="color:#f59e0b;">4.85 kg/bd</strong></div>
+            <div>Wood Mix: <strong id="hudWoodRate" style="color:#a78bfa;">36.2 kg/bd</strong></div>
+            <div>Press Temp: <strong id="hudPressTemp" style="color:#f43f5e;">200 °C</strong></div>
+          </div>
         </div>
       </div>
 
@@ -2057,18 +2387,33 @@
   <section id="viewAdmin" class="view-pane">
     <div class="card-3d">
       <div class="card-header">
-        <h2>🛡️ RBAC Admin User & Access Control (Cloud Synced)</h2>
+        <h2>🛡️ RBAC Admin User &amp; Per-Module Access Control (Cloud Synced)</h2>
         <span class="badge b-green">Admin Only</span>
       </div>
       <div class="field-grid" style="margin-bottom:12px;">
         <div class="f-group"><label>Username *</label><input type="text" id="admNewUser" placeholder="sohail"></div>
         <div class="f-group"><label>Password *</label><input type="text" id="admNewPass" placeholder="1234"></div>
-        <div class="f-group"><label>Role Level</label><select id="admNewRole"><option value="input">Operator (Read & Write)</option><option value="readonly">Viewer (Read-Only)</option><option value="admin">Admin (Full Control)</option></select></div>
-        <div class="f-group"><label>Action</label><button type="button" class="btn-success" onclick="saveAdminUser()">+ Save / Update User</button></div>
+        <div class="f-group"><label>Account Type</label><select id="admNewRole" onchange="toggleAdmPermEditorVisibility()"><option value="input">Standard User (Custom Module &amp; Report Access)</option><option value="admin">Admin (Full Control)</option></select></div>
+        <div class="f-group"><label>Save User &amp; Access</label><button type="button" class="btn-success" onclick="saveAdminUser()">✔ Save User &amp; Permissions</button></div>
       </div>
+
+      <div id="admInlinePermBox" class="card-3d" style="margin-bottom:12px; border-top:3px solid var(--accent);">
+        <div class="card-header">
+          <h2>🔑 Individual Module &amp; Report Permissions</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-xs" onclick="setAllAdmPermDropdowns('read')">All Read-Only</button>
+            <button type="button" class="btn-primary btn-xs" onclick="setAllAdmPermDropdowns('write')">All Read &amp; Write</button>
+          </div>
+        </div>
+        <div style="font-size:11px; color:var(--accent); font-weight:800; margin-bottom:6px;">APP MODULES (Read &amp; Write / Read-Only / Hidden):</div>
+        <div id="admModulePermGrid" class="field-grid" style="margin-bottom:12px;"></div>
+        <div style="font-size:11px; color:var(--emerald); font-weight:800; margin-bottom:6px;">CONSOLIDATED REPORTS (Module 14 — Per-Report Access):</div>
+        <div id="admReportPermGrid" class="field-grid"></div>
+      </div>
+
       <div class="tbl-box">
         <table>
-          <thead><tr><th>Username</th><th>Password</th><th>Access Role</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Username</th><th>Password</th><th>Account Type</th><th>Custom Summary</th><th>Actions</th></tr></thead>
           <tbody id="admUserTableBody"></tbody>
         </table>
       </div>
@@ -2123,6 +2468,7 @@
   const URL_STAFF = BASE_DB + "kmi_production_staff.json";
   const URL_USERS = BASE_DB + "kmi_erp_users.json";
   const URL_ACTIVITY = BASE_DB + "kmi_activity_feed.json";
+  const URL_HOME_MEDIA = BASE_DB + "kmi_home_media_data.json";
   const KEY_ACTIVITY = "kmi_activity_feed_v1";
 
   // LEGACY FALLBACK ENDPOINTS SO ZERO OLD DATA IS MISSED
@@ -2170,6 +2516,76 @@
 
   let usersList = JSON.parse(store.get(KEY_USERS) || '[{"u":"admin","p":"kmi786","r":"admin"}]');
   let activeUserName = 'admin';
+  let activeUserRole = 'input';
+  let activeUserPerms = {};
+  const MODULE_PERM_DEFS = [
+    { id: 'viewHome', label: '🏠 Home (Pics & Reels Upload)', homeOnlyRW: true },
+    { id: 'viewDashboard', label: '🌐 3D Command Hub' },
+    { id: 'viewProdEntry', label: '🏭 1. Production & Stoppage' },
+    { id: 'viewSorting', label: '🪵 2. Shift Sorting' },
+    { id: 'viewPowder', label: '🧪 3. Consumption' },
+    { id: 'viewQcMech', label: '🔬 4. QC Mechanical' },
+    { id: 'viewQcPhys', label: '🧱 5. QC Physical' },
+    { id: 'viewWoodMoist', label: '🌲 6. Wood Moisture' },
+    { id: 'viewLabour', label: '👷 7. Labour Attendance' },
+    { id: 'viewStaff', label: '👔 8. Operating Staff' },
+    { id: 'viewParams', label: '⚙️ 9. PLC Parameters' },
+    { id: 'viewSanding', label: '♻ 10. Sanding Wastage' },
+    { id: 'viewRecipeSim', label: '🧠 11. 3D AI Recipe Sim' },
+    { id: 'viewMaint', label: '🛠️ 12. Maintenance WOs' },
+    { id: 'viewReports', label: '📊 14. Consolidated Reports (Tab)' }
+  ];
+  const REPORT_PERM_DEFS = [
+    { id: 'rep_stoppage', rep: 'stoppage', label: '⏱ Stoppage Report' },
+    { id: 'rep_repeated_faults', rep: 'repeated_faults', label: '🔁 Repeated Faults' },
+    { id: 'rep_production', rep: 'production', label: '🏭 Dept-Wise Production' },
+    { id: 'rep_consumption', rep: 'consumption', label: '🧪 Consumption Report' },
+    { id: 'rep_attendance', rep: 'attendance', label: '👷 Attendance Report' },
+    { id: 'rep_qc', rep: 'qc', label: '🔬 QC Test Results' }
+  ];
+  function isAdminUser() { return activeUserRole === 'admin'; }
+  function getModulePerm(viewId) {
+    if (activeUserRole === 'admin') return 'write';
+    if (activeUserPerms && activeUserPerms[viewId]) return activeUserPerms[viewId];
+    if (viewId === 'viewHome') return 'read';
+    return activeUserRole === 'readonly' ? 'read' : 'write';
+  }
+  function getReportPerm(repKey) {
+    if (activeUserRole === 'admin') return 'read';
+    const k = 'rep_' + repKey;
+    if (activeUserPerms && activeUserPerms[k]) return activeUserPerms[k];
+    return getModulePerm('viewReports') === 'none' ? 'none' : 'read';
+  }
+  function canUploadHomeMedia() {
+    return getModulePerm('viewHome') === 'write';
+  }
+  function applyModulePermissions() {
+    MODULE_PERM_DEFS.forEach(function(m) {
+      const perm = m.id === 'viewHome' ? 'read' : getModulePerm(m.id);
+      const tab = document.querySelector('#mainModuleDock .dock-tab[data-view="' + m.id + '"]');
+      if (tab) tab.style.display = (perm === 'none') ? 'none' : 'inline-flex';
+      const tile = document.querySelector('#viewAllModules .hub-tile[onclick*="' + m.id + '"]');
+      if (tile) tile.style.display = (perm === 'none') ? 'none' : 'flex';
+      const pane = document.getElementById(m.id);
+      if (pane && m.id !== 'viewHome') {
+        pane.classList.toggle('pane-readonly', getModulePerm(m.id) !== 'write');
+      }
+    });
+    let firstAllowedRepBtn = null;
+    let activeRepHidden = false;
+    REPORT_PERM_DEFS.forEach(function(r) {
+      const btn = document.querySelector('#reportTypeButtons button[data-rep="' + r.rep + '"]');
+      if (!btn) return;
+      const allow = getReportPerm(r.rep) !== 'none';
+      btn.style.display = allow ? 'inline-flex' : 'none';
+      if (allow && !firstAllowedRepBtn) firstAllowedRepBtn = btn;
+      if (!allow && typeof activeConsolidatedType !== 'undefined' && activeConsolidatedType === r.rep) activeRepHidden = true;
+    });
+    if (activeRepHidden && firstAllowedRepBtn) {
+      firstAllowedRepBtn.click();
+    }
+    if (typeof updateHomeAdminUI === 'function') updateHomeAdminUI();
+  }
   let activityFeed = JSON.parse(store.get(KEY_ACTIVITY) || '[]');
   const _sessionPoppedNotifs = {};
   let dailyTargetM3 = Number(store.get(KEY_TARGET) || 180);
@@ -2263,6 +2679,8 @@
     }
     document.getElementById('authErr').style.display = 'none';
     activeUserName = found.u || 'admin';
+    activeUserRole = found.r || 'input';
+    activeUserPerms = (found.perms && typeof found.perms === 'object') ? found.perms : {};
     store.set(KEY_SAVED_AUTH, JSON.stringify({ u: found.u, p: found.p }));
     document.getElementById('activeUserLabel').textContent = found.u + (found.r === 'admin' ? ' (ADMIN)' : '');
     try { if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
@@ -2270,6 +2688,13 @@
     document.getElementById('authModal').style.display = 'none';
     const admBtn = document.getElementById('navAdminBtn');
     if (admBtn) admBtn.style.display = found.r === 'admin' ? 'inline-flex' : 'none';
+    if (typeof updateHomeAdminUI === 'function') updateHomeAdminUI();
+    if (typeof resetIdleLockTimer === 'function') resetIdleLockTimer();
+    const bioChk = document.getElementById('authEnableBio');
+    if (bioChk && bioChk.checked) {
+      bioChk.checked = false;
+      if (typeof enrollBiometricForUser === 'function') enrollBiometricForUser(found.u, found.p);
+    }
   }
 
   function erpLogout() {
@@ -5739,19 +6164,79 @@
   // =========================================================
   // RBAC ADMIN USER CONTROL & 11-DB CLOUD SYNC + MERGE ENGINE
   // =========================================================
+  function toggleAdmPermEditorVisibility() {
+    const r = document.getElementById('admNewRole') ? document.getElementById('admNewRole').value : 'input';
+    const box = document.getElementById('admInlinePermBox');
+    if (box) box.style.display = (r === 'admin') ? 'none' : 'block';
+  }
+
+  function renderAdmPermDropdowns(permsObj, defaultRole) {
+    const curPerms = (permsObj && typeof permsObj === 'object') ? permsObj : {};
+    const defOther = defaultRole === 'readonly' ? 'read' : 'write';
+    const modGrid = document.getElementById('admModulePermGrid');
+    const repGrid = document.getElementById('admReportPermGrid');
+    if (modGrid) {
+      modGrid.innerHTML = MODULE_PERM_DEFS.map(function(m) {
+        const val = curPerms[m.id] || (m.id === 'viewHome' ? 'read' : defOther);
+        const opts = m.homeOnlyRW
+          ? '<option value="read"' + (val !== 'write' ? ' selected' : '') + '>View Only (Read)</option><option value="write"' + (val === 'write' ? ' selected' : '') + '>Can Upload &amp; Delete (Write)</option>'
+          : '<option value="write"' + (val === 'write' ? ' selected' : '') + '>Read &amp; Write</option><option value="read"' + (val === 'read' ? ' selected' : '') + '>Read-Only</option><option value="none"' + (val === 'none' ? ' selected' : '') + '>Hidden</option>';
+        return '<div class="f-group"><label>' + m.label + '</label><select class="adm-perm-sel" data-mod="' + m.id + '">' + opts + '</select></div>';
+      }).join('');
+    }
+    if (repGrid) {
+      repGrid.innerHTML = REPORT_PERM_DEFS.map(function(r) {
+        const val = curPerms[r.id] || 'read';
+        return '<div class="f-group"><label>' + r.label + '</label><select class="adm-perm-sel" data-mod="' + r.id + '">' +
+          '<option value="read"' + (val !== 'none' ? ' selected' : '') + '>Allow (View / Print / Share)</option>' +
+          '<option value="none"' + (val === 'none' ? ' selected' : '') + '>Hidden</option>' +
+          '</select></div>';
+      }).join('');
+    }
+  }
+
+  function setAllAdmPermDropdowns(mode) {
+    document.querySelectorAll('#admModulePermGrid .adm-perm-sel').forEach(function(sel) {
+      const mId = sel.getAttribute('data-mod');
+      if (mId === 'viewHome') sel.value = 'read';
+      else sel.value = mode;
+    });
+    document.querySelectorAll('#admReportPermGrid .adm-perm-sel').forEach(function(sel) {
+      sel.value = 'read';
+    });
+  }
+
+  function collectAdmPermDropdowns() {
+    const pObj = {};
+    document.querySelectorAll('#admInlinePermBox .adm-perm-sel').forEach(function(sel) {
+      pObj[sel.getAttribute('data-mod')] = sel.value;
+    });
+    return pObj;
+  }
+
   function saveAdminUser() {
     const u = document.getElementById('admNewUser').value.trim();
     const p = document.getElementById('admNewPass').value.trim();
     const r = document.getElementById('admNewRole').value;
     if (!u || !p) return KMIToast('Enter username and password.');
+    const perms = (r === 'admin') ? {} : collectAdmPermDropdowns();
     usersList = usersList.filter(function(x) { return String(x.u).toLowerCase() !== u.toLowerCase(); });
-    usersList.push({ u: u, p: p, r: r });
+    usersList.push({ u: u, p: p, r: r, perms: perms });
     store.set(KEY_USERS, JSON.stringify(usersList));
+    if (String(u).toLowerCase() === String(activeUserName).toLowerCase()) {
+      activeUserRole = r;
+      activeUserPerms = perms;
+      applyModulePermissions();
+    }
     document.getElementById('admNewUser').value = '';
     document.getElementById('admNewPass').value = '';
+    document.getElementById('admNewRole').value = 'input';
+    renderAdmPermDropdowns({}, 'input');
+    toggleAdmPermEditorVisibility();
     renderAdminUsers();
     fetch(URL_USERS, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(usersList) })
       .then(function() { setCloudIndicator('Users Synced', '#10b981'); });
+    KMIToast('✔ Saved user & individual module/report permissions!');
   }
 
   function editAdminUser(u) {
@@ -5759,12 +6244,14 @@
     if (!found) return;
     document.getElementById('admNewUser').value = found.u;
     document.getElementById('admNewPass').value = found.p;
-    document.getElementById('admNewRole').value = found.r || 'input';
+    const roleVal = found.r === 'admin' ? 'admin' : 'input';
+    document.getElementById('admNewRole').value = roleVal;
+    renderAdmPermDropdowns(found.perms || {}, found.r || 'input');
+    toggleAdmPermEditorVisibility();
   }
 
   function deleteAdminUser(u) {
     if (String(u).toLowerCase() === 'admin') return KMIToast('Main admin account cannot be deleted.');
-    if (false && !('Delete user ' + u + '?')) return;
     usersList = usersList.filter(function(x) { return x.u !== u; });
     store.set(KEY_USERS, JSON.stringify(usersList));
     renderAdminUsers();
@@ -5775,10 +6262,21 @@
     const tbody = document.getElementById('admUserTableBody');
     if (!tbody) return;
     tbody.innerHTML = usersList.map(function(x) {
-      const roleBadge = x.r === 'admin' ? '<span class="badge b-green">ADMIN</span>' : (x.r === 'readonly' ? '<span class="badge b-amber">READ-ONLY</span>' : '<span class="badge b-cyan">OPERATOR</span>');
-      return '<tr><td><strong>' + escapeHtml(x.u) + '</strong></td><td>' + escapeHtml(x.p) + '</td><td>' + roleBadge + '</td>' +
-        '<td><button type="button" class="btn-primary btn-xs" onclick="editAdminUser(\'' + escapeHtml(x.u) + '\')">✏ Edit</button> <button type="button" class="btn-danger btn-xs" onclick="deleteAdminUser(\'' + escapeHtml(x.u) + '\')">🗑</button></td></tr>';
+      const roleBadge = x.r === 'admin' ? '<span class="badge b-green">ADMIN</span>' : '<span class="badge b-cyan">CUSTOM USER</span>';
+      let sumTxt = 'Full Control';
+      if (x.r !== 'admin') {
+        const p = x.perms || {};
+        const wCnt = MODULE_PERM_DEFS.filter(function(m) { return (p[m.id] || (m.id === 'viewHome' ? 'read' : (x.r === 'readonly' ? 'read' : 'write'))) === 'write'; }).length;
+        const rCnt = MODULE_PERM_DEFS.filter(function(m) { return (p[m.id] || (m.id === 'viewHome' ? 'read' : (x.r === 'readonly' ? 'read' : 'write'))) === 'read'; }).length;
+        sumTxt = wCnt + ' Write • ' + rCnt + ' Read';
+      }
+      return '<tr><td><strong>' + escapeHtml(x.u) + '</strong></td><td>' + escapeHtml(x.p) + '</td><td>' + roleBadge + '</td><td style="font-size:11px;color:var(--text-2);">' + sumTxt + '</td>' +
+        '<td><button type="button" class="btn-primary btn-xs" onclick="editAdminUser(\'' + escapeHtml(x.u) + '\')">🔑 Edit / Access</button> <button type="button" class="btn-danger btn-xs" onclick="deleteAdminUser(\'' + escapeHtml(x.u) + '\')">🗑</button></td></tr>';
     }).join('');
+    if (document.getElementById('admModulePermGrid') && !document.getElementById('admModulePermGrid').innerHTML.trim()) {
+      renderAdmPermDropdowns({}, 'input');
+      toggleAdmPermEditorVisibility();
+    }
   }
 
   function setCloudIndicator(txt, color) {
@@ -5956,7 +6454,8 @@
       getJson(URL_PROD_SORT), getJson(URL_POWDER), getJson(URL_QC1), getJson(URL_QC2),
       getJson(URL_WOOD), getJson(URL_SANDING), getJson(URL_PARAM), getJson(URL_USERS),
       getJson(URL_WO), getJson(URL_LABOUR), getJson(URL_LABOUR_ALT1), getJson(URL_LABOUR_ALT2),
-      getJson(URL_STAFF), getJson(URL_STAFF_ALT1), getJson(URL_STAFF_ALT2)
+      getJson(URL_STAFF), getJson(URL_STAFF_ALT1), getJson(URL_STAFF_ALT2),
+      getJson(URL_HOME_MEDIA)
     ]).then(function(res) {
       const dirtyNow = getDirtyClouds();
       Object.keys(dirtyNow).forEach(function(k) { dirtyBefore[k] = dirtyNow[k]; });
@@ -6011,7 +6510,16 @@
       } else if (paramRecords.length) needPush.push(pushParamCloud());
 
       const rUsers = normalizeArrayResponse(res[7]);
-      if (rUsers.length) { usersList = rUsers; store.set(KEY_USERS, JSON.stringify(usersList)); }
+      if (rUsers.length) {
+        usersList = rUsers;
+        store.set(KEY_USERS, JSON.stringify(usersList));
+        const meObj = usersList.find(function(x) { return String(x.u || '').toLowerCase() === String(activeUserName || '').toLowerCase(); });
+        if (meObj) {
+          activeUserRole = meObj.r || activeUserRole;
+          activeUserPerms = (meObj.perms && typeof meObj.perms === 'object') ? meObj.perms : {};
+          if (typeof applyModulePermissions === 'function') applyModulePermissions();
+        }
+      }
 
       const rWo = normalizeArrayResponse(res[8]);
       if (res[8] !== null) { workOrders = syncArrayWithCloud(workOrders, rWo, !!dirtyBefore.wo); store.set(KEY_WO, JSON.stringify(workOrders)); if (dirtyBefore.wo) needPush.push(pushWorkOrdersCloud()); }
@@ -6033,14 +6541,21 @@
         if (dirtyBefore.staff) needPush.push(pushStaffCloud());
       } else if (Object.keys(staffState.logs || {}).length) { needPush.push(pushStaffCloud()); }
 
+      if (res[15] && typeof res[15] === 'object' && !dirtyBefore.home_media) {
+        if (typeof applyRemoteHomeMedia === 'function') applyRemoteHomeMedia(res[15]);
+      } else if (dirtyBefore.home_media && typeof pushHomeMediaCloud === 'function') {
+        needPush.push(pushHomeMediaCloud());
+      }
+
       if (manual && !needPush.length) {
         needPush = [pushProdSortCloud(), pushPowderCloud(), pushQc1Cloud(), pushQc2Cloud(), pushWoodCloud(), pushSandingCloud(), pushParamCloud(), pushWorkOrdersCloud(), pushLabourCloud(), pushStaffCloud()];
       }
-      Promise.all(needPush).then(function() {
+      Promise.all(needPush).then(function(results) {
         const ae = document.activeElement;
         const isEditingInput = ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA') && ae.closest('tbody');
         if (!isEditingInput) renderAllModules();
-        setCloudIndicator('Synced (Live)', '#10b981');
+        const allOk = !Array.isArray(results) || results.every(function(v) { return v !== false; });
+        setCloudIndicator(allOk ? 'Synced (Live)' : 'Local Saved (Offline)', allOk ? '#10b981' : '#f43f5e');
         _syncInFlight = false;
       });
     }).catch(function() {
@@ -6331,6 +6846,588 @@
   pollActivityFeed(true);
   setInterval(function() { pollActivityFeed(false); }, 12000);
   setInterval(function() { if (typeof syncAllCloud === "function") syncAllCloud(false); }, 5000);
+
+  // =========================================================
+  // ANIMATED KMI SPLASH & HOME MEDIA (ADMIN UPLOAD + ALL VIEW)
+  // =========================================================
+  function hideKmiSplash() {
+    const sp = document.getElementById('kmiSplash');
+    if (sp) sp.classList.add('hide');
+  }
+  setTimeout(hideKmiSplash, 2200);
+
+  const KEY_DASH_STAGE_MODE = 'kmi_dash_stage_mode_v1';
+  let homePhotos = [];
+  let homeReels = [];
+  let homeMediaUpdatedAt = 0;
+  let homeSlideIdx = 0;
+  let homeSlidePlaying = true;
+  let homeSlideTimer = null;
+  let homeActiveReelIdx = 0;
+  let dashStageMode = store.get(KEY_DASH_STAGE_MODE) || 'slideshow';
+
+  function setDashStageMode(mode) {
+    if (!isAdminUser()) {
+      alert('Only Admin can change the main display mode.');
+      return;
+    }
+    if (!['slideshow', 'reels', '3d'].includes(mode)) mode = 'slideshow';
+    dashStageMode = mode;
+    store.set(KEY_DASH_STAGE_MODE, mode);
+    homeMediaUpdatedAt = Date.now();
+    saveHomeMediaCache();
+    renderDashStageView();
+    pushHomeMediaCloud();
+  }
+
+  function renderDashStageView() {
+    const adminBar = document.getElementById('dashStageAdminBar');
+    const sel = document.getElementById('dashStageModeSel');
+    const slideEl = document.getElementById('dashSlideView');
+    const reelEl = document.getElementById('dashReelView');
+    const d3El = document.getElementById('dash3dView');
+    if (!slideEl || !reelEl || !d3El) return;
+
+    if (adminBar) adminBar.style.display = isAdminUser() ? 'flex' : 'none';
+    if (sel) sel.value = dashStageMode;
+
+    slideEl.style.display = dashStageMode === 'slideshow' ? 'flex' : 'none';
+    reelEl.style.display = dashStageMode === 'reels' ? 'flex' : 'none';
+    d3El.style.display = dashStageMode === '3d' ? 'block' : 'none';
+
+    if (dashStageMode === '3d') {
+      setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 50);
+    } else if (dashStageMode === 'slideshow') {
+      if (!homePhotos.length) {
+        slideEl.innerHTML = '<div style="text-align:center; padding:20px; color:#94a3b8; font-size:12.5px;">' +
+          '<div style="font-size:28px; margin-bottom:6px;">📸</div>' +
+          '<strong>KMI Picture Slideshow</strong><br>' +
+          (canUploadHomeMedia() ? '<span style="font-size:11.5px;">No pictures uploaded yet.</span><br><button type="button" class="btn-primary btn-xs" style="margin-top:10px;" onclick="switchView(\'viewHome\', document.querySelector(\'[data-view=viewHome]\'))">➕ Upload Pictures in Home</button>' : '<span style="font-size:11.5px;">Admin will upload pictures soon.</span>') +
+          '</div>';
+      } else {
+        if (homeSlideIdx >= homePhotos.length) homeSlideIdx = 0;
+        if (homeSlideIdx < 0) homeSlideIdx = homePhotos.length - 1;
+        const cur = homePhotos[homeSlideIdx];
+        slideEl.innerHTML = '<img src="' + cur.url + '" alt="' + escapeHtml(cur.name) + '" style="width:100%; height:100%; object-fit:contain; display:block;">' +
+          '<div style="position:absolute; top:8px; left:8px; background:rgba(3,7,18,0.78); color:#f8fafc; padding:3px 9px; border-radius:999px; font-size:10.5px; font-weight:700; border:1px solid rgba(56,189,248,0.35);">📸 ' + (homeSlideIdx + 1) + ' / ' + homePhotos.length + ' • ' + escapeHtml(cur.name) + '</div>' +
+          '<div style="position:absolute; bottom:8px; left:8px; right:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; pointer-events:none;">' +
+            '<div style="display:flex; gap:5px; pointer-events:auto; background:rgba(3,7,18,0.75); padding:3px 6px; border-radius:999px; border:1px solid rgba(148,163,184,0.25);">' +
+              '<button type="button" class="btn-xs" onclick="prevHomeSlide()">⏮ Prev</button>' +
+              '<button type="button" class="btn-primary btn-xs" onclick="toggleHomeSlidePlay()">' + (homeSlidePlaying ? '⏸ Pause' : '▶ Play') + '</button>' +
+              '<button type="button" class="btn-xs" onclick="nextHomeSlide()">⏭ Next</button>' +
+            '</div>' +
+            '<button type="button" class="btn-xs" style="pointer-events:auto; background:rgba(3,7,18,0.75);" onclick="fullscreenHomeEl(\'dashSlideView\')">⛶ Full</button>' +
+          '</div>';
+      }
+    } else if (dashStageMode === 'reels') {
+      if (!homeReels.length) {
+        reelEl.innerHTML = '<div style="text-align:center; padding:20px; color:#94a3b8; font-size:12.5px;">' +
+          '<div style="font-size:28px; margin-bottom:6px;">🎬</div>' +
+          '<strong>KMI Reels Player</strong><br>' +
+          (canUploadHomeMedia() ? '<span style="font-size:11.5px;">No reels uploaded yet.</span><br><button type="button" class="btn-success btn-xs" style="margin-top:10px;" onclick="switchView(\'viewHome\', document.querySelector(\'[data-view=viewHome]\'))">➕ Upload Reels in Home</button>' : '<span style="font-size:11.5px;">Admin will upload reels soon.</span>') +
+          '</div>';
+      } else {
+        if (homeActiveReelIdx >= homeReels.length) homeActiveReelIdx = 0;
+        const r = homeReels[homeActiveReelIdx];
+        reelEl.innerHTML = '<video src="' + r.url + '" controls playsinline style="width:100%; height:100%; object-fit:contain; background:#000;"></video>' +
+          '<div style="position:absolute; top:8px; left:8px; background:rgba(3,7,18,0.78); color:#f8fafc; padding:3px 9px; border-radius:999px; font-size:10.5px; font-weight:700; border:1px solid rgba(16,185,129,0.4);">🎬 ' + (homeActiveReelIdx + 1) + ' / ' + homeReels.length + ' • ' + escapeHtml(r.name) + '</div>' +
+          '<div style="position:absolute; bottom:44px; left:8px; display:flex; gap:5px; z-index:5;">' +
+            '<button type="button" class="btn-xs" style="background:rgba(3,7,18,0.8);" onclick="prevHomeReel()">⏮ Prev</button>' +
+            '<button type="button" class="btn-xs" style="background:rgba(3,7,18,0.8);" onclick="nextHomeReel()">⏭ Next</button>' +
+          '</div>';
+      }
+    }
+  }
+
+  function updateHomeAdminUI() {
+    const ctrl = document.getElementById('homeAdminControls');
+    if (ctrl) ctrl.style.display = canUploadHomeMedia() ? 'flex' : 'none';
+    renderHomeSlideshow();
+    renderHomeReels();
+    renderDashStageView();
+  }
+
+  function pushHomeMediaCloud() {
+    return putCloudJson('home_media', URL_HOME_MEDIA, {
+      updatedAt: homeMediaUpdatedAt || Date.now(),
+      dashStageMode: dashStageMode,
+      photos: homePhotos,
+      reels: homeReels
+    });
+  }
+
+  function applyRemoteHomeMedia(remote) {
+    const rTs = Number(remote.updatedAt || 0);
+    if (rTs && homeMediaUpdatedAt && rTs <= homeMediaUpdatedAt) return;
+    homeMediaUpdatedAt = rTs || Date.now();
+    if (remote.dashStageMode && ['slideshow', 'reels', '3d'].includes(remote.dashStageMode)) {
+      dashStageMode = remote.dashStageMode;
+      store.set(KEY_DASH_STAGE_MODE, dashStageMode);
+    }
+    homePhotos = Array.isArray(remote.photos) ? remote.photos : [];
+    homeReels = Array.isArray(remote.reels) ? remote.reels : [];
+    saveHomeMediaCache();
+    renderHomeSlideshow();
+    renderHomeReels();
+    renderDashStageView();
+  }
+
+  function openHomeMediaDB() {
+    return new Promise(function(resolve, reject) {
+      if (!window.indexedDB) return reject(new Error('No IDB'));
+      const req = indexedDB.open('kmi_home_media_db_v2', 1);
+      req.onupgradeneeded = function(e) {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('media')) db.createObjectStore('media', { keyPath: 'id' });
+      };
+      req.onsuccess = function(e) { resolve(e.target.result); };
+      req.onerror = function(e) { reject(e); };
+    });
+  }
+
+  function saveHomeMediaCache() {
+    openHomeMediaDB().then(function(db) {
+      const tx = db.transaction('media', 'readwrite');
+      tx.objectStore('media').put({ id: 'bundle', updatedAt: homeMediaUpdatedAt, photos: homePhotos, reels: homeReels });
+    }).catch(function() {});
+  }
+
+  function loadHomeMediaCache() {
+    openHomeMediaDB().then(function(db) {
+      const tx = db.transaction('media', 'readonly');
+      const req = tx.objectStore('media').get('bundle');
+      req.onsuccess = function() {
+        const res = req.result;
+        if (res && !homeMediaUpdatedAt) {
+          homeMediaUpdatedAt = Number(res.updatedAt || 0);
+          homePhotos = Array.isArray(res.photos) ? res.photos : [];
+          homeReels = Array.isArray(res.reels) ? res.reels : [];
+          renderHomeSlideshow();
+          renderHomeReels();
+        }
+      };
+    }).catch(function() {});
+  }
+
+  function compressPhotoToDataUrl(file) {
+    return new Promise(function(resolve) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxSide = 1080;
+          const scale = Math.min(maxSide / img.width, maxSide / img.height, 1);
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = function() { resolve(e.target.result); };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function readVideoToDataUrl(file) {
+    return new Promise(function(resolve) {
+      const reader = new FileReader();
+      reader.onload = function(e) { resolve(e.target.result); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleHomeMediaUpload(ev, kind) {
+    if (!canUploadHomeMedia()) return KMIToast('Upload access is controlled by Admin.');
+    const files = Array.from(ev.target.files || []);
+    if (!files.length) return;
+    ev.target.value = '';
+    KMIToast('Uploading & syncing to cloud...');
+
+    for (let idx = 0; idx < files.length; idx++) {
+      const file = files[idx];
+      const id = kind + '_' + Date.now() + '_' + idx;
+      if (kind === 'photo') {
+        const dataUrl = await compressPhotoToDataUrl(file);
+        homePhotos.push({ id: id, name: file.name, url: dataUrl });
+      } else {
+        if (file.size > 10 * 1024 * 1024) {
+          KMIToast(file.name + ' is over 10MB — skipped (use short reels under 10MB).');
+          continue;
+        }
+        const dataUrl = await readVideoToDataUrl(file);
+        homeReels.push({ id: id, name: file.name, url: dataUrl });
+      }
+    }
+
+    homeMediaUpdatedAt = Date.now();
+    saveHomeMediaCache();
+    if (kind === 'photo') {
+      homeSlideIdx = Math.max(0, homePhotos.length - files.length);
+      renderHomeSlideshow();
+      restartHomeSlideTimer();
+    } else {
+      renderHomeReels();
+      if (homeReels.length) selectHomeReel(homeReels.length - 1);
+    }
+    const ok = await pushHomeMediaCloud();
+    KMIToast(ok ? '✅ Uploaded & synced to cloud for all users!' : '⚠️ Cloud sync failed (offline or file too large).');
+  }
+
+  function renderHomeSlideshow() {
+    const badge = document.getElementById('homePhotoCountBadge');
+    const stage = document.getElementById('homeSlideStage');
+    const strip = document.getElementById('homePhotoThumbs');
+    if (!badge || !stage || !strip) return;
+    badge.textContent = homePhotos.length + ' Photos';
+
+    if (!homePhotos.length) {
+      stage.innerHTML = '<div style="color:var(--text-3); font-size:12px; text-align:center; padding:20px;">No pictures uploaded yet.' + (canUploadHomeMedia() ? '<br>Click <strong>📸 Add Pictures</strong> above to upload.' : '<br>Admin will upload pictures soon.') + '</div>';
+      strip.innerHTML = '';
+      if (dashStageMode === 'slideshow') renderDashStageView();
+      return;
+    }
+    if (homeSlideIdx >= homePhotos.length) homeSlideIdx = 0;
+    if (homeSlideIdx < 0) homeSlideIdx = homePhotos.length - 1;
+    const cur = homePhotos[homeSlideIdx];
+    stage.innerHTML = '<img src="' + cur.url + '" alt="' + escapeHtml(cur.name) + '">' +
+      '<div style="position:absolute;bottom:8px;left:10px;background:rgba(3,7,18,0.75);color:#f8fafc;padding:3px 9px;border-radius:999px;font-size:10.5px;">' +
+      (homeSlideIdx + 1) + ' / ' + homePhotos.length + ' • ' + escapeHtml(cur.name) + '</div>';
+
+    if (dashStageMode === 'slideshow') renderDashStageView();
+    const canDel = canUploadHomeMedia();
+    strip.innerHTML = homePhotos.map(function(p, i) {
+      return '<div class="home-thumb ' + (i === homeSlideIdx ? 'active' : '') + '" onclick="homeSlideIdx=' + i + '; renderHomeSlideshow();">' +
+        '<img src="' + p.url + '" alt="">' +
+        (canDel ? '<button type="button" class="home-thumb-del" onclick="event.stopPropagation(); removeHomePhoto(' + i + ')">✕</button>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  function nextHomeSlide() {
+    if (!homePhotos.length) return;
+    homeSlideIdx = (homeSlideIdx + 1) % homePhotos.length;
+    renderHomeSlideshow();
+  }
+
+  function prevHomeSlide() {
+    if (!homePhotos.length) return;
+    homeSlideIdx = (homeSlideIdx - 1 + homePhotos.length) % homePhotos.length;
+    renderHomeSlideshow();
+  }
+
+  function toggleHomeSlidePlay() {
+    homeSlidePlaying = !homeSlidePlaying;
+    const btn = document.getElementById('homeSlidePlayBtn');
+    if (btn) btn.textContent = homeSlidePlaying ? '⏸ Pause' : '▶ Play';
+    restartHomeSlideTimer();
+  }
+
+  function restartHomeSlideTimer() {
+    clearInterval(homeSlideTimer);
+    if (!homeSlidePlaying) return;
+    const ms = Number((document.getElementById('homeSlideSpeed') || {}).value || 3500);
+    homeSlideTimer = setInterval(function() {
+      const homePane = document.getElementById('viewHome');
+      if (homePane && homePane.classList.contains('active') && homePhotos.length > 1) {
+        nextHomeSlide();
+      }
+    }, ms);
+  }
+
+  function removeHomePhoto(idx) {
+    if (!canUploadHomeMedia()) return;
+    homePhotos.splice(idx, 1);
+    homeMediaUpdatedAt = Date.now();
+    saveHomeMediaCache();
+    renderHomeSlideshow();
+    pushHomeMediaCloud();
+  }
+
+  function renderHomeReels() {
+    const badge = document.getElementById('homeReelCountBadge');
+    const vid = document.getElementById('homeReelVideo');
+    const empty = document.getElementById('homeReelEmpty');
+    const list = document.getElementById('homeReelList');
+    if (!badge || !vid || !empty || !list) return;
+    badge.textContent = homeReels.length + ' Reels';
+
+    if (!homeReels.length) {
+      vid.style.display = 'none';
+      vid.removeAttribute('src');
+      empty.style.display = 'block';
+      list.innerHTML = '';
+      return;
+    }
+    empty.style.display = 'none';
+    vid.style.display = 'block';
+    if (homeActiveReelIdx >= homeReels.length) homeActiveReelIdx = 0;
+    const desiredId = homeReels[homeActiveReelIdx].id;
+    if (vid.dataset.reelId !== desiredId) {
+      vid.dataset.reelId = desiredId;
+      vid.src = homeReels[homeActiveReelIdx].url;
+    }
+
+    const canDel = canUploadHomeMedia();
+    list.innerHTML = homeReels.map(function(r, i) {
+      return '<div class="reel-item ' + (i === homeActiveReelIdx ? 'active' : '') + '" onclick="selectHomeReel(' + i + ')">' +
+        '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">▶ ' + (i + 1) + '. ' + escapeHtml(r.name) + '</span>' +
+        (canDel ? '<button type="button" class="btn-danger btn-xs" onclick="event.stopPropagation(); removeHomeReel(' + i + ')">✕</button>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  function selectHomeReel(idx) {
+    if (!homeReels[idx]) return;
+    homeActiveReelIdx = idx;
+    const vid = document.getElementById('homeReelVideo');
+    if (vid) {
+      vid.dataset.reelId = homeReels[idx].id;
+      vid.src = homeReels[idx].url;
+      vid.play().catch(function() {});
+    }
+    renderHomeReels();
+  }
+
+  function onHomeReelEnded() {
+    const auto = document.getElementById('homeReelAutoNext');
+    if (auto && auto.checked && homeReels.length > 1) {
+      selectHomeReel((homeActiveReelIdx + 1) % homeReels.length);
+    }
+  }
+
+  function removeHomeReel(idx) {
+    if (!canUploadHomeMedia()) return;
+    homeReels.splice(idx, 1);
+    homeMediaUpdatedAt = Date.now();
+    const vid = document.getElementById('homeReelVideo');
+    if (vid) { vid.pause(); vid.dataset.reelId = ''; vid.removeAttribute('src'); }
+    saveHomeMediaCache();
+    renderHomeReels();
+    pushHomeMediaCloud();
+  }
+
+  function clearAllHomeMedia() {
+    if (!canUploadHomeMedia()) return;
+    homePhotos = [];
+    homeReels = [];
+    homeMediaUpdatedAt = Date.now();
+    const vid = document.getElementById('homeReelVideo');
+    if (vid) { vid.pause(); vid.dataset.reelId = ''; vid.removeAttribute('src'); }
+    saveHomeMediaCache();
+    renderHomeSlideshow();
+    renderHomeReels();
+    pushHomeMediaCloud();
+  }
+
+  function fullscreenHomeEl(id) {
+    const el = document.getElementById(id);
+    if (el && el.requestFullscreen) el.requestFullscreen().catch(function() {});
+  }
+
+  loadHomeMediaCache(); renderDashStageView();
+  restartHomeSlideTimer();
+  updateHomeAdminUI();
+
+  // =========================================================
+  // WEBAUTHN FINGERPRINT / FACEID BIOMETRIC LOGIN
+  // =========================================================
+  const KEY_BIO_CRED = 'kmi_bio_cred_v1';
+
+  function b64UrlEncode(buf) {
+    return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64UrlDecode(str) {
+    str = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (str.length % 4) str += '=';
+    const bin = atob(str);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function updateBioUI() {
+    let saved = null;
+    try { saved = JSON.parse(store.get(KEY_BIO_CRED) || 'null'); } catch (e) {}
+    const loginBtn = document.getElementById('bioLoginBtn');
+    const setupBtn = document.getElementById('bioSetupBtn');
+    if (loginBtn) {
+      loginBtn.style.display = (saved && saved.credId && window.PublicKeyCredential) ? 'inline-flex' : 'none';
+      if (saved && saved.u) loginBtn.textContent = '👆 Fingerprint Login (' + saved.u + ')';
+    }
+    if (setupBtn) {
+      setupBtn.textContent = (saved && saved.credId) ? '👆 Finger: ON' : '👆 Fingerprint';
+      setupBtn.className = (saved && saved.credId) ? 'btn-success btn-xs' : 'btn-xs';
+    }
+  }
+
+  async function enrollBiometricForUser(u, p) {
+    if (!window.PublicKeyCredential || !navigator.credentials) {
+      return KMIToast('Fingerprint requires HTTPS (GitHub Pages) on a supported browser.');
+    }
+    try {
+      const avail = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+      if (!avail) return KMIToast('No device fingerprint/FaceID sensor available here.');
+      const challenge = new Uint8Array(32);
+      crypto.getRandomValues(challenge);
+      const userId = new TextEncoder().encode(u || 'admin');
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge: challenge,
+          rp: { name: 'KMI MDF-1 ERP', id: window.location.hostname || undefined },
+          user: { id: userId, name: u || 'admin', displayName: u || 'admin' },
+          pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+          authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+          timeout: 60000
+        }
+      });
+      store.set(KEY_BIO_CRED, JSON.stringify({ credId: b64UrlEncode(cred.rawId), u: u, p: p }));
+      updateBioUI();
+      KMIToast('✔ Fingerprint / Biometric Login Enabled!');
+    } catch (err) {
+      KMIToast('Fingerprint setup cancelled or requires HTTPS host.');
+    }
+  }
+
+  async function toggleBiometricSetup() {
+    let saved = null;
+    try { saved = JSON.parse(store.get(KEY_BIO_CRED) || 'null'); } catch (e) {}
+    if (saved && saved.credId) {
+      store.del(KEY_BIO_CRED);
+      updateBioUI();
+      return KMIToast('Fingerprint login disabled on this device.');
+    }
+    if (!window.PublicKeyCredential || !navigator.credentials) {
+      return KMIToast('Fingerprint requires HTTPS (GitHub Pages) on a supported browser.');
+    }
+    try {
+      const avail = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+      if (!avail) return KMIToast('No device fingerprint/FaceID sensor available here.');
+      const challenge = new Uint8Array(32);
+      crypto.getRandomValues(challenge);
+      const userId = new TextEncoder().encode(activeUserName || 'admin');
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge: challenge,
+          rp: { name: 'KMI MDF-1 ERP', id: window.location.hostname || undefined },
+          user: { id: userId, name: activeUserName || 'admin', displayName: activeUserName || 'admin' },
+          pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+          authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+          timeout: 60000
+        }
+      });
+      const userObj = usersList.find(function(x) { return String(x.u || '').toLowerCase() === String(activeUserName || '').toLowerCase(); }) || { u: activeUserName || 'admin', p: 'kmi786', r: 'admin' };
+      store.set(KEY_BIO_CRED, JSON.stringify({ credId: b64UrlEncode(cred.rawId), u: userObj.u, p: userObj.p }));
+      updateBioUI();
+      KMIToast('✔ Fingerprint / Biometric Login Enabled!');
+    } catch (err) {
+      KMIToast('Fingerprint setup cancelled or requires HTTPS host.');
+    }
+  }
+
+  async function erpBiometricLogin() {
+    let saved = null;
+    try { saved = JSON.parse(store.get(KEY_BIO_CRED) || 'null'); } catch (e) {}
+    if (!saved || !saved.credId) return KMIToast('Enable Fingerprint first after logging in.');
+    try {
+      const challenge = new Uint8Array(32);
+      crypto.getRandomValues(challenge);
+      await navigator.credentials.get({
+        publicKey: {
+          challenge: challenge,
+          allowCredentials: [{ id: b64UrlDecode(saved.credId), type: 'public-key' }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+      document.getElementById('authUser').value = saved.u;
+      document.getElementById('authPass').value = saved.p;
+      erpLogin();
+    } catch (err) {
+      KMIToast('Fingerprint verification failed or cancelled.');
+    }
+  }
+
+  updateBioUI();
+
+  // =========================================================
+  // 5-MINUTE AUTO-LOCK FOR NON-ADMIN USERS + FINGERPRINT UNLOCK
+  // =========================================================
+  const IDLE_LOCK_MS = 5 * 60 * 1000;
+  let _idleLockTimer = null;
+  let _isAppLocked = false;
+
+  function resetIdleLockTimer() {
+    clearTimeout(_idleLockTimer);
+    if (_isAppLocked) return;
+    const authOpen = document.getElementById('authModal') && document.getElementById('authModal').style.display !== 'none';
+    if (authOpen || isAdminUser()) return;
+    _idleLockTimer = setTimeout(triggerAppLock, IDLE_LOCK_MS);
+  }
+
+  function triggerAppLock() {
+    if (isAdminUser()) return;
+    const authOpen = document.getElementById('authModal') && document.getElementById('authModal').style.display !== 'none';
+    if (authOpen) return;
+    _isAppLocked = true;
+    document.getElementById('lockUserLabel').textContent = 'User: ' + (activeUserName || 'User');
+    document.getElementById('lockPassInput').value = '';
+    document.getElementById('lockErr').style.display = 'none';
+    let saved = null;
+    try { saved = JSON.parse(store.get(KEY_BIO_CRED) || 'null'); } catch (e) {}
+    const bioReady = !!(saved && saved.credId && String(saved.u || '').toLowerCase() === String(activeUserName || '').toLowerCase() && window.PublicKeyCredential);
+    document.getElementById('lockBioBtn').style.display = bioReady ? 'inline-flex' : 'none';
+    document.getElementById('lockEnableBioWrap').style.display = bioReady ? 'none' : 'flex';
+    document.getElementById('appLockModal').style.display = 'flex';
+  }
+
+  async function unlockWithBiometric() {
+    let saved = null;
+    try { saved = JSON.parse(store.get(KEY_BIO_CRED) || 'null'); } catch (e) {}
+    if (!saved || !saved.credId) return KMIToast('Enable Fingerprint first.');
+    try {
+      const challenge = new Uint8Array(32);
+      crypto.getRandomValues(challenge);
+      await navigator.credentials.get({
+        publicKey: {
+          challenge: challenge,
+          allowCredentials: [{ id: b64UrlDecode(saved.credId), type: 'public-key' }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+      _isAppLocked = false;
+      document.getElementById('appLockModal').style.display = 'none';
+      resetIdleLockTimer();
+    } catch (e) {
+      KMIToast('Fingerprint verification failed or cancelled.');
+    }
+  }
+
+  function unlockWithPassword() {
+    const p = document.getElementById('lockPassInput').value.trim();
+    const u = String(activeUserName || '').toLowerCase();
+    const found = usersList.find(function(x) { return String(x.u || '').toLowerCase() === u && String(x.p || '') === p; });
+    if (!found) {
+      document.getElementById('lockErr').style.display = 'block';
+      return;
+    }
+    document.getElementById('lockErr').style.display = 'none';
+    _isAppLocked = false;
+    document.getElementById('appLockModal').style.display = 'none';
+    const chk = document.getElementById('lockEnableBioChk');
+    if (chk && chk.checked) {
+      chk.checked = false;
+      enrollBiometricForUser(found.u, found.p);
+    }
+    resetIdleLockTimer();
+  }
+
+  ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function(evt) {
+    window.addEventListener(evt, resetIdleLockTimer, { passive: true });
+  });
+  resetIdleLockTimer();
 </script>
 </body>
 </html>
