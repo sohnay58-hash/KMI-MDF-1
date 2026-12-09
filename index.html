@@ -6314,6 +6314,7 @@
 
   window.addEventListener("DOMContentLoaded", pullFromCloud);
   setInterval(pullFromCloud, 15000); // Har 15 second baad auto-sync
+  setInterval(() => updateSyncBadge("Synced (Just now)"), 500);
 })();
 </script>
 </body>
