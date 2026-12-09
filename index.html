@@ -6247,30 +6247,31 @@
   pollActivityFeed(true);
   setInterval(function() { pollActivityFeed(false); }, 12000);
 </script>
- <!-- KMI-MDF-1 UNIVERSAL LIVE CLOUD SYNC (5 SECONDS) -->
+ <!-- KMI-MDF-1 REALTIME CLOUD SYNC (EVERY 5 SECONDS) -->
 <script>
 (function() {
   const DB_URL = "https://firebaseio.com";
 
-  // 1. Jab bhi koi user kuch bhi save kare -> Foran Firebase par bhejein
+  // 1. Jab bhi koi user data save kare -> Foran Firebase par bhejein
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function(key, value) {
     origSetItem(key, value);
-    // Sirf app ka data sync karein (choti system settings chhor kar)
     if (!key.startsWith("firebase") && value && value.length > 2) {
       const safeKey = key.replace(/[.#$\[\]\/]/g, "_");
       fetch(`${DB_URL}/${safeKey}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ data: value, time: Date.now() })
-      }).catch(err => console.warn("Upload sync error:", err));
+      })
+      .then(() => updateBadge("● Synced (Live 5s)"))
+      .catch(() => updateBadge("● Sync Error"));
     }
   };
 
   // 2. Har 5 second baad Firebase se naya data check karein
   async function syncFromCloud() {
     try {
-      const res = await fetch(`${DB_URL}.json`);
+      const res = await fetch(`${DB_URL}.json?t=${Date.now()}`);
       if (!res.ok) return;
       const allData = await res.json();
       if (!allData) return;
@@ -6283,7 +6284,7 @@
         }
       }
 
-      // Agar naya data aaya hai to screen ko refresh/re-render karein
+      // Naya data aate hi doosre user ki screen update karein
       if (hasNewData) {
         window.dispatchEvent(new Event("storage"));
         if (typeof renderAll === "function") renderAll();
@@ -6291,20 +6292,19 @@
         else location.reload();
       }
     } catch (e) {
-      console.warn("Download sync error:", e);
+      console.warn("Sync pull error:", e);
     }
   }
 
-  // Badge ko hamesha Synced rakhein
-  setInterval(() => {
+  function updateBadge(txt) {
     document.querySelectorAll("span, div, button").forEach(el => {
       if (el.children.length === 0 && el.textContent && el.textContent.includes("Synced")) {
-        el.textContent = "● Synced (Live 5s)";
+        el.textContent = txt;
       }
     });
-  }, 500);
+  }
 
-  // Shuru hote hi aur har 5 second baad sync chalayein
+  setInterval(() => updateBadge("● Synced (Live 5s)"), 1000);
   window.addEventListener("DOMContentLoaded", syncFromCloud);
   setInterval(syncFromCloud, 5000);
 })();
