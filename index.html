@@ -2799,7 +2799,8 @@
       id: editId || 'prod_' + Date.now(), date: date,
       segment: document.getElementById('prodSegment').value || 'Standard',
       dayAvgGlue: calc.dayAvgGlue, nightAvgGlue: calc.nightAvgGlue, glueConsumption: calc.glueConsumption, cakeWt: calc.cakeWt, woodConsumption: calc.woodConsumption,
-      day: calc.d, night: calc.n, totRun: calc.totRun, totStop: calc.totStop, totEff: calc.totEff
+      day: calc.d, night: calc.n, totRun: calc.totRun, totStop: calc.totStop, totEff: calc.totEff,
+      updatedAt: Date.now()
     };
     if (editId) {
       const idx = prodRecords.findIndex(function(r) { return String(r.id) === String(editId); });
@@ -3155,7 +3156,7 @@
     const d = calcShiftSortTable('day'), n = calcShiftSortTable('night');
     if (!d.rows.length && !n.rows.length) return KMIToast('Enter at least one thickness and board count.');
     const editId = document.getElementById('editSortId').value;
-    const rec = { id: editId || 'sort_' + Date.now(), date: date, segment: document.getElementById('sortSegment').value || 'Standard', day: d.rows, night: n.rows };
+    const rec = { id: editId || 'sort_' + Date.now(), date: date, segment: document.getElementById('sortSegment').value || 'Standard', day: d.rows, night: n.rows, updatedAt: Date.now() };
     if (editId) {
       const idx = sortRecords.findIndex(function(r) { return String(r.id) === String(editId); });
       if (idx >= 0) sortRecords[idx] = rec;
@@ -3271,7 +3272,7 @@
     const note = document.getElementById('invNote').value.trim();
     if (!date || isNaN(bags) || bags <= 0) return KMIToast('Enter valid date and bags received.');
     powderState.inventory = powderState.inventory || [];
-    powderState.inventory.push({ id: String(Date.now()), date: date, powderType: powderType, bags: bags, note: note });
+    powderState.inventory.push({ id: String(Date.now()), date: date, powderType: powderType, bags: bags, note: note, updatedAt: Date.now() });
     powderState.inventory.sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
     store.set(KEY_POWDER, JSON.stringify(powderState));
     document.getElementById('invBags').value = '';
@@ -3309,7 +3310,8 @@
       nightGlue: parseFloat(document.getElementById('powNightGlue').value) || 0,
       powerKwh: parseFloat(document.getElementById('powPowerKwh').value) || 0,
       dayItems: [{ mm: 16, presses: dp }],
-      nightItems: [{ mm: 16, presses: np }]
+      nightItems: [{ mm: 16, presses: np }],
+      updatedAt: Date.now()
     };
     powderState.records = powderState.records || [];
     if (editId) {
@@ -3497,7 +3499,8 @@
       sandedWt: document.getElementById('qcSandedWt').value,
       samples: res.samples,
       mw1: res.mw1, md1: res.md1, mw2: res.mw2, md2: res.md2,
-      den: res.den, bs: res.bs, ib: res.ib, mo: res.mo
+      den: res.den, bs: res.bs, ib: res.ib, mo: res.mo,
+      updatedAt: Date.now()
     };
     if (editId) {
       const idx = qc1Records.findIndex(function(r) { return String(r.id) === String(editId); });
@@ -3724,7 +3727,8 @@
       sampleCount: res.sampleCount,
       sf: res.sf, se: res.se, tol: res.tol,
       ss: res.ss, ts2: res.ts2, ts24: res.ts24,
-      wa2: res.wa2, wa24: res.wa24
+      wa2: res.wa2, wa24: res.wa24,
+      updatedAt: Date.now()
     };
     if (editId) {
       const idx = qc2Records.findIndex(function(r) { return String(r.id) === String(editId); });
@@ -3900,7 +3904,8 @@
       samples: sum.rows,
       summary: sum.summaryList,
       totalSamples: sum.totalSamples,
-      overallAvg: sum.overallAvg
+      overallAvg: sum.overallAvg,
+      updatedAt: Date.now()
     };
     if (editId) {
       const idx = woodRecords.findIndex(function(r) { return String(r.id) === String(editId); });
@@ -4038,6 +4043,7 @@
     const raw = dataStore.logs[dKey][id];
     const cur = typeof raw === 'string' ? { status: raw, ot: 0 } : (raw || { status: '', ot: 0 });
     cur.status = (status === '' || cur.status === status) ? '' : status;
+    cur.updatedAt = Date.now();
     dataStore.logs[dKey][id] = cur;
     if (empType === 'staff') {
       store.set(KEY_STAFF, JSON.stringify(staffState));
@@ -4059,6 +4065,7 @@
     const raw = dataStore.logs[dKey][id];
     const cur = typeof raw === 'string' ? { status: raw, ot: 0 } : (raw || { status: '', ot: 0 });
     cur.ot = parseFloat(otVal) || 0;
+    cur.updatedAt = Date.now();
     dataStore.logs[dKey][id] = cur;
     if (empType === 'staff') {
       store.set(KEY_STAFF, JSON.stringify(staffState));
@@ -4183,6 +4190,7 @@
     emp.joinDate = document.getElementById('profJoinDate').value;
     emp.cnic = document.getElementById('profCnic').value.trim();
     emp.mobile = document.getElementById('profMobile').value.trim();
+    emp.updatedAt = Date.now();
 
     const src = document.getElementById('profAvatar').src;
     if (src && src.indexOf('data:image/jpeg') === 0) {
@@ -4321,6 +4329,7 @@
     if (!dataStore.logs[d]) dataStore.logs[d] = {};
     const cur = dataStore.logs[d][empId] || { status: '', ot: 0 };
     cur.status = (cur.status === status) ? '' : status;
+    cur.updatedAt = Date.now();
     dataStore.logs[d][empId] = cur;
     if (empType === 'staff') {
       store.set(KEY_STAFF, JSON.stringify(staffState));
@@ -4341,6 +4350,7 @@
     if (!dataStore.logs[d]) dataStore.logs[d] = {};
     const cur = dataStore.logs[d][empId] || { status: '', ot: 0 };
     cur.ot = parseFloat(otVal) || 0;
+    cur.updatedAt = Date.now();
     dataStore.logs[d][empId] = cur;
     if (empType === 'staff') {
       store.set(KEY_STAFF, JSON.stringify(staffState));
@@ -4358,6 +4368,7 @@
        dataStore.employees.forEach(function(w) {
       const cur = dataStore.logs[d][w.id] || { status: 'P', ot: 0 };
       cur.status = 'P';
+      cur.updatedAt = Date.now();
       dataStore.logs[d][w.id] = cur;
     });
     if (empType === 'staff') {
@@ -4641,7 +4652,8 @@
         sandingM3: document.getElementById('paramSandingM3').value,
         grits: document.getElementById('paramSandingM1').value + ' | ' + document.getElementById('paramSandingM2').value + ' | ' + document.getElementById('paramSandingM3').value,
         finTh: document.getElementById('paramFinTh').value
-      }
+      },
+      updatedAt: Date.now()
     };
 
     if (editId) {
@@ -4881,7 +4893,8 @@
       dust: calc.dust,
       total: calc.total,
       avgBundleWastage: calc.avgBundleWastage,
-      avgShiftPct: calc.avgShiftPct
+      avgShiftPct: calc.avgShiftPct,
+      updatedAt: Date.now()
     };
     if (editId) {
       const idx = sandingRecords.findIndex(function(r) { return String(r.id) === String(editId); });
@@ -5080,7 +5093,8 @@
       assignee: document.getElementById('woAssignee').value.trim() || 'Shift Duty Team',
       priority: document.getElementById('woPriority').value,
       task: task,
-      status: existing ? existing.status : 'OPEN'
+      status: existing ? existing.status : 'OPEN',
+      updatedAt: Date.now()
     };
 
     if (editId) {
@@ -5092,7 +5106,7 @@
     store.set(KEY_WO, JSON.stringify(workOrders));
     resetWorkOrderForm();
     renderWorkOrdersModule();
-    publishActivity('viewMaint', '12. Maintenance WOs', editId ? 'updated' : 'added', rec.machine);
+    publishActivity('viewMaint', '12. Maintenance WOs', editId ? 'updated' : 'added', wo.machine);
     pushWorkOrdersCloud();
   }
 
@@ -5117,6 +5131,7 @@
     const wo = workOrders.find(function(x) { return String(x.id) === String(id); });
     if (!wo) return;
     wo.status = newStatus;
+    wo.updatedAt = Date.now();
     store.set(KEY_WO, JSON.stringify(workOrders));
     renderWorkOrdersModule();
     pushWorkOrdersCloud();
@@ -5755,7 +5770,7 @@
     store.set(KEY_DIRTY_CLOUDS, JSON.stringify(d));
   }
 
-  function mergePeopleLogs(remoteLogs, localLogs) {
+  function mergePeopleLogs(remoteLogs, localLogs, localIsDirty) {
     const out = {};
     const r = (remoteLogs && typeof remoteLogs === 'object') ? remoteLogs : {};
     const l = (localLogs && typeof localLogs === 'object') ? localLogs : {};
@@ -5763,7 +5778,19 @@
       out[dt] = Object.assign({}, r[dt] || {});
     });
     Object.keys(l).forEach(function(dt) {
-      out[dt] = Object.assign({}, out[dt] || {}, l[dt] || {});
+      if (!out[dt]) out[dt] = {};
+      const dayLocal = l[dt] || {};
+      Object.keys(dayLocal).forEach(function(empId) {
+        const lVal = dayLocal[empId];
+        const rVal = out[dt][empId];
+        if (!rVal) {
+          if (localIsDirty) out[dt][empId] = lVal;
+        } else {
+          const lTs = (lVal && typeof lVal === 'object') ? Number(lVal.updatedAt || 0) : 0;
+          const rTs = (rVal && typeof rVal === 'object') ? Number(rVal.updatedAt || 0) : 0;
+          if (lTs > rTs) out[dt][empId] = lVal;
+        }
+      });
     });
     return out;
   }
@@ -5780,7 +5807,7 @@
       if (item && typeof item === 'object') {
         const k = String(item.id || (item.date + '_' + (item.shift || item.sh || '') + '_' + Math.random()));
         const existing = map[k];
-        if (!existing || Number(item.updatedAt || 0) >= Number(existing.updatedAt || 0)) {
+        if (!existing || Number(item.updatedAt || 0) > Number(existing.updatedAt || 0)) {
           map[k] = item;
         }
       }
@@ -5825,7 +5852,7 @@
       .then(function(r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         markCloudDirty(dirtyKey, false);
-        setCloudIndicator('Synced (' + prodRecords.length + 'd)', '#10b981');
+        setCloudIndicator('Synced (Live)', '#10b981');
         return true;
       })
       .catch(function() {
@@ -5867,9 +5894,22 @@
     return putCloudJson('staff', URL_STAFF, { employees: staffState.employees, logs: staffState.logs, attendance: staffState.logs });
   }
 
+  let _syncInFlight = false;
+  function syncArrayWithCloud(localArr, remoteArr, isDirty) {
+    if (!isDirty) {
+      const rMap = {};
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach(function(item) {
+        if (item && typeof item === 'object' && item.id != null) rMap[String(item.id)] = item;
+      });
+      return Object.values(rMap);
+    }
+    return mergeById(localArr, remoteArr);
+  }
   function syncAllCloud(manual) {
+    if (_syncInFlight && !manual) return;
+    _syncInFlight = true;
     if (manual) setCloudIndicator('Syncing All...', '#f59e0b');
-    const getJson = function(u) { return fetch(u).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }); };
+    const getJson = function(u) { return fetch(u + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }); };
     const dirtyBefore = getDirtyClouds();
     Promise.all([
       getJson(URL_PROD_SORT), getJson(URL_POWDER), getJson(URL_QC1), getJson(URL_QC2),
@@ -5879,19 +5919,17 @@
     ]).then(function(res) {
       let needPush = [];
       if (res[0] && typeof res[0] === 'object') {
-        if (res[0][KEY_PROD]) {
+        if (res[0][KEY_PROD] !== undefined) {
           const rProd = normalizeArrayResponse(typeof res[0][KEY_PROD] === 'string' ? JSON.parse(res[0][KEY_PROD]) : res[0][KEY_PROD]);
-          const localLen = prodRecords.length;
-          prodRecords = mergeById(prodRecords, rProd).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+          prodRecords = syncArrayWithCloud(prodRecords, rProd, !!dirtyBefore.prodsort).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
           store.set(KEY_PROD, JSON.stringify(prodRecords));
-          if (dirtyBefore.prodsort || localLen > rProd.length) needPush.push(pushProdSortCloud());
+          if (dirtyBefore.prodsort) needPush.push(pushProdSortCloud());
         } else if (prodRecords.length) { needPush.push(pushProdSortCloud()); }
-        if (res[0][KEY_SORT]) {
+        if (res[0][KEY_SORT] !== undefined) {
           const rSort = normalizeArrayResponse(typeof res[0][KEY_SORT] === 'string' ? JSON.parse(res[0][KEY_SORT]) : res[0][KEY_SORT]);
-          const localLenS = sortRecords.length;
-          sortRecords = mergeById(sortRecords, rSort).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+          sortRecords = syncArrayWithCloud(sortRecords, rSort, !!dirtyBefore.prodsort).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
           store.set(KEY_SORT, JSON.stringify(sortRecords));
-          if (localLenS > rSort.length) needPush.push(pushProdSortCloud());
+          if (dirtyBefore.prodsort) needPush.push(pushProdSortCloud());
         } else if (sortRecords.length) { needPush.push(pushProdSortCloud()); }
       } else if (prodRecords.length || sortRecords.length) {
         needPush.push(pushProdSortCloud());
@@ -5899,56 +5937,55 @@
 
       if (res[1] && res[1][KEY_POWDER]) {
         const rPow = typeof res[1][KEY_POWDER] === 'string' ? JSON.parse(res[1][KEY_POWDER]) : res[1][KEY_POWDER];
-        const lPowLen = (powderState.records || []).length;
-        powderState.inventory = mergeById(powderState.inventory, rPow.inventory || []);
-        powderState.records = mergeById(powderState.records, rPow.records || []).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+        powderState.inventory = syncArrayWithCloud(powderState.inventory, rPow.inventory || [], !!dirtyBefore.powder);
+        powderState.records = syncArrayWithCloud(powderState.records, rPow.records || [], !!dirtyBefore.powder).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
         store.set(KEY_POWDER, JSON.stringify(powderState));
-        if (dirtyBefore.powder || lPowLen > (rPow.records || []).length) needPush.push(pushPowderCloud());
+        if (dirtyBefore.powder) needPush.push(pushPowderCloud());
       } else if ((powderState.records || []).length || (powderState.inventory || []).length) {
         needPush.push(pushPowderCloud());
       }
 
       const rQc1 = normalizeArrayResponse(res[2]);
-      if (rQc1.length) { const l=qc1Records.length; qc1Records = mergeById(qc1Records, rQc1); store.set(KEY_QC1, JSON.stringify(qc1Records)); if (dirtyBefore.qc1 || l > rQc1.length) needPush.push(pushQc1Cloud()); }
+      if (res[2] !== null) { qc1Records = syncArrayWithCloud(qc1Records, rQc1, !!dirtyBefore.qc1); store.set(KEY_QC1, JSON.stringify(qc1Records)); if (dirtyBefore.qc1) needPush.push(pushQc1Cloud()); }
       else if (qc1Records.length) needPush.push(pushQc1Cloud());
 
       const rQc2 = normalizeArrayResponse(res[3]);
-      if (rQc2.length) { const l=qc2Records.length; qc2Records = mergeById(qc2Records, rQc2); store.set(KEY_QC2, JSON.stringify(qc2Records)); if (dirtyBefore.qc2 || l > rQc2.length) needPush.push(pushQc2Cloud()); }
+      if (res[3] !== null) { qc2Records = syncArrayWithCloud(qc2Records, rQc2, !!dirtyBefore.qc2); store.set(KEY_QC2, JSON.stringify(qc2Records)); if (dirtyBefore.qc2) needPush.push(pushQc2Cloud()); }
       else if (qc2Records.length) needPush.push(pushQc2Cloud());
 
       const rWood = normalizeArrayResponse(res[4]);
-      if (rWood.length) { const l=woodRecords.length; woodRecords = mergeById(woodRecords, rWood); store.set(KEY_WOOD, JSON.stringify(woodRecords)); if (dirtyBefore.wood || l > rWood.length) needPush.push(pushWoodCloud()); }
+      if (res[4] !== null) { woodRecords = syncArrayWithCloud(woodRecords, rWood, !!dirtyBefore.wood); store.set(KEY_WOOD, JSON.stringify(woodRecords)); if (dirtyBefore.wood) needPush.push(pushWoodCloud()); }
       else if (woodRecords.length) needPush.push(pushWoodCloud());
 
       const rSand = normalizeArrayResponse(res[5]);
-      if (rSand.length) { const l=sandingRecords.length; sandingRecords = mergeById(sandingRecords, rSand); store.set(KEY_SANDING, JSON.stringify(sandingRecords)); if (dirtyBefore.sanding || l > rSand.length) needPush.push(pushSandingCloud()); }
+      if (res[5] !== null) { sandingRecords = syncArrayWithCloud(sandingRecords, rSand, !!dirtyBefore.sanding); store.set(KEY_SANDING, JSON.stringify(sandingRecords)); if (dirtyBefore.sanding) needPush.push(pushSandingCloud()); }
       else if (sandingRecords.length) needPush.push(pushSandingCloud());
 
-      if (res[6] && res[6][KEY_PARAM]) {
+      if (res[6] && res[6][KEY_PARAM] !== undefined) {
         const rPar = normalizeArrayResponse(typeof res[6][KEY_PARAM] === 'string' ? JSON.parse(res[6][KEY_PARAM]) : res[6][KEY_PARAM]);
-        const l=paramRecords.length; paramRecords = mergeById(paramRecords, rPar); store.set(KEY_PARAM, JSON.stringify(paramRecords));
-        if (dirtyBefore.param || l > rPar.length) needPush.push(pushParamCloud());
+        paramRecords = syncArrayWithCloud(paramRecords, rPar, !!dirtyBefore.param); store.set(KEY_PARAM, JSON.stringify(paramRecords));
+        if (dirtyBefore.param) needPush.push(pushParamCloud());
       } else if (paramRecords.length) needPush.push(pushParamCloud());
 
       const rUsers = normalizeArrayResponse(res[7]);
       if (rUsers.length) { usersList = rUsers; store.set(KEY_USERS, JSON.stringify(usersList)); }
 
       const rWo = normalizeArrayResponse(res[8]);
-      if (rWo.length) { const l=workOrders.length; workOrders = mergeById(workOrders, rWo); store.set(KEY_WO, JSON.stringify(workOrders)); if (dirtyBefore.wo || l > rWo.length) needPush.push(pushWorkOrdersCloud()); }
+      if (res[8] !== null) { workOrders = syncArrayWithCloud(workOrders, rWo, !!dirtyBefore.wo); store.set(KEY_WO, JSON.stringify(workOrders)); if (dirtyBefore.wo) needPush.push(pushWorkOrdersCloud()); }
       else if (workOrders.length) needPush.push(pushWorkOrdersCloud());
 
       const labParsed = extractPeopleState(res[9], KEY_LABOUR) || extractPeopleState(res[10], KEY_LABOUR) || extractPeopleState(res[11], KEY_LABOUR);
       if (labParsed) {
-        labourState.employees = mergeById(labourState.employees, labParsed.employees);
-        labourState.logs = mergePeopleLogs(labParsed.logs, labourState.logs);
+        labourState.employees = syncArrayWithCloud(labourState.employees, labParsed.employees, !!dirtyBefore.labour);
+        labourState.logs = mergePeopleLogs(labParsed.logs, labourState.logs, !!dirtyBefore.labour);
         store.set(KEY_LABOUR, JSON.stringify(labourState));
         if (dirtyBefore.labour) needPush.push(pushLabourCloud());
       } else if (Object.keys(labourState.logs || {}).length) { needPush.push(pushLabourCloud()); }
 
       const stfParsed = extractPeopleState(res[12], KEY_STAFF) || extractPeopleState(res[13], KEY_STAFF) || extractPeopleState(res[14], KEY_STAFF);
       if (stfParsed) {
-        staffState.employees = mergeById(staffState.employees, stfParsed.employees);
-        staffState.logs = mergePeopleLogs(stfParsed.logs, staffState.logs);
+        staffState.employees = syncArrayWithCloud(staffState.employees, stfParsed.employees, !!dirtyBefore.staff);
+        staffState.logs = mergePeopleLogs(stfParsed.logs, staffState.logs, !!dirtyBefore.staff);
         store.set(KEY_STAFF, JSON.stringify(staffState));
         if (dirtyBefore.staff) needPush.push(pushStaffCloud());
       } else if (Object.keys(staffState.logs || {}).length) { needPush.push(pushStaffCloud()); }
@@ -5957,10 +5994,14 @@
         needPush = [pushProdSortCloud(), pushPowderCloud(), pushQc1Cloud(), pushQc2Cloud(), pushWoodCloud(), pushSandingCloud(), pushParamCloud(), pushWorkOrdersCloud(), pushLabourCloud(), pushStaffCloud()];
       }
       Promise.all(needPush).then(function() {
-        renderAllModules();
-        setCloudIndicator('Synced (' + prodRecords.length + 'd)', '#10b981');
+        const ae = document.activeElement;
+        const isEditingInput = ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA') && ae.closest('tbody');
+        if (!isEditingInput) renderAllModules();
+        setCloudIndicator('Synced (Live)', '#10b981');
+        _syncInFlight = false;
       });
     }).catch(function() {
+      _syncInFlight = false;
       setCloudIndicator('Local Saved (Offline)', '#f43f5e');
     });
   }
@@ -6219,7 +6260,7 @@
   }
 
   function pollActivityFeed(silentInit) {
-    fetch(URL_ACTIVITY).then(function(r) { return r.ok ? r.json() : null; }).then(function(remote) {
+    fetch(URL_ACTIVITY + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).then(function(remote) {
       if (!remote) return;
       const arr = normalizeArrayResponse(remote);
       if (!arr.length) return;
@@ -6247,28 +6288,6 @@
   pollActivityFeed(true);
   setInterval(function() { pollActivityFeed(false); }, 12000);
   setInterval(function() { if (typeof syncAllCloud === "function") syncAllCloud(false); }, 5000);
-  // === KMI-MDF-1 LIVE 5-SECOND AUTO SYNC & UI REFRESH ===
-setInterval(function() {
-  if (typeof syncAllCloud === "function") {
-    syncAllCloud(false);
-  }
-  // Active tab ke tables aur counters ko live update karein
-  if (typeof renderAllModules === "function") renderAllModules();
-  if (typeof renderProductionLedger === "function") renderProductionLedger();
-  if (typeof renderSortingLedger === "function") renderSortingLedger();
-  if (typeof renderLabourRoster === "function") renderLabourRoster();
-  if (typeof renderStaffRoster === "function") renderStaffRoster();
-  if (typeof renderQCLedger === "function") renderQCLedger();
-  if (typeof renderWorkOrders === "function") renderWorkOrders();
-  if (typeof updateDashboardKPIs === "function") updateDashboardKPIs();
-
-  // Top bar badge ko hamesha Live Synced rakhein
-  document.querySelectorAll("span, div, button").forEach(function(el) {
-    if (el.children.length === 0 && el.textContent && el.textContent.includes("Synced (")) {
-      el.textContent = "Synced (Live)";
-    }
-  });
-}, 5000);
 </script>
 </body>
 </html>
