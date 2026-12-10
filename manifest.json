@@ -1,9 +1,15 @@
 {
-  "name": "KMI MDF-1 \u2022 3D AI Plant ERP",
+  "id": "/KMI-MDF-1/",
+  "name": "KMI MDF-1 • 3D AI Plant ERP",
   "short_name": "KMI MDF-1",
+  "description": "KMI MDF-1 3D AI Plant ERP — Production, Sorting, QC Lab, Powder & Glue, Wood Moisture, Sanding, Attendance & Work Orders",
   "start_url": "/KMI-MDF-1/",
   "scope": "/KMI-MDF-1/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#050811",
   "theme_color": "#050811",
@@ -12,13 +18,25 @@
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
