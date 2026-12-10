@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kmi-v204';
+const CACHE_NAME = 'kmi-v206';
 const CORE_ASSETS = [
   './',
   './index.html',

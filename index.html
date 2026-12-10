@@ -1610,6 +1610,7 @@
         <h2>🔬 4. QC Mechanical & Moisture Entry (Doc: KMI-QC-003)</h2>
         <div style="display:flex; gap:6px;">
           <span class="badge b-amber" id="qc1EditModeBadge" style="display:none;">Editing Saved QC Report</span>
+          <div id="qc1LegacyNotice" style="display:none; width:100%; margin-top:8px; padding:8px 12px; border-radius:8px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:var(--amber); font-size:12px; font-weight:600;"></div>
           <button type="button" class="btn-xs" onclick="resetQcMechForm()">+ Clear / New</button>
         </div>
       </div>
@@ -2549,12 +2550,14 @@
   let paramRecords = JSON.parse(store.get(KEY_PARAM) || '[]');
   let workOrders = JSON.parse(store.get(KEY_WO) || '[]');
 
-  let labourState = JSON.parse(store.get(KEY_LABOUR) || 'null') || { employees: DEFAULT_LABOUR_LIST.slice(), logs: {} };
-  if (!Array.isArray(labourState.employees) || !labourState.employees.length) labourState.employees = DEFAULT_LABOUR_LIST.slice();
+  let labourState = JSON.parse(store.get(KEY_LABOUR) || 'null') || { employees: DEFAULT_LABOUR_LIST.slice(), logs: {}, deletedIds: {} };
+  if (!labourState.deletedIds || typeof labourState.deletedIds !== 'object') labourState.deletedIds = {};
+  if (!Array.isArray(labourState.employees) || (!labourState.employees.length && !Object.keys(labourState.deletedIds).length)) labourState.employees = DEFAULT_LABOUR_LIST.slice();
   if (!labourState.logs) labourState.logs = labourState.attendance || {};
 
-  let staffState = JSON.parse(store.get(KEY_STAFF) || 'null') || { employees: DEFAULT_STAFF_LIST.slice(), logs: {} };
-  if (!Array.isArray(staffState.employees) || !staffState.employees.length) staffState.employees = DEFAULT_STAFF_LIST.slice();
+  let staffState = JSON.parse(store.get(KEY_STAFF) || 'null') || { employees: DEFAULT_STAFF_LIST.slice(), logs: {}, deletedIds: {} };
+  if (!staffState.deletedIds || typeof staffState.deletedIds !== 'object') staffState.deletedIds = {};
+  if (!Array.isArray(staffState.employees) || (!staffState.employees.length && !Object.keys(staffState.deletedIds).length)) staffState.employees = DEFAULT_STAFF_LIST.slice();
   if (!staffState.logs) staffState.logs = staffState.attendance || {};
 
   let usersList = JSON.parse(store.get(KEY_USERS) || '[{"u":"admin","p":"kmi786","r":"admin"}]');
@@ -3996,6 +3999,7 @@
   function resetQcMechForm() {
     document.getElementById('editQc1Id').value = '';
     document.getElementById('qc1EditModeBadge').style.display = 'none';
+    if (document.getElementById('qc1LegacyNotice')) { document.getElementById('qc1LegacyNotice').style.display = 'none'; document.getElementById('qc1LegacyNotice').textContent = ''; }
     document.getElementById('qcAnalyst').value = '';
     document.getElementById('qcSandedWt').value = '';
     for (let i = 1; i <= 6; i++) {
@@ -4070,9 +4074,16 @@
     document.getElementById('qcAnalyst').value = r.analyst || '';
     document.getElementById('qcSandedWt').value = r.sandedWt != null ? r.sandedWt : '';
     const _qcNum = function(v) { if (v === '' || v == null) return ''; const n = parseFloat(String(v).replace(/[^0-9.-]/g, '')); return isNaN(n) ? '' : n; };
-    let sampleSrc = r.samples || r.rows || r.readings || r.tests || r.entries || r.items || r.data || r.s || [];
+    let sampleSrc = r.samples || r.rows || r.readings || r.tests || r.entries || r.items || r.data || r.s || r.sampleList || r.specimens || r.details || r.lines || r.arr || [];
     if (typeof sampleSrc === 'string') { try { sampleSrc = JSON.parse(sampleSrc); } catch (e) { sampleSrc = []; } }
-    const rawSamples = normalizeArrayResponse(sampleSrc);
+    let rawSamples = normalizeArrayResponse(sampleSrc);
+    if (!rawSamples.length) {
+      const vals = Object.values(r);
+      for (let vi = 0; vi < vals.length; vi++) {
+        const v = vals[vi];
+        if (Array.isArray(v) && v.length && typeof v[0] === 'object') { rawSamples = v; break; }
+      }
+    }
     let filledAnySample = false;
     for (let iIdx = 0; iIdx < 6; iIdx++) {
       const i = iIdx + 1;
@@ -4107,8 +4118,12 @@
     document.getElementById('qcMd1').value = _qcNum(r.md1 != null ? r.md1 : (r.m1d != null ? r.m1d : (r.dry1 != null ? r.dry1 : r.m1_dry)));
     document.getElementById('qcMw2').value = _qcNum(r.mw2 != null ? r.mw2 : (r.m2w != null ? r.m2w : (r.wet2 != null ? r.wet2 : r.m2_wet)));
     document.getElementById('qcMd2').value = _qcNum(r.md2 != null ? r.md2 : (r.m2d != null ? r.m2d : (r.dry2 != null ? r.dry2 : r.m2_dry)));
-    if (!filledAnySample && typeof KMIToast === 'function') {
-      KMIToast('Legacy summary report: raw sample rows were not stored in old format');
+    const legEl = document.getElementById('qc1LegacyNotice');
+    if (!filledAnySample) {
+      const msg = 'Saved Legacy Summary — Density: ' + (r.den || '-') + ' | BS: ' + (r.bs || '-') + ' | IB: ' + (r.ib || '-') + ' | Moisture: ' + (r.mo || '-') + ' (Raw 6 sample rows were not stored in old QC format; you can still update Date/Shift/Thickness/Analyst or enter new samples.)';
+      if (legEl) { legEl.textContent = msg; legEl.style.display = 'block'; }
+    } else if (legEl) {
+      legEl.style.display = 'none';
     }
     calcQcMech();
     switchView('viewQcMech');
@@ -4628,7 +4643,7 @@
       _attPatchInFlight[dirtyKey] = Math.max(0, (_attPatchInFlight[dirtyKey] || 1) - 1);
       if (_attPatchInFlight[dirtyKey] === 0 && !_attPatchFailed[dirtyKey]) {
         markCloudDirty(dirtyKey, false);
-        setCloudIndicator('Synced (Live) • v204', '#10b981');
+        setCloudIndicator('Synced (Live)', '#10b981');
       }
     }).catch(function() {
       _attPatchInFlight[dirtyKey] = Math.max(0, (_attPatchInFlight[dirtyKey] || 1) - 1);
@@ -4847,20 +4862,25 @@
   }
 
   function removeEmpFromProfile() {
-    if (false && !('Remove this employee permanently?')) return;
     const id = document.getElementById('profEmpId').value;
     const empType = document.getElementById('profEmpType').value;
+    const delId = String(id);
     if (empType === 'staff') {
-      staffState.employees = staffState.employees.filter(function(x) { return String(x.id) !== String(id); });
+      if (!staffState.deletedIds) staffState.deletedIds = {};
+      staffState.deletedIds[delId] = Date.now();
+      staffState.employees = staffState.employees.filter(function(x) { return String(x.id) !== delId; });
       store.set(KEY_STAFF, JSON.stringify(staffState));
       pushStaffCloud(true);
     } else {
-      labourState.employees = labourState.employees.filter(function(x) { return String(x.id) !== String(id); });
+      if (!labourState.deletedIds) labourState.deletedIds = {};
+      labourState.deletedIds[delId] = Date.now();
+      labourState.employees = labourState.employees.filter(function(x) { return String(x.id) !== delId; });
       store.set(KEY_LABOUR, JSON.stringify(labourState));
       pushLabourCloud(true);
     }
     renderAllModules();
     closeEmpProfile();
+    if (typeof KMIToast === 'function') KMIToast('Employee deleted permanently');
   }
 
   async function shareEmpProfileWhatsApp() {
@@ -5133,21 +5153,21 @@
     document.getElementById('labReqBLbl').textContent = stats['Shift B'].req;
     document.getElementById('labReqGLbl').textContent = stats['General'].req;
     document.getElementById('attTotalPres').textContent = totP + ' / ' + totReq;
-    document.getElementById('attTotalSub').textContent = 'Available (ERP): ' + totAvail + ' | Present: ' + totP + ' | Absent: ' + totA + ' | Short: ' + Math.max(0, totReq - totP);
+    document.getElementById('attTotalSub').textContent = 'Available (ERP): ' + totAvail + ' | Present: ' + totP + ' | Absent: ' + totA + ' | Vacant: ' + Math.max(0, totReq - totAvail);
     document.getElementById('attShiftAPres').textContent = stats['Shift A'].p + ' / ' + stats['Shift A'].req;
-    document.getElementById('attShiftASub').textContent = 'Avail: ' + stats['Shift A'].reg + ' | Pres: ' + stats['Shift A'].p + ' | Abs: ' + stats['Shift A'].a + ' | L: ' + stats['Shift A'].l;
+    document.getElementById('attShiftASub').textContent = 'Avail: ' + stats['Shift A'].reg + ' | Pres: ' + stats['Shift A'].p + ' | Abs: ' + stats['Shift A'].a + ' | Vacant: ' + Math.max(0, stats['Shift A'].req - stats['Shift A'].reg) + ' | L: ' + stats['Shift A'].l;
     document.getElementById('attShiftBPres').textContent = stats['Shift B'].p + ' / ' + stats['Shift B'].req;
-    document.getElementById('attShiftBSub').textContent = 'Avail: ' + stats['Shift B'].reg + ' | Pres: ' + stats['Shift B'].p + ' | Abs: ' + stats['Shift B'].a + ' | L: ' + stats['Shift B'].l;
+    document.getElementById('attShiftBSub').textContent = 'Avail: ' + stats['Shift B'].reg + ' | Pres: ' + stats['Shift B'].p + ' | Abs: ' + stats['Shift B'].a + ' | Vacant: ' + Math.max(0, stats['Shift B'].req - stats['Shift B'].reg) + ' | L: ' + stats['Shift B'].l;
     document.getElementById('attGenPres').textContent = stats['General'].p + ' / ' + stats['General'].req;
-    document.getElementById('attGenSub').textContent = 'Avail: ' + stats['General'].reg + ' | Pres: ' + stats['General'].p + ' | Abs: ' + stats['General'].a + ' | L: ' + stats['General'].l;
+    document.getElementById('attGenSub').textContent = 'Avail: ' + stats['General'].reg + ' | Pres: ' + stats['General'].p + ' | Abs: ' + stats['General'].a + ' | Vacant: ' + Math.max(0, stats['General'].req - stats['General'].reg) + ' | L: ' + stats['General'].l;
     syncReqInput('labour');
 
     document.getElementById('attDeptOverview').innerHTML = Object.entries(stats).map(function(pair) {
       const shName = pair[0], st = pair[1];
-      const shortCnt = Math.max(0, st.req - st.p);
+      const vacantCnt = Math.max(0, st.req - st.reg);
       return '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:6px 10px; border-radius:9px; border:1px solid var(--border-1);">' +
         '<strong>' + escapeHtml(shName) + '</strong>' +
-        '<span>Req: <strong style="color:var(--accent);">' + st.req + '</strong> | Available: <strong style="color:var(--accent-2);">' + st.reg + '</strong> | Present: <strong style="color:var(--emerald);">' + st.p + '</strong> | Short: <strong style="color:var(--rose);">' + shortCnt + '</strong></span></div>';
+        '<span>Req: <strong style="color:var(--accent);">' + st.req + '</strong> | Available: <strong style="color:var(--accent-2);">' + st.reg + '</strong> | Present: <strong style="color:var(--emerald);">' + st.p + '</strong> | Absent: <strong style="color:var(--rose);">' + st.a + '</strong> | Vacant: <strong style="color:var(--amber);">' + vacantCnt + '</strong></span></div>';
     }).join('');
 
     const filtered = labourState.employees.filter(function(w) {
@@ -5203,13 +5223,13 @@
     document.getElementById('stfReqBLbl').textContent = stats['Shift B'].req;
     document.getElementById('stfReqGLbl').textContent = stats['General'].req;
     document.getElementById('stfTotalPres').textContent = totP + ' / ' + totReq;
-    document.getElementById('stfTotalSub').textContent = 'Available (ERP): ' + totAvail + ' | Present: ' + totP + ' | Absent: ' + totA + ' | Short: ' + Math.max(0, totReq - totP);
+    document.getElementById('stfTotalSub').textContent = 'Available (ERP): ' + totAvail + ' | Present: ' + totP + ' | Absent: ' + totA + ' | Vacant: ' + Math.max(0, totReq - totAvail);
     document.getElementById('stfShiftAPres').textContent = stats['Shift A'].p + ' / ' + stats['Shift A'].req;
-    document.getElementById('stfShiftASub').textContent = 'Avail: ' + stats['Shift A'].reg + ' | Pres: ' + stats['Shift A'].p + ' | Abs: ' + stats['Shift A'].a + ' | L: ' + stats['Shift A'].l;
+    document.getElementById('stfShiftASub').textContent = 'Avail: ' + stats['Shift A'].reg + ' | Pres: ' + stats['Shift A'].p + ' | Abs: ' + stats['Shift A'].a + ' | Vacant: ' + Math.max(0, stats['Shift A'].req - stats['Shift A'].reg) + ' | L: ' + stats['Shift A'].l;
     document.getElementById('stfShiftBPres').textContent = stats['Shift B'].p + ' / ' + stats['Shift B'].req;
-    document.getElementById('stfShiftBSub').textContent = 'Avail: ' + stats['Shift B'].reg + ' | Pres: ' + stats['Shift B'].p + ' | Abs: ' + stats['Shift B'].a + ' | L: ' + stats['Shift B'].l;
+    document.getElementById('stfShiftBSub').textContent = 'Avail: ' + stats['Shift B'].reg + ' | Pres: ' + stats['Shift B'].p + ' | Abs: ' + stats['Shift B'].a + ' | Vacant: ' + Math.max(0, stats['Shift B'].req - stats['Shift B'].reg) + ' | L: ' + stats['Shift B'].l;
     document.getElementById('stfGenPres').textContent = stats['General'].p + ' / ' + stats['General'].req;
-    document.getElementById('stfGenSub').textContent = 'Avail: ' + stats['General'].reg + ' | Pres: ' + stats['General'].p + ' | Abs: ' + stats['General'].a + ' | L: ' + stats['General'].l;
+    document.getElementById('stfGenSub').textContent = 'Avail: ' + stats['General'].reg + ' | Pres: ' + stats['General'].p + ' | Abs: ' + stats['General'].a + ' | Vacant: ' + Math.max(0, stats['General'].req - stats['General'].reg) + ' | L: ' + stats['General'].l;
     syncReqInput('staff');
 
     const sbBox = document.getElementById('stfShiftBreakdownBox');
@@ -5218,7 +5238,7 @@
         const shName = pair[0], st = pair[1];
         return '<div class="kpi-tile"><div class="lbl">' + escapeHtml(shName) + ' Staffing</div>' +
           '<div class="val" style="font-size:14px;">Pres: <span style="color:var(--emerald);">' + st.p + '</span> / Req: <span style="color:var(--accent);">' + st.req + '</span></div>' +
-          '<div class="sub">Available (ERP): ' + st.reg + ' | Abs: ' + st.a + ' | L: ' + st.l + ' | Short: ' + Math.max(0, st.req - st.p) + '</div></div>';
+          '<div class="sub">Available (ERP): ' + st.reg + ' | Absent: ' + st.a + ' | L: ' + st.l + ' | Vacant: ' + Math.max(0, st.req - st.reg) + '</div></div>';
       }).join('');
     }
 
@@ -6174,11 +6194,12 @@
       const abs = allPeople.filter(function(x) { return x.status === 'A'; }).length;
       const lve = allPeople.filter(function(x) { return x.status === 'L'; }).length;
 
+      const vacTot = Math.max(0, totReq - availTot);
       strip.innerHTML = '<div><span>Date</span><strong>' + refD + '</strong></div>' +
         '<div><span>Required</span><strong style="color:var(--accent);">' + totReq + '</strong></div>' +
         '<div><span>Available (ERP)</span><strong style="color:var(--accent-2);">' + availTot + '</strong></div>' +
         '<div><span>Present</span><strong style="color:var(--emerald);">' + pres + '</strong></div>' +
-        '<div><span>Absent / Leave</span><strong style="color:var(--rose);">' + abs + ' Absent | ' + lve + ' Leave</strong></div>';
+        '<div><span>Absent / Vacant</span><strong style="color:var(--rose);">' + abs + ' Abs | ' + vacTot + ' Vacant | ' + lve + ' L</strong></div>';
 
       thead.innerHTML = '<tr><th>Category</th><th>Code</th><th>Name</th><th>Shift</th><th>Department</th><th>Status</th><th>OT Hrs</th></tr>';
       tbody.innerHTML = allPeople.length ? allPeople.map(function(x) {
@@ -6659,8 +6680,9 @@
       const logs = obj.logs || obj.attendance || obj.records || obj.daily || {};
       const req = (obj.req && typeof obj.req === 'object') ? obj.req : null;
       const reqUpdatedAt = Number(obj.reqUpdatedAt || 0);
+      const deletedIds = (obj.deletedIds && typeof obj.deletedIds === 'object') ? obj.deletedIds : {};
       const normList = normalizeArrayResponse(list);
-      if (normList.length) return { employees: normList, logs: logs, req: req, reqUpdatedAt: reqUpdatedAt };
+      if (normList.length || Object.keys(deletedIds).length) return { employees: normList, logs: logs, req: req, reqUpdatedAt: reqUpdatedAt, deletedIds: deletedIds };
     }
     return null;
   }
@@ -6674,7 +6696,7 @@
       .then(function(r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         if (_pushInFlight[dirtyKey] === reqSeq) markCloudDirty(dirtyKey, false);
-        setCloudIndicator('Synced (Live) • v204', '#10b981');
+        setCloudIndicator('Synced (Live)', '#10b981');
         return true;
       })
       .catch(function() {
@@ -6744,6 +6766,24 @@
     return false;
   }
 
+  function mergeDeletedIds(rDel, lDel) {
+    const out = Object.assign({}, (rDel && typeof rDel === 'object') ? rDel : {});
+    const loc = (lDel && typeof lDel === 'object') ? lDel : {};
+    Object.keys(loc).forEach(function(k) {
+      out[k] = Math.max(Number(out[k] || 0), Number(loc[k] || 0));
+    });
+    return out;
+  }
+
+  function filterDeletedEmps(emps, deletedIds) {
+    const del = (deletedIds && typeof deletedIds === 'object') ? deletedIds : {};
+    return (Array.isArray(emps) ? emps : []).filter(function(e) {
+      if (!e || e.id == null) return false;
+      const dTs = Number(del[String(e.id)] || 0);
+      return !(dTs && dTs >= Number(e.updatedAt || 0));
+    });
+  }
+
   function pushPeopleSafeCloud(dirtyKey, url, localState, knownKey, skipMergeEmps) {
     markCloudDirty(dirtyKey, true);
     return fetch(url + '?t=' + Date.now(), { cache: 'no-store' })
@@ -6751,8 +6791,11 @@
       .then(function(raw) {
         const parsed = extractPeopleState(raw, knownKey);
         if (parsed) {
+          localState.deletedIds = mergeDeletedIds(parsed.deletedIds, localState.deletedIds);
           if (!skipMergeEmps) {
-            localState.employees = mergeById(localState.employees, parsed.employees);
+            localState.employees = filterDeletedEmps(mergeById(localState.employees, parsed.employees), localState.deletedIds);
+          } else {
+            localState.employees = filterDeletedEmps(localState.employees, localState.deletedIds);
           }
           localState.logs = mergePeopleLogs(parsed.logs, localState.logs, true);
           if (parsed.req && Number(parsed.reqUpdatedAt || 0) > Number(localState.reqUpdatedAt || 0)) {
@@ -6766,6 +6809,7 @@
           employees: localState.employees,
           logs: localState.logs,
           attendance: localState.logs,
+          deletedIds: localState.deletedIds || {},
           req: localState.req || getShiftReq(dirtyKey),
           reqUpdatedAt: localState.reqUpdatedAt || 0
         });
@@ -6775,6 +6819,7 @@
           employees: localState.employees,
           logs: localState.logs,
           attendance: localState.logs,
+          deletedIds: localState.deletedIds || {},
           req: localState.req || getShiftReq(dirtyKey),
           reqUpdatedAt: localState.reqUpdatedAt || 0
         });
@@ -6797,6 +6842,7 @@
         if (item && typeof item === 'object' && item.id != null) lMap[String(item.id)] = item;
       });
       const rMap = {};
+      const nowTs = Date.now();
       (Array.isArray(remoteArr) ? remoteArr : []).forEach(function(item, idx) {
         if (item && typeof item === 'object') {
           const k = item.id != null ? String(item.id) : ('idx_' + idx + '_' + (item.date || item.d || ''));
@@ -6806,6 +6852,12 @@
           } else {
             rMap[k] = item;
           }
+        }
+      });
+      Object.keys(lMap).forEach(function(k) {
+        const loc = lMap[k];
+        if (!rMap[k] && loc && Number(loc.updatedAt || 0) > 0 && (nowTs - Number(loc.updatedAt || 0)) < 86400000) {
+          rMap[k] = loc;
         }
       });
       return Object.values(rMap);
@@ -6895,28 +6947,32 @@
 
       const labParsed = extractPeopleState(res[9], KEY_LABOUR) || extractPeopleState(res[10], KEY_LABOUR) || extractPeopleState(res[11], KEY_LABOUR);
       if (labParsed) {
-        const labHadNewer = hasNewerLocalLogs(labParsed.logs, labourState.logs) || hasNewerLocalEmployees(labParsed.employees, labourState.employees);
-        labourState.employees = syncArrayWithCloud(labourState.employees, labParsed.employees, !!dirtyBefore.labour);
+        labourState.deletedIds = mergeDeletedIds(labParsed.deletedIds, labourState.deletedIds);
+        const labHadDeleted = (labParsed.employees || []).some(function(e) { return e && Number((labourState.deletedIds || {})[String(e.id)] || 0) >= Number(e.updatedAt || 0); });
+        const labHadNewer = labHadDeleted || hasNewerLocalLogs(labParsed.logs, labourState.logs) || hasNewerLocalEmployees(labParsed.employees, labourState.employees);
+        labourState.employees = filterDeletedEmps(syncArrayWithCloud(labourState.employees, labParsed.employees, !!dirtyBefore.labour), labourState.deletedIds);
         labourState.logs = mergePeopleLogs(labParsed.logs, labourState.logs, !!dirtyBefore.labour);
         if (labParsed.req && Number(labParsed.reqUpdatedAt || 0) >= Number(labourState.reqUpdatedAt || 0)) {
           labourState.req = labParsed.req;
           labourState.reqUpdatedAt = labParsed.reqUpdatedAt || 0;
         }
         store.set(KEY_LABOUR, JSON.stringify(labourState));
-        if (dirtyBefore.labour || labHadNewer) needPush.push(pushLabourCloud());
+        if (dirtyBefore.labour || labHadNewer) needPush.push(pushLabourCloud(labHadDeleted));
       } else if (Object.keys(labourState.logs || {}).length) { needPush.push(pushLabourCloud()); }
 
       const stfParsed = extractPeopleState(res[12], KEY_STAFF) || extractPeopleState(res[13], KEY_STAFF) || extractPeopleState(res[14], KEY_STAFF);
       if (stfParsed) {
-        const stfHadNewer = hasNewerLocalLogs(stfParsed.logs, staffState.logs) || hasNewerLocalEmployees(stfParsed.employees, staffState.employees);
-        staffState.employees = syncArrayWithCloud(staffState.employees, stfParsed.employees, !!dirtyBefore.staff);
+        staffState.deletedIds = mergeDeletedIds(stfParsed.deletedIds, staffState.deletedIds);
+        const stfHadDeleted = (stfParsed.employees || []).some(function(e) { return e && Number((staffState.deletedIds || {})[String(e.id)] || 0) >= Number(e.updatedAt || 0); });
+        const stfHadNewer = stfHadDeleted || hasNewerLocalLogs(stfParsed.logs, staffState.logs) || hasNewerLocalEmployees(stfParsed.employees, staffState.employees);
+        staffState.employees = filterDeletedEmps(syncArrayWithCloud(staffState.employees, stfParsed.employees, !!dirtyBefore.staff), staffState.deletedIds);
         staffState.logs = mergePeopleLogs(stfParsed.logs, staffState.logs, !!dirtyBefore.staff);
         if (stfParsed.req && Number(stfParsed.reqUpdatedAt || 0) >= Number(staffState.reqUpdatedAt || 0)) {
           staffState.req = stfParsed.req;
           staffState.reqUpdatedAt = stfParsed.reqUpdatedAt || 0;
         }
         store.set(KEY_STAFF, JSON.stringify(staffState));
-        if (dirtyBefore.staff || stfHadNewer) needPush.push(pushStaffCloud());
+        if (dirtyBefore.staff || stfHadNewer) needPush.push(pushStaffCloud(stfHadDeleted));
       } else if (Object.keys(staffState.logs || {}).length) { needPush.push(pushStaffCloud()); }
 
       if (res[15] && typeof res[15] === 'object' && !dirtyBefore.home_media) {
@@ -6933,7 +6989,7 @@
         const isEditingInput = ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA') && ae.closest('tbody');
         if (!isEditingInput) renderAllModules();
         const allOk = !Array.isArray(results) || results.every(function(v) { return v !== false; });
-        setCloudIndicator(allOk ? 'Synced (Live) • v204' : 'Local Saved (Offline)', allOk ? '#10b981' : '#f43f5e');
+        setCloudIndicator(allOk ? 'Synced (Live)' : 'Local Saved (Offline)', allOk ? '#10b981' : '#f43f5e');
         _syncInFlight = false;
       });
     }).catch(function() {
@@ -7993,11 +8049,24 @@
   resetIdleLockTimer();
 </script>
 <script>
+  window.addEventListener('online', function() { if (typeof syncAllCloud === 'function') syncAllCloud(true); });
+  document.addEventListener('visibilitychange', function() { if (!document.hidden && typeof syncAllCloud === 'function') syncAllCloud(false); });
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
+      const hadCtrl = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.register('sw.js').then(function(reg) {
         try { reg.update(); } catch (e) {}
       }).catch(function() {});
+      if (hadCtrl) {
+        navigator.serviceWorker.addEventListener('controllerchange', function() {
+          try {
+            if (!sessionStorage.getItem('kmi_sw_reloaded')) {
+              sessionStorage.setItem('kmi_sw_reloaded', '1');
+              window.location.reload();
+            }
+          } catch (e) {}
+        });
+      }
     });
   }
 </script>
