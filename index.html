@@ -4028,7 +4028,19 @@
     };
     if (editId) {
       const idx = qc1Records.findIndex(function(r) { return String(r.id) === String(editId); });
-      if (idx >= 0) qc1Records[idx] = rec;
+      if (idx >= 0) {
+        const prev = qc1Records[idx];
+        const hasSamples = res.samples.some(function(s) { return s.t || s.m || s.bf || s.inf; });
+        if (!hasSamples && prev) {
+          rec.den = prev.den || rec.den;
+          rec.bs = prev.bs || rec.bs;
+          rec.ib = prev.ib || rec.ib;
+        }
+        if (!res.mw1 && !res.md1 && !res.mw2 && !res.md2 && prev && prev.mo) {
+          rec.mo = prev.mo;
+        }
+        qc1Records[idx] = rec;
+      }
     } else {
       qc1Records.unshift(rec);
     }
@@ -4616,7 +4628,7 @@
       _attPatchInFlight[dirtyKey] = Math.max(0, (_attPatchInFlight[dirtyKey] || 1) - 1);
       if (_attPatchInFlight[dirtyKey] === 0 && !_attPatchFailed[dirtyKey]) {
         markCloudDirty(dirtyKey, false);
-        setCloudIndicator('Synced (Live) • v203', '#10b981');
+        setCloudIndicator('Synced (Live) • v204', '#10b981');
       }
     }).catch(function() {
       _attPatchInFlight[dirtyKey] = Math.max(0, (_attPatchInFlight[dirtyKey] || 1) - 1);
@@ -4808,7 +4820,7 @@
     if (!emp) return;
 
     emp.name = document.getElementById('profName').value.trim() || emp.name;
-    emp.code = document.getElementById('profCode').value.trim() || emp.code;
+    emp.code = document.getElementById('profCode').value.trim();
     emp.shift = document.getElementById('profShift').value;
     emp.dept = document.getElementById('profDept').value.trim();
     emp.desig = document.getElementById('profDesig').value.trim();
@@ -6662,7 +6674,7 @@
       .then(function(r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         if (_pushInFlight[dirtyKey] === reqSeq) markCloudDirty(dirtyKey, false);
-        setCloudIndicator('Synced (Live) • v203', '#10b981');
+        setCloudIndicator('Synced (Live) • v204', '#10b981');
         return true;
       })
       .catch(function() {
@@ -6921,7 +6933,7 @@
         const isEditingInput = ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA') && ae.closest('tbody');
         if (!isEditingInput) renderAllModules();
         const allOk = !Array.isArray(results) || results.every(function(v) { return v !== false; });
-        setCloudIndicator(allOk ? 'Synced (Live) • v203' : 'Local Saved (Offline)', allOk ? '#10b981' : '#f43f5e');
+        setCloudIndicator(allOk ? 'Synced (Live) • v204' : 'Local Saved (Offline)', allOk ? '#10b981' : '#f43f5e');
         _syncInFlight = false;
       });
     }).catch(function() {
