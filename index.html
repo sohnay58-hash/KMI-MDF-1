@@ -4057,29 +4057,47 @@
     }
     document.getElementById('qcAnalyst').value = r.analyst || '';
     document.getElementById('qcSandedWt').value = r.sandedWt != null ? r.sandedWt : '';
-    const rawSamples = normalizeArrayResponse(r.samples || r.rows || r.readings || r.tests || []);
+    const _qcNum = function(v) { if (v === '' || v == null) return ''; const n = parseFloat(String(v).replace(/[^0-9.-]/g, '')); return isNaN(n) ? '' : n; };
+    let sampleSrc = r.samples || r.rows || r.readings || r.tests || r.entries || r.items || r.data || r.s || [];
+    if (typeof sampleSrc === 'string') { try { sampleSrc = JSON.parse(sampleSrc); } catch (e) { sampleSrc = []; } }
+    const rawSamples = normalizeArrayResponse(sampleSrc);
+    let filledAnySample = false;
     for (let iIdx = 0; iIdx < 6; iIdx++) {
       const i = iIdx + 1;
-      const s = rawSamples[iIdx] || r['s' + i] || null;
+      let s = rawSamples[iIdx] || r['s' + i] || null;
+      if (!s && (r['t' + i] != null || r['qct' + i] != null || r['m' + i] != null || r['qcm' + i] != null || r['bf' + i] != null || r['qcbf' + i] != null || r['inf' + i] != null || r['if' + i] != null || r['qcif' + i] != null)) {
+        s = {
+          t: r['t' + i] != null ? r['t' + i] : r['qct' + i],
+          l: r['l' + i] != null ? r['l' + i] : r['qcl' + i],
+          w: r['w' + i] != null ? r['w' + i] : r['qcw' + i],
+          m: r['m' + i] != null ? r['m' + i] : (r['qcm' + i] != null ? r['qcm' + i] : r['wt' + i]),
+          bf: r['bf' + i] != null ? r['bf' + i] : (r['qcbf' + i] != null ? r['qcbf' + i] : r['bs' + i]),
+          inf: r['inf' + i] != null ? r['inf' + i] : (r['if' + i] != null ? r['if' + i] : (r['qcif' + i] != null ? r['qcif' + i] : r['ib' + i]))
+        };
+      }
       if (s && typeof s === 'object') {
-        const tv = s.t != null ? s.t : (s.thick != null ? s.thick : (s.thickness != null ? s.thickness : ''));
-        const lv = s.l != null ? s.l : (s.len != null ? s.len : (s.length != null ? s.length : 150));
-        const wv = s.w != null ? s.w : (s.wid != null ? s.wid : (s.width != null ? s.width : 50));
-        const mv = s.m != null ? s.m : (s.wt != null ? s.wt : (s.weight != null ? s.weight : ''));
-        const bfv = s.bf != null ? s.bf : (s.bs != null ? s.bs : (s.bsLoad != null ? s.bsLoad : ''));
-        const ifv = s.inf != null ? s.inf : (s.ib != null ? s.ib : (s.ibLoad != null ? s.ibLoad : ''));
+        const tv = _qcNum(s.t != null ? s.t : (s.thick != null ? s.thick : (s.thickness != null ? s.thickness : s.th)));
+        const lv = _qcNum(s.l != null ? s.l : (s.len != null ? s.len : (s.length != null ? s.length : 150)));
+        const wv = _qcNum(s.w != null ? s.w : (s.wid != null ? s.wid : (s.width != null ? s.width : 50)));
+        const mv = _qcNum(s.m != null ? s.m : (s.wt != null ? s.wt : (s.weight != null ? s.weight : s.mass)));
+        const bfv = _qcNum(s.bf != null ? s.bf : (s.bs != null ? s.bs : (s.bsLoad != null ? s.bsLoad : s.bend)));
+        const ifv = _qcNum(s.inf != null ? s.inf : (s.ib != null ? s.ib : (s.ibLoad != null ? s.ibLoad : (s.internal != null ? s.internal : s.if))));
+        if (tv !== '' || mv !== '' || bfv !== '' || ifv !== '') filledAnySample = true;
         if (document.getElementById('qct' + i)) document.getElementById('qct' + i).value = tv;
-        if (document.getElementById('qcl' + i)) document.getElementById('qcl' + i).value = lv;
-        if (document.getElementById('qcw' + i)) document.getElementById('qcw' + i).value = wv;
+        if (document.getElementById('qcl' + i)) document.getElementById('qcl' + i).value = lv !== '' ? lv : 150;
+        if (document.getElementById('qcw' + i)) document.getElementById('qcw' + i).value = wv !== '' ? wv : 50;
         if (document.getElementById('qcm' + i)) document.getElementById('qcm' + i).value = mv;
         if (document.getElementById('qcbf' + i)) document.getElementById('qcbf' + i).value = bfv;
         if (document.getElementById('qcif' + i)) document.getElementById('qcif' + i).value = ifv;
       }
     }
-    document.getElementById('qcMw1').value = r.mw1 != null ? r.mw1 : (r.m1w != null ? r.m1w : '');
-    document.getElementById('qcMd1').value = r.md1 != null ? r.md1 : (r.m1d != null ? r.m1d : '');
-    document.getElementById('qcMw2').value = r.mw2 != null ? r.mw2 : (r.m2w != null ? r.m2w : '');
-    document.getElementById('qcMd2').value = r.md2 != null ? r.md2 : (r.m2d != null ? r.m2d : '');
+    document.getElementById('qcMw1').value = _qcNum(r.mw1 != null ? r.mw1 : (r.m1w != null ? r.m1w : (r.wet1 != null ? r.wet1 : r.m1_wet)));
+    document.getElementById('qcMd1').value = _qcNum(r.md1 != null ? r.md1 : (r.m1d != null ? r.m1d : (r.dry1 != null ? r.dry1 : r.m1_dry)));
+    document.getElementById('qcMw2').value = _qcNum(r.mw2 != null ? r.mw2 : (r.m2w != null ? r.m2w : (r.wet2 != null ? r.wet2 : r.m2_wet)));
+    document.getElementById('qcMd2').value = _qcNum(r.md2 != null ? r.md2 : (r.m2d != null ? r.m2d : (r.dry2 != null ? r.dry2 : r.m2_dry)));
+    if (!filledAnySample && typeof KMIToast === 'function') {
+      KMIToast('Legacy summary report: raw sample rows were not stored in old format');
+    }
     calcQcMech();
     switchView('viewQcMech');
     try {
@@ -4598,7 +4616,7 @@
       _attPatchInFlight[dirtyKey] = Math.max(0, (_attPatchInFlight[dirtyKey] || 1) - 1);
       if (_attPatchInFlight[dirtyKey] === 0 && !_attPatchFailed[dirtyKey]) {
         markCloudDirty(dirtyKey, false);
-        setCloudIndicator('Synced (Live)', '#10b981');
+        setCloudIndicator('Synced (Live) • v203', '#10b981');
       }
     }).catch(function() {
       _attPatchInFlight[dirtyKey] = Math.max(0, (_attPatchInFlight[dirtyKey] || 1) - 1);
@@ -4616,29 +4634,26 @@
   function patchEmployeeRecordCloud(empType, empObj) {
     const dataStore = empType === 'staff' ? staffState : labourState;
     const url = empType === 'staff' ? URL_STAFF : URL_LABOUR;
+    const knownKey = empType === 'staff' ? KEY_STAFF : KEY_LABOUR;
     const dirtyKey = empType === 'staff' ? 'staff' : 'labour';
     markCloudDirty(dirtyKey, true);
     fetch(url + '?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r) { return r.ok ? r.json() : null; })
       .then(function(remote) {
-        if (remote && remote.employees) {
-          const remList = normalizeArrayResponse(remote.employees);
+        const parsed = extractPeopleState(remote, knownKey);
+        if (parsed && parsed.employees) {
+          const remList = normalizeArrayResponse(parsed.employees);
           const remMatch = remList.find(function(x) { return String(x.id) === String(empObj.id); });
           if (remMatch) {
-            empObj.updatedAt = Math.max(Date.now(), Number(empObj.updatedAt || 0), Number(remMatch.updatedAt || 0) + 1000);
+            empObj.updatedAt = Math.max(Date.now(), Number(empObj.updatedAt || 0), Number(remMatch.updatedAt || 0) + 2000);
           }
           dataStore.employees = mergeById(dataStore.employees, remList);
         }
         const idx = dataStore.employees.findIndex(function(x) { return String(x.id) === String(empObj.id); });
         if (idx >= 0) dataStore.employees[idx] = empObj;
         else dataStore.employees.push(empObj);
-        if (empType === 'staff') {
-          store.set(KEY_STAFF, JSON.stringify(staffState));
-          return pushStaffCloud();
-        } else {
-          store.set(KEY_LABOUR, JSON.stringify(labourState));
-          return pushLabourCloud();
-        }
+        store.set(knownKey, JSON.stringify(dataStore));
+        return empType === 'staff' ? pushStaffCloud() : pushLabourCloud();
       })
       .catch(function() {
         return empType === 'staff' ? pushStaffCloud() : pushLabourCloud();
@@ -4816,6 +4831,7 @@
     }
     renderAllModules();
     closeEmpProfile();
+    if (typeof KMIToast === 'function') KMIToast('Saved: ' + emp.name + ' (' + emp.code + ')');
   }
 
   function removeEmpFromProfile() {
@@ -6646,7 +6662,7 @@
       .then(function(r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         if (_pushInFlight[dirtyKey] === reqSeq) markCloudDirty(dirtyKey, false);
-        setCloudIndicator('Synced (Live)', '#10b981');
+        setCloudIndicator('Synced (Live) • v203', '#10b981');
         return true;
       })
       .catch(function() {
@@ -6678,6 +6694,20 @@
     const payload = {};
     payload[KEY_PARAM] = JSON.stringify(paramRecords);
     return putCloudJson('param', URL_PARAM, payload);
+  }
+
+  function hasNewerLocalEmployees(remoteArr, localArr) {
+    const rMap = {};
+    normalizeArrayResponse(remoteArr).forEach(function(it) { if (it && it.id != null) rMap[String(it.id)] = it; });
+    const lArr = normalizeArrayResponse(localArr);
+    for (let i = 0; i < lArr.length; i++) {
+      const it = lArr[i];
+      if (!it || it.id == null) continue;
+      const rem = rMap[String(it.id)];
+      if (!rem && Number(it.updatedAt || 0) > 0) return true;
+      if (rem && Number(it.updatedAt || 0) > Number(rem.updatedAt || 0)) return true;
+    }
+    return false;
   }
 
   function hasNewerLocalLogs(remoteLogs, localLogs) {
@@ -6853,7 +6883,7 @@
 
       const labParsed = extractPeopleState(res[9], KEY_LABOUR) || extractPeopleState(res[10], KEY_LABOUR) || extractPeopleState(res[11], KEY_LABOUR);
       if (labParsed) {
-        const labHadNewer = hasNewerLocalLogs(labParsed.logs, labourState.logs);
+        const labHadNewer = hasNewerLocalLogs(labParsed.logs, labourState.logs) || hasNewerLocalEmployees(labParsed.employees, labourState.employees);
         labourState.employees = syncArrayWithCloud(labourState.employees, labParsed.employees, !!dirtyBefore.labour);
         labourState.logs = mergePeopleLogs(labParsed.logs, labourState.logs, !!dirtyBefore.labour);
         if (labParsed.req && Number(labParsed.reqUpdatedAt || 0) >= Number(labourState.reqUpdatedAt || 0)) {
@@ -6866,7 +6896,7 @@
 
       const stfParsed = extractPeopleState(res[12], KEY_STAFF) || extractPeopleState(res[13], KEY_STAFF) || extractPeopleState(res[14], KEY_STAFF);
       if (stfParsed) {
-        const stfHadNewer = hasNewerLocalLogs(stfParsed.logs, staffState.logs);
+        const stfHadNewer = hasNewerLocalLogs(stfParsed.logs, staffState.logs) || hasNewerLocalEmployees(stfParsed.employees, staffState.employees);
         staffState.employees = syncArrayWithCloud(staffState.employees, stfParsed.employees, !!dirtyBefore.staff);
         staffState.logs = mergePeopleLogs(stfParsed.logs, staffState.logs, !!dirtyBefore.staff);
         if (stfParsed.req && Number(stfParsed.reqUpdatedAt || 0) >= Number(staffState.reqUpdatedAt || 0)) {
@@ -6891,7 +6921,7 @@
         const isEditingInput = ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA') && ae.closest('tbody');
         if (!isEditingInput) renderAllModules();
         const allOk = !Array.isArray(results) || results.every(function(v) { return v !== false; });
-        setCloudIndicator(allOk ? 'Synced (Live)' : 'Local Saved (Offline)', allOk ? '#10b981' : '#f43f5e');
+        setCloudIndicator(allOk ? 'Synced (Live) • v203' : 'Local Saved (Offline)', allOk ? '#10b981' : '#f43f5e');
         _syncInFlight = false;
       });
     }).catch(function() {
