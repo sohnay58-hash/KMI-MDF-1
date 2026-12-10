@@ -6747,7 +6747,7 @@
     if (!raw) return null;
     let obj = raw;
     if (knownKey && obj[knownKey]) {
-      obj = typeof obj[knownKey] === 'string' ? JSON.parse(obj[knownKey]) : obj[knownKey];
+      obj = typeof obj[knownKey] === 'string' ? safeJsonParse(obj[knownKey], null) : obj[knownKey];
     } else if (typeof obj === 'object' && !Array.isArray(obj)) {
       const keys = Object.keys(obj);
       for (let i = 0; i < keys.length; i++) {
@@ -6788,29 +6788,117 @@
       });
   }
 
+  function safeJsonParse(val, fallback) {
+    if (typeof val !== 'string') return val !== undefined ? val : fallback;
+    try { return JSON.parse(val); } catch (e) { return fallback; }
+  }
+
+  function fetchJsonWithTimeout(url, timeoutMs) {
+    const ms = timeoutMs || 10000;
+    let timer = null;
+    let ctrl = null;
+    if (typeof AbortController !== 'undefined') {
+      ctrl = new AbortController();
+      timer = setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, ms);
+    }
+    const opts = { cache: 'no-store' };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url + '?t=' + Date.now(), opts)
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .catch(function() { return null; })
+      .finally(function() { if (timer) clearTimeout(timer); });
+  }
+
+  function pushArraySafeCloud(dirtyKey, url, getArr, setArr, storeKey) {
+    markCloudDirty(dirtyKey, true);
+    return fetchJsonWithTimeout(url, 8000).then(function(raw) {
+      let localArr = getArr();
+      if (raw !== null) {
+        const remArr = normalizeArrayResponse(raw);
+        localArr = mergeById(localArr, remArr);
+        setArr(localArr);
+        if (storeKey) store.set(storeKey, JSON.stringify(localArr));
+      }
+      return putCloudJson(dirtyKey, url, localArr);
+    });
+  }
+
   function pushProdSortCloud() {
-    const payload = {};
-    payload[KEY_PROD] = JSON.stringify(prodRecords);
-    payload[KEY_SORT] = JSON.stringify(sortRecords);
-    return putCloudJson('prodsort', URL_PROD_SORT, payload);
+    markCloudDirty('prodsort', true);
+    return fetchJsonWithTimeout(URL_PROD_SORT, 8000).then(function(raw) {
+      if (raw && typeof raw === 'object') {
+        if (raw[KEY_PROD] !== undefined) {
+          const parsedP = safeJsonParse(raw[KEY_PROD], null);
+          if (parsedP !== null) {
+            prodRecords = mergeById(prodRecords, normalizeArrayResponse(parsedP))
+              .sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+            store.set(KEY_PROD, JSON.stringify(prodRecords));
+          }
+        }
+        if (raw[KEY_SORT] !== undefined) {
+          const parsedS = safeJsonParse(raw[KEY_SORT], null);
+          if (parsedS !== null) {
+            sortRecords = mergeById(sortRecords, normalizeArrayResponse(parsedS))
+              .sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+            store.set(KEY_SORT, JSON.stringify(sortRecords));
+          }
+        }
+      }
+      const payload = {};
+      payload[KEY_PROD] = JSON.stringify(prodRecords);
+      payload[KEY_SORT] = JSON.stringify(sortRecords);
+      return putCloudJson('prodsort', URL_PROD_SORT, payload);
+    });
   }
 
   function pushPowderCloud() {
-    const payload = {};
-    payload[KEY_POWDER] = JSON.stringify(powderState);
-    return putCloudJson('powder', URL_POWDER, payload);
+    markCloudDirty('powder', true);
+    return fetchJsonWithTimeout(URL_POWDER, 8000).then(function(raw) {
+      if (raw && raw[KEY_POWDER]) {
+        const rPow = safeJsonParse(raw[KEY_POWDER], null);
+        if (rPow && typeof rPow === 'object') {
+          powderState.inventory = mergeById(powderState.inventory, rPow.inventory || []);
+          powderState.records = mergeById(powderState.records, rPow.records || [])
+            .sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+          store.set(KEY_POWDER, JSON.stringify(powderState));
+        }
+      }
+      const payload = {};
+      payload[KEY_POWDER] = JSON.stringify(powderState);
+      return putCloudJson('powder', URL_POWDER, payload);
+    });
   }
 
-  function pushQc1Cloud() { return putCloudJson('qc1', URL_QC1, qc1Records); }
-  function pushQc2Cloud() { return putCloudJson('qc2', URL_QC2, qc2Records); }
-  function pushWoodCloud() { return putCloudJson('wood', URL_WOOD, woodRecords); }
-  function pushSandingCloud() { return putCloudJson('sanding', URL_SANDING, sandingRecords); }
-  function pushWorkOrdersCloud() { return putCloudJson('wo', URL_WO, workOrders); }
+  function pushQc1Cloud() {
+    return pushArraySafeCloud('qc1', URL_QC1, function() { return qc1Records; }, function(v) { qc1Records = v; }, KEY_QC1);
+  }
+  function pushQc2Cloud() {
+    return pushArraySafeCloud('qc2', URL_QC2, function() { return qc2Records; }, function(v) { qc2Records = v; }, KEY_QC2);
+  }
+  function pushWoodCloud() {
+    return pushArraySafeCloud('wood', URL_WOOD, function() { return woodRecords; }, function(v) { woodRecords = v; }, KEY_WOOD);
+  }
+  function pushSandingCloud() {
+    return pushArraySafeCloud('sanding', URL_SANDING, function() { return sandingRecords; }, function(v) { sandingRecords = v; }, KEY_SANDING);
+  }
+  function pushWorkOrdersCloud() {
+    return pushArraySafeCloud('wo', URL_WO, function() { return workOrders; }, function(v) { workOrders = v; }, KEY_WO);
+  }
 
   function pushParamCloud() {
-    const payload = {};
-    payload[KEY_PARAM] = JSON.stringify(paramRecords);
-    return putCloudJson('param', URL_PARAM, payload);
+    markCloudDirty('param', true);
+    return fetchJsonWithTimeout(URL_PARAM, 8000).then(function(raw) {
+      if (raw && raw[KEY_PARAM] !== undefined) {
+        const parsedPar = safeJsonParse(raw[KEY_PARAM], null);
+        if (parsedPar !== null) {
+          paramRecords = mergeById(paramRecords, normalizeArrayResponse(parsedPar));
+          store.set(KEY_PARAM, JSON.stringify(paramRecords));
+        }
+      }
+      const payload = {};
+      payload[KEY_PARAM] = JSON.stringify(paramRecords);
+      return putCloudJson('param', URL_PARAM, payload);
+    });
   }
 
   function hasNewerLocalEmployees(remoteArr, localArr) {
@@ -6952,27 +7040,6 @@
   let _hasRenderedInitialSync = false;
   let _lastSyncSignature = '';
 
-  function safeJsonParse(val, fallback) {
-    if (typeof val !== 'string') return val !== undefined ? val : fallback;
-    try { return JSON.parse(val); } catch (e) { return fallback; }
-  }
-
-  function fetchJsonWithTimeout(url, timeoutMs) {
-    const ms = timeoutMs || 10000;
-    let timer = null;
-    let ctrl = null;
-    if (typeof AbortController !== 'undefined') {
-      ctrl = new AbortController();
-      timer = setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, ms);
-    }
-    const opts = { cache: 'no-store' };
-    if (ctrl) opts.signal = ctrl.signal;
-    return fetch(url + '?t=' + Date.now(), opts)
-      .then(function(r) { return r.ok ? r.json() : null; })
-      .catch(function() { return null; })
-      .finally(function() { if (timer) clearTimeout(timer); });
-  }
-
   function computeSyncSignature() {
     try {
       const latest = function(arr) {
@@ -7002,6 +7069,21 @@
     } catch (e) {
       return String(Date.now());
     }
+  }
+
+  function hasLocalOnlyOrNewer(localArr, remoteArr) {
+    const rMap = {};
+    (Array.isArray(remoteArr) ? remoteArr : []).forEach(function(it) {
+      if (it && typeof it === 'object' && it.id != null) rMap[String(it.id)] = it;
+    });
+    const lArr = Array.isArray(localArr) ? localArr : [];
+    for (let i = 0; i < lArr.length; i++) {
+      const it = lArr[i];
+      if (!it || typeof it !== 'object' || it.id == null) continue;
+      const rem = rMap[String(it.id)];
+      if (!rem || Number(it.updatedAt || 0) > Number(rem.updatedAt || 0)) return true;
+    }
+    return false;
   }
 
   function syncHomeMediaCloud(force) {
@@ -7043,7 +7125,7 @@
     if (_syncInFlight && !manual) return;
     _syncInFlight = true;
     if (manual) {
-      setCloudIndicator('Syncing All...', '#f59e0b');
+      setCloudIndicator('Syncing Data...', '#f59e0b');
       syncHomeMediaCloud(true);
     }
     const getJson = function(u) { return fetchJsonWithTimeout(u, 10000); };
@@ -7056,25 +7138,32 @@
       const dirtyNow = getDirtyClouds();
       Object.keys(dirtyNow).forEach(function(k) { dirtyBefore[k] = dirtyNow[k]; });
       let needPush = [];
+      let prodSortNeedsPush = !!dirtyBefore.prodsort;
+
       if (res[0] && typeof res[0] === 'object') {
         if (res[0][KEY_PROD] !== undefined) {
           const parsedProd = safeJsonParse(res[0][KEY_PROD], null);
           if (parsedProd !== null) {
             const rProd = normalizeArrayResponse(parsedProd);
-            prodRecords = syncArrayWithCloud(prodRecords, rProd, !!dirtyBefore.prodsort).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+            if (hasLocalOnlyOrNewer(prodRecords, rProd)) prodSortNeedsPush = true;
+            prodRecords = syncArrayWithCloud(prodRecords, rProd, !!dirtyBefore.prodsort || prodSortNeedsPush)
+              .sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
             store.set(KEY_PROD, JSON.stringify(prodRecords));
           }
-          if (dirtyBefore.prodsort) needPush.push(pushProdSortCloud());
-        } else if (prodRecords.length) { needPush.push(pushProdSortCloud()); }
+        } else if (prodRecords.length) { prodSortNeedsPush = true; }
+
         if (res[0][KEY_SORT] !== undefined) {
           const parsedSort = safeJsonParse(res[0][KEY_SORT], null);
           if (parsedSort !== null) {
             const rSort = normalizeArrayResponse(parsedSort);
-            sortRecords = syncArrayWithCloud(sortRecords, rSort, !!dirtyBefore.prodsort).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+            if (hasLocalOnlyOrNewer(sortRecords, rSort)) prodSortNeedsPush = true;
+            sortRecords = syncArrayWithCloud(sortRecords, rSort, !!dirtyBefore.prodsort || prodSortNeedsPush)
+              .sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
             store.set(KEY_SORT, JSON.stringify(sortRecords));
           }
-          if (dirtyBefore.prodsort) needPush.push(pushProdSortCloud());
-        } else if (sortRecords.length) { needPush.push(pushProdSortCloud()); }
+        } else if (sortRecords.length) { prodSortNeedsPush = true; }
+
+        if (prodSortNeedsPush) needPush.push(pushProdSortCloud());
       } else if (prodRecords.length || sortRecords.length) {
         needPush.push(pushProdSortCloud());
       }
@@ -7082,38 +7171,63 @@
       if (res[1] && res[1][KEY_POWDER]) {
         const rPow = safeJsonParse(res[1][KEY_POWDER], null);
         if (rPow && typeof rPow === 'object') {
-          powderState.inventory = syncArrayWithCloud(powderState.inventory, rPow.inventory || [], !!dirtyBefore.powder);
-          powderState.records = syncArrayWithCloud(powderState.records, rPow.records || [], !!dirtyBefore.powder).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+          const powLocalNewer = hasLocalOnlyOrNewer(powderState.inventory, rPow.inventory || []) || hasLocalOnlyOrNewer(powderState.records, rPow.records || []);
+          const powDirty = !!dirtyBefore.powder || powLocalNewer;
+          powderState.inventory = syncArrayWithCloud(powderState.inventory, rPow.inventory || [], powDirty);
+          powderState.records = syncArrayWithCloud(powderState.records, rPow.records || [], powDirty)
+            .sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
           store.set(KEY_POWDER, JSON.stringify(powderState));
+          if (powDirty) needPush.push(pushPowderCloud());
+        } else if (dirtyBefore.powder) {
+          needPush.push(pushPowderCloud());
         }
-        if (dirtyBefore.powder) needPush.push(pushPowderCloud());
       } else if ((powderState.records || []).length || (powderState.inventory || []).length) {
         needPush.push(pushPowderCloud());
       }
 
       const rQc1 = normalizeArrayResponse(res[2]);
-      if (res[2] !== null) { qc1Records = syncArrayWithCloud(qc1Records, rQc1, !!dirtyBefore.qc1); store.set(KEY_QC1, JSON.stringify(qc1Records)); if (dirtyBefore.qc1) needPush.push(pushQc1Cloud()); }
-      else if (qc1Records.length) needPush.push(pushQc1Cloud());
+      if (res[2] !== null) {
+        const qc1Dirty = !!dirtyBefore.qc1 || hasLocalOnlyOrNewer(qc1Records, rQc1);
+        qc1Records = syncArrayWithCloud(qc1Records, rQc1, qc1Dirty);
+        store.set(KEY_QC1, JSON.stringify(qc1Records));
+        if (qc1Dirty) needPush.push(pushQc1Cloud());
+      } else if (qc1Records.length) needPush.push(pushQc1Cloud());
 
       const rQc2 = normalizeArrayResponse(res[3]);
-      if (res[3] !== null) { qc2Records = syncArrayWithCloud(qc2Records, rQc2, !!dirtyBefore.qc2); store.set(KEY_QC2, JSON.stringify(qc2Records)); if (dirtyBefore.qc2) needPush.push(pushQc2Cloud()); }
-      else if (qc2Records.length) needPush.push(pushQc2Cloud());
+      if (res[3] !== null) {
+        const qc2Dirty = !!dirtyBefore.qc2 || hasLocalOnlyOrNewer(qc2Records, rQc2);
+        qc2Records = syncArrayWithCloud(qc2Records, rQc2, qc2Dirty);
+        store.set(KEY_QC2, JSON.stringify(qc2Records));
+        if (qc2Dirty) needPush.push(pushQc2Cloud());
+      } else if (qc2Records.length) needPush.push(pushQc2Cloud());
 
       const rWood = normalizeArrayResponse(res[4]);
-      if (res[4] !== null) { woodRecords = syncArrayWithCloud(woodRecords, rWood, !!dirtyBefore.wood); store.set(KEY_WOOD, JSON.stringify(woodRecords)); if (dirtyBefore.wood) needPush.push(pushWoodCloud()); }
-      else if (woodRecords.length) needPush.push(pushWoodCloud());
+      if (res[4] !== null) {
+        const woodDirty = !!dirtyBefore.wood || hasLocalOnlyOrNewer(woodRecords, rWood);
+        woodRecords = syncArrayWithCloud(woodRecords, rWood, woodDirty);
+        store.set(KEY_WOOD, JSON.stringify(woodRecords));
+        if (woodDirty) needPush.push(pushWoodCloud());
+      } else if (woodRecords.length) needPush.push(pushWoodCloud());
 
       const rSand = normalizeArrayResponse(res[5]);
-      if (res[5] !== null) { sandingRecords = syncArrayWithCloud(sandingRecords, rSand, !!dirtyBefore.sanding); store.set(KEY_SANDING, JSON.stringify(sandingRecords)); if (dirtyBefore.sanding) needPush.push(pushSandingCloud()); }
-      else if (sandingRecords.length) needPush.push(pushSandingCloud());
+      if (res[5] !== null) {
+        const sandDirty = !!dirtyBefore.sanding || hasLocalOnlyOrNewer(sandingRecords, rSand);
+        sandingRecords = syncArrayWithCloud(sandingRecords, rSand, sandDirty);
+        store.set(KEY_SANDING, JSON.stringify(sandingRecords));
+        if (sandDirty) needPush.push(pushSandingCloud());
+      } else if (sandingRecords.length) needPush.push(pushSandingCloud());
 
       if (res[6] && res[6][KEY_PARAM] !== undefined) {
         const parsedPar = safeJsonParse(res[6][KEY_PARAM], null);
         if (parsedPar !== null) {
           const rPar = normalizeArrayResponse(parsedPar);
-          paramRecords = syncArrayWithCloud(paramRecords, rPar, !!dirtyBefore.param); store.set(KEY_PARAM, JSON.stringify(paramRecords));
+          const parDirty = !!dirtyBefore.param || hasLocalOnlyOrNewer(paramRecords, rPar);
+          paramRecords = syncArrayWithCloud(paramRecords, rPar, parDirty);
+          store.set(KEY_PARAM, JSON.stringify(paramRecords));
+          if (parDirty) needPush.push(pushParamCloud());
+        } else if (dirtyBefore.param) {
+          needPush.push(pushParamCloud());
         }
-        if (dirtyBefore.param) needPush.push(pushParamCloud());
       } else if (paramRecords.length) needPush.push(pushParamCloud());
 
       const rUsers = normalizeArrayResponse(res[7]);
@@ -7129,8 +7243,12 @@
       }
 
       const rWo = normalizeArrayResponse(res[8]);
-      if (res[8] !== null) { workOrders = syncArrayWithCloud(workOrders, rWo, !!dirtyBefore.wo); store.set(KEY_WO, JSON.stringify(workOrders)); if (dirtyBefore.wo) needPush.push(pushWorkOrdersCloud()); }
-      else if (workOrders.length) needPush.push(pushWorkOrdersCloud());
+      if (res[8] !== null) {
+        const woDirty = !!dirtyBefore.wo || hasLocalOnlyOrNewer(workOrders, rWo);
+        workOrders = syncArrayWithCloud(workOrders, rWo, woDirty);
+        store.set(KEY_WO, JSON.stringify(workOrders));
+        if (woDirty) needPush.push(pushWorkOrdersCloud());
+      } else if (workOrders.length) needPush.push(pushWorkOrdersCloud());
 
       const labParsed = await resolvePeopleWithFallback(res[9], KEY_LABOUR, [URL_LABOUR_ALT1, URL_LABOUR_ALT2]);
       if (labParsed) {
@@ -7162,9 +7280,6 @@
         if (dirtyBefore.staff || stfHadNewer) needPush.push(pushStaffCloud(stfHadDeleted));
       } else if (Object.keys(staffState.logs || {}).length) { needPush.push(pushStaffCloud()); }
 
-      if (manual && !needPush.length) {
-        needPush = [pushProdSortCloud(), pushPowderCloud(), pushQc1Cloud(), pushQc2Cloud(), pushWoodCloud(), pushSandingCloud(), pushParamCloud(), pushWorkOrdersCloud(), pushLabourCloud(), pushStaffCloud()];
-      }
       return Promise.all(needPush).then(function(results) {
         const ae = document.activeElement;
         const isEditingInput = ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA') && ae.closest('tbody');
