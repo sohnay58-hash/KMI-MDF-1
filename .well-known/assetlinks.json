@@ -1,8 +1,22 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.sohnay58_hash.twa",
-        "sha256_cert_fingerprints": ["5C:BB:B6:24:82:32:02:B4:08:5F:4E:46:2B:F5:0E:4E:37:2E:1A:80:1C:F2:74:5B:6F:F9:5F:2F:F6:8E:10:69"]
-      }
-    }]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.kmimdfboardfazil.kmimdf1process",
+      "sha256_cert_fingerprints": [
+        "CB:6E:33:05:CE:8F:A0:AA:F0:98:02:7E:3F:00:AC:37:31:F7:D2:FA:11:3A:F9:16:5D:EE:0B:C6:FA:B1:16:B2"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.sohnay58_hash.twa",
+      "sha256_cert_fingerprints": [
+        "5C:BB:B6:24:82:32:02:B4:08:5F:4E:46:2B:F5:0E:4E:37:2E:1A:80:1C:F2:74:5B:6F:F9:5F:2F:F6:8E:10:69"
+      ]
+    }
+  }
+]
