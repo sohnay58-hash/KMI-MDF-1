@@ -242,7 +242,14 @@
     border-bottom: 1px solid var(--border-1);
   }
 
-  .card-header h2 {
+  .card-header { flex-wrap: wrap !important; gap: 8px !important; align-items: center !important; }
+    .card-header .badge, .card-header button, .card-header > div { flex-shrink: 0; align-self: center; height: auto !important; }
+    @media (max-width: 640px) {
+      .kpi-grid-5, .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+      .field-grid, .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr) !important; }
+      .summary-strip { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
+    }
+    .card-header h2 {
     margin: 0;
     font-size: 14px;
     font-weight: 800;
@@ -1279,6 +1286,28 @@
   <!-- VIEW 1: MODULE 1 — PRODUCTION & STOPPAGE (WITH FULL EDIT) -->
   <!-- ========================================================= -->
   <section id="viewProdEntry" class="view-pane">
+    <div class="kpi-grid-4" style="margin-bottom:12px;">
+      <div class="kpi-tile">
+        <div class="lbl">Daily Production (Latest)</div>
+        <div class="val" id="prodKpiDailyBoards" style="color:var(--accent);">0 Boards</div>
+        <div class="sub" id="prodKpiDailySub">0 Presses • 0.00 m³</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Monthly Production</div>
+        <div class="val" id="prodKpiMonthlyBoards" style="color:var(--emerald);">0 Boards</div>
+        <div class="sub" id="prodKpiMonthlySub">0 Presses • 0.00 m³</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Monthly Run &amp; Efficiency</div>
+        <div class="val" id="prodKpiEff" style="color:var(--amber);">0.0%</div>
+        <div class="sub" id="prodKpiEffSub">Run: 0h 00m | Stop: 0h 00m</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Day vs. Night (Month)</div>
+        <div class="val" id="prodKpiShiftSplit" style="font-size:15px; color:var(--accent-2);">D: 0 | N: 0</div>
+        <div class="sub" id="prodKpiGlueSub">Glue: 0.0 kg</div>
+      </div>
+    </div>
     <div class="card-3d no-print">
       <div class="card-header">
         <h2>🏭 1. Daily Press Production & Stoppage Entry</h2>
@@ -1608,12 +1637,12 @@
     <div class="card-3d no-print">
       <div class="card-header">
         <h2>🔬 4. QC Mechanical & Moisture Entry (Doc: KMI-QC-003)</h2>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; flex-shrink:0;">
           <span class="badge b-amber" id="qc1EditModeBadge" style="display:none;">Editing Saved QC Report</span>
-          <div id="qc1LegacyNotice" style="display:none; width:100%; margin-top:8px; padding:8px 12px; border-radius:8px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:var(--amber); font-size:12px; font-weight:600;"></div>
           <button type="button" class="btn-xs" onclick="resetQcMechForm()">+ Clear / New</button>
         </div>
       </div>
+      <div id="qc1LegacyNotice" style="display:none; width:100%; margin:0 0 12px 0; padding:10px 12px; border-radius:9px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:var(--amber); font-size:12px; font-weight:600; line-height:1.45;"></div>
 
       <input type="hidden" id="editQc1Id" value="">
       <div class="field-grid" style="margin-bottom:12px;">
@@ -2542,7 +2571,9 @@
   // GLOBAL STATE
   let prodRecords = JSON.parse(store.get(KEY_PROD) || '[]');
   let sortRecords = JSON.parse(store.get(KEY_SORT) || '[]');
-  let powderState = JSON.parse(store.get(KEY_POWDER) || '{"config":{"bagWt":25,"boardsPerPress":25},"inventory":[],"records":[]}');
+  let powderState = JSON.parse(store.get(KEY_POWDER) || '{"config":{"bagWt":50,"boardsPerPress":25},"inventory":[],"records":[]}');
+  if (!powderState.config) powderState.config = { bagWt: 50, boardsPerPress: 25 };
+  if (!powderState.config.bagWt || Number(powderState.config.bagWt) === 25) powderState.config.bagWt = 50;
   let qc1Records = JSON.parse(store.get(KEY_QC1) || '[]');
   let qc2Records = JSON.parse(store.get(KEY_QC2) || '[]');
   let woodRecords = JSON.parse(store.get(KEY_WOOD) || '[]');
@@ -3450,7 +3481,7 @@
     const specGlue = sorted.map(function(r, idx) { return vols[idx] > 0 ? Number((Number(r.glueConsumption || 0) / vols[idx]).toFixed(2)) : 0; });
     const powByDate = {};
     (powderState.records || []).forEach(function(pr) {
-      const bagWt = (powderState.config && powderState.config.bagWt) || 25;
+      const bagWt = (powderState.config && Number(powderState.config.bagWt) && Number(powderState.config.bagWt) !== 25 ? Number(powderState.config.bagWt) : 50);
       powByDate[pr.date] = (powByDate[pr.date] || 0) + (Number(pr.dayBags || 0) + Number(pr.nightBags || 0)) * bagWt;
     });
     const specPow = sorted.map(function(r, idx) { return vols[idx] > 0 ? Number(((powByDate[r.date] || 0) / vols[idx]).toFixed(2)) : 0; });
@@ -3535,8 +3566,31 @@
     document.getElementById('kpiTotalPressSub').textContent = press.toLocaleString() + ' Total Presses';
     document.getElementById('kpiMonthlyM3').textContent = m3Tot.toFixed(3) + ' m³';
     document.getElementById('kpiGlueConsumption').textContent = glue.toFixed(3) + ' kg';
-    let mPowKgDash = 0, mWoodKgDash = 0, mPowerDash = 0;
-    const bagWtD = (powderState.config && powderState.config.bagWt) || 25;
+    const latestProd = filtered.length ? filtered.slice().sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); })[0] : null;
+    if (document.getElementById('prodKpiDailyBoards')) {
+      let dPress = 0, dBoards = 0, dM3 = 0;
+      if (latestProd) {
+        dPress = Number((latestProd.day && latestProd.day.press) || 0) + Number((latestProd.night && latestProd.night.press) || 0);
+        dBoards = Number((latestProd.day && latestProd.day.boards) || 0) + Number((latestProd.night && latestProd.night.boards) || 0);
+        ['day', 'night'].forEach(function(sh) {
+          ((latestProd[sh] && latestProd[sh].thicks) || []).forEach(function(t) {
+            const mm = Number(t.thick || 0), b = Number(t.boards || (Number(t.press || 0) * BOARDS_PER_PRESS));
+            if (mm > 0 && b > 0) dM3 += (mm / 1000) * BOARD_LENGTH_M * BOARD_WIDTH_M * b;
+          });
+        });
+      }
+      document.getElementById('prodKpiDailyBoards').textContent = dBoards.toLocaleString() + ' Boards';
+      document.getElementById('prodKpiDailySub').textContent = (latestProd ? latestProd.date + ' • ' : '') + dPress.toLocaleString() + ' Presses • ' + dM3.toFixed(2) + ' m³';
+      document.getElementById('prodKpiMonthlyBoards').textContent = boards.toLocaleString() + ' Boards';
+      document.getElementById('prodKpiMonthlySub').textContent = press.toLocaleString() + ' Presses • ' + m3Tot.toFixed(2) + ' m³';
+      document.getElementById('prodKpiEff').textContent = eff.toFixed(1) + '%';
+      document.getElementById('prodKpiEffSub').textContent = 'Run: ' + fmtMins(run) + ' | Stop: ' + fmtMins(stop);
+      document.getElementById('prodKpiShiftSplit').textContent = 'D: ' + dayB.toLocaleString() + ' | N: ' + nightB.toLocaleString();
+      document.getElementById('prodKpiGlueSub').textContent = 'Glue: ' + glue.toFixed(1) + ' kg';
+    }
+
+    let mPowKgDash = 0, mPowBdsDash = 0, mPowM3Dash = 0, mWoodKgDash = 0, mPowerDash = 0;
+    const bagWtD = (powderState.config && Number(powderState.config.bagWt) && Number(powderState.config.bagWt) !== 25 ? Number(powderState.config.bagWt) : 50);
     const bppD = (powderState.config && powderState.config.boardsPerPress) || 25;
     filtered.forEach(function(r) {
       const bds = Number((r.day && r.day.boards) || 0) + Number((r.night && r.night.boards) || 0);
@@ -3544,11 +3598,26 @@
       else if (r.woodConsumption) mWoodKgDash += Number(r.woodConsumption);
     });
     (powderState.records || []).filter(function(r) { return !month || String(r.date).indexOf(month) === 0; }).forEach(function(pr) {
-      mPowKgDash += (Number(pr.dayBags || 0) + Number(pr.nightBags || 0)) * bagWtD;
+      const prBags = Number(pr.dayBags || 0) + Number(pr.nightBags || 0);
+      mPowKgDash += prBags * bagWtD;
       mPowerDash += Number(pr.powerKwh || 0);
+      let dp = 0, np = 0;
+      (pr.dayItems || []).forEach(function(x) {
+        const p = Number(x.presses != null ? x.presses : (x.press || 0));
+        dp += p;
+        const mm = Number(x.mm || x.thick || 16);
+        if (mm > 0 && p > 0) mPowM3Dash += (mm / 1000) * BOARD_LENGTH_M * BOARD_WIDTH_M * (p * bppD);
+      });
+      (pr.nightItems || []).forEach(function(x) {
+        const p = Number(x.presses != null ? x.presses : (x.press || 0));
+        np += p;
+        const mm = Number(x.mm || x.thick || 16);
+        if (mm > 0 && p > 0) mPowM3Dash += (mm / 1000) * BOARD_LENGTH_M * BOARD_WIDTH_M * (p * bppD);
+      });
+      if (!dp && pr.dayPress) dp = Number(pr.dayPress || 0);
+      if (!np && pr.nightPress) np = Number(pr.nightPress || 0);
+      if (prBags > 0 && (dp + np) > 0) mPowBdsDash += (dp + np) * bppD;
       if (mWoodKgDash === 0 && pr.cakeWt) {
-        const dp = (pr.dayItems || []).reduce(function(a,x){return a+Number(x.presses||0);},0);
-        const np = (pr.nightItems || []).reduce(function(a,x){return a+Number(x.presses||0);},0);
         mWoodKgDash += ((dp + np) * bppD) * (Number(pr.cakeWt) * 1.5);
       }
     });
@@ -3556,7 +3625,7 @@
       document.getElementById('dashConsGlue').textContent = glue.toFixed(1) + ' kg';
       document.getElementById('dashConsGlueSub').textContent = (glue/1000).toFixed(2) + ' Tons • ' + (m3Tot>0?(glue/m3Tot).toFixed(1):'0.0') + ' kg/m³';
       document.getElementById('dashConsPow').textContent = mPowKgDash.toFixed(1) + ' kg';
-      document.getElementById('dashConsPowSub').textContent = (mPowKgDash/1000).toFixed(2) + ' Tons • ' + (m3Tot>0?(mPowKgDash/m3Tot).toFixed(1):'0.0') + ' kg/m³';
+      document.getElementById('dashConsPowSub').textContent = (mPowKgDash/1000).toFixed(2) + ' Tons • ' + (mPowBdsDash>0?(mPowKgDash/mPowBdsDash).toFixed(2):'0.00') + ' kg/bd';
       document.getElementById('dashConsWood').textContent = mWoodKgDash.toFixed(1) + ' kg';
       document.getElementById('dashConsWoodSub').textContent = (mWoodKgDash/1000).toFixed(2) + ' Tons • ' + (m3Tot>0?(mWoodKgDash/m3Tot).toFixed(1):'0.0') + ' kg/m³';
       document.getElementById('dashConsPower').textContent = mPowerDash.toFixed(1) + ' kWh';
@@ -3887,7 +3956,7 @@
 
   function renderPowderModule() {
     const month = document.getElementById('reportMonth').value;
-    const bagWt = (powderState.config && powderState.config.bagWt) || 25;
+    const bagWt = (powderState.config && Number(powderState.config.bagWt) && Number(powderState.config.bagWt) !== 25 ? Number(powderState.config.bagWt) : 50);
     const bpp = (powderState.config && powderState.config.boardsPerPress) || 25;
     const inv = powderState.inventory || [];
     const recs = powderState.records || [];
@@ -3904,7 +3973,7 @@
     });
 
     const filtered = recs.filter(function(r) { return !month || String(r.date).indexOf(month) === 0; });
-    let mBds = 0, mPowKg = 0, mGlueKg = 0, mWoodKg = 0, wSum = 0, wCnt = 0;
+    let mBds = 0, mPowBds = 0, mGlueBds = 0, mPowKg = 0, mP1Kg = 0, mP1Bds = 0, mP2Kg = 0, mP2Bds = 0, mGlueKg = 0, mWoodKg = 0, wSum = 0, wCnt = 0;
 
     document.getElementById('invTableBody').innerHTML = inv.length
       ? inv.map(function(x) { return '<tr><td>' + x.date + '</td><td>' + escapeHtml(x.powderType) + '</td><td><strong>' + x.bags + '</strong></td><td>' + ((x.bags * bagWt) / 1000).toFixed(2) + '</td><td>' + escapeHtml(x.note || '-') + '</td><td><button type="button" class="btn-danger btn-xs" onclick="deleteInventory(\'' + x.id + '\')">✕</button></td></tr>'; }).join('')
@@ -3912,8 +3981,10 @@
 
     document.getElementById('powLedgerBody').innerHTML = filtered.length
       ? filtered.map(function(r) {
-          const dp = (r.dayItems || []).reduce(function(s, x) { return s + Number(x.presses || 0); }, 0);
-          const np = (r.nightItems || []).reduce(function(s, x) { return s + Number(x.presses || 0); }, 0);
+          let dp = (r.dayItems || []).reduce(function(s, x) { return s + Number(x.presses != null ? x.presses : (x.press || 0)); }, 0);
+          let np = (r.nightItems || []).reduce(function(s, x) { return s + Number(x.presses != null ? x.presses : (x.press || 0)); }, 0);
+          if (!dp && r.dayPress) dp = Number(r.dayPress || 0);
+          if (!np && r.nightPress) np = Number(r.nightPress || 0);
           const bds = (dp + np) * bpp;
           const bags = Number(r.dayBags || 0) + Number(r.nightBags || 0);
           const powKg = bags * bagWt;
@@ -3922,19 +3993,30 @@
           const glueBd = bds > 0 ? glueKg / bds : 0;
           const woodBd = Number(r.cakeWt || 0) > 0 ? Math.max(0, Number(r.cakeWt) - powBd - glueBd) : 0;
           mBds += bds; mPowKg += powKg; mGlueKg += glueKg; mWoodKg += (woodBd * bds);
+          if (bags > 0 && bds > 0) {
+            mPowBds += bds;
+            if (isPowder2(r.powderType)) { mP2Kg += powKg; mP2Bds += bds; }
+            else { mP1Kg += powKg; mP1Bds += bds; }
+          } else if (bags > 0) {
+            if (isPowder2(r.powderType)) mP2Kg += powKg;
+            else mP1Kg += powKg;
+          }
+          if (glueKg > 0 && bds > 0) mGlueBds += bds;
           if (r.dayWater > 0) { wSum += Number(r.dayWater); wCnt++; }
           if (r.nightWater > 0) { wSum += Number(r.nightWater); wCnt++; }
           return '<tr><td><strong>' + r.date + '</strong></td><td>' + escapeHtml(r.powderType) + '</td><td>' + dp + '</td><td>' + np + '</td><td><strong>' + bds + '</strong></td><td>' + bags + '</td><td>' + powBd.toFixed(2) + '</td><td>' + glueBd.toFixed(2) + '</td><td>' + woodBd.toFixed(2) + '</td><td>' + (r.powerKwh || '-') + '</td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editPowderRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deletePowderRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
       : '<tr><td colspan="11">No consumption records for selected month.</td></tr>';
 
+    const p1Avg = mP1Bds > 0 ? (mP1Kg / mP1Bds).toFixed(2) : '0.00';
+    const p2Avg = mP2Bds > 0 ? (mP2Kg / mP2Bds).toFixed(2) : '0.00';
     document.getElementById('kpiP1Bal').textContent = (recP1 - usedAllP1) + ' Bags';
-    document.getElementById('kpiP1Sub').textContent = 'Rec: ' + recP1 + ' | Used: ' + usedAllP1;
+    document.getElementById('kpiP1Sub').textContent = 'Rec: ' + recP1 + ' | Used: ' + usedAllP1 + ' | Month: ' + (mP1Kg / 1000).toFixed(2) + 't (' + p1Avg + ' kg/bd)';
     document.getElementById('kpiP2Bal').textContent = (recP2 - usedAllP2) + ' Bags';
-    document.getElementById('kpiP2Sub').textContent = 'Rec: ' + recP2 + ' | Used: ' + usedAllP2;
-    document.getElementById('kpiTotalPow').textContent = (mBds > 0 ? mPowKg / mBds : 0).toFixed(2) + ' kg';
-    document.getElementById('kpiAllPowTons').textContent = (mPowKg / 1000).toFixed(2) + ' Tons Consumed';
-    document.getElementById('kpiGlueAvg').textContent = (mBds > 0 ? mGlueKg / mBds : 0).toFixed(2) + ' kg';
+    document.getElementById('kpiP2Sub').textContent = 'Rec: ' + recP2 + ' | Used: ' + usedAllP2 + ' | Month: ' + (mP2Kg / 1000).toFixed(2) + 't (' + p2Avg + ' kg/bd)';
+    document.getElementById('kpiTotalPow').textContent = (mPowBds > 0 ? mPowKg / mPowBds : 0).toFixed(2) + ' kg';
+    document.getElementById('kpiAllPowTons').textContent = (mPowKg / 1000).toFixed(2) + ' Tons (P1: ' + (mP1Kg / 1000).toFixed(2) + 't | P2: ' + (mP2Kg / 1000).toFixed(2) + 't)';
+    document.getElementById('kpiGlueAvg').textContent = (mGlueBds > 0 ? mGlueKg / mGlueBds : 0).toFixed(2) + ' kg';
     document.getElementById('kpiGlueTons').textContent = (mGlueKg / 1000).toFixed(2) + ' Tons Consumed';
     document.getElementById('kpiWoodAvg').textContent = (mBds > 0 ? mWoodKg / mBds : 0).toFixed(2) + ' kg';
     document.getElementById('kpiWaterAvg').textContent = 'Water: ' + (wCnt > 0 ? wSum / wCnt : 0).toFixed(1) + ' L/min';
@@ -4064,7 +4146,8 @@
     document.getElementById('editQc1Id').value = r.id;
     document.getElementById('qc1EditModeBadge').style.display = 'inline-block';
     document.getElementById('qcDate').value = r.d || r.date || todayStr;
-    document.getElementById('qcShift').value = r.sh || r.shift || 'Day';
+    const rawShQc = String(r.sh || r.shift || 'Day').toLowerCase();
+    document.getElementById('qcShift').value = (rawShQc.indexOf('night') !== -1 || rawShQc === 'b' || rawShQc === 'shift b') ? 'Night' : 'Day';
     const thClean = String(r.th != null ? r.th : (r.thick != null ? r.thick : '17')).replace(/mm/gi, '').trim();
     const thSel = document.getElementById('qcThick');
     if (thSel) {
@@ -6091,7 +6174,7 @@
     } else if (activeConsolidatedType === 'consumption') {
       document.getElementById('repActiveTitle').value = 'Powder, Glue, Wood (Cake×1.5) & Power Consumption Report';
       document.getElementById('repGraphHeading').textContent = '🧪 Daily Powder, Glue & Wood (kg) Consumption';
-      const bagWt = (powderState.config && powderState.config.bagWt) || 25;
+      const bagWt = (powderState.config && Number(powderState.config.bagWt) && Number(powderState.config.bagWt) !== 25 ? Number(powderState.config.bagWt) : 50);
       const bpp = (powderState.config && powderState.config.boardsPerPress) || 25;
       const woodByDate = {};
       prodRecords.filter(function(r) { return r.date >= bounds.start && r.date <= bounds.end; }).forEach(function(r) {
@@ -6103,17 +6186,17 @@
         return r.date >= bounds.start && r.date <= bounds.end && (sub === 'ALL' || r.powderType === sub);
       }).sort(function(a, b) { return a.date.localeCompare(b.date); });
 
-      let sumPow = 0, sumGlue = 0, sumWood = 0, sumBds = 0;
+      let sumPow = 0, sumPow1 = 0, sumPow2 = 0, sumPowBds = 0, sumGlue = 0, sumWood = 0, sumBds = 0;
       const seenDates = {};
       const rows = recs.map(function(r) {
         seenDates[r.date] = true;
-        const dp = (r.dayItems || []).reduce(function(s, x) { return s + Number(x.presses || 0); }, 0);
-        const np = (r.nightItems || []).reduce(function(s, x) { return s + Number(x.presses || 0); }, 0);
+        const dp = (r.dayItems || []).reduce(function(s, x) { return s + Number(x.presses != null ? x.presses : (x.press || 0)); }, 0);
+        const np = (r.nightItems || []).reduce(function(s, x) { return s + Number(x.presses != null ? x.presses : (x.press || 0)); }, 0);
         const bds = (dp + np) * bpp;
         const powKg = (Number(r.dayBags || 0) + Number(r.nightBags || 0)) * bagWt;
         const glueKg = (dp * bpp * Number(r.dayGlue || 0)) + (np * bpp * Number(r.nightGlue || 0));
         const woodKg = woodByDate[r.date] !== undefined ? woodByDate[r.date] : (Number(r.cakeWt) > 0 ? bds * (Number(r.cakeWt) * 1.5) : 0);
-        sumPow += powKg; sumGlue += glueKg; sumWood += woodKg; sumBds += bds;
+        sumPow += powKg; if (/(?:no\s*2|powder\s*2|#2|\bp2\b|\s2$|^2$)/i.test(String(r.powderType || ''))) sumPow2 += powKg; else sumPow1 += powKg; if ((Number(r.dayBags || 0) + Number(r.nightBags || 0)) > 0 && bds > 0) sumPowBds += bds; sumGlue += glueKg; sumWood += woodKg; sumBds += bds;
         return { date: r.date, type: r.powderType, bds: bds, powKg: powKg, glueKg: glueKg, woodKg: woodKg, kwh: r.powerKwh || '-' };
       });
       if (sub === 'ALL') {
@@ -6129,7 +6212,7 @@
         rows.sort(function(a, b) { return a.date.localeCompare(b.date); });
       }
 
-      strip.innerHTML = '<div><span>Total Powder Used</span><strong style="color:var(--accent-2);">' + sumPow.toFixed(1) + ' kg</strong></div>' +
+      strip.innerHTML = '<div><span>Total Powder (P1 / P2)</span><strong style="color:var(--accent-2);">' + sumPow.toFixed(1) + ' kg (' + (sumPowBds > 0 ? (sumPow / sumPowBds).toFixed(2) : '0.00') + ' kg/bd) • P1: ' + sumPow1.toFixed(1) + ' | P2: ' + sumPow2.toFixed(1) + '</strong></div>' +
         '<div><span>Total Glue Used</span><strong style="color:var(--amber);">' + sumGlue.toFixed(1) + ' kg</strong></div>' +
         '<div><span>Total Wood (Cake×1.5)</span><strong style="color:var(--emerald);">' + sumWood.toFixed(1) + ' kg</strong></div>' +
         '<div><span>Avg Glue / Board</span><strong>' + (sumBds > 0 ? (sumGlue / sumBds).toFixed(2) : '0.00') + ' kg/bd</strong></div>';
