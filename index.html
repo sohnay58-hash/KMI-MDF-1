@@ -1390,6 +1390,54 @@
     margin-top: 14px;
   }
 
+
+/* AI Smart Report Auto-Fill Bar */
+.ai-autofill-bar {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(14,165,233,0.10), rgba(99,102,241,0.10));
+  border: 1px solid rgba(56,189,248,0.32);
+}
+.ai-autofill-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.ai-autofill-title {
+  display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.92rem; color: var(--text, #e2e8f0);
+}
+.ai-autofill-body {
+  margin-top: 10px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start;
+}
+.ai-autofill-textarea {
+  width: 100%; min-height: 58px; padding: 8px 10px; border-radius: 8px;
+  border: 1px solid rgba(56,189,248,0.35); background: rgba(15,23,42,0.55);
+  color: var(--text, #f1f5f9); font-size: 0.85rem; resize: vertical;
+}
+body.light-mode .ai-autofill-textarea {
+  background: #ffffff; color: #0f172a;
+}
+.ai-autofill-actions {
+  display: flex; flex-direction: column; gap: 6px; min-width: 190px;
+}
+.ai-autofill-preview {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(15,23,42,0.72); border: 1px solid rgba(16,185,129,0.45);
+  display: none;
+}
+body.light-mode .ai-autofill-preview {
+  background: #f0fdf4; color: #0f172a;
+}
+.ai-autofill-preview table {
+  width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px;
+}
+.ai-autofill-preview th, .ai-autofill-preview td {
+  padding: 4px 8px; border-bottom: 1px solid rgba(148,163,184,0.2); text-align: left;
+}
+.ai-filled-flash {
+  box-shadow: 0 0 0 2px #10b981, 0 0 12px rgba(16,185,129,0.45) !important;
+  transition: box-shadow 0.3s ease;
+}
+
 </style>
 </head>
 <body>
@@ -1632,6 +1680,8 @@
           <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Dark / Light View">☀️ Light</button>
           <button type="button" onclick="exportUnifiedCSV()">📄 CSV</button>
           <button type="button" onclick="backupUnifiedJSON()">💾 Backup</button>
+          <button type="button" onclick="document.getElementById('restoreJsonInput').click()" title="Restore Complete ERP Data from JSON Backup">📂 Restore</button>
+          <input type="file" id="restoreJsonInput" accept=".json,application/json" style="display:none;" onchange="restoreUnifiedJSON(event)">
           <button type="button" class="btn-primary" onclick="printCurrentView()">🖨 Print</button>
           <button type="button" class="btn-success" onclick="shareCurrentViewWhatsApp()">📲 WhatsApp</button>
           <button type="button" id="bioSetupBtn" class="btn-xs" onclick="toggleBiometricSetup()" title="Enable or Disable Fingerprint Login">👆 Fingerprint</button>
@@ -8206,6 +8256,49 @@
     a.click();
   }
 
+  function restoreUnifiedJSON(evt) {
+    const file = evt && evt.target && evt.target.files && evt.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data || typeof data !== 'object') throw new Error('Invalid JSON');
+        let restoredCount = 0;
+        if (Array.isArray(data.prodRecords)) { prodRecords = data.prodRecords; store.set(KEY_PROD, JSON.stringify(prodRecords)); restoredCount += prodRecords.length; }
+        if (Array.isArray(data.sortRecords)) { sortRecords = data.sortRecords; store.set(KEY_SORT, JSON.stringify(sortRecords)); restoredCount += sortRecords.length; }
+        if (data.powderState && typeof data.powderState === 'object') { powderState = data.powderState; store.set(KEY_POWDER, JSON.stringify(powderState)); restoredCount += (powderState.records || []).length; }
+        if (Array.isArray(data.qc1Records)) { qc1Records = data.qc1Records; store.set(KEY_QC1, JSON.stringify(qc1Records)); restoredCount += qc1Records.length; }
+        if (Array.isArray(data.qc2Records)) { qc2Records = data.qc2Records; store.set(KEY_QC2, JSON.stringify(qc2Records)); restoredCount += qc2Records.length; }
+        if (Array.isArray(data.woodRecords)) { woodRecords = data.woodRecords; store.set(KEY_WOOD, JSON.stringify(woodRecords)); restoredCount += woodRecords.length; }
+        if (Array.isArray(data.sandingRecords)) { sandingRecords = data.sandingRecords; store.set(KEY_SANDING, JSON.stringify(sandingRecords)); restoredCount += sandingRecords.length; }
+        if (Array.isArray(data.workOrders)) { workOrders = data.workOrders; store.set(KEY_WO, JSON.stringify(workOrders)); restoredCount += workOrders.length; }
+        if (Array.isArray(data.paramRecords)) { paramRecords = data.paramRecords; store.set(KEY_PARAM, JSON.stringify(paramRecords)); restoredCount += paramRecords.length; }
+        if (data.labourState && typeof data.labourState === 'object') { labourState = data.labourState; labourState.employees = dedupeEmployeesList(labourState.employees || []); store.set(KEY_LABOUR, JSON.stringify(labourState)); restoredCount += labourState.employees.length; }
+        if (data.staffState && typeof data.staffState === 'object') { staffState = data.staffState; staffState.employees = dedupeEmployeesList(staffState.employees || []); store.set(KEY_STAFF, JSON.stringify(staffState)); restoredCount += staffState.employees.length; }
+        if (Array.isArray(data.recipeSimulations)) { recipeSimulations = data.recipeSimulations; store.set(KEY_RECIPE_SIMS, JSON.stringify(recipeSimulations)); }
+        if (Array.isArray(data.custom3DPresets)) { custom3DPresets = data.custom3DPresets; store.set(KEY_SIM_PRESETS, JSON.stringify(custom3DPresets)); }
+        renderAllModules();
+        if (typeof pushProdSortCloud === 'function') pushProdSortCloud();
+        if (typeof pushPowderCloud === 'function') pushPowderCloud();
+        if (typeof pushQc1Cloud === 'function') pushQc1Cloud();
+        if (typeof pushQc2Cloud === 'function') pushQc2Cloud();
+        if (typeof pushWoodCloud === 'function') pushWoodCloud();
+        if (typeof pushSandingCloud === 'function') pushSandingCloud();
+        if (typeof pushParamCloud === 'function') pushParamCloud();
+        if (typeof pushWorkOrdersCloud === 'function') pushWorkOrdersCloud();
+        if (typeof pushLabourCloud === 'function') pushLabourCloud();
+        if (typeof pushStaffCloud === 'function') pushStaffCloud();
+        KMIToast('✔ JSON Backup Restored (' + restoredCount + ' records) & Syncing to Cloud!');
+      } catch (err) {
+        KMIToast('❌ Invalid JSON backup file.');
+      }
+      if (evt && evt.target) evt.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+
   function printCurrentView() {
     const repPane = document.getElementById('viewReports');
     if (repPane && repPane.classList.contains('active')) {
@@ -8274,187 +8367,389 @@
   // =========================================================
   // 3D ISOMETRIC AI ILLUSTRATIONS & LIVE SECTION HUB RENDERER
   // =========================================================
-  var ISO_SVGS = {
-    press: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
+    var ISO_SVGS = {
+    press: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="gPress" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/><stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.1"/></linearGradient>
-        <linearGradient id="gHeat" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient>
+        <linearGradient id="prG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+        <linearGradient id="prC" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
       </defs>
-      <!-- Conveyor Base -->
-      <polygon points="24,135 125,85 256,142 155,168" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2" opacity="0.85"/>
-      <polygon points="36,128 122,86 242,138 156,160" fill="url(#gPress)"/>
-      <!-- Hot Press Frame -->
-      <polygon points="88,44 150,18 195,40 133,66" fill="#334155" stroke="#38bdf8" stroke-width="1.4"/>
-      <polygon points="88,44 133,66 133,124 88,102" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
-      <polygon points="133,66 195,40 195,98 133,124" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>
+      <!-- Conveyor Input & Mat -->
+      <path d="M22 104 L68 90 L78 96 L32 110 Z" fill="#1e293b" stroke="#475569"/>
+      <path d="M32 100 L66 89 L73 93 L39 104 Z" fill="#d97706" opacity="0.88"/>
+      <!-- Continuous Hot Press Frame -->
+      <path d="M62 34 L126 16 L158 30 L94 48 Z" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+      <path d="M62 34 L94 48 L94 112 L62 98 Z" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+      <path d="M94 48 L158 30 L158 94 L94 112 Z" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
+      <!-- 4 Hydraulic Cylinders -->
+      <rect x="76" y="18" width="9" height="16" rx="2" fill="url(#prC)"/>
+      <rect x="96" y="12" width="9" height="16" rx="2" fill="url(#prC)"/>
+      <rect x="116" y="8" width="9" height="16" rx="2" fill="url(#prC)"/>
+      <rect x="136" y="12" width="9" height="16" rx="2" fill="url(#prC)"/>
       <!-- Glowing Hot Platens -->
-      <polygon points="96,76 131,93 186,69 151,52" fill="url(#gHeat)" opacity="0.85"/>
-      <polygon points="96,90 131,107 186,83 151,66" fill="url(#gHeat)" opacity="0.72"/>
-      <!-- Wood Board Stack -->
-      <polygon points="38,125 78,106 106,119 66,138" fill="#d97706" stroke="#fbbf24" stroke-width="1"/>
-      <polygon points="38,131 66,144 66,138 38,125" fill="#92400e"/>
-      <polygon points="66,144 106,125 106,119 66,138" fill="#b45309"/>
-      <!-- Callout Tags -->
-      <line x1="165" y1="36" x2="195" y2="20" stroke="#f59e0b" stroke-width="1.2"/>
-      <rect x="188" y="8" width="84" height="19" rx="5" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
-      <text x="230" y="21" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="700">Press: 200°C</text>
-      <rect x="194" y="34" width="78" height="19" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
-      <text x="233" y="47" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="700">25 Boards/Pr</text>
+      <path d="M98 58 L152 43 L152 54 L98 69 Z" fill="url(#prG)" opacity="0.92"/>
+      <path d="M98 73 L152 58 L152 69 L98 84 Z" fill="#fb923c" opacity="0.82"/>
+      <path d="M98 88 L152 73 L152 84 L98 99 Z" fill="#f59e0b" opacity="0.72"/>
+      <!-- Pressed MDF Board Exiting -->
+      <path d="M138 92 L192 76 L202 82 L148 98 Z" fill="#eab308" stroke="#fef08a" stroke-width="0.8"/>
+      <path d="M138 92 L148 98 L148 103 L138 97 Z" fill="#a16207"/>
+      <path d="M148 98 L202 82 L202 87 L148 103 Z" fill="#ca8a04"/>
+      <circle cx="78" cy="56" r="3.5" fill="#22c55e"/><circle cx="78" cy="67" r="3.5" fill="#f97316"/>
+      <rect x="148" y="18" width="54" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#f97316"/>
+      <text x="175" y="29" text-anchor="middle" fill="#fed7aa" font-size="7.5" font-weight="800">HOT PRESS</text>
     </svg>`,
 
-    sorting: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <!-- OEE Gauge Ring -->
-      <circle cx="95" cy="65" r="36" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
-      <path d="M 67 80 A 32 32 0 1 1 123 80" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
-      <text x="95" y="64" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">OEE</text>
-      <text x="95" y="77" text-anchor="middle" fill="#10b981" font-size="9.5" font-weight="700">A-GRADE</text>
-      <!-- Conveyor & Boards -->
-      <polygon points="45,138 165,86 248,122 128,164" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
-      <polygon points="105,120 155,98 188,113 138,135" fill="#d97706" stroke="#fbbf24" stroke-width="1.1"/>
-      <polygon points="168,94 218,72 248,86 198,108" fill="#10b981" opacity="0.35" stroke="#10b981" stroke-width="1.1"/>
-      <!-- Telemetry Card -->
-      <rect x="148" y="14" width="122" height="36" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
-      <text x="158" y="29" fill="#38bdf8" font-size="9" font-weight="800">SORTING &amp; OEE</text>
-      <text x="158" y="42" fill="#e2e8f0" font-size="8.5">A-Grade &amp; Burst Track</text>
+    sorting: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.28)"/>
+      <!-- Sorting Roller Conveyor -->
+      <path d="M26 98 L138 66 L152 74 L40 106 Z" fill="#1e293b" stroke="#475569"/>
+      <path d="M40 106 L152 74 L152 82 L40 114 Z" fill="#0f172a" stroke="#334155"/>
+      <!-- Overhead Laser Grading Gantry -->
+      <path d="M74 36 L108 26 L112 72 L78 82 Z" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.4"/>
+      <path d="M90 48 L72 90 L108 82 Z" fill="rgba(16,185,129,0.22)"/>
+      <line x1="80" y1="45" x2="102" y2="39" stroke="#22c55e" stroke-width="2.5"/>
+      <!-- A-Grade MDF Stack (Front Right) -->
+      <path d="M132 104 L176 90 L194 98 L150 112 Z" fill="#f59e0b" stroke="#fde68a" stroke-width="0.9"/>
+      <path d="M132 104 L150 112 L150 128 L132 120 Z" fill="#92400e"/>
+      <path d="M150 112 L194 98 L194 114 L150 128 Z" fill="#b45309"/>
+      <line x1="150" y1="117" x2="194" y2="103" stroke="#fde68a" stroke-width="0.7"/>
+      <line x1="150" y1="122" x2="194" y2="108" stroke="#fde68a" stroke-width="0.7"/>
+      <!-- Burst / Reject Bin (Left) -->
+      <path d="M24 68 L54 58 L68 66 L38 76 Z" fill="#450a0a" stroke="#ef4444"/>
+      <path d="M24 68 L38 76 L38 92 L24 84 Z" fill="#7f1d1d"/>
+      <path d="M38 76 L68 66 L68 82 L38 92 Z" fill="#991b1b"/>
+      <rect x="136" y="20" width="64" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#10b981"/>
+      <text x="168" y="31" text-anchor="middle" fill="#6ee7b7" font-size="7.5" font-weight="800">A-GRADE SORT</text>
     </svg>`,
 
-    consumption: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <!-- Silo 1 (Glue) -->
-      <rect x="44" y="42" width="38" height="72" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.4"/>
-      <rect x="48" y="64" width="30" height="46" rx="4" fill="#f59e0b" opacity="0.55"/>
-      <ellipse cx="63" cy="42" rx="19" ry="7" fill="#334155" stroke="#f59e0b" stroke-width="1.2"/>
-      <!-- Silo 2 (Resin/CaCO3) -->
-      <rect x="108" y="28" width="44" height="88" rx="9" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-      <rect x="112" y="48" width="36" height="64" rx="4" fill="#38bdf8" opacity="0.45"/>
-      <ellipse cx="130" cy="28" rx="22" ry="8" fill="#334155" stroke="#38bdf8" stroke-width="1.2"/>
-      <!-- Wood Hopper -->
-      <polygon points="178,56 234,56 220,118 192,118" fill="#1e293b" stroke="#10b981" stroke-width="1.4"/>
-      <polygon points="184,72 228,72 218,114 194,114" fill="#10b981" opacity="0.4"/>
-      <!-- Flow Pipes -->
-      <path d="M 63 114 L 63 142 L 195 142" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
-      <path d="M 130 116 L 130 142" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
-      <rect x="166" y="14" width="102" height="22" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
-      <text x="217" y="28" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="700">Glue + Wood Mix</text>
+    consumption: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="glTank" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient>
+      </defs>
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.28)"/>
+      <!-- UF Resin Main Tank -->
+      <ellipse cx="78" cy="38" rx="26" ry="10" fill="#475569" stroke="#94a3b8"/>
+      <path d="M52 38 L52 96 A26 10 0 0 0 104 96 L104 38 Z" fill="#1e293b" stroke="#64748b"/>
+      <path d="M54 62 L54 94 A24 8 0 0 0 102 94 L102 62 Z" fill="url(#glTank)" opacity="0.82"/>
+      <!-- Sight Glass Level -->
+      <rect x="74" y="48" width="6" height="44" rx="2" fill="#0f172a" stroke="#38bdf8"/>
+      <rect x="75" y="64" width="4" height="27" fill="#38bdf8"/>
+      <!-- Hardener Secondary Tank -->
+      <ellipse cx="136" cy="50" rx="18" ry="7" fill="#475569" stroke="#94a3b8"/>
+      <path d="M118 50 L118 96 A18 7 0 0 0 154 96 L154 50 Z" fill="#1e293b" stroke="#64748b"/>
+      <path d="M120 68 L120 94 A16 5.5 0 0 0 152 94 L152 68 Z" fill="#f59e0b" opacity="0.82"/>
+      <!-- Blowline Dosing Pump & Manifold -->
+      <path d="M104 86 L120 86 M154 88 L178 88 L178 106" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="166" y="100" width="24" height="16" rx="3" fill="#0f172a" stroke="#10b981" stroke-width="1.3"/>
+      <circle cx="178" cy="108" r="4" fill="#10b981"/>
+      <rect x="134" y="16" width="66" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#38bdf8"/>
+      <text x="167" y="27" text-anchor="middle" fill="#bae6fd" font-size="7.5" font-weight="800">RESIN &amp; GLUE</text>
     </svg>`,
 
-    qc: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <!-- Laser Density Scanner Platform -->
-      <polygon points="48,125 142,84 226,120 132,162" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
-      <polygon points="88,115 142,92 184,110 130,134" fill="#d97706" stroke="#fbbf24" stroke-width="1.1"/>
-      <!-- Scanner Gantry -->
-      <path d="M 96 105 L 96 42 L 154 42 L 154 62" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linejoin="round"/>
-      <!-- Laser Cone -->
-      <polygon points="154,62 126,112 162,112" fill="#38bdf8" opacity="0.28"/>
-      <line x1="154" y1="62" x2="142" y2="112" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,2"/>
-      <!-- Callouts -->
-      <rect x="166" y="14" width="104" height="20" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
-      <text x="218" y="27" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="700">Density &amp; IB Test</text>
-      <rect x="172" y="138" width="96" height="20" rx="5" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
-      <text x="220" y="151" text-anchor="middle" fill="#10b981" font-size="9" font-weight="700">Laser Scan: PASS</text>
+    caco3: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(226,232,240,0.08)" stroke="rgba(148,163,184,0.3)"/>
+      <!-- Twin CaCO3 White Powder Silos -->
+      <ellipse cx="66" cy="30" rx="20" ry="7" fill="#f8fafc" stroke="#94a3b8"/>
+      <path d="M46 30 L46 78 L66 98 L86 78 L86 30 Z" fill="#e2e8f0" stroke="#94a3b8"/>
+      <ellipse cx="114" cy="24" rx="20" ry="7" fill="#f8fafc" stroke="#94a3b8"/>
+      <path d="M94 24 L94 74 L114 94 L134 74 L134 24 Z" fill="#cbd5e1" stroke="#94a3b8"/>
+      <!-- Screw Auger Pipe -->
+      <path d="M66 98 L66 112 L146 96" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+      <path d="M114 94 L114 103" stroke="#38bdf8" stroke-width="2.6"/>
+      <!-- 50kg CaCO3 Bag Pallet -->
+      <path d="M142 106 L186 94 L198 102 L154 114 Z" fill="#92400e" stroke="#f59e0b"/>
+      <rect x="148" y="84" width="20" height="10" rx="3" fill="#f8fafc" stroke="#cbd5e1"/>
+      <rect x="170" y="82" width="20" height="10" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+      <rect x="156" y="74" width="22" height="10" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+      <rect x="140" y="16" width="60" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#e2e8f0"/>
+      <text x="170" y="27" text-anchor="middle" fill="#f8fafc" font-size="7.5" font-weight="800">CaCO3 SILOS</text>
     </svg>`,
 
-    sanding: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <!-- 5-Head Sanding Cabinet -->
-      <polygon points="62,62 142,32 198,56 118,86" fill="#334155" stroke="#38bdf8" stroke-width="1.4"/>
-      <polygon points="62,62 118,86 118,136 62,112" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
-      <polygon points="118,86 198,56 198,106 118,136" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
-      <!-- Extraction Duct -->
-      <path d="M 130 46 L 130 20 L 222 20 L 222 86" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <polygon points="208,84 236,84 226,128 218,128" fill="#1e293b" stroke="#10b981" stroke-width="1.3"/>
-      <!-- Board Output -->
-      <polygon points="130,126 205,94 238,109 163,141" fill="#d97706" stroke="#fbbf24" stroke-width="1"/>
-      <rect x="14" y="16" width="96" height="20" rx="5" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
-      <text x="62" y="29" text-anchor="middle" fill="#10b981" font-size="9" font-weight="700">5-Head Sanding</text>
+    woodCons: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(217,119,6,0.08)" stroke="rgba(217,119,6,0.28)"/>
+      <!-- Wood Chip Pile -->
+      <path d="M22 106 Q46 66 74 106 Z" fill="#b45309" stroke="#f59e0b"/>
+      <path d="M36 108 Q58 76 82 108 Z" fill="#d97706"/>
+      <!-- Drum Chipper & Refiner Hopper -->
+      <path d="M78 52 L116 40 L124 88 L86 100 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+      <ellipse cx="98" cy="44" rx="18" ry="6" fill="#475569" stroke="#94a3b8"/>
+      <path d="M74 96 L92 66" stroke="#f59e0b" stroke-width="3" stroke-dasharray="3 2"/>
+      <!-- Produced MDF Thickness Stacks (12/16/18mm) -->
+      <path d="M138 96 L184 82 L198 90 L152 104 Z" fill="#f59e0b" stroke="#fde68a"/>
+      <path d="M138 96 L152 104 L152 122 L138 114 Z" fill="#78350f"/>
+      <path d="M152 104 L198 90 L198 108 L152 122 Z" fill="#b45309"/>
+      <line x1="152" y1="110" x2="198" y2="96" stroke="#fde68a" stroke-width="0.9"/>
+      <line x1="152" y1="116" x2="198" y2="102" stroke="#fde68a" stroke-width="0.9"/>
+      <rect x="136" y="16" width="64" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#f59e0b"/>
+      <text x="168" y="27" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="800">WOOD &amp; CHIPS</text>
     </svg>`,
 
-    params: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <!-- Thermal Boiler -->
-      <rect x="48" y="42" width="48" height="84" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="1.6"/>
-      <circle cx="72" cy="84" r="14" fill="#f59e0b" opacity="0.6"/>
-      <!-- PLC Press Block -->
-      <polygon points="128,44 192,22 232,40 168,62" fill="#334155" stroke="#38bdf8" stroke-width="1.4"/>
-      <polygon points="128,44 168,62 168,124 128,106" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
-      <polygon points="168,62 232,40 232,102 168,124" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
-      <path d="M 96 68 L 128 68" stroke="#ef4444" stroke-width="3"/>
-      <rect x="142" y="134" width="120" height="20" rx="5" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
-      <text x="202" y="147" text-anchor="middle" fill="#10b981" font-size="9" font-weight="700">25 Belts PLC Active</text>
+    electricity: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(244,63,94,0.08)" stroke="rgba(244,63,94,0.28)"/>
+      <!-- HV Transformer Tank -->
+      <path d="M44 50 L84 38 L108 48 L68 60 Z" fill="#334155" stroke="#94a3b8"/>
+      <path d="M44 50 L68 60 L68 106 L44 96 Z" fill="#1e293b" stroke="#475569"/>
+      <path d="M68 60 L108 48 L108 94 L68 106 Z" fill="#0f172a" stroke="#475569"/>
+      <!-- Ceramic HV Insulators -->
+      <rect x="58" y="28" width="5" height="16" rx="2" fill="#e2e8f0"/>
+      <rect x="74" y="24" width="5" height="16" rx="2" fill="#e2e8f0"/>
+      <rect x="90" y="28" width="5" height="16" rx="2" fill="#e2e8f0"/>
+      <!-- Switchgear Cabinet + kWh Meter -->
+      <path d="M120 44 L168 30 L186 38 L138 52 Z" fill="#1e293b" stroke="#38bdf8"/>
+      <path d="M138 52 L186 38 L186 98 L138 112 Z" fill="#0f172a" stroke="#38bdf8"/>
+      <rect x="148" y="54" width="28" height="18" rx="2" fill="#020617" stroke="#22c55e"/>
+      <path d="M164 56 L158 64 L163 64 L159 71 L167 62 L162 62 Z" fill="#facc15"/>
+      <rect x="134" y="12" width="66" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#f43f5e"/>
+      <text x="167" y="23" text-anchor="middle" fill="#fecdd3" font-size="7.5" font-weight="800">POWER GRID</text>
     </svg>`,
 
-    maint: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <!-- Industrial Motor & Gearbox -->
-      <rect x="52" y="54" width="76" height="54" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-      <line x1="66" y1="62" x2="114" y2="62" stroke="#38bdf8" stroke-width="2"/>
-      <line x1="66" y1="74" x2="114" y2="74" stroke="#38bdf8" stroke-width="2"/>
-      <line x1="66" y1="86" x2="114" y2="86" stroke="#38bdf8" stroke-width="2"/>
-      <line x1="66" y1="98" x2="114" y2="98" stroke="#38bdf8" stroke-width="2"/>
-      <!-- Coupling & Gear -->
-      <rect x="128" y="73" width="32" height="16" fill="#334155" stroke="#f59e0b" stroke-width="1.3"/>
-      <circle cx="184" cy="81" r="28" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6,4"/>
-      <circle cx="184" cy="81" r="14" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/>
-      <rect x="148" y="14" width="118" height="20" rx="5" fill="#0f172a" stroke="#f43f5e" stroke-width="1"/>
-      <text x="207" y="27" text-anchor="middle" fill="#fb7185" font-size="9" font-weight="700">Work Orders &amp; PM</text>
+    qc: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.28)"/>
+      <!-- Universal Testing Machine (UTM) Columns -->
+      <path d="M46 102 L106 84 L126 94 L66 112 Z" fill="#1e293b" stroke="#64748b"/>
+      <rect x="58" y="28" width="8" height="72" rx="2" fill="#64748b"/>
+      <rect x="104" y="22" width="8" height="72" rx="2" fill="#64748b"/>
+      <rect x="54" y="22" width="62" height="10" rx="2" fill="#334155" stroke="#94a3b8"/>
+      <!-- Moving Load-Cell Crosshead -->
+      <rect x="56" y="48" width="58" height="9" rx="2" fill="#0284c7" stroke="#38bdf8"/>
+      <rect x="81" y="57" width="8" height="14" fill="#94a3b8"/>
+      <!-- MDF Sample Being Tested (IB / MOR) -->
+      <path d="M72 72 L98 66 L104 71 L78 77 Z" fill="#f59e0b" stroke="#fde68a"/>
+      <!-- Laser Density Gauge Console -->
+      <path d="M138 42 L184 30 L190 92 L144 104 Z" fill="#0f172a" stroke="#10b981" stroke-width="1.3"/>
+      <polyline points="148,76 156,64 164,70 174,50 182,56" stroke="#22c55e" stroke-width="2" fill="none"/>
+      <rect x="134" y="12" width="66" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#10b981"/>
+      <text x="167" y="23" text-anchor="middle" fill="#a7f3d0" font-size="7.5" font-weight="800">QC UTM &amp; IB</text>
     </svg>`,
 
-    staff: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <!-- Turnstile Gates -->
-      <polygon points="44,126 154,82 232,116 122,160" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
-      <rect x="84" y="64" width="16" height="54" rx="4" fill="#334155" stroke="#38bdf8" stroke-width="1.4"/>
-      <rect x="134" y="54" width="16" height="54" rx="4" fill="#334155" stroke="#38bdf8" stroke-width="1.4"/>
-      <rect x="184" y="44" width="16" height="54" rx="4" fill="#334155" stroke="#38bdf8" stroke-width="1.4"/>
-      <circle cx="142" cy="40" r="10" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.4"/>
-      <rect x="150" y="14" width="118" height="20" rx="5" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
-      <text x="209" y="27" text-anchor="middle" fill="#10b981" font-size="9" font-weight="700">Shift Bio-Attendance</text>
+    qcPhys: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(14,165,233,0.08)" stroke="rgba(14,165,233,0.28)"/>
+      <!-- 2h / 24h Water Swelling Immersion Tank -->
+      <path d="M28 62 L88 44 L112 56 L52 74 Z" fill="rgba(56,189,248,0.22)" stroke="#38bdf8"/>
+      <path d="M28 62 L52 74 L52 108 L28 96 Z" fill="rgba(2,132,199,0.35)" stroke="#38bdf8"/>
+      <path d="M52 74 L112 56 L112 90 L52 108 Z" fill="rgba(14,165,233,0.28)" stroke="#38bdf8"/>
+      <!-- Submerged MDF Squares -->
+      <path d="M48 76 L68 70 L76 75 L56 81 Z" fill="#d97706" stroke="#fde68a"/>
+      <path d="M74 68 L94 62 L102 67 L82 73 Z" fill="#b45309" stroke="#fde68a"/>
+      <!-- Digital Micrometer / Screw-Pull Rig -->
+      <path d="M128 84 L176 70 L188 78 L140 92 Z" fill="#1e293b" stroke="#64748b"/>
+      <path d="M150 42 L158 40 L158 76 L150 78 Z" fill="#94a3b8"/>
+      <rect x="140" y="34" width="34" height="16" rx="3" fill="#020617" stroke="#38bdf8"/>
+      <text x="157" y="45" text-anchor="middle" fill="#38bdf8" font-size="7" font-weight="800">18.02</text>
+      <rect x="130" y="14" width="70" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#38bdf8"/>
+      <text x="165" y="25" text-anchor="middle" fill="#bae6fd" font-size="7.5" font-weight="800">SWELL &amp; SCREW</text>
     </svg>`,
 
-    reports: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <!-- Central DB Cylinder -->
-      <ellipse cx="140" cy="64" rx="34" ry="12" fill="#334155" stroke="#38bdf8" stroke-width="1.6"/>
-      <path d="M 106 64 L 106 112 A 34 12 0 0 0 174 112 L 174 64" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/>
-      <!-- PDF & Excel Floating Cards -->
-      <rect x="34" y="34" width="48" height="58" rx="7" fill="#0f172a" stroke="#f43f5e" stroke-width="1.4"/>
-      <text x="58" y="66" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="800">PDF</text>
-      <rect x="198" y="34" width="52" height="58" rx="7" fill="#0f172a" stroke="#10b981" stroke-width="1.4"/>
-      <text x="224" y="66" text-anchor="middle" fill="#34d399" font-size="10" font-weight="800">CSV</text>
-      <line x1="82" y1="68" x2="106" y2="82" stroke="#38bdf8" stroke-width="1.6"/>
-      <line x1="198" y1="68" x2="174" y2="82" stroke="#38bdf8" stroke-width="1.6"/>
+    moisture: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.28)"/>
+      <!-- 105C Lab Drying Oven -->
+      <path d="M36 40 L94 24 L118 34 L60 50 Z" fill="#334155" stroke="#94a3b8"/>
+      <path d="M36 40 L60 50 L60 108 L36 98 Z" fill="#1e293b" stroke="#475569"/>
+      <path d="M60 50 L118 34 L118 92 L60 108 Z" fill="#0f172a" stroke="#64748b"/>
+      <!-- Glowing 105C Oven Window with Chip Trays -->
+      <path d="M68 58 L110 46 L110 82 L68 94 Z" fill="rgba(239,68,68,0.25)" stroke="#f97316" stroke-width="1.2"/>
+      <line x1="72" y1="70" x2="106" y2="60" stroke="#fbbf24" stroke-width="2"/>
+      <line x1="72" y1="81" x2="106" y2="71" stroke="#fbbf24" stroke-width="2"/>
+      <!-- Precision Analytical Scale -->
+      <path d="M132 90 L184 74 L198 82 L146 98 Z" fill="#1e293b" stroke="#94a3b8"/>
+      <ellipse cx="164" cy="78" rx="14" ry="5" fill="#e2e8f0"/>
+      <rect x="148" y="96" width="32" height="12" rx="2" fill="#020617" stroke="#f59e0b"/>
+      <text x="164" y="105" text-anchor="middle" fill="#fde68a" font-size="7" font-weight="800">105°C</text>
+      <rect x="134" y="16" width="66" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#f59e0b"/>
+      <text x="167" y="27" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="800">OVEN MOISTURE</text>
     </svg>`,
 
-    admin: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <!-- Glowing Security Shield -->
-      <path d="M 140 26 L 194 46 L 194 94 C 194 126 140 150 140 150 C 140 150 86 126 86 94 L 86 46 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
-      <rect x="124" y="76" width="32" height="26" rx="5" fill="#38bdf8" opacity="0.25" stroke="#38bdf8" stroke-width="1.6"/>
-      <path d="M 131 76 L 131 66 A 9 9 0 0 1 149 66 L 149 76" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
-      <rect x="16" y="20" width="96" height="20" rx="5" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
-      <text x="64" y="33" text-anchor="middle" fill="#10b981" font-size="9" font-weight="700">RBAC Access</text>
+    recipe: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(129,140,248,0.09)" stroke="rgba(129,140,248,0.32)"/>
+      <!-- Holographic 3-Layer MDF Cross Section -->
+      <path d="M40 72 L106 52 L134 64 L68 84 Z" fill="#f59e0b" stroke="#fde68a"/>
+      <path d="M40 72 L68 84 L68 94 L40 82 Z" fill="#78350f"/>
+      <path d="M68 84 L134 64 L134 74 L68 94 Z" fill="#b45309"/>
+      <path d="M40 82 L68 94 L68 104 L40 92 Z" fill="#451a03"/>
+      <path d="M68 94 L134 74 L134 84 L68 104 Z" fill="#92400e"/>
+      <!-- AI Neural Nodes & Sliders -->
+      <circle cx="76" cy="36" r="6" fill="#818cf8" stroke="#e0e7ff"/>
+      <circle cx="110" cy="28" r="6" fill="#38bdf8" stroke="#e0f2fe"/>
+      <circle cx="146" cy="40" r="6" fill="#10b981" stroke="#d1fae5"/>
+      <line x1="82" y1="35" x2="104" y2="29" stroke="#a5b4fc" stroke-width="1.5"/>
+      <line x1="116" y1="30" x2="140" y2="38" stroke="#38bdf8" stroke-width="1.5"/>
+      <line x1="76" y1="42" x2="84" y2="62" stroke="#818cf8" stroke-dasharray="2 2"/>
+      <!-- Predictive Curve Card -->
+      <rect x="144" y="64" width="52" height="34" rx="4" fill="#0f172a" stroke="#818cf8"/>
+      <polyline points="150,90 160,82 170,84 180,72 190,74" stroke="#38bdf8" stroke-width="2" fill="none"/>
+      <rect x="134" y="14" width="66" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#818cf8"/>
+      <text x="167" y="25" text-anchor="middle" fill="#c7d2fe" font-size="7.5" font-weight="800">3D AI RECIPE</text>
     </svg>`,
 
-    moisture: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <!-- Lab Oven 105C -->
-      <rect x="78" y="36" width="124" height="96" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/>
-      <rect x="96" y="54" width="88" height="54" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.3"/>
-      <text x="140" y="85" text-anchor="middle" fill="#fbbf24" font-size="14" font-weight="800">105 °C</text>
-      <rect x="158" y="138" width="106" height="20" rx="5" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
-      <text x="211" y="151" text-anchor="middle" fill="#10b981" font-size="9" font-weight="700">Oven Moisture %</text>
+    sanding: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.28)"/>
+      <!-- 5-Head Wide Belt Sander Housing -->
+      <path d="M46 44 L114 24 L144 36 L76 56 Z" fill="#334155" stroke="#94a3b8"/>
+      <path d="M46 44 L76 56 L76 104 L46 92 Z" fill="#1e293b" stroke="#475569"/>
+      <path d="M76 56 L144 36 L144 84 L76 104 Z" fill="#0f172a" stroke="#64748b"/>
+      <!-- Abrasive Sanding Heads -->
+      <circle cx="92" cy="68" r="7" fill="#f59e0b" stroke="#fde68a"/>
+      <circle cx="110" cy="63" r="7" fill="#f59e0b" stroke="#fde68a"/>
+      <circle cx="128" cy="58" r="7" fill="#f59e0b" stroke="#fde68a"/>
+      <!-- Cyclone Dust Extractor Duct -->
+      <path d="M96 34 L96 18 L168 18 L168 44" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M154 44 L182 44 L174 88 L162 88 Z" fill="#1e293b" stroke="#38bdf8"/>
+      <!-- Calibrated MDF Board -->
+      <path d="M22 92 L60 80 L66 84 L28 96 Z" fill="#d97706"/>
+      <path d="M132 82 L188 64 L196 70 L140 88 Z" fill="#fde047" stroke="#fef9c3"/>
+      <rect x="134" y="100" width="64" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#38bdf8"/>
+      <text x="166" y="111" text-anchor="middle" fill="#bae6fd" font-size="7.5" font-weight="800">5-HEAD SANDER</text>
     </svg>`,
 
-    electricity: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <rect x="64" y="34" width="152" height="106" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="1.6"/>
-      <polygon points="148,46 116,92 140,92 128,128 168,78 142,78" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.2"/>
-      <rect x="16" y="16" width="108" height="20" rx="5" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
-      <text x="70" y="29" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="700">Power kWh Grid</text>
+    params: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(249,115,22,0.08)" stroke="rgba(249,115,22,0.28)"/>
+      <!-- Thermal Oil Boiler Vessel -->
+      <ellipse cx="64" cy="36" rx="22" ry="8" fill="#475569" stroke="#94a3b8"/>
+      <path d="M42 36 L42 96 A22 8 0 0 0 86 96 L86 36 Z" fill="#1e293b" stroke="#64748b"/>
+      <ellipse cx="64" cy="76" rx="12" ry="12" fill="rgba(249,115,22,0.3)" stroke="#f97316"/>
+      <circle cx="64" cy="76" r="5" fill="#fb923c"/>
+      <!-- Thermal Oil Manifold Pipes -->
+      <path d="M86 52 L116 52 L116 70" stroke="#ef4444" stroke-width="3" fill="none"/>
+      <path d="M86 84 L116 84" stroke="#f59e0b" stroke-width="3" fill="none"/>
+      <!-- 25-Belt PLC SCADA Cabinet -->
+      <path d="M116 34 L176 18 L188 26 L128 42 Z" fill="#334155" stroke="#64748b"/>
+      <path d="M128 42 L188 26 L188 94 L128 110 Z" fill="#0f172a" stroke="#38bdf8"/>
+      <rect x="138" y="46" width="40" height="24" rx="2" fill="#020617" stroke="#38bdf8"/>
+      <polyline points="142,62 150,54 158,58 166,50 174,55" stroke="#22c55e" stroke-width="1.8" fill="none"/>
+      <rect x="132" y="102" width="68" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#f97316"/>
+      <text x="166" y="113" text-anchor="middle" fill="#fed7aa" font-size="7.5" font-weight="800">PLC &amp; BOILER</text>
     </svg>`,
-    project: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <polygon points="56,120 140,78 224,120 140,156" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/>
-      <rect x="116" y="42" width="48" height="58" rx="7" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
-      <line x1="140" y1="24" x2="140" y2="42" stroke="#10b981" stroke-width="3"/>
-      <rect x="164" y="14" width="104" height="20" rx="5" fill="#0f172a" stroke="#818cf8" stroke-width="1"/>
-      <text x="216" y="27" text-anchor="middle" fill="#a5b4fc" font-size="9" font-weight="700">New Project WO</text>
+
+    maint: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.28)"/>
+      <!-- HV Refiner Motor -->
+      <ellipse cx="64" cy="76" rx="22" ry="26" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
+      <line x1="48" y1="62" x2="80" y2="62" stroke="#475569" stroke-width="2"/>
+      <line x1="45" y1="76" x2="83" y2="76" stroke="#475569" stroke-width="2"/>
+      <line x1="48" y1="90" x2="80" y2="90" stroke="#475569" stroke-width="2"/>
+      <!-- Drive Shaft & Exposed Helical Gears -->
+      <rect x="86" y="71" width="30" height="10" fill="#94a3b8"/>
+      <circle cx="128" cy="76" r="18" fill="rgba(249,115,22,0.22)" stroke="#f97316" stroke-width="2" stroke-dasharray="5 3"/>
+      <circle cx="154" cy="64" r="12" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 2"/>
+      <!-- Vibration Probe & Wrench Badge -->
+      <line x1="128" y1="58" x2="128" y2="34" stroke="#ef4444" stroke-width="2"/>
+      <circle cx="128" cy="34" r="4" fill="#ef4444"/>
+      <rect x="134" y="14" width="66" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#f59e0b"/>
+      <text x="167" y="25" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="800">WORK ORDERS</text>
     </svg>`,
-    home: `<svg viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
-      <rect x="38" y="28" width="204" height="114" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
-      <polygon points="122,64 122,106 164,85" fill="#38bdf8" opacity="0.85"/>
-      <rect x="52" y="114" width="176" height="16" rx="4" fill="#1e293b"/>
-      <rect x="56" y="118" width="94" height="8" rx="3" fill="#10b981"/>
+
+    repeatedFaults: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(239,68,68,0.09)" stroke="rgba(239,68,68,0.32)"/>
+      <!-- Diagnostic Oscilloscope Screen -->
+      <rect x="34" y="34" width="94" height="64" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="1.4"/>
+      <polyline points="42,74 56,74 62,48 68,86 76,54 84,74 100,74 106,44 112,78 120,74" stroke="#f97316" stroke-width="2.2" fill="none"/>
+      <!-- Plant Alarm Beacons -->
+      <rect x="144" y="48" width="18" height="24" rx="4" fill="#ef4444" opacity="0.9"/>
+      <circle cx="153" cy="48" r="10" fill="rgba(239,68,68,0.3)"/>
+      <rect x="172" y="56" width="18" height="22" rx="4" fill="#f59e0b" opacity="0.9"/>
+      <rect x="140" y="84" width="54" height="22" rx="4" fill="#1e293b" stroke="#f59e0b"/>
+      <text x="167" y="98" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="800">ROOT CAUSE</text>
+      <rect x="128" y="14" width="72" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#ef4444"/>
+      <text x="164" y="25" text-anchor="middle" fill="#fecaca" font-size="7.5" font-weight="800">REPEATED FAULTS</text>
+    </svg>`,
+
+    project: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.28)"/>
+      <!-- Structural Steel Gantry & Expansion Blueprint -->
+      <line x1="44" y1="98" x2="44" y2="34" stroke="#38bdf8" stroke-width="3"/>
+      <line x1="126" y1="74" x2="126" y2="20" stroke="#38bdf8" stroke-width="3"/>
+      <line x1="36" y1="36" x2="144" y2="18" stroke="#f59e0b" stroke-width="3.5"/>
+      <line x1="94" y1="27" x2="94" y2="58" stroke="#94a3b8" stroke-width="1.8"/>
+      <rect x="82" y="58" width="24" height="16" rx="2" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-dasharray="3 2"/>
+      <!-- Project Milestone Gantt Card -->
+      <rect x="134" y="52" width="64" height="44" rx="4" fill="#0f172a" stroke="#10b981"/>
+      <rect x="140" y="60" width="32" height="6" rx="2" fill="#10b981"/>
+      <rect x="148" y="71" width="40" height="6" rx="2" fill="#38bdf8"/>
+      <rect x="156" y="82" width="36" height="6" rx="2" fill="#f59e0b"/>
+      <rect x="134" y="14" width="66" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#10b981"/>
+      <text x="167" y="25" text-anchor="middle" fill="#a7f3d0" font-size="7.5" font-weight="800">NEW PROJECT</text>
+    </svg>`,
+
+    staff: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.28)"/>
+      <!-- Biometric Turnstile Gates -->
+      <path d="M44 64 L78 54 L78 102 L44 112 Z" fill="#1e293b" stroke="#38bdf8"/>
+      <path d="M98 52 L132 42 L132 90 L98 100 Z" fill="#1e293b" stroke="#38bdf8"/>
+      <line x1="78" y1="80" x2="104" y2="72" stroke="#10b981" stroke-width="3"/>
+      <!-- Helmeted Worker Checking In -->
+      <circle cx="62" cy="44" r="8" fill="#fbbf24"/>
+      <path d="M52 44 A10 8 0 0 1 72 44 Z" fill="#f59e0b"/>
+      <rect x="52" y="54" width="20" height="30" rx="5" fill="#0284c7"/>
+      <!-- Green Biometric Scan Pad -->
+      <rect x="146" y="52" width="44" height="44" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.4"/>
+      <circle cx="168" cy="70" r="10" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <circle cx="168" cy="70" r="4" fill="#22c55e"/>
+      <rect x="134" y="14" width="66" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#10b981"/>
+      <text x="167" y="25" text-anchor="middle" fill="#a7f3d0" font-size="7.5" font-weight="800">BIO GATE</text>
+    </svg>`,
+
+    operatingStaff: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.28)"/>
+      <!-- SCADA Control Room Desk & Multi-Monitors -->
+      <path d="M36 86 L158 52 L182 66 L60 100 Z" fill="#1e293b" stroke="#64748b"/>
+      <rect x="56" y="42" width="38" height="26" rx="3" fill="#020617" stroke="#38bdf8"/>
+      <rect x="100" y="34" width="42" height="26" rx="3" fill="#020617" stroke="#10b981"/>
+      <polyline points="62,58 70,50 78,54 88,46" stroke="#38bdf8" stroke-width="1.6" fill="none"/>
+      <polyline points="106,50 116,42 126,48 136,40" stroke="#10b981" stroke-width="1.6" fill="none"/>
+      <!-- Shift Supervisor & Operator -->
+      <circle cx="88" cy="78" r="8" fill="#fde68a"/>
+      <rect x="76" y="88" width="24" height="22" rx="6" fill="#2563eb"/>
+      <circle cx="132" cy="70" r="7" fill="#fed7aa"/>
+      <rect x="122" y="79" width="20" height="20" rx="5" fill="#0d9488"/>
+      <rect x="134" y="14" width="66" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#38bdf8"/>
+      <text x="167" y="25" text-anchor="middle" fill="#bae6fd" font-size="7.5" font-weight="800">CONTROL ROOM</text>
+    </svg>`,
+
+    reports: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.28)"/>
+      <!-- Central Report Server Hub -->
+      <ellipse cx="110" cy="88" rx="28" ry="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="82" y="72" width="56" height="16" fill="#0f172a" stroke="#38bdf8"/>
+      <!-- Floating PDF, Excel & WhatsApp Cards -->
+      <rect x="30" y="28" width="38" height="44" rx="4" fill="#1e293b" stroke="#ef4444"/>
+      <text x="49" y="54" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="800">PDF</text>
+      <rect x="150" y="28" width="42" height="44" rx="4" fill="#1e293b" stroke="#10b981"/>
+      <text x="171" y="54" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="800">XLSX</text>
+      <line x1="68" y1="54" x2="92" y2="74" stroke="#38bdf8" stroke-dasharray="3 2"/>
+      <line x1="150" y1="54" x2="128" y2="74" stroke="#10b981" stroke-dasharray="3 2"/>
+      <!-- Mini Bar Chart -->
+      <rect x="94" y="34" width="8" height="22" fill="#38bdf8"/>
+      <rect x="106" y="24" width="8" height="32" fill="#10b981"/>
+      <rect x="118" y="40" width="8" height="16" fill="#f59e0b"/>
+    </svg>`,
+
+    admin: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(129,140,248,0.09)" stroke="rgba(129,140,248,0.32)"/>
+      <!-- Cyber Security Shield + Padlock -->
+      <path d="M110 22 L148 36 L142 84 L110 108 L78 84 L72 36 Z" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/>
+      <rect x="98" y="58" width="24" height="20" rx="3" fill="#0f172a" stroke="#a5b4fc" stroke-width="1.5"/>
+      <path d="M103 58 V50 A7 7 0 0 1 117 50 V58" stroke="#a5b4fc" stroke-width="2" fill="none"/>
+      <!-- 4 Role Access Nodes -->
+      <rect x="26" y="36" width="38" height="16" rx="4" fill="#1e293b" stroke="#f43f5e"/>
+      <text x="45" y="47" text-anchor="middle" fill="#fecdd3" font-size="7" font-weight="800">ADMIN</text>
+      <rect x="156" y="36" width="42" height="16" rx="4" fill="#1e293b" stroke="#10b981"/>
+      <text x="177" y="47" text-anchor="middle" fill="#a7f3d0" font-size="7" font-weight="800">RBAC</text>
+      <line x1="64" y1="44" x2="80" y2="50" stroke="#38bdf8"/>
+      <line x1="156" y1="44" x2="140" y2="50" stroke="#10b981"/>
+    </svg>`,
+
+    home: `<svg viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 118 L110 144 L204 114 L112 88 Z" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.28)"/>
+      <!-- Plant Media Wall & Reel Screen -->
+      <rect x="34" y="28" width="96" height="64" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+      <polygon points="74,48 74,72 96,60" fill="#f59e0b"/>
+      <!-- Side Photo Frames -->
+      <rect x="142" y="34" width="48" height="28" rx="4" fill="#1e293b" stroke="#10b981"/>
+      <rect x="142" y="68" width="48" height="28" rx="4" fill="#1e293b" stroke="#f59e0b"/>
+      <circle cx="154" cy="46" r="4" fill="#fde047"/>
+      <polyline points="146,58 158,48 168,55 184,42" stroke="#10b981" stroke-width="1.5" fill="none"/>
+      <rect x="134" y="12" width="66" height="16" rx="4" fill="rgba(15,23,42,0.9)" stroke="#f59e0b"/>
+      <text x="167" y="23" text-anchor="middle" fill="#fde68a" font-size="7.5" font-weight="800">PLANT MEDIA</text>
     </svg>`
   };
 
@@ -8998,7 +9293,7 @@
           '</div>',
           '<div class="ai-col-card" onclick="focusConsumptionStream(\'caco3\')">' +
             '<div class="ai-col-head"><div class="ai-col-title">Calcium Carbonate (CaCO₃)</div><span class="ai-pill ai-pill-green">P1: ' + p1Bal + ' | P2: ' + p2Bal + ' BAGS</span></div>' +
-            '<div class="ai-iso-stage">' + ISO_SVGS.sorting + '</div>' +
+            '<div class="ai-iso-stage">' + ISO_SVGS.caco3 + '</div>' +
             '<div class="ai-kpi-block"><div class="ai-kpi-heading">Live KPIs</div>' +
               '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Monthly Avg/Board:</span><span class="ai-kpi-val">' + powAvgBd.toFixed(2) + ' kg/bd</span></div>' +
               '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Total Consumed:</span><span class="ai-kpi-val">' + (mPowKg / 1000).toFixed(2) + ' Tons</span></div>' +
@@ -9007,7 +9302,7 @@
           '</div>',
           '<div class="ai-col-card" onclick="focusConsumptionStream(\'wood\')">' +
             '<div class="ai-col-head"><div class="ai-col-title">Wood Consumption</div><span class="ai-pill ai-pill-amber">' + (cmdHubWoodKg / 1000).toFixed(2) + ' TONS | ' + totBoards.toLocaleString() + ' BDS</span></div>' +
-            '<div class="ai-iso-stage">' + ISO_SVGS.moisture + '</div>' +
+            '<div class="ai-iso-stage">' + ISO_SVGS.woodCons + '</div>' +
             '<div class="ai-kpi-block"><div class="ai-kpi-heading">Cmd Hub &amp; Thickness-Wise</div>' +
               '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Total Wood (Cmd Hub):</span><span class="ai-kpi-val">' + cmdHubWoodKg.toFixed(1) + ' kg (' + woodKgPerM3.toFixed(1) + ' kg/m³)</span></div>' +
               '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Produced Boards:</span><span class="ai-kpi-val">' + totBoards.toLocaleString() + ' pcs (' + totM3.toFixed(1) + ' m³)</span></div>' +
@@ -9046,7 +9341,7 @@
             target: 'viewQcPhys', permId: 'viewQcPhys',
             title: '5. QC Physical & Surface', pillClass: 'ai-pill-cyan',
             pillText: qc2Src.length + ' SAVED REPORTS',
-            svg: 'sorting', sparkColor: '#38bdf8',
+            svg: 'qcPhys', sparkColor: '#38bdf8',
             kpis: [
               { l: 'Avg Soundness:', v: avgSs ? avgSs.toFixed(2) + ' N/mm²' : '—' },
               { l: 'Avg Swell 2h:', v: avgTs2 ? avgTs2.toFixed(2) + '%' : '—' },
@@ -9068,7 +9363,7 @@
             target: 'viewRecipeSim', permId: 'viewRecipeSim',
             title: '11. 3D AI Recipe Sim', pillClass: 'ai-pill-cyan',
             pillText: (recipeSimulations || []).length + ' SAVED RECIPES',
-            svg: 'consumption', sparkColor: '#818cf8',
+            svg: 'recipe', sparkColor: '#818cf8',
             kpis: [
               { l: 'Saved Recipes:', v: String((recipeSimulations || []).length) },
               { l: '3D Simulator:', v: 'Interactive' },
@@ -9108,7 +9403,7 @@
             target: 'viewStaff', permId: 'viewStaff',
             title: '8. Operating Staff', pillClass: 'ai-pill-green',
             pillText: 'PRESENT: ' + stfPres + ' / ' + stfReqTot,
-            svg: 'admin', sparkColor: '#38bdf8',
+            svg: 'operatingStaff', sparkColor: '#38bdf8',
             kpis: [
               { l: 'Required Strength:', v: String(stfReqTot) + ' staff' },
               { l: 'Present (' + stfDateVal + '):', v: stfPres + ' Pres | ' + stfAbs + ' Abs' },
@@ -9154,7 +9449,7 @@
           '</div>',
           '<div class="ai-col-card" onclick="openMaintCardAction(\'repeated\')">' +
             '<div class="ai-col-head"><div class="ai-col-title">Repeated Faults</div><span class="ai-pill ai-pill-amber">' + repeatedOnly.length + ' REPEATED | ' + allSegregatedFaults.length + ' ALL FAULTS</span></div>' +
-            '<div class="ai-iso-stage">' + ISO_SVGS.params + '</div>' +
+            '<div class="ai-iso-stage">' + ISO_SVGS.repeatedFaults + '</div>' +
             '<div class="ai-kpi-block"><div class="ai-kpi-heading">Production &amp; Stoppage Faults</div>' +
               '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Top Repeated:</span><span class="ai-kpi-val">' + escapeHtml(topRepeated) + '</span></div>' +
               '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Segregated Depts:</span><span class="ai-kpi-val">' + deptSet.size + ' departments</span></div>' +
@@ -9199,9 +9494,9 @@
 
       const qcStripItems = [
         { target: 'viewQcMech', permId: 'viewQcMech', title: '4. QC Mechanical', sub: 'Density, BS & IB', live: (avgDens ? avgDens.toFixed(1) : '—') + ' kg/m³ (' + qc1Src.length + ')', svg: 'qc' },
-        { target: 'viewQcPhys', permId: 'viewQcPhys', title: '5. QC Physical & Surface', sub: 'Screw, Swell & Absorb', live: 'Swell 2h: ' + (avgTs2 ? avgTs2.toFixed(2) + '%' : '—') + ' (' + qc2Src.length + ')', svg: 'sorting' },
+        { target: 'viewQcPhys', permId: 'viewQcPhys', title: '5. QC Physical & Surface', sub: 'Screw, Swell & Absorb', live: 'Swell 2h: ' + (avgTs2 ? avgTs2.toFixed(2) + '%' : '—') + ' (' + qc2Src.length + ')', svg: 'qcPhys' },
         { target: 'viewWoodMoist', permId: 'viewWoodMoist', title: '6. Wood Moisture', sub: 'Oven 105°C Samples', live: (avgMoist ? avgMoist.toFixed(2) : '—') + '% Avg (' + woodSrc.length + ')', svg: 'moisture' },
-        { target: 'viewRecipeSim', permId: 'viewRecipeSim', title: '11. 3D AI Recipe Sim', sub: 'Quality & Cost AI', live: (recipeSimulations || []).length + ' Recipes', svg: 'consumption' }
+        { target: 'viewRecipeSim', permId: 'viewRecipeSim', title: '11. 3D AI Recipe Sim', sub: 'Quality & Cost AI', live: (recipeSimulations || []).length + ' Recipes', svg: 'recipe' }
       ];
       renderSubStrip('subStripQc1', qcStripItems, 'viewQcMech');
       renderSubStrip('subStripQc2', qcStripItems, 'viewQcPhys');
@@ -9210,7 +9505,7 @@
 
       const staffStripItems = [
         { target: 'viewLabour', permId: 'viewLabour', title: '7. Labour Attendance', sub: 'Shift A/B/Gen Workers', live: labPres + ' / ' + labReqTot + ' Present', svg: 'staff' },
-        { target: 'viewStaff', permId: 'viewStaff', title: '8. Operating Staff', sub: 'Operators & Profiles', live: stfPres + ' / ' + stfReqTot + ' Present', svg: 'admin' },
+        { target: 'viewStaff', permId: 'viewStaff', title: '8. Operating Staff', sub: 'Operators & Profiles', live: stfPres + ' / ' + stfReqTot + ' Present', svg: 'operatingStaff' },
         { target: 'viewHubStaff', permId: 'viewLabour', title: 'Staff Hub Overview', sub: '3D AI Summary Cards', live: 'Open Hub →', svg: 'reports' }
       ];
       renderSubStrip('subStripStaff1', staffStripItems, 'viewLabour');
@@ -10343,5 +10638,528 @@
     });
   }
 </script>
+
+<script>
+(function() {
+  const AI_MODULES = [
+    { viewId: 'viewProdEntry', label: '1. Production & Stoppage', fields: { prodDate: 'Date (YYYY-MM-DD)', _prodShift: 'Shift (day/night)', _prodThick: 'Thickness (mm)', _prodPress: 'Total Press', _prodBoards: 'Total Boards', _stopHours: 'Break Hours', _stopMins: 'Break Mins', _stopDept: 'Stoppage Dept', _stopDetail: 'Stoppage / Work Summary (English)', prodSegment: 'Segment Disc Pos (mm)', dayAvgGlue: 'Day Glue/Sheet (kg)', nightAvgGlue: 'Night Glue/Sheet (kg)', prodCakeWt: 'Cake Weight (kg)' } },
+    { viewId: 'viewSorting', label: '2. Shift Sorting', fields: { sortDate: 'Sorting Date (YYYY-MM-DD)', _sortShift: 'Sorting Shift (day/night)', _sortThick: 'Thickness (mm)', _sortAraw: 'A-Raw', _sortAl: 'A-Lam', _sortSl: 'SL', _sortSb: 'SB', _sortB: 'B', _sortC: 'C', _sortBurst: 'Burst' } },
+    { viewId: 'viewPowder', label: '3. Consumption', fields: { powDate: 'Date', powType: 'Powder Type (CaCO3/Wax)', powCakeWt: 'Cake Wt', powDayBags: 'Day CaCO3 Bags', powNightBags: 'Night CaCO3 Bags', powDayWater: 'Day Water', powNightWater: 'Night Water', powDayGlue: 'Day Glue (kg)', powNightGlue: 'Night Glue (kg)', powDayPress: 'Day Press', powNightPress: 'Night Press', powPowerKwh: 'Electricity (kWh)' } },
+    { viewId: 'viewQcMech', label: '4. QC Mechanical', fields: { qcDate: 'Date', qcShift: 'Shift (Day/Night)', qcThick: 'Thickness (mm)', qcAnalyst: 'Analyst', qcSandedWt: 'Sanded Wt', qcMw1: 'Moisture Wet 1', qcMd1: 'Moisture Dry 1', qcMw2: 'Moisture Wet 2', qcMd2: 'Moisture Dry 2' } },
+    { viewId: 'viewQcPhys', label: '5. QC Physical & Surface', fields: { qc2Date: 'Date', qc2Shift: 'Shift (Day/Night)', qc2Thick: 'Thickness (mm)', qc2Analyst: 'Analyst' } },
+    { viewId: 'viewWoodMoist', label: '6. Wood Moisture', fields: { fwDate: 'Date', fwDept: 'Department', fwShift: 'Shift', fwAnalyst: 'Analyst', fwRemarks: 'Remarks (English)' } },
+    { viewId: 'viewLabour', label: '7. Labour Attendance', fields: { attDate: 'Date', attNewName: 'Worker Name', attNewCode: 'Code', attNewShift: 'Shift (Day/Night/General)', attNewDept: 'Department' } },
+    { viewId: 'viewStaff', label: '8. Operating Staff', fields: { stfDate: 'Date', stfNewName: 'Staff Name', stfNewCode: 'Code', stfNewShift: 'Shift', stfNewDept: 'Department', stfNewDesig: 'Designation' } },
+    { viewId: 'viewParams', label: '9. Process & PLC Params', fields: { paramDate: 'Date', paramShift: 'Shift', paramThick: 'Thickness (mm)', paramGamma: 'Gamma Density', paramDigBar: 'Digester Bar', paramDigTemp: 'Digester Temp', paramDefiAmp: 'Defibrator Amp', paramGlueHz: 'Glue Hz', paramDryIn: 'Dryer In °C', paramDryOut: 'Dryer Out °C', paramCakeWt: 'Cake Wt', paramRemarks: 'Remarks (English)' } },
+    { viewId: 'viewSanding', label: '10. Sanding Wastage', fields: { sndDate: 'Date', sndShift: 'Shift', sndTime: 'Time', sndProdBatch: 'Prod Batch', sndRemarks: 'Remarks (English)' } },
+    { viewId: 'viewRecipeSim', label: '11. 3D AI Recipe Sim', fields: { simRecipeName: 'Recipe Name', simThick: 'Thickness (mm)', simResinPct: 'Resin %', simHardenerPct: 'Hardener %', simWaxPct: 'Wax %', simHardwoodPct: 'Hardwood %', simPressTemp: 'Press Temp °C', simMatMoist: 'Mat Moisture %' } },
+    { viewId: 'viewMaint', label: '12. Maintenance WOs', fields: { woDate: 'Date', woMachine: 'Machine Name', woLocation: 'Location', woFaultDept: 'Fault Dept', woAssignDept: 'Assign Dept', woAssignee: 'Assignee', woPriority: 'Priority (Low/Medium/High/Urgent)', woDueDate: 'Due Date', woTaskDesc: 'Task Description (English)' } }
+  ];
+
+  const URDU_DIGITS = { '۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9' };
+  const URDU_MONTHS = {
+    'جنوری':'01','فروری':'02','مارچ':'03','اپریل':'04','مئی':'05','جون':'06',
+    'جولائی':'07','اگست':'08','ستمبر':'09','اکتوبر':'10','نومبر':'11','دسمبر':'12',
+    'jan':'01','january':'01','feb':'02','february':'02','mar':'03','march':'03',
+    'apr':'04','april':'04','may':'05','jun':'06','june':'06','jul':'07','july':'07',
+    'aug':'08','august':'08','sep':'09','september':'09','oct':'10','october':'10',
+    'nov':'11','november':'11','dec':'12','december':'12'
+  };
+
+  function normDigits(s) {
+    return String(s || '')
+      .replace(/[۰-۹٠-٩]/g, ch => URDU_DIGITS[ch] || ch)
+      .replace(/[*_~`]/g, ' ')
+      .replace(/[۔،]/g, '. ');
+  }
+
+  const URDU_TO_EN = [
+    [/شفٹ\s*انچارج|شفٹ\s*سپر\s*وائزر/g, 'Shift Incharge'],
+    [/شفٹ\s*[:：]?\s*نائٹ|رات\s*شفٹ|نائٹ\s*شفٹ|raat\s*shift/gi, 'Night shift'],
+    [/شفٹ\s*[:：]?\s*ڈے|دن\s*شفٹ|صبح\s*شفٹ|ڈے\s*شفٹ|din\s*shift|subah/gi, 'Day shift'],
+    [/جنرل\s*شفٹ/gi, 'General shift'],
+    [/پروڈکشن\s*تھکنیس|تھکنیس|موٹائی|motai/gi, 'Production thickness'],
+    [/ایم\s*ایم|ملی\s*میٹر/gi, 'mm'],
+    [/سیگمنٹ\s*ڈسک\s*پوزیشن/gi, 'Segment disc position'],
+    [/ٹوٹل\s*پریس/gi, 'Total press'],
+    [/ٹوٹل\s*بورڈ/gi, 'Total boards'],
+    [/ٹوٹل\s*بریک\s*ٹائم|بریک\s*ٹائم/gi, 'Break time'],
+    [/ڈیفی\s*بریک/gi, 'Defi break'],
+    [/لائن\s*بریک/gi, 'Line break'],
+    [/ٹوٹل\s*رجیکٹ\s*بورڈ|رجیکٹ\s*بورڈ/gi, 'Total reject boards'],
+    [/ٹوٹل\s*گلیو\s*استعمال/gi, 'Total glue used'],
+    [/گلیو\s*کے\s*جی\s*فی\s*شیٹ/gi, 'Glue kg per sheet'],
+    [/گھنٹے|گھنٹہ/gi, 'hours'],
+    [/منٹس|منٹ/gi, 'mins'],
+    [/پریس\s*سیکشن\s*بند\s*(?:حالت\s*)?میں\s*ملا/gi, 'Press section received closed'],
+    [/پریس\s*سیکشن\s*چالو\s*(?:حالت\s*)?میں\s*ملا/gi, 'Press section received running'],
+    [/پریس\s*سیکشن\s*بند\s*حالت\s*میں\s*شفٹ\s*(?:ڈے|نائٹ)\s*کے\s*حوالے\s*کیا\s*گیا/gi, 'Press section handed over closed'],
+    [/پریس\s*سیکشن\s*چالو\s*حالت\s*میں\s*شفٹ\s*(?:ڈے|نائٹ)\s*کے\s*حوالے\s*کیا\s*گیا/gi, 'Press section handed over running'],
+    [/نیو\s*ڈرائیر\s*سائیکلون/gi, 'New Dryer Cyclone'],
+    [/آفٹر\s*ڈرائیر/gi, 'After Dryer'],
+    [/فریش\s*ووڈ/gi, 'Fresh wood'],
+    [/موئسچر\s*کنٹرول\s*پرابلم/gi, 'moisture control problem'],
+    [/لائن\s*سپیڈ\s*کم\s*چلتی\s*رہی\s*(?:ہے)?/gi, 'line speed remained slow'],
+    [/نوٹ/g, 'Note:'],
+    [/روٹری\s*وال/gi, 'rotary valve'],
+    [/پری\s*لوڈر/gi, 'pre-loader'],
+    [/لوڈر/gi, 'loader'],
+    [/سینسر\s*مسنگ\s*کرنے\s*کی\s*وجہ\s*سے/gi, 'sensor missing causing'],
+    [/کیک\s*ڈبل\s*ہونے\s*کی\s*وجہ\s*سے/gi, 'double cake'],
+    [/کی\s*وجہ\s*سے/gi, 'due to'],
+    [/بوائلر/gi, 'Boiler'],
+    [/آئل\s*چیمبروں|آئل\s*چیمبر/gi, 'oil chambers'],
+    [/ٹیوب/gi, 'tubes'],
+    [/جالی\s*سے\s*صفائی|صفائی/gi, 'cleaning'],
+    [/کھڈوں/gi, 'pits'],
+    [/نمبر/gi, 'No.'],
+    [/بیلٹ/gi, 'belt'],
+    [/سپراکٹیں|سپراکٹ/gi, 'sprockets'],
+    [/سیفٹی\s*لیمٹ/gi, 'safety limit'],
+    [/سینسر/gi, 'sensor'],
+    [/سیٹنگ/gi, 'setting'],
+    [/کو\s*لائن\s*میں\s*لینے/gi, 'taking into line'],
+    [/کو\s*چلا\s*کر\s*چیک\s*کرنے\s*کا\s*کام\s*کیا\s*گیا/gi, 'test run & checked'],
+    [/تبدیل\s*کرنے\s*کا\s*کام\s*کیا\s*گیا\s*(?:ہے)?/gi, 'replaced'],
+    [/کرنے\s*(?:کا\s*)?کام\s*کیا\s*گیا\s*(?:ہے)?/gi, 'completed'],
+    [/مینٹیننس/gi, 'Maintenance'],
+    [/الیکٹریکل/gi, 'Electrical'],
+    [/مکینیکل|میکینیکل/gi, 'Mechanical'],
+    [/ریفائنر|ڈیفائبریٹر/gi, 'Refiner'],
+    [/بورڈ\s*میں\s*ریفنس\s*آنے\s*کی\s*وجہ\s*سے/gi, 'due to roughness in board'],
+    [/ایس\s*بی\s*گریڈ\s*میں\s*گئے\s*(?:ہیں)?/gi, 'went to SB grade'],
+    [/بورڈ/g, 'boards'],
+    [/گلو|ریزن/gi, 'glue'],
+    [/چونا|کیلشیم|پاؤڈر/gi, 'CaCO3'],
+    [/ویکس|موم/gi, 'Wax'],
+    [/پانی/gi, 'water'],
+    [/بجلی|یونٹ/gi, 'powerKwh'],
+    [/لکڑی|نمی/gi, 'moisture'],
+    [/کثافت|ڈینسٹی/gi, 'density'],
+    [/سینڈنگ|دھول/gi, 'sanding'],
+    [/کیک\s*وزن|کیک\s*ویٹ/gi, 'cake weight'],
+    [/خرابی|بریک\s*ڈاؤن|فالٹ/gi, 'fault breakdown'],
+    [/ہنگامی|فوری/gi, 'Urgent'],
+    [/آج/g, 'today'], [/تاریخ/g, 'date'], [/پریس/g, 'press'],
+    [/صاحب/g, '']
+  ];
+
+  function localUrduToEnglish(raw) {
+    let txt = normDigits(raw);
+    txt = txt.replace(/\b(\d{1,2})\s+([^\s\d]+)\s+(20\d{2})\b/g, (m, d, mon, y) => {
+      const mm = URDU_MONTHS[mon.toLowerCase()] || URDU_MONTHS[mon];
+      return mm ? `${y}-${mm}-${d.padStart(2, '0')}` : m;
+    });
+    URDU_TO_EN.forEach(([re, en]) => { txt = txt.replace(re, ' ' + en + ' '); });
+    // Preserve line breaks while cleaning remaining Urdu words & extra spaces per line
+    txt = txt.split(/\r?\n/).map(line =>
+      line.replace(/[\u0600-\u06FF]+/g, ' ').replace(/[ \t]+/g, ' ').trim()
+    ).filter(Boolean).join('\n');
+    return txt;
+  }
+  function loadExtScript(url) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector('script[src="' + url + '"]')) return resolve();
+      const s = document.createElement('script');
+      s.src = url; s.onload = resolve; s.onerror = () => reject(new Error('Failed to load ' + url));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function extractFilePayload(file) {
+    const name = (file.name || '').toLowerCase();
+    if (name.endsWith('.txt') || name.endsWith('.csv') || name.endsWith('.json') || file.type.startsWith('text/')) {
+      return { kind: 'text', text: await file.text() };
+    }
+    if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
+      try {
+        if (typeof XLSX === 'undefined') {
+          await loadExtScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+        }
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const lines = [];
+        wb.SheetNames.forEach(sn => {
+          lines.push('Sheet: ' + sn);
+          lines.push(XLSX.utils.sheet_to_csv(wb.Sheets[sn]));
+        });
+        return { kind: 'text', text: lines.join('\n') };
+      } catch (e) {
+        return { kind: 'text', text: 'Excel file: ' + file.name + ' (offline fallback: paste CSV/text or connect internet)' };
+      }
+    }
+    if (name.endsWith('.pdf')) {
+      try {
+        if (typeof pdfjsLib === 'undefined') {
+          await loadExtScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
+          if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+        }
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let out = '';
+        for (let p = 1; p <= Math.min(pdf.numPages, 6); p++) {
+          const page = await pdf.getPage(p);
+          const tc = await page.getTextContent();
+          out += tc.items.map(i => i.str).join(' ') + '\n';
+        }
+        if (out.trim().length > 15) return { kind: 'text', text: out.trim() };
+      } catch (e) {}
+      // Fallback: base64 for Gemini AI if scanned PDF
+      const b64 = await fileToBase64(file);
+      return { kind: 'binary', mime: 'application/pdf', base64: b64, fileName: file.name };
+    }
+    if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(name)) {
+      const b64 = await fileToBase64(file);
+      return { kind: 'binary', mime: file.type || 'image/jpeg', base64: b64, fileName: file.name };
+    }
+    return { kind: 'text', text: await file.text() };
+  }
+
+  function fileToBase64(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result || '').split(',')[1] || '');
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+
+  function localRegexExtract(viewId, enText) {
+    const out = {};
+    const t = enText;
+    const dateMatch = t.match(/\b(20\d{2}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]20\d{2})\b/);
+    let parsedDate = '';
+    if (dateMatch) {
+      const d = dateMatch[1].replace(/\//g, '-');
+      const parts = d.split('-');
+      if (parts[0].length === 4) parsedDate = parts[0] + '-' + parts[1].padStart(2,'0') + '-' + parts[2].padStart(2,'0');
+      else parsedDate = parts[2] + '-' + parts[1].padStart(2,'0') + '-' + parts[0].padStart(2,'0');
+    } else if (/today/i.test(t)) {
+      parsedDate = new Date().toISOString().slice(0, 10);
+    }
+    const shiftMatch = /\bnight\b/i.test(t) ? 'Night' : /\bgeneral\b/i.test(t) ? 'General' : /\bday\b/i.test(t) ? 'Day' : '';
+    const thickM = t.match(/(\d+(?:\.\d+)?)\s*mm\b/i) || t.match(/thickness\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+    const numAfter = (kwRe) => {
+      const m = t.match(new RegExp(kwRe + '[^0-9\\n]{0,18}(\\d+(?:\\.\\d+)?)', 'i'));
+      return m ? m[1] : '';
+    };
+
+    const mod = AI_MODULES.find(m => m.viewId === viewId);
+    if (!mod) return { englishText: t, fields: out };
+    Object.keys(mod.fields).forEach(fid => {
+      if (/Date$/.test(fid) && parsedDate) out[fid] = parsedDate;
+      if (/Shift$/.test(fid) && shiftMatch) out[fid] = shiftMatch;
+      if (/Thick$/.test(fid) && thickM) out[fid] = thickM[1];
+    });
+
+    if (viewId === 'viewProdEntry') {
+      const headTxt = t.split(/\r?\n/).filter(l => !/handed over/i.test(l)).slice(0, 6).join(' ');
+      const sh = /\bnight\s*shift\b/i.test(headTxt) ? 'night' : (/\bday\s*shift\b/i.test(headTxt) ? 'day' : (/\bnight\b/i.test(headTxt) ? 'night' : 'day'));
+      out._prodShift = sh;
+      if (thickM) out._prodThick = thickM[1];
+      const tp = numAfter('total\\s*press'); if (tp !== '') out._prodPress = tp;
+      const tb = numAfter('total\\s*boards'); if (tb !== '') out._prodBoards = tb;
+
+      // Accurate Hours vs Mins break time parsing
+      let bHrs = '0', bMins = '0';
+      const hm = t.match(/break\s*time\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(hours?|hrs?|mins?|min)\b(?:\s*(\d+(?:\.\d+)?)\s*(mins?|min))?/i);
+      if (hm) {
+        const v1 = hm[1], u1 = hm[2].toLowerCase();
+        if (u1.startsWith('min')) { bMins = v1; }
+        else { bHrs = v1; if (hm[3]) bMins = hm[3]; }
+      }
+      if (parseFloat(bHrs) > 0 || parseFloat(bMins) > 0) {
+        out._stopHours = bHrs;
+        out._stopMins = bMins;
+      }
+
+      if (/maintenance/i.test(t)) out._stopDept = 'Maintenance';
+      else if (/electrical/i.test(t)) out._stopDept = 'Electrical';
+      else if (/boiler/i.test(t)) out._stopDept = 'Boiler';
+      else if (/mechanical/i.test(t)) out._stopDept = 'Mechanical';
+
+      // Extract ONLY stoppage / maintenance work lines (exclude status, totals, notes, headers)
+      const lines = t.split(/\r?\n/);
+      const stopLines = [];
+      lines.forEach(line => {
+        const clean = line.replace(/^\d{1,2}\s*[-.)]?\s*/, '').trim();
+        if (!clean) return;
+        if (/^(?:Shift Incharge|Day shift|Night shift|Production thickness|Press section|Total |Defi break|Line break|Segment |Glue |Note:|20\d{2}-)/i.test(clean)) return;
+        if (/(?:break time|replaced|cleaning|setting|checked|sensor|double cake|fault|breakdown|Maintenance|Electrical|Mechanical)/i.test(clean)) {
+          const stripped = clean
+            .replace(/break\s*time\s*[:=]?\s*\d+(?:\.\d+)?\s*(?:hours?|hrs?|mins?|min)/gi, '')
+            .replace(/\(\s*(?:Maintenance|Electrical|Mechanical|Boiler)\s*\)/gi, '')
+            .replace(/\s+/g, ' ').replace(/^[-\s.:]+|[-\s.:]+$/g, '').trim();
+          if (stripped) stopLines.push(stripped);
+        }
+      });
+      if (stopLines.length) out._stopDetail = stopLines.join('; ');
+
+      const segAct = t.match(/active\s*segment\s*[:=]?\s*([A-Za-z][A-Za-z0-9 _-]{1,24})/i); if (segAct) out.prodSegment = segAct[1].trim();
+      const gSheet = numAfter('glue\\s*kg\\s*per\\s*sheet');
+      const gTot = numAfter('total\\s*glue\\s*used');
+      const gVal = gSheet !== '' ? gSheet : (gTot !== '' ? gTot : numAfter('glue'));
+      if (gVal !== '') {
+        if (sh === 'night') out.nightAvgGlue = gVal;
+        else out.dayAvgGlue = gVal;
+      }
+      const cw = numAfter('cake\\s*(?:wt|weight)'); if (cw !== '') out.prodCakeWt = cw;
+    } else if (viewId === 'viewSorting') {
+      const shM = t.match(/sorting\s*shift\s*[:=]?\s*(day|night)/i);
+      out._sortShift = shM ? shM[1].toLowerCase() : (/\bnight\b/i.test(t.split(/\r?\n/).slice(0, 5).join(' ')) ? 'night' : 'day');
+      if (thickM) out._sortThick = thickM[1];
+      const ar = numAfter('a[-\\s]*raw'); if (ar !== '') out._sortAraw = ar;
+      const al = numAfter('a[-\\s]*lam'); if (al !== '') out._sortAl = al;
+      const sl = numAfter('\\bsl\\b'); if (sl !== '') out._sortSl = sl;
+      const sb = numAfter('\\bsb\\b'); if (sb !== '') out._sortSb = sb;
+      const bv = t.match(/(?:^|\n)\s*b\s*[:=]\s*(\d+(?:\.\d+)?)/i); if (bv) out._sortB = bv[1];
+      const cv = t.match(/(?:^|\n)\s*c\s*[:=]\s*(\d+(?:\.\d+)?)/i); if (cv) out._sortC = cv[1];
+      const br = numAfter('burst'); if (br !== '') out._sortBurst = br;
+    } else if (viewId === 'viewPowder') {
+      if (/wax/i.test(t)) out.powType = 'Wax'; else if (/caco3|calcium|powder/i.test(t)) out.powType = 'CaCO3';
+      const cw = numAfter('cake\\s*(?:wt|weight)?'); if (cw) out.powCakeWt = cw;
+      const db = numAfter('(?:day\\s*)?(?:caco3|bags|powder)'); if (db) out.powDayBags = db;
+      const nb = numAfter('night\\s*(?:caco3|bags|powder)'); if (nb) out.powNightBags = nb;
+      const dg = numAfter('(?:day\\s*)?glue'); if (dg) out.powDayGlue = dg;
+      const ng = numAfter('night\\s*glue'); if (ng) out.powNightGlue = ng;
+      const dw = numAfter('(?:day\\s*)?water'); if (dw) out.powDayWater = dw;
+      const nw = numAfter('night\\s*water'); if (nw) out.powNightWater = nw;
+      const dp = numAfter('(?:day\\s*)?press'); if (dp) out.powDayPress = dp;
+      const np = numAfter('night\\s*press'); if (np) out.powNightPress = np;
+      const kwh = numAfter('(?:powerKwh|kwh|electricity|units)'); if (kwh) out.powPowerKwh = kwh;
+    } else if (viewId === 'viewParams') {
+      const gm = numAfter('gamma'); if (gm) out.paramGamma = gm;
+      const db = numAfter('digester\\s*bar'); if (db) out.paramDigBar = db;
+      const dt = numAfter('digester\\s*temp'); if (dt) out.paramDigTemp = dt;
+      const da = numAfter('defibrator|amp'); if (da) out.paramDefiAmp = da;
+      const gh = numAfter('glue\\s*hz'); if (gh) out.paramGlueHz = gh;
+      const di = numAfter('dryer\\s*in'); if (di) out.paramDryIn = di;
+      const do_ = numAfter('dryer\\s*out'); if (do_) out.paramDryOut = do_;
+      const cw = numAfter('cake'); if (cw) out.paramCakeWt = cw;
+      out.paramRemarks = t.slice(0, 140);
+    } else if (viewId === 'viewMaint') {
+      if (/urgent/i.test(t)) out.woPriority = 'Urgent';
+      else if (/high/i.test(t)) out.woPriority = 'High';
+      const depts = ['Electrical', 'Mechanical', 'Boiler', 'Refiner', 'Hot Press', 'Sanding'];
+      const fd = depts.find(d => new RegExp(d, 'i').test(t));
+      if (fd) { out.woFaultDept = fd; out.woAssignDept = fd; }
+      const mach = t.match(/\b(Hot Press|Refiner|Boiler|Sander|Conveyor|Motor|Gearbox|Pump|Chipper|Dryer)\b/i);
+      if (mach) out.woMachine = mach[1];
+      out.woTaskDesc = t;
+    } else if (viewId === 'viewWoodMoist') {
+      out.fwRemarks = t;
+    } else if (viewId === 'viewSanding') {
+      out.sndRemarks = t;
+    } else if (viewId === 'viewRecipeSim') {
+      const rp = numAfter('resin'); if (rp) out.simResinPct = rp;
+      const hp = numAfter('hardener'); if (hp) out.simHardenerPct = hp;
+      const wp = numAfter('wax'); if (wp) out.simWaxPct = wp;
+      const pt = numAfter('temp'); if (pt) out.simPressTemp = pt;
+      const mm = numAfter('moisture'); if (mm) out.simMatMoist = mm;
+    }
+    return { englishText: t, fields: out };
+  }
+
+  async function callGeminiExtract(viewId, payload, rawText) {
+    const apiKey = (localStorage.getItem('kmi_gemini_api_key') || '').trim();
+    if (!apiKey) return null;
+    const mod = AI_MODULES.find(m => m.viewId === viewId);
+    const schemaHint = Object.entries(mod.fields).map(([k, v]) => `"${k}": "${v}"`).join(', ');
+    const prompt = `You are an MDF Board Plant ERP assistant. Read the uploaded report (which may be in Urdu script, Roman Urdu, English, table, image, or PDF). Translate all Urdu text into clear English and extract values for module "${mod.label}". Return ONLY valid JSON with keys: {"englishText": "concise English translation/summary", "fields": { ${schemaHint} }}. Omit any field not found. User text: ${rawText || '(see attached file)'}`;
+    const parts = [{ text: prompt }];
+    if (payload && payload.kind === 'binary') {
+      parts.push({ inline_data: { mime_type: payload.mime, data: payload.base64 } });
+    }
+    const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: { response_mime_type: 'application/json' } })
+    });
+    if (!resp.ok) throw new Error('Gemini API error ' + resp.status);
+    const data = await resp.json();
+    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    return JSON.parse(txt);
+  }
+
+  window._aiPendingFill = {};
+
+  window.runAiAutoDetect = async function(viewId) {
+    const ta = document.getElementById('aiTxt_' + viewId);
+    const fi = document.getElementById('aiFile_' + viewId);
+    const prev = document.getElementById('aiPrev_' + viewId);
+    const statusEl = document.getElementById('aiStat_' + viewId);
+    const rawText = (ta && ta.value || '').trim();
+    const file = fi && fi.files && fi.files[0];
+    if (!rawText && !file) {
+      alert('Pehle Urdu/English text likhein ya Image / PDF / Excel file select karein.');
+      return;
+    }
+    if (statusEl) statusEl.textContent = '⏳ Detecting & translating to English...';
+    try {
+      let payload = null;
+      let combinedText = rawText;
+      if (file) {
+        payload = await extractFilePayload(file);
+        if (payload.kind === 'text') combinedText = (combinedText ? combinedText + '\n' : '') + payload.text;
+      }
+      let result = null;
+      const hasKey = !!(localStorage.getItem('kmi_gemini_api_key') || '').trim();
+      if (hasKey) {
+        try {
+          result = await callGeminiExtract(viewId, payload, combinedText);
+        } catch (err) {
+          console.warn('Gemini fallback to local parser:', err);
+        }
+      }
+      if (!result) {
+        if (payload && payload.kind === 'binary') {
+          if (statusEl) statusEl.textContent = '🔑 Image/Scanned PDF ke liye 🤖 AI Key set karein (top bar).';
+          openAiKeyModal();
+          return;
+        }
+        const enText = localUrduToEnglish(combinedText);
+        result = localRegexExtract(viewId, enText);
+      }
+
+      const mod = AI_MODULES.find(m => m.viewId === viewId);
+      const fields = result.fields || {};
+      window._aiPendingFill[viewId] = fields;
+
+      const rowsHtml = Object.entries(fields).map(([fid, val]) => {
+        const label = (mod && mod.fields[fid]) || fid;
+        return `<tr><td><strong>${label}</strong></td><td><code>${fid}</code></td><td><input type="text" data-ai-fid="${fid}" value="${String(val).replace(/"/g, '&quot;')}" style="width:100%;padding:3px 6px;border-radius:4px;border:1px solid #475569;background:rgba(15,23,42,0.5);color:#fff;"></td></tr>`;
+      }).join('');
+
+      prev.innerHTML = `
+        <div style="font-size:0.82rem;margin-bottom:6px;">
+          <strong style="color:#34d399;">🌐 English Translation:</strong>
+          <span>${String(result.englishText || '').replace(/</g, '&lt;')}</span>
+        </div>
+        ${rowsHtml ? `<table><thead><tr><th>Input Cell</th><th>ID</th><th>Detected Value (Editable)</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : '<div style="font-size:0.8rem;color:#fbbf24;">Koi exact numeric cell match nahi mila — English translation upar tayyar hai.</div>'}
+        <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;">
+          <button type="button" class="btn-outline btn-xs" onclick="document.getElementById('aiPrev_${viewId}').style.display='none'">✖ Cancel</button>
+          <button type="button" class="btn-primary btn-xs" onclick="confirmAiFill('${viewId}')">✅ Confirm &amp; Fill Cells</button>
+        </div>
+      `;
+      prev.style.display = 'block';
+      if (statusEl) statusEl.textContent = '✅ Ready for confirmation — review & click Confirm & Fill Cells.';
+    } catch (e) {
+      if (statusEl) statusEl.textContent = '❌ Error: ' + e.message;
+    }
+  };
+
+  window.confirmAiFill = function(viewId) {
+    const prev = document.getElementById('aiPrev_' + viewId);
+    const statusEl = document.getElementById('aiStat_' + viewId);
+    const inputs = prev ? prev.querySelectorAll('input[data-ai-fid]') : [];
+    let count = 0;
+    inputs.forEach(inp => {
+      const fid = inp.getAttribute('data-ai-fid');
+      const val = inp.value;
+      const target = document.getElementById(fid);
+      if (target && val !== '') {
+        if (target.tagName === 'SELECT') {
+          const opt = Array.from(target.options).find(o => o.value.toLowerCase() === val.toLowerCase() || o.text.toLowerCase().includes(val.toLowerCase()));
+          if (opt) target.value = opt.value;
+        } else {
+          target.value = val;
+        }
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        target.dispatchEvent(new Event('change', { bubbles: true }));
+        target.classList.add('ai-filled-flash');
+        setTimeout(() => target.classList.remove('ai-filled-flash'), 2500);
+        count++;
+      }
+    });
+    // Special row-level injection for viewProdEntry (Thickness & Stoppage rows)
+    if (viewId === 'viewProdEntry') {
+      const map = {};
+      inputs.forEach(inp => { map[inp.getAttribute('data-ai-fid')] = inp.value; });
+      const sh = (map._prodShift || 'day').toLowerCase() === 'night' ? 'night' : 'day';
+      const stopTotalHrs = parseFloat(map._stopHours || 0) + (parseFloat(map._stopMins || 0) / 60);
+      if (map._prodThick || map._prodPress !== undefined) {
+        if (typeof addProdThickRow === 'function') {
+          addProdThickRow(sh, { thick: map._prodThick || '16', press: map._prodPress || '0', hrs: stopTotalHrs > 0 ? Math.max(0, 12 - stopTotalHrs).toFixed(2) : '12' });
+          count++;
+        }
+      }
+      if (map._stopHours || map._stopMins || map._stopDetail) {
+        if (typeof addStopRow === 'function') {
+          addStopRow(sh, { dept: map._stopDept || 'Maintenance', hrs: map._stopHours || '0', mins: map._stopMins || '0', detail: map._stopDetail || '' });
+          count++;
+        }
+      }
+      if (typeof recalcProdForm === 'function') recalcProdForm();
+    }
+    if (viewId === 'viewSorting') {
+      const map = {};
+      inputs.forEach(inp => { map[inp.getAttribute('data-ai-fid')] = inp.value; });
+      const sh = (map._sortShift || 'day').toLowerCase() === 'night' ? 'night' : 'day';
+      if (typeof addSortRow === 'function') {
+        addSortRow(sh, {
+          thick: map._sortThick || '',
+          araw: map._sortAraw || '',
+          al: map._sortAl || '',
+          sl: map._sortSl || '',
+          sb: map._sortSb || '',
+          b: map._sortB || '',
+          c: map._sortC || '',
+          burst: map._sortBurst || ''
+        });
+        count++;
+      }
+      if (typeof recalcSortForm === 'function') recalcSortForm();
+    }
+    if (prev) prev.style.display = 'none';
+    if (statusEl) statusEl.textContent = `✅ ${count} input cell(s) filled in English! Review karke module ka Save button dabayein.`;
+  };
+
+  window.openAiKeyModal = function() {
+    const cur = localStorage.getItem('kmi_gemini_api_key') || '';
+    const entered = prompt('Gemini AI API Key enter karein (Handwritten Urdu Images aur Scanned PDFs auto-read karne ke liye; Text/Excel/CSV bina key ke bhi kaam karte hain):', cur);
+    if (entered !== null) {
+      localStorage.setItem('kmi_gemini_api_key', entered.trim());
+      alert(entered.trim() ? '✅ Gemini AI Key saved!' : 'AI Key cleared (local Urdu->English & Excel/CSV mode active).');
+    }
+  };
+
+  function injectAiAutofillBars() {
+    AI_MODULES.forEach(mod => {
+      const sec = document.getElementById(mod.viewId);
+      if (!sec || sec.querySelector('.ai-autofill-bar')) return;
+      const bar = document.createElement('div');
+      bar.className = 'ai-autofill-bar';
+      bar.innerHTML = `
+        <div class="ai-autofill-head">
+          <div class="ai-autofill-title">🤖 AI Smart Report Auto-Fill <span style="font-size:0.75rem;font-weight:500;opacity:0.8;">(Urdu / Roman Urdu / Image / PDF / Excel → English → Confirm &amp; Save)</span></div>
+          <span id="aiStat_${mod.viewId}" style="font-size:0.75rem;color:#38bdf8;"></span>
+        </div>
+        <div class="ai-autofill-body">
+          <textarea id="aiTxt_${mod.viewId}" class="ai-autofill-textarea" placeholder="Urdu, Roman Urdu ya English report paste karein (e.g. آج رات شفٹ 18mm گلو 3400 کلو بجلی 12500 یونٹ)..."></textarea>
+          <div class="ai-autofill-actions">
+            <input type="file" id="aiFile_${mod.viewId}" accept=".jpg,.jpeg,.png,.webp,.pdf,.xlsx,.xls,.csv,.txt" style="font-size:0.72rem;max-width:210px;">
+            <button type="button" class="btn-primary btn-xs" onclick="runAiAutoDetect('${mod.viewId}')">✨ Detect &amp; Translate</button>
+          </div>
+        </div>
+        <div id="aiPrev_${mod.viewId}" class="ai-autofill-preview"></div>
+      `;
+      // Insert after sub-strip if present, else at top of section
+      const subStrip = sec.querySelector('.sub-strip');
+      if (subStrip && subStrip.nextSibling) {
+        sec.insertBefore(bar, subStrip.nextSibling);
+      } else {
+        sec.insertBefore(bar, sec.firstChild);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectAiAutofillBars);
+  } else {
+    injectAiAutofillBars();
+  }
+})();
+</script>
+
 </body>
 </html>
