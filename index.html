@@ -924,15 +924,43 @@
   }
 
   .sidebar-user-avatar {
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
     background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(129, 140, 248, 0.25));
-    border: 1px solid var(--border-accent);
+    border: 1.5px solid var(--border-accent);
     display: grid;
     place-items: center;
-    font-size: 13px;
+    font-size: 24px;
     flex-shrink: 0;
+  }
+  .header-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px 3px 4px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-accent);
+    cursor: pointer;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-1);
+    max-width: 190px;
+  }
+  .header-user-pill:hover {
+    border-color: var(--accent);
+  }
+  .header-user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: rgba(56, 189, 248, 0.2);
+    flex-shrink: 0;
+    font-size: 14px;
   }
 
   .sidebar-nav {
@@ -1617,6 +1645,45 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   </div>
 </div>
 
+<div id="myAccountModal" class="modal-bg" style="display:none; z-index:99996;" onclick="if(event.target===this) closeModal('myAccountModal')">
+  <div class="modal-card" style="max-width:420px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:15px; color:var(--accent);">👤 My Account &amp; Profile</h3>
+      <button type="button" class="btn-danger btn-xs" onclick="closeModal('myAccountModal')">✕</button>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:14px; padding:10px 12px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border-1); margin-bottom:12px;">
+      <div style="width:72px; height:72px; border-radius:16px; overflow:hidden; border:2px solid var(--border-accent); display:grid; place-items:center; background:rgba(56,189,248,0.16); flex-shrink:0; font-size:30px;">
+        <img id="myAccPhotoPreview" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
+        <span id="myAccPhotoEmoji">👤</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <div style="font-size:12px; font-weight:800; color:var(--text-1);" id="myAccRoleLbl">USER</div>
+        <label for="userPhotoUploadInput" class="btn-primary btn-xs" style="cursor:pointer; display:inline-block; text-align:center;">📷 Change Picture</label>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+      <div>
+        <label style="display:block; font-size:11px; font-weight:700; color:var(--text-2); margin-bottom:4px;">Username (Visible only to you &amp; Admin)</label>
+        <input type="text" id="myAccUsername" placeholder="Enter new username" style="width:100%;">
+      </div>
+      <div>
+        <label style="display:block; font-size:11px; font-weight:700; color:var(--text-2); margin-bottom:4px;">Password</label>
+        <div style="display:flex; gap:6px;">
+          <input type="password" id="myAccPassword" placeholder="Enter new password" style="flex:1;">
+          <button type="button" class="btn-xs" onclick="toggleMyAccPassVis()">👁️</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" class="btn-xs" onclick="closeModal('myAccountModal')">Cancel</button>
+      <button type="button" class="btn-primary" onclick="saveMyAccountSettings()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
 <div id="dashMediaPickerModal" class="modal-bg" style="display:none; z-index:99992;" onclick="if(event.target===this) closeModal('dashMediaPickerModal')">
   <div class="modal-card" style="max-width:460px;">
     <div class="card-header">
@@ -1728,9 +1795,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <span id="sidebarUserEmoji">👤</span>
           <input type="file" id="userPhotoUploadInput" accept="image/*" style="display:none;" onchange="handleUserProfilePhotoUpload(event)">
         </label>
-        <div style="min-width:0; display:flex; flex-direction:column;">
-          <span style="font-size:11.5px; font-weight:700; color:var(--accent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="activeUserLabel">Admin</span>
-          <label for="userPhotoUploadInput" style="font-size:9.5px; color:var(--text-3); cursor:pointer;">📷 Change Photo</label>
+        <div style="min-width:0; display:flex; flex-direction:column; gap:2px;">
+          <span style="font-size:10px; font-weight:700; color:var(--accent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="activeUserLabel">Admin</span>
+          <label for="userPhotoUploadInput" style="font-size:9.5px; color:var(--text-2); cursor:pointer;">📷 Change Photo</label>
+          <button type="button" onclick="openMyAccountModal()" style="background:none; border:none; padding:0; text-align:left; font-size:9.5px; font-weight:700; color:var(--accent-2); cursor:pointer;">⚙️ Edit User / Pass</button>
         </div>
       </div>
       <button type="button" id="sidebarOnlineBadge" class="btn-xs" style="display:none; padding:2px 6px; font-size:9.5px; border-radius:999px; background:rgba(16,185,129,0.16); color:var(--emerald); border:1px solid rgba(16,185,129,0.4);" onclick="switchView('viewAdmin')" title="View Online Users">🟢 1</button>
@@ -1835,6 +1903,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <button type="button" class="btn-primary" onclick="printCurrentView()">🖨 Print</button>
           <button type="button" class="btn-success" onclick="shareCurrentViewWhatsApp()">📲 WhatsApp</button>
           <button type="button" id="bioSetupBtn" class="btn-xs" onclick="toggleBiometricSetup()" title="Enable or Disable Fingerprint Login">👆 Fingerprint</button>
+          <button type="button" id="headerUserPill" class="header-user-pill" onclick="openMyAccountModal()" title="My Profile: Change Username, Password & Photo">
+            <span class="header-user-avatar">
+              <img id="headerUserPhoto" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
+              <span id="headerUserEmoji">👤</span>
+            </span>
+            <span id="headerUserName" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Admin</span>
+          </button>
           <button type="button" class="btn-danger btn-xs" onclick="erpLogout()">Logout</button>
         </div>
       </div>
@@ -4021,6 +4096,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   let usersList = JSON.parse(store.get(KEY_USERS) || '[{"u":"admin","p":"kmi786","r":"admin"}]');
   let activeUserName = 'admin';
+  let activeUserBaseName = 'admin';
   let activeUserRole = 'input';
   let activeUserPerms = {};
   const MODULE_PERM_DEFS = [
@@ -4259,18 +4335,26 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function erpLogin() {
     const u = document.getElementById('authUser').value.trim().toLowerCase();
     const p = document.getElementById('authPass').value.trim();
-    let found = usersList.find(function(x) { return String(x.u || '').toLowerCase() === u && String(x.p || '') === p; });
-        if (!found && u === 'admin' && p === 'kmi786') found = { u: 'admin', p: 'kmi786', r: 'admin' };
+    let found = usersList.find(function(x) {
+      const bu = String(x.u || '').toLowerCase();
+      const cu = String(x.customU || '').toLowerCase();
+      return (bu === u || (cu && cu === u)) && String(x.p || '') === p;
+    });
+    if (!found && u === 'admin' && p === 'kmi786') found = { u: 'admin', p: 'kmi786', r: 'admin' };
     if (!found) {
       document.getElementById('authErr').style.display = 'block';
       return;
     }
     document.getElementById('authErr').style.display = 'none';
-    activeUserName = found.u || 'admin';
+    activeUserBaseName = found.u || 'admin';
+    activeUserName = (found.customU && found.customU.trim()) ? found.customU.trim() : (found.u || 'admin');
     activeUserRole = found.r || 'input';
     activeUserPerms = (found.perms && typeof found.perms === 'object') ? found.perms : {};
-    store.set(KEY_SAVED_AUTH, JSON.stringify({ u: found.u, p: found.p }));
-    document.getElementById('activeUserLabel').textContent = found.u + (found.r === 'admin' ? ' (ADMIN)' : '');
+    store.set(KEY_SAVED_AUTH, JSON.stringify({ u: activeUserName, p: found.p }));
+    const lblText = activeUserName + (found.r === 'admin' ? ' (ADMIN)' : '');
+    document.getElementById('activeUserLabel').textContent = lblText;
+    const hName = document.getElementById('headerUserName');
+    if (hName) hName.textContent = activeUserName;
     try { if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
     if (typeof renderNotifBadges === 'function') renderNotifBadges();
     if (typeof applySidebarUserPhoto === 'function') applySidebarUserPhoto();
@@ -8569,7 +8653,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const rCnt = MODULE_PERM_DEFS.filter(function(m) { return (p[m.id] || (m.id === 'viewHome' ? 'read' : (x.r === 'readonly' ? 'read' : 'write'))) === 'read'; }).length;
         sumTxt = wCnt + ' Write • ' + rCnt + ' Read';
       }
-      return '<tr><td><strong>' + escapeHtml(x.u) + '</strong></td><td>' + escapeHtml(x.p) + '</td><td>' + roleBadge + '</td><td style="font-size:11px;color:var(--text-2);">' + sumTxt + '</td>' +
+      const dispU = (x.customU && x.customU !== x.u) ? (escapeHtml(x.customU) + ' <span style="font-size:10px;color:var(--text-3);">(' + escapeHtml(x.u) + ')</span>') : escapeHtml(x.u);
+      return '<tr><td><strong>' + dispU + '</strong></td><td>' + escapeHtml(x.p) + '</td><td>' + roleBadge + '</td><td style="font-size:11px;color:var(--text-2);">' + sumTxt + '</td>' +
         '<td><button type="button" class="btn-primary btn-xs" onclick="editAdminUser(\'' + escapeHtml(x.u) + '\')">🔑 Edit / Access</button> <button type="button" class="btn-danger btn-xs" onclick="deleteAdminUser(\'' + escapeHtml(x.u) + '\')">🗑</button></td></tr>';
     }).join('');
     if (document.getElementById('admModulePermGrid') && !document.getElementById('admModulePermGrid').innerHTML.trim()) {
@@ -10743,21 +10828,35 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   var userPhotosMap = {};
   try { userPhotosMap = JSON.parse(store.get(KEY_USER_PHOTOS) || '{}') || {}; } catch (e) { userPhotosMap = {}; }
 
+  function getUserPhotoUrlFor(name1, name2) {
+    const k1 = String(name1 || '').toLowerCase().replace(/[.#$/\[\]]/g, '_');
+    const k2 = String(name2 || '').toLowerCase().replace(/[.#$/\[\]]/g, '_');
+    return (k1 && userPhotosMap[k1]) || (k2 && userPhotosMap[k2]) || '';
+  }
+
   function applySidebarUserPhoto() {
-    const uKey = String(activeUserName || 'admin').toLowerCase();
-    const imgEl = document.getElementById('sidebarUserPhoto');
-    const emoEl = document.getElementById('sidebarUserEmoji');
-    const url = userPhotosMap[uKey];
-    if (imgEl && emoEl) {
-      if (url) {
-        imgEl.src = url;
-        imgEl.style.display = 'block';
-        emoEl.style.display = 'none';
-      } else {
-        imgEl.style.display = 'none';
-        emoEl.style.display = 'inline';
+    const url = getUserPhotoUrlFor(activeUserName, activeUserBaseName);
+    const pairs = [
+      { img: 'sidebarUserPhoto', emo: 'sidebarUserEmoji' },
+      { img: 'headerUserPhoto', emo: 'headerUserEmoji' },
+      { img: 'myAccPhotoPreview', emo: 'myAccPhotoEmoji' }
+    ];
+    pairs.forEach(function(pair) {
+      const imgEl = document.getElementById(pair.img);
+      const emoEl = document.getElementById(pair.emo);
+      if (imgEl && emoEl) {
+        if (url) {
+          imgEl.src = url;
+          imgEl.style.display = 'block';
+          emoEl.style.display = 'none';
+        } else {
+          imgEl.style.display = 'none';
+          emoEl.style.display = 'inline';
+        }
       }
-    }
+    });
+    const hName = document.getElementById('headerUserName');
+    if (hName) hName.textContent = activeUserName || 'admin';
   }
 
   function handleUserProfilePhotoUpload(evt) {
@@ -10768,13 +10867,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const img = new Image();
       img.onload = function() {
         const c = document.createElement('canvas');
-        c.width = 128; c.height = 128;
+        c.width = 160; c.height = 160;
         const ctx = c.getContext('2d');
         const sz = Math.min(img.width, img.height);
-        ctx.drawImage(img, (img.width - sz) / 2, (img.height - sz) / 2, sz, sz, 0, 0, 128, 128);
-        const dataUrl = c.toDataURL('image/jpeg', 0.78);
+        ctx.drawImage(img, (img.width - sz) / 2, (img.height - sz) / 2, sz, sz, 0, 0, 160, 160);
+        const dataUrl = c.toDataURL('image/jpeg', 0.68);
         const uKey = String(activeUserName || 'admin').toLowerCase().replace(/[.#$/\[\]]/g, '_');
+        const bKey = String(activeUserBaseName || activeUserName || 'admin').toLowerCase().replace(/[.#$/\[\]]/g, '_');
         userPhotosMap[uKey] = dataUrl;
+        if (bKey && bKey !== uKey) userPhotosMap[bKey] = dataUrl;
         store.set(KEY_USER_PHOTOS, JSON.stringify(userPhotosMap));
         applySidebarUserPhoto();
         fetch(BASE_DB + 'kmi_user_photos/' + encodeURIComponent(uKey) + '.json', {
@@ -10782,12 +10883,95 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(dataUrl)
         }).catch(function() {});
+        if (bKey && bKey !== uKey) {
+          fetch(BASE_DB + 'kmi_user_photos/' + encodeURIComponent(bKey) + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dataUrl)
+          }).catch(function() {});
+        }
         sendOnlinePresencePing();
         KMIToast('✔ Profile photo updated!');
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
+    if (evt && evt.target) evt.target.value = '';
+  }
+
+  function openMyAccountModal() {
+    const m = document.getElementById('myAccountModal');
+    if (!m) return;
+    const uObj = usersList.find(function(x) {
+      return String(x.u || '').toLowerCase() === String(activeUserBaseName || activeUserName).toLowerCase() ||
+             (x.customU && String(x.customU).toLowerCase() === String(activeUserName).toLowerCase());
+    });
+    const unEl = document.getElementById('myAccUsername');
+    const pwEl = document.getElementById('myAccPassword');
+    const rlEl = document.getElementById('myAccRoleLbl');
+    if (unEl) unEl.value = activeUserName || '';
+    if (pwEl) {
+      pwEl.value = (uObj && uObj.p) ? uObj.p : '';
+      pwEl.type = 'password';
+    }
+    if (rlEl) rlEl.textContent = activeUserName + ' (' + String(activeUserRole || 'user').toUpperCase() + ')';
+    applySidebarUserPhoto();
+    m.style.display = 'flex';
+  }
+
+  function toggleMyAccPassVis() {
+    const pwEl = document.getElementById('myAccPassword');
+    if (pwEl) pwEl.type = pwEl.type === 'password' ? 'text' : 'password';
+  }
+
+  function saveMyAccountSettings() {
+    const newUn = (document.getElementById('myAccUsername')?.value || '').trim();
+    const newPw = (document.getElementById('myAccPassword')?.value || '').trim();
+    if (!newUn || !newPw) return KMIToast('⚠️ Username and password cannot be empty.');
+    const curBaseLower = String(activeUserBaseName || activeUserName || 'admin').toLowerCase();
+    const conflict = usersList.find(function(x) {
+      const isMe = String(x.u || '').toLowerCase() === curBaseLower;
+      if (isMe) return false;
+      return String(x.u || '').toLowerCase() === newUn.toLowerCase() ||
+             (x.customU && String(x.customU).toLowerCase() === newUn.toLowerCase());
+    });
+    if (conflict) return KMIToast('⚠️ That username is already taken by another user.');
+
+    let found = usersList.find(function(x) { return String(x.u || '').toLowerCase() === curBaseLower; });
+    if (!found) {
+      found = { u: activeUserBaseName || 'admin', p: newPw, r: activeUserRole || 'admin', perms: activeUserPerms || {} };
+      usersList.push(found);
+    }
+    found.customU = (newUn.toLowerCase() === String(found.u).toLowerCase()) ? '' : newUn;
+    found.p = newPw;
+
+    const oldPhoto = getUserPhotoUrlFor(activeUserName, activeUserBaseName);
+    activeUserBaseName = found.u;
+    activeUserName = newUn;
+
+    if (oldPhoto) {
+      const newKey = String(newUn).toLowerCase().replace(/[.#$/\[\]]/g, '_');
+      userPhotosMap[newKey] = oldPhoto;
+      store.set(KEY_USER_PHOTOS, JSON.stringify(userPhotosMap));
+      fetch(BASE_DB + 'kmi_user_photos/' + encodeURIComponent(newKey) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(oldPhoto)
+      }).catch(function() {});
+    }
+
+    store.set(KEY_USERS, JSON.stringify(usersList));
+    store.set(KEY_SAVED_AUTH, JSON.stringify({ u: activeUserName, p: newPw }));
+    const lblEl = document.getElementById('activeUserLabel');
+    if (lblEl) lblEl.textContent = activeUserName + (activeUserRole === 'admin' ? ' (ADMIN)' : '');
+    applySidebarUserPhoto();
+    if (typeof renderAdminUsers === 'function') renderAdminUsers();
+    fetch(URL_USERS, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(usersList) })
+      .then(function() { setCloudIndicator('Account Synced', '#10b981'); })
+      .catch(function() {});
+    sendOnlinePresencePing();
+    closeModal('myAccountModal');
+    KMIToast('✔ Username & password updated! (Visible only to you & Admin)');
   }
 
   function syncUserPhotosCloud() {
@@ -10805,11 +10989,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function sendOnlinePresencePing() {
-    const uKey = String(activeUserName || 'admin').toLowerCase().replace(/[.#$/\[\]]/g, '_');
+    const uKey = String(activeUserBaseName || activeUserName || 'admin').toLowerCase().replace(/[.#$/\[\]]/g, '_');
     const actPane = document.querySelector('.view-pane.active');
     const curView = actPane ? actPane.id : 'viewDashboard';
     const payload = {
-      u: activeUserName || 'admin',
+      u: activeUserBaseName || activeUserName || 'admin',
+      customU: (activeUserName && activeUserName !== activeUserBaseName) ? activeUserName : '',
       r: activeUserRole || 'input',
       view: curView,
       ts: Date.now()
@@ -10845,12 +11030,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (grid) {
           grid.innerHTML = online.length
             ? online.map(function(it) {
-                const uk = String(it.u || '').toLowerCase().replace(/[.#$/\[\]]/g, '_');
-                const pic = userPhotosMap[uk] || '';
+                const uk = String(it.customU || it.u || '').toLowerCase().replace(/[.#$/\[\]]/g, '_');
+                const bk = String(it.u || '').toLowerCase().replace(/[.#$/\[\]]/g, '_');
+                const pic = userPhotosMap[uk] || userPhotosMap[bk] || '';
+                const showName = (it.customU && it.customU !== it.u) ? (it.customU + ' (' + it.u + ')') : it.u;
                 const vName = (typeof VIEW_TITLES !== 'undefined' && VIEW_TITLES[it.view]) ? VIEW_TITLES[it.view] : (it.view || 'Active');
                 return '<div style="display:flex; align-items:center; gap:9px; padding:8px 12px; border-radius:11px; border:1px solid rgba(16,185,129,0.35); background:var(--surface-2);">' +
                   (pic ? '<img src="' + pic + '" style="width:32px; height:32px; border-radius:50%; object-fit:cover; border:1.5px solid var(--emerald);">' : '<div style="width:32px; height:32px; border-radius:50%; background:rgba(16,185,129,0.16); display:grid; place-items:center;">👤</div>') +
-                  '<div><div style="font-size:12px; font-weight:800; color:var(--text-1);">' + escapeHtml(it.u) + ' <span style="font-size:9.5px; color:var(--emerald);">● ONLINE</span></div>' +
+                  '<div><div style="font-size:12px; font-weight:800; color:var(--text-1);">' + escapeHtml(showName) + ' <span style="font-size:9.5px; color:var(--emerald);">● ONLINE</span></div>' +
                   '<div style="font-size:10.5px; color:var(--text-2);">' + escapeHtml(String(it.r || 'user').toUpperCase()) + ' • ' + escapeHtml(vName) + '</div></div>' +
                 '</div>';
               }).join('')
@@ -10899,7 +11086,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       moduleName: moduleName,
       action: action,
       detail: detail || '',
-      author: activeUserName || 'admin',
+      author: activeUserBaseName || activeUserName || 'admin',
       ts: Date.now()
     };
     activityFeed.unshift(ev);
