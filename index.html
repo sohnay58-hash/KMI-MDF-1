@@ -1391,47 +1391,64 @@
   }
 
 
-/* AI Smart Report Auto-Fill Bar */
+/* AI Smart Report Auto-Fill Bar (Sleek & Compact) */
 .ai-autofill-bar {
-  margin-bottom: 14px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(14,165,233,0.10), rgba(99,102,241,0.10));
-  border: 1px solid rgba(56,189,248,0.32);
+  margin-bottom: 10px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(14,165,233,0.08), rgba(99,102,241,0.08));
+  border: 1px solid rgba(56,189,248,0.25);
+  transition: all 0.2s ease;
 }
 .ai-autofill-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  cursor: pointer; user-select: none;
 }
 .ai-autofill-title {
-  display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.92rem; color: var(--text, #e2e8f0);
+  display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.78rem; color: var(--text, #e2e8f0);
 }
+.ai-autofill-badge {
+  font-size: 0.68rem; font-weight: 500; opacity: 0.72; padding: 1px 6px;
+  border-radius: 999px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.22);
+}
+.ai-autofill-drawer {
+  display: none; margin-top: 8px; padding-top: 8px;
+  border-top: 1px dashed rgba(56,189,248,0.22);
+}
+.ai-autofill-bar.open .ai-autofill-drawer { display: block; }
 .ai-autofill-body {
-  margin-top: 10px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start;
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
 }
 .ai-autofill-textarea {
-  width: 100%; min-height: 58px; padding: 8px 10px; border-radius: 8px;
-  border: 1px solid rgba(56,189,248,0.35); background: rgba(15,23,42,0.55);
-  color: var(--text, #f1f5f9); font-size: 0.85rem; resize: vertical;
+  flex: 1 1 260px; height: 38px; min-height: 38px; max-height: 110px;
+  padding: 6px 10px; border-radius: 8px;
+  border: 1px solid rgba(56,189,248,0.3); background: rgba(15,23,42,0.55);
+  color: var(--text, #f1f5f9); font-size: 0.78rem; line-height: 1.3; resize: vertical;
 }
 body.light-mode .ai-autofill-textarea {
   background: #ffffff; color: #0f172a;
 }
 .ai-autofill-actions {
-  display: flex; flex-direction: column; gap: 6px; min-width: 190px;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
 }
+.ai-file-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 9px; border-radius: 7px; font-size: 0.72rem; font-weight: 600;
+  background: rgba(30,41,59,0.65); border: 1px solid rgba(148,163,184,0.3);
+  color: var(--text, #e2e8f0); cursor: pointer; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body.light-mode .ai-file-pill { background: #f1f5f9; color: #0f172a; }
 .ai-autofill-preview {
-  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-  background: rgba(15,23,42,0.72); border: 1px solid rgba(16,185,129,0.45);
-  display: none;
+  margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+  background: rgba(15,23,42,0.72); border: 1px solid rgba(16,185,129,0.4);
+  display: none; font-size: 0.76rem;
 }
-body.light-mode .ai-autofill-preview {
-  background: #f0fdf4; color: #0f172a;
-}
+body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 .ai-autofill-preview table {
-  width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px;
+  width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-top: 5px;
 }
 .ai-autofill-preview th, .ai-autofill-preview td {
-  padding: 4px 8px; border-bottom: 1px solid rgba(148,163,184,0.2); text-align: left;
+  padding: 3px 6px; border-bottom: 1px solid rgba(148,163,184,0.18); text-align: left;
 }
 .ai-filled-flash {
   box-shadow: 0 0 0 2px #10b981, 0 0 12px rgba(16,185,129,0.45) !important;
@@ -6324,6 +6341,7 @@ body.light-mode .ai-autofill-preview {
 
     const rec = {
       id: editId || 'param_' + Date.now(),
+        updatedAt: Date.now(),
       date: document.getElementById('paramDate').value || todayStr,
       shift: document.getElementById('paramShift').value,
       thickness: th,
@@ -7922,32 +7940,7 @@ body.light-mode .ai-autofill-preview {
 
   let _syncInFlight = false;
   function syncArrayWithCloud(localArr, remoteArr, isDirty) {
-    if (!isDirty) {
-      const lMap = {};
-      (Array.isArray(localArr) ? localArr : []).forEach(function(item) {
-        if (item && typeof item === 'object' && item.id != null) lMap[String(item.id)] = item;
-      });
-      const rMap = {};
-      const nowTs = Date.now();
-      (Array.isArray(remoteArr) ? remoteArr : []).forEach(function(item, idx) {
-        if (item && typeof item === 'object') {
-          const k = item.id != null ? String(item.id) : ('idx_' + idx + '_' + (item.date || item.d || ''));
-          const loc = item.id != null ? lMap[String(item.id)] : null;
-          if (loc && Number(loc.updatedAt || 0) > Number(item.updatedAt || 0)) {
-            rMap[k] = loc;
-          } else {
-            rMap[k] = item;
-          }
-        }
-      });
-      Object.keys(lMap).forEach(function(k) {
-        const loc = lMap[k];
-        if (!rMap[k] && loc && Number(loc.updatedAt || 0) > 0 && (nowTs - Number(loc.updatedAt || 0)) < 86400000) {
-          rMap[k] = loc;
-        }
-      });
-      return Object.values(rMap);
-    }
+    // Always merge by ID keeping the newest updatedAt so no Desktop or Mobile entry is ever dropped
     return mergeById(localArr, remoteArr);
   }
   let _homeMediaSyncInFlight = false;
@@ -8050,10 +8043,11 @@ body.light-mode .ai-autofill-preview {
       getJson(URL_WOOD), getJson(URL_SANDING), getJson(URL_PARAM), getJson(URL_USERS),
       getJson(URL_WO), getJson(URL_LABOUR), getJson(URL_STAFF)
     ]).then(async function(res) {
+      const dirtyAfterFetch = getDirtyClouds();
       const dirtyNow = getDirtyClouds();
       Object.keys(dirtyNow).forEach(function(k) { dirtyBefore[k] = dirtyNow[k]; });
       let needPush = [];
-      let prodSortNeedsPush = !!dirtyBefore.prodsort;
+      let prodSortNeedsPush = !!(dirtyBefore.prodsort || dirtyAfterFetch.prodsort || (_pushInFlight['prodsort'] || 0) > 0);
 
       if (res[0] && typeof res[0] === 'object') {
         if (res[0][KEY_PROD] !== undefined) {
@@ -8061,7 +8055,7 @@ body.light-mode .ai-autofill-preview {
           if (parsedProd !== null) {
             const rProd = normalizeArrayResponse(parsedProd);
             if (hasLocalOnlyOrNewer(prodRecords, rProd)) prodSortNeedsPush = true;
-            prodRecords = syncArrayWithCloud(prodRecords, rProd, !!dirtyBefore.prodsort || prodSortNeedsPush)
+            prodRecords = syncArrayWithCloud(prodRecords, rProd, !!(dirtyBefore.prodsort || dirtyAfterFetch.prodsort || (_pushInFlight['prodsort'] || 0) > 0) || prodSortNeedsPush)
               .sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
             store.set(KEY_PROD, JSON.stringify(prodRecords));
           }
@@ -8072,7 +8066,7 @@ body.light-mode .ai-autofill-preview {
           if (parsedSort !== null) {
             const rSort = normalizeArrayResponse(parsedSort);
             if (hasLocalOnlyOrNewer(sortRecords, rSort)) prodSortNeedsPush = true;
-            sortRecords = syncArrayWithCloud(sortRecords, rSort, !!dirtyBefore.prodsort || prodSortNeedsPush)
+            sortRecords = syncArrayWithCloud(sortRecords, rSort, !!(dirtyBefore.prodsort || dirtyAfterFetch.prodsort || (_pushInFlight['prodsort'] || 0) > 0) || prodSortNeedsPush)
               .sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
             store.set(KEY_SORT, JSON.stringify(sortRecords));
           }
@@ -8087,13 +8081,13 @@ body.light-mode .ai-autofill-preview {
         const rPow = safeJsonParse(res[1][KEY_POWDER], null);
         if (rPow && typeof rPow === 'object') {
           const powLocalNewer = hasLocalOnlyOrNewer(powderState.inventory, rPow.inventory || []) || hasLocalOnlyOrNewer(powderState.records, rPow.records || []);
-          const powDirty = !!dirtyBefore.powder || powLocalNewer;
+          const powDirty = !!(dirtyBefore.powder || dirtyAfterFetch.powder || (_pushInFlight['powder'] || 0) > 0) || powLocalNewer;
           powderState.inventory = syncArrayWithCloud(powderState.inventory, rPow.inventory || [], powDirty);
           powderState.records = syncArrayWithCloud(powderState.records, rPow.records || [], powDirty)
             .sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
           store.set(KEY_POWDER, JSON.stringify(powderState));
           if (powDirty) needPush.push(pushPowderCloud());
-        } else if (dirtyBefore.powder) {
+        } else if ((dirtyBefore.powder || dirtyAfterFetch.powder || (_pushInFlight['powder'] || 0) > 0)) {
           needPush.push(pushPowderCloud());
         }
       } else if ((powderState.records || []).length || (powderState.inventory || []).length) {
@@ -8102,7 +8096,7 @@ body.light-mode .ai-autofill-preview {
 
       const rQc1 = normalizeArrayResponse(res[2]);
       if (res[2] !== null) {
-        const qc1Dirty = !!dirtyBefore.qc1 || hasLocalOnlyOrNewer(qc1Records, rQc1);
+        const qc1Dirty = !!(dirtyBefore.qc1 || dirtyAfterFetch.qc1 || (_pushInFlight['qc1'] || 0) > 0) || hasLocalOnlyOrNewer(qc1Records, rQc1);
         qc1Records = syncArrayWithCloud(qc1Records, rQc1, qc1Dirty);
         store.set(KEY_QC1, JSON.stringify(qc1Records));
         if (qc1Dirty) needPush.push(pushQc1Cloud());
@@ -8110,7 +8104,7 @@ body.light-mode .ai-autofill-preview {
 
       const rQc2 = normalizeArrayResponse(res[3]);
       if (res[3] !== null) {
-        const qc2Dirty = !!dirtyBefore.qc2 || hasLocalOnlyOrNewer(qc2Records, rQc2);
+        const qc2Dirty = !!(dirtyBefore.qc2 || dirtyAfterFetch.qc2 || (_pushInFlight['qc2'] || 0) > 0) || hasLocalOnlyOrNewer(qc2Records, rQc2);
         qc2Records = syncArrayWithCloud(qc2Records, rQc2, qc2Dirty);
         store.set(KEY_QC2, JSON.stringify(qc2Records));
         if (qc2Dirty) needPush.push(pushQc2Cloud());
@@ -8118,7 +8112,7 @@ body.light-mode .ai-autofill-preview {
 
       const rWood = normalizeArrayResponse(res[4]);
       if (res[4] !== null) {
-        const woodDirty = !!dirtyBefore.wood || hasLocalOnlyOrNewer(woodRecords, rWood);
+        const woodDirty = !!(dirtyBefore.wood || dirtyAfterFetch.wood || (_pushInFlight['wood'] || 0) > 0) || hasLocalOnlyOrNewer(woodRecords, rWood);
         woodRecords = syncArrayWithCloud(woodRecords, rWood, woodDirty);
         store.set(KEY_WOOD, JSON.stringify(woodRecords));
         if (woodDirty) needPush.push(pushWoodCloud());
@@ -8126,7 +8120,7 @@ body.light-mode .ai-autofill-preview {
 
       const rSand = normalizeArrayResponse(res[5]);
       if (res[5] !== null) {
-        const sandDirty = !!dirtyBefore.sanding || hasLocalOnlyOrNewer(sandingRecords, rSand);
+        const sandDirty = !!(dirtyBefore.sanding || dirtyAfterFetch.sanding || (_pushInFlight['sanding'] || 0) > 0) || hasLocalOnlyOrNewer(sandingRecords, rSand);
         sandingRecords = syncArrayWithCloud(sandingRecords, rSand, sandDirty);
         store.set(KEY_SANDING, JSON.stringify(sandingRecords));
         if (sandDirty) needPush.push(pushSandingCloud());
@@ -8136,11 +8130,11 @@ body.light-mode .ai-autofill-preview {
         const parsedPar = safeJsonParse(res[6][KEY_PARAM], null);
         if (parsedPar !== null) {
           const rPar = normalizeArrayResponse(parsedPar);
-          const parDirty = !!dirtyBefore.param || hasLocalOnlyOrNewer(paramRecords, rPar);
+          const parDirty = !!(dirtyBefore.param || dirtyAfterFetch.param || (_pushInFlight['param'] || 0) > 0) || hasLocalOnlyOrNewer(paramRecords, rPar);
           paramRecords = syncArrayWithCloud(paramRecords, rPar, parDirty);
           store.set(KEY_PARAM, JSON.stringify(paramRecords));
           if (parDirty) needPush.push(pushParamCloud());
-        } else if (dirtyBefore.param) {
+        } else if ((dirtyBefore.param || dirtyAfterFetch.param || (_pushInFlight['param'] || 0) > 0)) {
           needPush.push(pushParamCloud());
         }
       } else if (paramRecords.length) needPush.push(pushParamCloud());
@@ -8159,7 +8153,7 @@ body.light-mode .ai-autofill-preview {
 
       const rWo = normalizeArrayResponse(res[8]);
       if (res[8] !== null) {
-        const woDirty = !!dirtyBefore.wo || hasLocalOnlyOrNewer(workOrders, rWo);
+        const woDirty = !!(dirtyBefore.wo || dirtyAfterFetch.wo || (_pushInFlight['wo'] || 0) > 0) || hasLocalOnlyOrNewer(workOrders, rWo);
         workOrders = syncArrayWithCloud(workOrders, rWo, woDirty);
         store.set(KEY_WO, JSON.stringify(workOrders));
         if (woDirty) needPush.push(pushWorkOrdersCloud());
@@ -8170,14 +8164,14 @@ body.light-mode .ai-autofill-preview {
         labourState.deletedIds = mergeDeletedIds(labParsed.deletedIds, labourState.deletedIds);
         const labHadDeleted = (labParsed.employees || []).some(function(e) { return e && Number((labourState.deletedIds || {})[String(e.id)] || 0) >= Number(e.updatedAt || 0); });
         const labHadNewer = labHadDeleted || hasNewerLocalLogs(labParsed.logs, labourState.logs) || hasNewerLocalEmployees(labParsed.employees, labourState.employees);
-        labourState.employees = dedupeEmployeesList(filterDeletedEmps(syncArrayWithCloud(labourState.employees, labParsed.employees, !!dirtyBefore.labour), labourState.deletedIds));
-        labourState.logs = mergePeopleLogs(labParsed.logs, labourState.logs, !!dirtyBefore.labour);
+        labourState.employees = dedupeEmployeesList(filterDeletedEmps(syncArrayWithCloud(labourState.employees, labParsed.employees, !!(dirtyBefore.labour || dirtyAfterFetch.labour || (_pushInFlight['labour'] || 0) > 0)), labourState.deletedIds));
+        labourState.logs = mergePeopleLogs(labParsed.logs, labourState.logs, !!(dirtyBefore.labour || dirtyAfterFetch.labour || (_pushInFlight['labour'] || 0) > 0));
         if (labParsed.req && Number(labParsed.reqUpdatedAt || 0) >= Number(labourState.reqUpdatedAt || 0)) {
           labourState.req = labParsed.req;
           labourState.reqUpdatedAt = labParsed.reqUpdatedAt || 0;
         }
         store.set(KEY_LABOUR, JSON.stringify(labourState));
-        if (dirtyBefore.labour || labHadNewer) needPush.push(pushLabourCloud(labHadDeleted));
+        if ((dirtyBefore.labour || dirtyAfterFetch.labour || (_pushInFlight['labour'] || 0) > 0) || labHadNewer) needPush.push(pushLabourCloud(labHadDeleted));
       } else if (Object.keys(labourState.logs || {}).length) { needPush.push(pushLabourCloud()); }
 
       const stfParsed = await resolvePeopleWithFallback(res[10], KEY_STAFF, [URL_STAFF_ALT1, URL_STAFF_ALT2]);
@@ -8185,14 +8179,14 @@ body.light-mode .ai-autofill-preview {
         staffState.deletedIds = mergeDeletedIds(stfParsed.deletedIds, staffState.deletedIds);
         const stfHadDeleted = (stfParsed.employees || []).some(function(e) { return e && Number((staffState.deletedIds || {})[String(e.id)] || 0) >= Number(e.updatedAt || 0); });
         const stfHadNewer = stfHadDeleted || hasNewerLocalLogs(stfParsed.logs, staffState.logs) || hasNewerLocalEmployees(stfParsed.employees, staffState.employees);
-        staffState.employees = dedupeEmployeesList(filterDeletedEmps(syncArrayWithCloud(staffState.employees, stfParsed.employees, !!dirtyBefore.staff), staffState.deletedIds));
-        staffState.logs = mergePeopleLogs(stfParsed.logs, staffState.logs, !!dirtyBefore.staff);
+        staffState.employees = dedupeEmployeesList(filterDeletedEmps(syncArrayWithCloud(staffState.employees, stfParsed.employees, !!(dirtyBefore.staff || dirtyAfterFetch.staff || (_pushInFlight['staff'] || 0) > 0)), staffState.deletedIds));
+        staffState.logs = mergePeopleLogs(stfParsed.logs, staffState.logs, !!(dirtyBefore.staff || dirtyAfterFetch.staff || (_pushInFlight['staff'] || 0) > 0));
         if (stfParsed.req && Number(stfParsed.reqUpdatedAt || 0) >= Number(staffState.reqUpdatedAt || 0)) {
           staffState.req = stfParsed.req;
           staffState.reqUpdatedAt = stfParsed.reqUpdatedAt || 0;
         }
         store.set(KEY_STAFF, JSON.stringify(staffState));
-        if (dirtyBefore.staff || stfHadNewer) needPush.push(pushStaffCloud(stfHadDeleted));
+        if ((dirtyBefore.staff || dirtyAfterFetch.staff || (_pushInFlight['staff'] || 0) > 0) || stfHadNewer) needPush.push(pushStaffCloud(stfHadDeleted));
       } else if (Object.keys(staffState.logs || {}).length) { needPush.push(pushStaffCloud()); }
 
       return Promise.all(needPush).then(function(results) {
@@ -11111,6 +11105,7 @@ body.light-mode .ai-autofill-preview {
       if (typeof recalcSortForm === 'function') recalcSortForm();
     }
     if (prev) prev.style.display = 'none';
+    const _bar = prev && prev.closest('.ai-autofill-bar'); if (_bar) _bar.classList.remove('open');
     if (statusEl) statusEl.textContent = `✅ ${count} input cell(s) filled in English! Review karke module ka Save button dabayein.`;
   };
 
@@ -11130,18 +11125,27 @@ body.light-mode .ai-autofill-preview {
       const bar = document.createElement('div');
       bar.className = 'ai-autofill-bar';
       bar.innerHTML = `
-        <div class="ai-autofill-head">
-          <div class="ai-autofill-title">🤖 AI Smart Report Auto-Fill <span style="font-size:0.75rem;font-weight:500;opacity:0.8;">(Urdu / Roman Urdu / Image / PDF / Excel → English → Confirm &amp; Save)</span></div>
-          <span id="aiStat_${mod.viewId}" style="font-size:0.75rem;color:#38bdf8;"></span>
-        </div>
-        <div class="ai-autofill-body">
-          <textarea id="aiTxt_${mod.viewId}" class="ai-autofill-textarea" placeholder="Urdu, Roman Urdu ya English report paste karein (e.g. آج رات شفٹ 18mm گلو 3400 کلو بجلی 12500 یونٹ)..."></textarea>
-          <div class="ai-autofill-actions">
-            <input type="file" id="aiFile_${mod.viewId}" accept=".jpg,.jpeg,.png,.webp,.pdf,.xlsx,.xls,.csv,.txt" style="font-size:0.72rem;max-width:210px;">
-            <button type="button" class="btn-primary btn-xs" onclick="runAiAutoDetect('${mod.viewId}')">✨ Detect &amp; Translate</button>
+        <div class="ai-autofill-head" onclick="this.parentElement.classList.toggle('open')">
+          <div class="ai-autofill-title">
+            <span>🤖 AI Auto-Fill</span>
+            <span class="ai-autofill-badge">Urdu / Image / PDF / Excel → English</span>
+            <span id="aiStat_${mod.viewId}" style="font-size:0.72rem;font-weight:600;color:#38bdf8;"></span>
           </div>
+          <button type="button" class="btn-outline btn-xs" style="padding:2px 8px;font-size:0.7rem;" onclick="event.stopPropagation(); this.closest('.ai-autofill-bar').classList.toggle('open');">✨ Paste / Upload</button>
         </div>
-        <div id="aiPrev_${mod.viewId}" class="ai-autofill-preview"></div>
+        <div class="ai-autofill-drawer">
+          <div class="ai-autofill-body">
+            <textarea id="aiTxt_${mod.viewId}" class="ai-autofill-textarea" placeholder="Urdu, Roman Urdu ya English report yahan paste karein..."></textarea>
+            <div class="ai-autofill-actions">
+              <label class="ai-file-pill" title="Upload Image, PDF, Excel, or Text">
+                📎 <span id="aiFileLbl_${mod.viewId}">File</span>
+                <input type="file" id="aiFile_${mod.viewId}" accept=".jpg,.jpeg,.png,.webp,.pdf,.xlsx,.xls,.csv,.txt" style="display:none;" onchange="var l=document.getElementById('aiFileLbl_${mod.viewId}'); if(l) l.textContent=(this.files&&this.files[0])?this.files[0].name:'File';">
+              </label>
+              <button type="button" class="btn-primary btn-xs" style="padding:5px 10px;font-size:0.74rem;" onclick="runAiAutoDetect('${mod.viewId}')">✨ Detect</button>
+            </div>
+          </div>
+          <div id="aiPrev_${mod.viewId}" class="ai-autofill-preview"></div>
+        </div>
       `;
       // Insert after sub-strip if present, else at top of section
       const subStrip = sec.querySelector('.sub-strip');
@@ -11158,6 +11162,24 @@ body.light-mode .ai-autofill-preview {
   } else {
     injectAiAutofillBars();
   }
+})();
+</script>
+
+
+<script>
+(function() {
+  let _visTimer = null;
+  function triggerQuickSync(manual) {
+    if (typeof syncAllCloud === 'function') {
+      clearTimeout(_visTimer);
+      _visTimer = setTimeout(function() { syncAllCloud(!!manual); }, 250);
+    }
+  }
+  window.addEventListener('online', function() { triggerQuickSync(true); });
+  window.addEventListener('focus', function() { triggerQuickSync(false); });
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) triggerQuickSync(false);
+  });
 })();
 </script>
 
