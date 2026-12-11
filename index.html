@@ -4415,6 +4415,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function deleteProdRecord(id) {
     if (false && !('Delete this production record?')) return;
+    markRecordDeleted(id);
     prodRecords = prodRecords.filter(function(r) { return String(r.id) !== String(id); });
     store.set(KEY_PROD, JSON.stringify(prodRecords));
     renderAllModules();
@@ -4806,6 +4807,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function deleteSortRecord(id) {
     if (false && !('Delete this sorting record?')) return;
+    markRecordDeleted(id);
     sortRecords = sortRecords.filter(function(r) { return String(r.id) !== String(id); });
     store.set(KEY_SORT, JSON.stringify(sortRecords));
     renderAllModules();
@@ -4900,10 +4902,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function deleteInventory(id) {
     if (false && !('Delete this stock receipt?')) return;
+    markRecordDeleted(id);
     powderState.inventory = (powderState.inventory || []).filter(function(x) { return String(x.id) !== String(id); });
     store.set(KEY_POWDER, JSON.stringify(powderState));
     renderAllModules();
     pushPowderCloud();
+    pushProdSortCloud();
   }
 
   function savePowderRecord() {
@@ -4968,10 +4972,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function deletePowderRecord(id) {
     if (false && !('Delete this consumption record?')) return;
+    markRecordDeleted(id);
     powderState.records = (powderState.records || []).filter(function(x) { return String(x.id) !== String(id); });
     store.set(KEY_POWDER, JSON.stringify(powderState));
     renderAllModules();
     pushPowderCloud();
+    pushProdSortCloud();
   }
 
   function renderPowderModule() {
@@ -5239,10 +5245,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function deleteQcMechRecord(id) {
     if (false && !('Delete QC mechanical report?')) return;
+    markRecordDeleted(id);
     qc1Records = qc1Records.filter(function(r) { return String(r.id) !== String(id); });
     store.set(KEY_QC1, JSON.stringify(qc1Records));
     renderAllModules();
     pushQc1Cloud();
+    pushProdSortCloud();
   }
 
   function renderQcMechModule() {
@@ -5462,10 +5470,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function deleteQcPhysRecord(id) {
     if (false && !('Delete physical test report?')) return;
+    markRecordDeleted(id);
     qc2Records = qc2Records.filter(function(r) { return String(r.id) !== String(id); });
     store.set(KEY_QC2, JSON.stringify(qc2Records));
     renderAllModules();
     pushQc2Cloud();
+    pushProdSortCloud();
   }
 
   function renderQcPhysModule() {
@@ -5637,10 +5647,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function deleteWoodMoistRecord(id) {
     if (false && !('Delete wood moisture report?')) return;
+    markRecordDeleted(id);
     woodRecords = woodRecords.filter(function(r) { return String(r.id) !== String(id); });
     store.set(KEY_WOOD, JSON.stringify(woodRecords));
     renderAllModules();
     pushWoodCloud();
+    pushProdSortCloud();
   }
 
   function renderWoodMoistModule() {
@@ -6585,10 +6597,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function deleteParamRecord(id) {
     if (false && !('Delete parameter version?')) return;
+    markRecordDeleted(id);
     paramRecords = paramRecords.filter(function(r) { return String(r.id) !== String(id); });
     store.set(KEY_PARAM, JSON.stringify(paramRecords));
     renderAllModules();
     pushParamCloud();
+    pushProdSortCloud();
   }
 
   function renderParamModule() {
@@ -6818,10 +6832,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteSandingRecord(id) {
+    markRecordDeleted(id);
     sandingRecords = sandingRecords.filter(function(r) { return String(r.id) !== String(id); });
     store.set(KEY_SANDING, JSON.stringify(sandingRecords));
     renderAllModules();
     pushSandingCloud();
+    pushProdSortCloud();
   }
 
   function renderSandingModule() {
@@ -7027,10 +7043,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function deleteWorkOrder(id) {
     if (false && !('Delete this Work Order?')) return;
+    markRecordDeleted(id);
     workOrders = workOrders.filter(function(x) { return String(x.id) !== String(id); });
     store.set(KEY_WO, JSON.stringify(workOrders));
     renderWorkOrdersModule();
     pushWorkOrdersCloud();
+    pushProdSortCloud();
   }
 
   function renderWorkOrdersModule() {
@@ -7809,16 +7827,58 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return out;
   }
 
+  const KEY_DELETED_IDS = 'kmi_deleted_ids_v1';
+  function getDeletedIdsMap() {
+    try {
+      const raw = store.get(KEY_DELETED_IDS);
+      const obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function saveDeletedIdsMap(m) {
+    try { store.set(KEY_DELETED_IDS, JSON.stringify(m || {})); } catch (e) {}
+  }
+  function mergeDeletedIdsMap(remoteDel) {
+    const l = getDeletedIdsMap();
+    const r = (remoteDel && typeof remoteDel === 'object' && !Array.isArray(remoteDel)) ? remoteDel : {};
+    const out = Object.assign({}, l);
+    Object.keys(r).forEach(function(k) {
+      const rv = Number(r[k] || 0);
+      const lv = Number(out[k] || 0);
+      if (rv > lv) out[k] = rv;
+    });
+    // Prune tombstones older than 90 days to keep payload tiny
+    const cutoff = Date.now() - (90 * 24 * 60 * 60 * 1000);
+    Object.keys(out).forEach(function(k) {
+      if (Number(out[k] || 0) < cutoff) delete out[k];
+    });
+    saveDeletedIdsMap(out);
+    return out;
+  }
+  function markRecordDeleted(id) {
+    if (id === undefined || id === null || id === '') return;
+    const m = getDeletedIdsMap();
+    m[String(id)] = Date.now();
+    saveDeletedIdsMap(m);
+  }
+  function isRecordDeleted(item, delMap) {
+    if (!item || typeof item !== 'object' || item.id === undefined || item.id === null) return false;
+    const dAt = Number((delMap || {})[String(item.id)] || 0);
+    if (!dAt) return false;
+    return dAt >= Number(item.updatedAt || 0);
+  }
+
   function mergeById(localArr, remoteArr) {
+    const delMap = getDeletedIdsMap();
     const map = {};
     (Array.isArray(remoteArr) ? remoteArr : []).forEach(function(item) {
-      if (item && typeof item === 'object') {
+      if (item && typeof item === 'object' && !isRecordDeleted(item, delMap)) {
         const k = String(item.id || (item.date + '_' + (item.shift || item.sh || '') + '_' + Math.random()));
         map[k] = item;
       }
     });
     (Array.isArray(localArr) ? localArr : []).forEach(function(item) {
-      if (item && typeof item === 'object') {
+      if (item && typeof item === 'object' && !isRecordDeleted(item, delMap)) {
         const k = String(item.id || (item.date + '_' + (item.shift || item.sh || '') + '_' + Math.random()));
         const existing = map[k];
         if (!existing || Number(item.updatedAt || 0) > Number(existing.updatedAt || 0)) {
@@ -7954,6 +8014,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     markCloudDirty('prodsort', true);
     return fetchJsonWithTimeout(URL_PROD_SORT, 8000).then(function(raw) {
       if (raw && typeof raw === 'object') {
+        if (raw[KEY_DELETED_IDS] !== undefined) {
+          const parsedDel = safeJsonParse(raw[KEY_DELETED_IDS], null);
+          if (parsedDel && typeof parsedDel === 'object') mergeDeletedIdsMap(parsedDel);
+        }
         if (raw[KEY_PROD] !== undefined) {
           const parsedP = safeJsonParse(raw[KEY_PROD], null);
           if (parsedP !== null) {
@@ -7974,6 +8038,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const payload = {};
       payload[KEY_PROD] = JSON.stringify(prodRecords);
       payload[KEY_SORT] = JSON.stringify(sortRecords);
+      payload[KEY_DELETED_IDS] = JSON.stringify(getDeletedIdsMap());
       return putCloudJson('prodsort', URL_PROD_SORT, payload);
     });
   }
@@ -8270,6 +8335,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       let prodSortNeedsPush = !!(dirtyBefore.prodsort || dirtyAfterFetch.prodsort || (_pushInFlight['prodsort'] || 0) > 0);
 
       if (res[0] && typeof res[0] === 'object') {
+        if (res[0][KEY_DELETED_IDS] !== undefined) {
+          const parsedDel = safeJsonParse(res[0][KEY_DELETED_IDS], null);
+          if (parsedDel && typeof parsedDel === 'object') mergeDeletedIdsMap(parsedDel);
+        }
         if (res[0][KEY_PROD] !== undefined) {
           const parsedProd = safeJsonParse(res[0][KEY_PROD], null);
           if (parsedProd !== null) {
