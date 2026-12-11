@@ -1829,7 +1829,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Dark / Light View">☀️ Light</button>
           <button type="button" onclick="exportUnifiedCSV()">📄 CSV</button>
           <button type="button" onclick="backupUnifiedJSON()">💾 Backup</button>
-          <button type="button" id="autoBackupHeaderBtn" onclick="openAutoBackupModal()" title="Auto Daily 12:00 AM JSON Backup (Local & Google Drive)">⏰ Auto Backup</button>
+          <button type="button" id="autoBackupHeaderBtn" style="display:none;" onclick="openAutoBackupModal()" title="Admin Only: Auto Daily 12:00 AM JSON Backup (Local & Google Drive)">⏰ Auto Backup</button>
           <button type="button" onclick="document.getElementById('restoreJsonInput').click()" title="Restore Complete ERP Data from JSON Backup">📂 Restore</button>
           <input type="file" id="restoreJsonInput" accept=".json,application/json" style="display:none;" onchange="restoreUnifiedJSON(event)">
           <button type="button" class="btn-primary" onclick="printCurrentView()">🖨 Print</button>
@@ -4096,6 +4096,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       grp.style.display = anyVisible ? 'flex' : 'none';
     });
     if (typeof updateHomeAdminUI === 'function') updateHomeAdminUI();
+    if (typeof updateAutoBackupHeaderBadge === 'function') updateAutoBackupHeaderBadge();
+    if (found.r === 'admin') {
+      setTimeout(function() { if (typeof executeAutoBackup === 'function') executeAutoBackup(false); }, 1500);
+    }
   }
   let activityFeed = JSON.parse(store.get(KEY_ACTIVITY) || '[]');
   const _sessionPoppedNotifs = {};
@@ -4286,6 +4290,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function erpLogout() {
     store.del(KEY_SAVED_AUTH);
+    activeUserRole = '';
+    if (typeof updateAutoBackupHeaderBadge === 'function') updateAutoBackupHeaderBadge();
+    if (typeof closeModal === 'function') closeModal('autoBackupModal');
     document.getElementById('authModal').style.display = 'flex';
   }
 
@@ -14141,6 +14148,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function updateAutoBackupHeaderBadge(cfg) {
     const btn = document.getElementById('autoBackupHeaderBtn');
     if (!btn) return;
+    const isAdm = (typeof isAdminUser === 'function' && isAdminUser()) && (document.getElementById('authModal')?.style.display === 'none');
+    btn.style.display = isAdm ? 'inline-flex' : 'none';
+    if (!isAdm) return;
     const c = cfg || getAutoBackupCfg();
     const today = getLocalDateYMD();
     if (!c.enabled) {
@@ -14376,6 +14386,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function executeAutoBackup(forceManual) {
+    if (typeof isAdminUser !== 'function' || !isAdminUser()) return;
+    const authEl = document.getElementById('authModal');
+    if (authEl && authEl.style.display !== 'none') return;
     if (abIsRunning) return;
     const cfg = getAutoBackupCfg();
     const today = getLocalDateYMD();
@@ -14433,11 +14446,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function runAutoBackupNow() {
+    if (typeof isAdminUser !== 'function' || !isAdminUser()) return KMIToast('🔒 Admin access required.');
     saveAutoBackupSettingsFromUI();
     executeAutoBackup(true);
   }
 
   function openAutoBackupModal() {
+    if (typeof isAdminUser !== 'function' || !isAdminUser()) {
+      KMIToast('🔒 Auto Backup (Local / Google Drive) is restricted to Admin only.');
+      return;
+    }
     const el = document.getElementById('autoBackupModal');
     if (!el) return;
     const cfg = getAutoBackupCfg();
