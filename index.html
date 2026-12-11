@@ -1789,7 +1789,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div class="card-3d">
       <div class="card-header">
         <h2>🏠 KMI Home — Picture Slideshow &amp; Reels</h2>
-        <div id="homeAdminControls" style="display:none; flex-wrap:wrap; gap:6px; align-items:center;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <button type="button" class="btn-xs" onclick="syncHomeMediaCloud(true)" title="Sync Home Pictures &amp; Reels Separately from Report Data" style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px;">
+            <span id="mediaSyncDot" style="width:7px; height:7px; border-radius:50%; background:#10b981; display:inline-block;"></span>
+            <span>🔄 Sync Media: <strong id="mediaSyncStatusTxt">Ready</strong></span>
+          </button>
+          <div id="homeAdminControls" style="display:none; flex-wrap:wrap; gap:6px; align-items:center;">
           <label class="btn-primary" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border-radius:8px; font-size:11.5px; font-weight:700; min-height:32px;">
             📸 Add Pictures
             <input type="file" id="homePhotoInput" accept="image/*" multiple style="display:none;" onchange="handleHomeMediaUpload(event, 'photo')">
@@ -1799,6 +1804,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <input type="file" id="homeReelInput" accept="video/*" multiple style="display:none;" onchange="handleHomeMediaUpload(event, 'reel')">
           </label>
           <button type="button" class="btn-danger btn-xs" onclick="clearAllHomeMedia()">🗑 Clear All</button>
+          </div>
         </div>
       </div>
 
@@ -2123,6 +2129,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <h2>☀ DAY SHIFT (12h)</h2>
             <span id="dayRunBadge" class="badge b-amber">Run: 12h 00m | Eff: 100.0%</span>
           </div>
+          <div class="shift-lead-box" style="margin-bottom:8px;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.35);border:1px solid rgba(148,163,184,0.2);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+              <strong style="font-size:11px;color:var(--amber);">👤 Shift Leading By:</strong>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="btn-xs btn-primary" id="dayLeadRole_incharge" onclick="setShiftLeadRole('day','Shift Incharge')">Shift Incharge</button>
+                <button type="button" class="btn-xs btn-outline" id="dayLeadRole_supervisor" onclick="setShiftLeadRole('day','Shift Supervisor')">Shift Supervisor</button>
+              </div>
+            </div>
+            <div id="dayLeadBtns" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px;"></div>
+            <input type="hidden" id="dayLeadRole" value="Shift Incharge">
+            <input type="text" id="dayLeadName" placeholder="Select button or type manual name..." style="width:100%;padding:4px 8px;font-size:11.5px;border-radius:6px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.5);color:#fff;" oninput="syncShiftLeadButtons('day')">
+          </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <strong style="font-size:11.5px;">📏 Thickness Runs</strong>
             <button type="button" class="btn-primary btn-xs" onclick="addProdThickRow('day')">+ Add Row</button>
@@ -2149,6 +2167,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <div class="card-header">
             <h2>🌙 NIGHT SHIFT (12h)</h2>
             <span id="nightRunBadge" class="badge b-cyan">Run: 12h 00m | Eff: 100.0%</span>
+          </div>
+          <div class="shift-lead-box" style="margin-bottom:8px;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.35);border:1px solid rgba(148,163,184,0.2);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+              <strong style="font-size:11px;color:var(--accent);">👤 Shift Leading By:</strong>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="btn-xs btn-primary" id="nightLeadRole_incharge" onclick="setShiftLeadRole('night','Shift Incharge')">Shift Incharge</button>
+                <button type="button" class="btn-xs btn-outline" id="nightLeadRole_supervisor" onclick="setShiftLeadRole('night','Shift Supervisor')">Shift Supervisor</button>
+              </div>
+            </div>
+            <div id="nightLeadBtns" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px;"></div>
+            <input type="hidden" id="nightLeadRole" value="Shift Incharge">
+            <input type="text" id="nightLeadName" placeholder="Select button or type manual name..." style="width:100%;padding:4px 8px;font-size:11.5px;border-radius:6px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.5);color:#fff;" oninput="syncShiftLeadButtons('night')">
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <strong style="font-size:11.5px;">📏 Thickness Runs</strong>
@@ -2972,38 +3002,38 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div id="subStripProd4" class="sub-strip-host"></div>
     <div class="card-3d no-print">
       <div class="card-header">
-        <h2>♻ 10. Sanding & Cutting Wastage Report (Multi-Bundle Shift Avg)</h2>
+        <h2>♻ 10. Sanding &amp; Cutting Sample Wastage Report (Sample Avg)</h2>
         <div style="display:flex; gap:6px;">
           <span class="badge b-amber" id="sndEditModeBadge" style="display:none;">Editing Saved Report</span>
-          <button type="button" class="btn-primary btn-xs" onclick="addSandingBundleRow()">+ Add Bundle / Sample</button>
+          <button type="button" class="btn-primary btn-xs" onclick="addSandingBundleRow()">+ Add Sample / Bundle</button>
           <button type="button" class="btn-xs" onclick="resetSandingForm()">+ Clear / New</button>
         </div>
       </div>
 
-      <input type="hidden" id="editSndId" value="">
+      <input type="hidden" id="editSndId" value=""><input type="hidden" id="sndTime" value="">
       <div class="field-grid" style="margin-bottom:12px;">
         <div class="f-group"><label>Date *</label><input type="date" id="sndDate"></div>
-        <div class="f-group"><label>Shift</label><select id="sndShift"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select></div>
-        <div class="f-group"><label>Shift Start Time</label><input type="time" id="sndTime" value="08:00"></div>
-        <div class="f-group"><label>Batch / Nominal Thick</label><input type="text" id="sndProdBatch" placeholder="e.g. 16mm Batch A"></div>
+        <div class="f-group"><label>Shift *</label><select id="sndShift"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select></div>
+        <div class="f-group"><label>Production Thickness (mm) *</label><input type="text" id="sndProdThick" list="sndThickList" placeholder="e.g. 16"><datalist id="sndThickList"><option value="2.5"><option value="3"><option value="4"><option value="6"><option value="8"><option value="12"><option value="16"><option value="17"><option value="18"><option value="22"><option value="25"></datalist></div>
+        <div class="f-group"><label>Batch / Sample Note</label><input type="text" id="sndProdBatch" placeholder="e.g. 16mm Batch A"></div>
         <div class="f-group"><label>Production Mode</label><select id="sndMode"><option value="Regular Production">Regular Production</option><option value="Trial Production">Trial Production</option></select></div>
-        <div class="f-group"><label>Operator / Remarks</label><input type="text" id="sndRemarks" placeholder="Sanding observations"></div>
+        <div class="f-group"><label>Operator / Remarks</label><input type="text" id="sndRemarks" placeholder="Sample observations"></div>
       </div>
 
       <div class="tbl-box" style="margin-bottom:10px;">
         <table>
           <thead>
             <tr>
-              <th>Bundle #</th>
-              <th>Sheets</th>
+              <th>Sample #</th>
+              <th>Sample Time</th>
+              <th>Boards Qty</th>
               <th>Unsanded Thick (mm)</th>
               <th>Sanded Thick (mm)</th>
               <th>Removed (mm)</th>
-              <th>Time (mins)</th>
               <th>Unsanded Wt (kg)</th>
               <th>Sanded Wt (kg)</th>
-              <th>Sticks Wastage (kg)</th>
-              <th>Dust Wastage (kg)</th>
+              <th>Patti Wt (kg)</th>
+              <th>Dust Wt (kg)</th>
               <th>Total Wastage (kg)</th>
               <th>Wastage %</th>
               <th>Del</th>
@@ -3014,18 +3044,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
 
       <div class="summary-strip">
-        <div><span>Shift Bundles / Time</span><strong id="sndShiftBundleStats">0 Bundles | 0 min (Avg 0.0m)</strong></div>
+        <div><span>Samples / Boards</span><strong id="sndShiftBundleStats">0 Samples | 0 Boards</strong></div>
         <div><span>Avg Thick (Unsand → Sand)</span><strong id="sndAvgThickStats" style="color:var(--accent);">0.00 → 0.00 mm</strong></div>
-        <div><span>Shift Total Sticks / Dust</span><strong id="sndTotSticksDust" style="color:var(--amber);">0.00 / 0.00 kg</strong></div>
-        <div><span>Shift Total Wastage</span><strong id="sndTotWastage" style="color:var(--rose);">0.00 kg</strong></div>
-        <div><span>Whole-Shift Bundle Avg</span><strong id="sndAvgBundleWastage" style="color:var(--emerald);">0.00 kg/bdl (0.00%)</strong></div>
-        <button type="button" class="btn-success" onclick="saveSandingRecord()">✔ Save / Update Shift Wastage</button>
+        <div><span>Avg Wt (Unsand → Sand)</span><strong id="sndAvgWtStats" style="color:var(--accent);">0.00 → 0.00 kg</strong></div>
+        <div><span>Avg Patti / Dust Wt</span><strong id="sndTotSticksDust" style="color:var(--amber);">0.00 / 0.00 kg</strong></div>
+        <div><span>Avg Total Wastage</span><strong id="sndTotWastage" style="color:var(--rose);">0.00 kg</strong></div>
+        <div><span>Sample Avg %</span><strong id="sndAvgBundleWastage" style="color:var(--emerald);">0.00 kg/spl (0.00%)</strong></div>
+        <button type="button" class="btn-success" onclick="saveSandingRecord()">✔ Save / Update Sample Wastage</button>
       </div>
     </div>
 
     <div class="card-3d">
       <div class="card-header">
-        <h2>📋 Saved Whole-Shift Sanding & Cutting Wastage Reports (Click ✏ to Edit)</h2>
+        <h2>📋 Saved Sanding Sample Wastage Reports (Not Overall Prod Wastage — Click ✏ to Edit)</h2>
         <span class="badge b-cyan" id="sndLedgerCount">0 Reports</span>
       </div>
       <div class="tbl-box">
@@ -3033,13 +3064,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <thead>
             <tr>
               <th>Date / Shift</th>
-              <th>Batch / Mode</th>
-              <th>Bundles & Time</th>
+              <th>Thick / Batch</th>
+              <th>Samples &amp; Boards</th>
               <th>Avg Thick (Unsand→Sand)</th>
-              <th>Total Sticks (kg)</th>
-              <th>Total Dust (kg)</th>
-              <th>Shift Total Wastage</th>
-              <th>Shift Avg / Bundle</th>
+              <th>Avg Wt (Unsand→Sand)</th>
+              <th>Avg Patti (kg)</th>
+              <th>Avg Dust (kg)</th>
+              <th>Avg Wastage / Sample</th>
               <th>Remarks</th>
               <th class="no-print">Edit / Del</th>
             </tr>
@@ -4175,6 +4206,81 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     tbody.appendChild(tr);
   }
 
+  function setShiftLeadRole(sh, role) {
+    role = (role === 'Shift Supervisor') ? 'Shift Supervisor' : 'Shift Incharge';
+    const roleEl = document.getElementById(sh + 'LeadRole');
+    if (roleEl) roleEl.value = role;
+    const bInc = document.getElementById(sh + 'LeadRole_incharge');
+    const bSup = document.getElementById(sh + 'LeadRole_supervisor');
+    if (bInc) {
+      bInc.className = 'btn-xs ' + (role === 'Shift Incharge' ? 'btn-primary' : 'btn-outline');
+    }
+    if (bSup) {
+      bSup.className = 'btn-xs ' + (role === 'Shift Supervisor' ? 'btn-primary' : 'btn-outline');
+    }
+    const wrap = document.getElementById(sh + 'LeadBtns');
+    if (!wrap) return;
+    const choices = role === 'Shift Supervisor'
+      ? [
+          { label: 'Mr. Khursheed', val: 'Mr. Khursheed' },
+          { label: 'Mr. Abdulrehman', val: 'Mr. Abdulrehman' },
+          { label: 'Both (Khursheed & Abdulrehman)', val: 'Mr. Khursheed & Mr. Abdulrehman' }
+        ]
+      : [
+          { label: 'Mr. Bilal Riaz', val: 'Mr. Bilal Riaz' },
+          { label: 'Mr. Ammad Ur Rehman', val: 'Mr. Ammad Ur Rehman' }
+        ];
+    wrap.innerHTML = choices.map(function(c) {
+      return '<button type="button" class="btn-xs btn-outline shift-lead-opt" data-val="' + escapeHtml(c.val) + '" onclick="selectShiftLead(\'' + sh + '\', \'' + escapeHtml(c.val) + '\')">' + escapeHtml(c.label) + '</button>';
+    }).join('') + '<button type="button" class="btn-xs btn-outline shift-lead-opt" data-val="__manual__" onclick="selectShiftLead(\'' + sh + '\', \'__manual__\')">✎ Manual</button>';
+    syncShiftLeadButtons(sh);
+  }
+
+  function selectShiftLead(sh, val) {
+    const inp = document.getElementById(sh + 'LeadName');
+    if (!inp) return;
+    if (val === '__manual__') {
+      inp.value = '';
+      inp.focus();
+    } else {
+      inp.value = val;
+    }
+    syncShiftLeadButtons(sh);
+  }
+
+  function syncShiftLeadButtons(sh) {
+    const inp = document.getElementById(sh + 'LeadName');
+    const wrap = document.getElementById(sh + 'LeadBtns');
+    if (!wrap) return;
+    const cur = (inp && inp.value || '').trim();
+    let matched = false;
+    wrap.querySelectorAll('.shift-lead-opt').forEach(function(btn) {
+      const v = btn.getAttribute('data-val');
+      if (v !== '__manual__' && cur && v.toLowerCase() === cur.toLowerCase()) {
+        btn.className = 'btn-xs btn-success shift-lead-opt';
+        matched = true;
+      } else if (v === '__manual__' && cur && !matched) {
+        btn.className = 'btn-xs btn-amber shift-lead-opt';
+      } else {
+        btn.className = 'btn-xs btn-outline shift-lead-opt';
+      }
+    });
+  }
+
+  function setShiftLead(sh, role, name) {
+    let r = role === 'Shift Supervisor' ? 'Shift Supervisor' : 'Shift Incharge';
+    if (!role && name) {
+      if (/khursheed|abdulrehman/i.test(name)) r = 'Shift Supervisor';
+    }
+    setShiftLeadRole(sh, r);
+    const inp = document.getElementById(sh + 'LeadName');
+    if (inp) inp.value = name || '';
+    syncShiftLeadButtons(sh);
+  }
+
+  setShiftLeadRole('day', 'Shift Incharge');
+  setShiftLeadRole('night', 'Shift Incharge');
+
   function recalcProdForm() {
     const shiftMins = SHIFT_HRS * 60;
     function calcShift(sh) {
@@ -4201,7 +4307,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const runMins = Math.max(0, shiftMins - stopMins);
       const eff = shiftMins > 0 ? (runMins / shiftMins) * 100 : 0;
       document.getElementById(sh === 'day' ? 'dayRunBadge' : 'nightRunBadge').textContent = 'Run: ' + fmtMins(runMins) + ' | Eff: ' + eff.toFixed(1) + '%';
-      return { press: press, boards: boards, stopMins: stopMins, runMins: runMins, thicks: thicks, stops: stops };
+      const leadRole = (document.getElementById(sh + 'LeadRole') || {}).value || 'Shift Incharge';
+      const leadBy = ((document.getElementById(sh + 'LeadName') || {}).value || '').trim();
+      return { press: press, boards: boards, stopMins: stopMins, runMins: runMins, thicks: thicks, stops: stops, leadRole: leadRole, leadBy: leadBy };
     }
     const d = calcShift('day'), n = calcShift('night');
     document.getElementById('totPressSummary').value = 'Day: ' + d.press + ' | Night: ' + n.press;
@@ -4234,6 +4342,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('nightStopBody').innerHTML = '';
     addProdThickRow('day');
     addProdThickRow('night');
+    setShiftLead('day', 'Shift Incharge', '');
+    setShiftLead('night', 'Shift Incharge', '');
   }
 
   function saveProdRecord() {
@@ -4292,6 +4402,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       thicks.forEach(function(t) { addProdThickRow(sh, t); });
       stops.forEach(function(s) { addStopRow(sh, s); });
       if (!thicks.length) addProdThickRow(sh);
+      setShiftLead(sh, shObj.leadRole || 'Shift Incharge', shObj.leadBy || '');
     });
     recalcProdForm();
     switchView('viewProdEntry');
@@ -4567,7 +4678,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           const nT = ((r.night && r.night.thicks) || []).map(function(t) { return t.thick + 'mm(' + t.press + 'p)'; }).join(', ');
           const dp = (r.day && r.day.press) || 0, np = (r.night && r.night.press) || 0;
           const db = (r.day && r.day.boards) || 0, nb = (r.night && r.night.boards) || 0;
-          return '<tr><td><strong>' + r.date + '</strong></td><td>' + dp + '</td><td>' + np + '</td><td style="color:var(--accent);font-weight:700;">' + (dp + np) + '</td><td><strong>' + (db + nb) + '</strong></td><td>' + Number(r.glueConsumption || 0).toFixed(3) + '</td><td style="text-align:left;font-size:11px;">☀ ' + (dT || '-') + '<br>🌙 ' + (nT || '-') + '</td><td>' + fmtMins(r.totRun || 0) + '</td><td style="color:var(--rose);">' + fmtMins(r.totStop || 0) + '</td><td><span class="badge b-green">' + Number(r.totEff || 0).toFixed(1) + '%</span></td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editProdRecord(\'' + escapeHtml(String(r.id != null ? r.id : '')) + '\', ' + prodRecords.indexOf(r) + ')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteProdRecord(\'' + r.id + '\')">🗑</button></td></tr>';
+          const dLead = (r.day && r.day.leadBy) ? '<br><span style="font-size:10px;color:var(--amber);">☀ ' + escapeHtml(r.day.leadBy) + '</span>' : '';
+          const nLead = (r.night && r.night.leadBy) ? '<br><span style="font-size:10px;color:var(--accent);">🌙 ' + escapeHtml(r.night.leadBy) + '</span>' : '';
+          return '<tr><td><strong>' + r.date + '</strong>' + dLead + nLead + '</td><td>' + dp + '</td><td>' + np + '</td><td style="color:var(--accent);font-weight:700;">' + (dp + np) + '</td><td><strong>' + (db + nb) + '</strong></td><td>' + Number(r.glueConsumption || 0).toFixed(3) + '</td><td style="text-align:left;font-size:11px;">☀ ' + (dT || '-') + '<br>🌙 ' + (nT || '-') + '</td><td>' + fmtMins(r.totRun || 0) + '</td><td style="color:var(--rose);">' + fmtMins(r.totStop || 0) + '</td><td><span class="badge b-green">' + Number(r.totEff || 0).toFixed(1) + '%</span></td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editProdRecord(\'' + escapeHtml(String(r.id != null ? r.id : '')) + '\', ' + prodRecords.indexOf(r) + ')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteProdRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
       : '<tr><td colspan="11">No records found for selected month.</td></tr>';
 
@@ -6509,7 +6622,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   // =========================================================
-  // MODULE 10 ENGINE: SANDING WASTAGE (MULTI-BUNDLE SHIFT AVG)
+  // MODULE 10 ENGINE: SANDING SAMPLE WASTAGE (SAMPLE AVG, PATTI -> DUST AUTO)
   // =========================================================
   function addSandingBundleRow(data) {
     data = data || {};
@@ -6518,16 +6631,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const idx = tbody.children.length + 1;
     const tr = document.createElement('tr');
     tr.innerHTML =
-      '<td><strong>B-' + idx + '</strong></td>' +
-      '<td><input type="number" class="sn-sheets" value="' + (data.sheets || '') + '" placeholder="25" oninput="recalcSanding()"></td>' +
+      '<td><strong>S-' + idx + '</strong></td>' +
+      '<td><input type="time" class="sn-time" value="' + (data.time || '') + '" oninput="recalcSanding()"></td>' +
+      '<td><input type="number" min="1" class="sn-sheets" value="' + (data.sheets != null ? data.sheets : '') + '" placeholder="1 / 25" oninput="recalcSanding()"></td>' +
       '<td><input type="number" step="0.01" class="sn-unsandth" value="' + (data.unsandTh || '') + '" placeholder="16.50" oninput="recalcSanding()"></td>' +
       '<td><input type="number" step="0.01" class="sn-sandth" value="' + (data.sandTh || '') + '" placeholder="16.00" oninput="recalcSanding()"></td>' +
       '<td class="sn-diffth" style="color:var(--accent); font-weight:700;">0.00 mm</td>' +
-      '<td><input type="number" step="1" class="sn-mins" value="' + (data.mins || '') + '" placeholder="12" oninput="recalcSanding()"></td>' +
-      '<td><input type="number" step="0.1" class="sn-unsand" value="' + (data.unsand || '') + '" placeholder="kg" oninput="recalcSanding()"></td>' +
-      '<td><input type="number" step="0.1" class="sn-sand" value="' + (data.sand || '') + '" placeholder="kg" oninput="recalcSanding()"></td>' +
-      '<td><input type="number" step="0.01" class="sn-sticks" value="' + (data.sticks || '') + '" placeholder="0.00" oninput="recalcSanding()"></td>' +
-      '<td><input type="number" step="0.01" class="sn-dust" value="' + (data.dust || '') + '" placeholder="0.00" oninput="recalcSanding()"></td>' +
+      '<td><input type="number" step="0.01" class="sn-unsand" value="' + (data.unsand || '') + '" placeholder="kg" oninput="onSandingRowInput(this, \'unsand\')"></td>' +
+      '<td><input type="number" step="0.01" class="sn-sand" value="' + (data.sand || '') + '" placeholder="kg" oninput="onSandingRowInput(this, \'sand\')"></td>' +
+      '<td><input type="number" step="0.01" class="sn-sticks" value="' + (data.sticks != null ? data.sticks : '') + '" placeholder="Patti kg" oninput="onSandingRowInput(this, \'sticks\')"></td>' +
+      '<td><input type="number" step="0.01" class="sn-dust" value="' + (data.dust != null ? data.dust : '') + '" placeholder="Auto Dust" oninput="onSandingRowInput(this, \'dust\')"></td>' +
       '<td class="sn-tot" style="font-weight:700; color:var(--rose);">0.00 kg</td>' +
       '<td class="sn-wpct" style="color:var(--amber); font-weight:700;">0.00%</td>' +
       '<td><button type="button" class="btn-danger btn-xs" onclick="this.closest(\'tr\').remove(); recalcSanding();">✕</button></td>';
@@ -6535,24 +6648,44 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     recalcSanding();
   }
 
+  function onSandingRowInput(el, field) {
+    const tr = el && el.closest('tr');
+    if (tr && field !== 'dust') {
+      const unsandWt = parseFloat(tr.querySelector('.sn-unsand').value) || 0;
+      const sandWt = parseFloat(tr.querySelector('.sn-sand').value) || 0;
+      const pattiWt = parseFloat(tr.querySelector('.sn-sticks').value) || 0;
+      if (unsandWt > 0 && sandWt > 0) {
+        const totalDiff = Math.max(0, unsandWt - sandWt);
+        const remDust = Math.max(0, totalDiff - pattiWt);
+        tr.querySelector('.sn-dust').value = remDust.toFixed(2);
+      }
+    }
+    recalcSanding();
+  }
+
   function recalcSanding() {
-    let sticks = 0, dust = 0, totMins = 0, totUnsandWt = 0;
+    let sticks = 0, dust = 0, totalBoards = 0, totUnsandWt = 0, totSandWt = 0;
+    let cUnsandWt = 0, cSandWt = 0;
     let sumUnsandTh = 0, cUnsandTh = 0, sumSandTh = 0, cSandTh = 0;
     const bundles = [];
 
     document.querySelectorAll('#sndBundleBody tr').forEach(function(tr, idx) {
-      tr.children[0].innerHTML = '<strong>B-' + (idx + 1) + '</strong>';
+      tr.children[0].innerHTML = '<strong>S-' + (idx + 1) + '</strong>';
+      const timeVal = (tr.querySelector('.sn-time') || {}).value || '';
       const sheets = parseFloat(tr.querySelector('.sn-sheets').value) || 0;
       const unsandTh = parseFloat(tr.querySelector('.sn-unsandth').value) || 0;
       const sandTh = parseFloat(tr.querySelector('.sn-sandth').value) || 0;
       const diffTh = (unsandTh > 0 && sandTh > 0) ? Math.max(0, unsandTh - sandTh) : 0;
       tr.querySelector('.sn-diffth').textContent = diffTh.toFixed(2) + ' mm';
 
-      const mins = parseFloat(tr.querySelector('.sn-mins').value) || 0;
       const unsandWt = parseFloat(tr.querySelector('.sn-unsand').value) || 0;
       const sandWt = parseFloat(tr.querySelector('.sn-sand').value) || 0;
       const st = parseFloat(tr.querySelector('.sn-sticks').value) || 0;
-      const du = parseFloat(tr.querySelector('.sn-dust').value) || 0;
+      let du = parseFloat(tr.querySelector('.sn-dust').value) || 0;
+      if (unsandWt > 0 && sandWt > 0 && tr.querySelector('.sn-dust').value === '') {
+        du = Math.max(0, Math.max(0, unsandWt - sandWt) - st);
+        tr.querySelector('.sn-dust').value = du.toFixed(2);
+      }
       const tot = st + du;
       const wpct = unsandWt > 0 ? (tot / unsandWt) * 100 : 0;
 
@@ -6561,14 +6694,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
       sticks += st;
       dust += du;
-      totMins += mins;
-      totUnsandWt += unsandWt;
+      totalBoards += (sheets > 0 ? sheets : 1);
+      if (unsandWt > 0) { totUnsandWt += unsandWt; cUnsandWt++; }
+      if (sandWt > 0) { totSandWt += sandWt; cSandWt++; }
       if (unsandTh > 0) { sumUnsandTh += unsandTh; cUnsandTh++; }
       if (sandTh > 0) { sumSandTh += sandTh; cSandTh++; }
 
       bundles.push({
-        sheets: sheets, unsandTh: unsandTh, sandTh: sandTh, diffTh: Number(diffTh.toFixed(2)),
-        mins: mins, unsand: unsandWt, sand: sandWt, sticks: st, dust: du,
+        time: timeVal, sheets: sheets, unsandTh: unsandTh, sandTh: sandTh, diffTh: Number(diffTh.toFixed(2)),
+        unsand: unsandWt, sand: sandWt, sticks: st, dust: Number(du.toFixed(2)),
         tot: Number(tot.toFixed(2)), wpct: Number(wpct.toFixed(2))
       });
     });
@@ -6576,26 +6710,33 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const bCount = bundles.length;
     const grand = sticks + dust;
     const avgBundleWastage = bCount > 0 ? grand / bCount : 0;
+    const avgPatti = bCount > 0 ? sticks / bCount : 0;
+    const avgDust = bCount > 0 ? dust / bCount : 0;
+    const avgUnsandWt = cUnsandWt > 0 ? totUnsandWt / cUnsandWt : 0;
+    const avgSandWt = cSandWt > 0 ? totSandWt / cSandWt : 0;
     const avgShiftPct = totUnsandWt > 0 ? (grand / totUnsandWt) * 100 : 0;
-    const avgTimePerBundle = bCount > 0 ? totMins / bCount : 0;
     const avgUnsandTh = cUnsandTh > 0 ? sumUnsandTh / cUnsandTh : 0;
     const avgSandTh = cSandTh > 0 ? sumSandTh / cSandTh : 0;
 
-    document.getElementById('sndShiftBundleStats').textContent = bCount + ' Bundles | ' + totMins + ' min (Avg ' + avgTimePerBundle.toFixed(1) + 'm)';
+    document.getElementById('sndShiftBundleStats').textContent = bCount + ' Samples | ' + totalBoards + ' Boards';
     document.getElementById('sndAvgThickStats').textContent = avgUnsandTh.toFixed(2) + ' → ' + avgSandTh.toFixed(2) + ' mm';
-    document.getElementById('sndTotSticksDust').textContent = sticks.toFixed(2) + ' / ' + dust.toFixed(2) + ' kg';
-    document.getElementById('sndTotWastage').textContent = grand.toFixed(2) + ' kg';
-    document.getElementById('sndAvgBundleWastage').textContent = avgBundleWastage.toFixed(2) + ' kg/bdl (' + avgShiftPct.toFixed(2) + '%)';
+    if (document.getElementById('sndAvgWtStats')) document.getElementById('sndAvgWtStats').textContent = avgUnsandWt.toFixed(2) + ' → ' + avgSandWt.toFixed(2) + ' kg';
+    document.getElementById('sndTotSticksDust').textContent = avgPatti.toFixed(2) + ' / ' + avgDust.toFixed(2) + ' kg';
+    document.getElementById('sndTotWastage').textContent = avgBundleWastage.toFixed(2) + ' kg/spl';
+    document.getElementById('sndAvgBundleWastage').textContent = avgBundleWastage.toFixed(2) + ' kg/spl (' + avgShiftPct.toFixed(2) + '%)';
 
     return {
       bundles: bundles,
       bundleCount: bCount,
-      totalMins: totMins,
-      avgMins: Number(avgTimePerBundle.toFixed(1)),
+      totalBoards: totalBoards,
       avgUnsandTh: Number(avgUnsandTh.toFixed(2)),
       avgSandTh: Number(avgSandTh.toFixed(2)),
+      avgUnsandWt: Number(avgUnsandWt.toFixed(2)),
+      avgSandWt: Number(avgSandWt.toFixed(2)),
       sticks: Number(sticks.toFixed(2)),
       dust: Number(dust.toFixed(2)),
+      avgPatti: Number(avgPatti.toFixed(2)),
+      avgDust: Number(avgDust.toFixed(2)),
       total: Number(grand.toFixed(2)),
       avgBundleWastage: Number(avgBundleWastage.toFixed(2)),
       avgShiftPct: Number(avgShiftPct.toFixed(2))
@@ -6605,6 +6746,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function resetSandingForm() {
     document.getElementById('editSndId').value = '';
     document.getElementById('sndEditModeBadge').style.display = 'none';
+    if (document.getElementById('sndProdThick')) document.getElementById('sndProdThick').value = '';
     document.getElementById('sndProdBatch').value = '';
     document.getElementById('sndRemarks').value = '';
     document.getElementById('sndBundleBody').innerHTML = '';
@@ -6613,24 +6755,27 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function saveSandingRecord() {
     const calc = recalcSanding();
-    if (!calc.bundles.length) return KMIToast('Add at least one bundle.');
+    if (!calc.bundles.length) return KMIToast('Add at least one sample.');
     const editId = document.getElementById('editSndId').value;
     const rec = {
       id: editId ? Number(editId) || editId : Date.now(),
       date: document.getElementById('sndDate').value || todayStr,
       shift: document.getElementById('sndShift').value,
-      time: document.getElementById('sndTime').value,
+      prodThick: (document.getElementById('sndProdThick') ? document.getElementById('sndProdThick').value.trim() : '') || '',
       batch: document.getElementById('sndProdBatch').value.trim() || 'Standard',
       mode: document.getElementById('sndMode').value,
       remarks: document.getElementById('sndRemarks').value.trim() || '-',
       bundles: calc.bundles,
       bundleCount: calc.bundleCount,
-      totalMins: calc.totalMins,
-      avgMins: calc.avgMins,
+      totalBoards: calc.totalBoards,
       avgUnsandTh: calc.avgUnsandTh,
       avgSandTh: calc.avgSandTh,
+      avgUnsandWt: calc.avgUnsandWt,
+      avgSandWt: calc.avgSandWt,
       sticks: calc.sticks,
       dust: calc.dust,
+      avgPatti: calc.avgPatti,
+      avgDust: calc.avgDust,
       total: calc.total,
       avgBundleWastage: calc.avgBundleWastage,
       avgShiftPct: calc.avgShiftPct,
@@ -6656,7 +6801,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('sndEditModeBadge').style.display = 'inline-block';
     document.getElementById('sndDate').value = r.date || todayStr;
     document.getElementById('sndShift').value = r.shift || 'Day Shift';
-    document.getElementById('sndTime').value = r.time || '08:00';
+    if (document.getElementById('sndProdThick')) document.getElementById('sndProdThick').value = r.prodThick || '';
     document.getElementById('sndProdBatch').value = r.batch || '';
     document.getElementById('sndMode').value = r.mode || 'Regular Production';
     document.getElementById('sndRemarks').value = r.remarks !== '-' ? (r.remarks || '') : '';
@@ -6673,7 +6818,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteSandingRecord(id) {
-    if (false && !('Delete wastage report?')) return;
     sandingRecords = sandingRecords.filter(function(r) { return String(r.id) !== String(id); });
     store.set(KEY_SANDING, JSON.stringify(sandingRecords));
     renderAllModules();
@@ -6687,22 +6831,26 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('sndLedgerBody').innerHTML = filtered.length
       ? filtered.map(function(r) {
           const bCnt = r.bundleCount || (Array.isArray(r.bundles) ? r.bundles.length : 1);
+          const totBds = r.totalBoards || bCnt;
           const avgBdl = r.avgBundleWastage != null ? r.avgBundleWastage : (bCnt > 0 ? Number(r.total || 0) / bCnt : 0);
+          const avgPat = r.avgPatti != null ? r.avgPatti : (bCnt > 0 ? Number(r.sticks || 0) / bCnt : 0);
+          const avgDst = r.avgDust != null ? r.avgDust : (bCnt > 0 ? Number(r.dust || 0) / bCnt : 0);
           const thickStr = (r.avgUnsandTh || r.avgSandTh) ? (Number(r.avgUnsandTh || 0).toFixed(2) + ' → ' + Number(r.avgSandTh || 0).toFixed(2) + ' mm') : '-';
-          const timeStr = r.totalMins ? (r.totalMins + 'm (Avg ' + (r.avgMins || 0) + 'm)') : '-';
+          const wtStr = (r.avgUnsandWt || r.avgSandWt) ? (Number(r.avgUnsandWt || 0).toFixed(2) + ' → ' + Number(r.avgSandWt || 0).toFixed(2) + ' kg') : '-';
+          const thickLabel = r.prodThick ? (escapeHtml(r.prodThick) + ' mm | ') : '';
           return '<tr>' +
             '<td><strong>' + escapeHtml(r.date) + '</strong><br><span class="badge b-amber">' + escapeHtml(r.shift) + '</span></td>' +
-            '<td>' + escapeHtml(r.batch || 'Standard') + '<br><span style="font-size:10px;color:var(--text-3);">' + escapeHtml(r.mode || '') + '</span></td>' +
-                        '<td><strong>' + bCnt + ' Bdls</strong><br><span style="font-size:10px;color:var(--accent);">' + timeStr + '</span></td>' +
+            '<td>' + thickLabel + escapeHtml(r.batch || 'Standard') + '<br><span style="font-size:10px;color:var(--text-3);">' + escapeHtml(r.mode || '') + '</span></td>' +
+            '<td><strong>' + bCnt + ' Samples</strong><br><span style="font-size:10px;color:var(--accent);">' + totBds + ' Boards</span></td>' +
             '<td style="color:var(--accent); font-weight:700;">' + thickStr + '</td>' +
-            '<td>' + Number(r.sticks || 0).toFixed(2) + '</td>' +
-            '<td>' + Number(r.dust || 0).toFixed(2) + '</td>' +
-            '<td style="color:var(--rose);font-weight:700;">' + Number(r.total || 0).toFixed(2) + ' kg</td>' +
-            '<td style="color:var(--emerald);font-weight:700;">' + Number(avgBdl).toFixed(2) + ' kg/bdl' + (r.avgShiftPct ? ' (' + r.avgShiftPct + '%)' : '') + '</td>' +
+            '<td style="font-weight:700;">' + wtStr + '</td>' +
+            '<td>' + Number(avgPat).toFixed(2) + '</td>' +
+            '<td>' + Number(avgDst).toFixed(2) + '</td>' +
+            '<td style="color:var(--emerald);font-weight:700;">' + Number(avgBdl).toFixed(2) + ' kg/spl' + (r.avgShiftPct ? ' (' + r.avgShiftPct + '%)' : '') + '</td>' +
             '<td style="text-align:left;">' + escapeHtml(r.remarks || '-') + '</td>' +
             '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editSandingRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteSandingRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
-      : '<tr><td colspan="10">No sanding wastage reports found.</td></tr>';
+      : '<tr><td colspan="10">No sanding sample wastage reports found.</td></tr>';
     renderDashWastageBox();
   }
 
@@ -7602,6 +7750,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (elDot) elDot.style.background = color;
   }
 
+  function setMediaSyncIndicator(txt, color) {
+    const elTxt = document.getElementById('mediaSyncStatusTxt');
+    const elDot = document.getElementById('mediaSyncDot');
+    if (elTxt) elTxt.textContent = txt;
+    if (elDot) elDot.style.background = color;
+  }
+
+  function hasActiveReportPushes() {
+    return Object.keys(_pushInFlight).some(function(k) {
+      return k !== 'home_media' && (_pushInFlight[k] || 0) > 0;
+    });
+  }
+
   const KEY_DIRTY_CLOUDS = 'kmi_dirty_clouds_v1';
   const _memDirty = {};
   const _pushInFlight = {};
@@ -7703,21 +7864,52 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return null;
   }
 
-  function putCloudJson(dirtyKey, url, bodyObj) {
+  function putCloudJson(dirtyKey, url, bodyObj, options) {
+    const opts = options || {};
+    const isMedia = !!opts.isMedia || dirtyKey === 'home_media';
+    const timeoutMs = opts.timeoutMs || (isMedia ? 30000 : 12000);
     markCloudDirty(dirtyKey, true);
     _pushInFlight[dirtyKey] = (_pushInFlight[dirtyKey] || 0) + 1;
     const reqSeq = _pushInFlight[dirtyKey];
-    setCloudIndicator('Syncing...', '#f59e0b');
-    return fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyObj) })
+    if (isMedia) {
+      setMediaSyncIndicator('Uploading...', '#f59e0b');
+    } else {
+      abortBackgroundMediaFetch();
+      setCloudIndicator('Syncing...', '#f59e0b');
+    }
+    let timer = null;
+    let ctrl = null;
+    if (typeof AbortController !== 'undefined') {
+      ctrl = new AbortController();
+      timer = setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, timeoutMs);
+    }
+    const fetchOpts = { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyObj) };
+    if (ctrl) fetchOpts.signal = ctrl.signal;
+    return fetch(url, fetchOpts)
       .then(function(r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        if (_pushInFlight[dirtyKey] === reqSeq) markCloudDirty(dirtyKey, false);
-        setCloudIndicator('Synced (Live)', '#10b981');
+        if (_pushInFlight[dirtyKey] === reqSeq) {
+          _pushInFlight[dirtyKey] = 0;
+          markCloudDirty(dirtyKey, false);
+        }
+        if (isMedia) {
+          setMediaSyncIndicator('Synced', '#10b981');
+        } else if (!hasActiveReportPushes() && !_syncInFlight) {
+          setCloudIndicator('Synced (Live)', '#10b981');
+        }
         return true;
       })
       .catch(function() {
-        setCloudIndicator('Local Saved (Offline)', '#f43f5e');
+        if (_pushInFlight[dirtyKey] === reqSeq) _pushInFlight[dirtyKey] = 0;
+        if (isMedia) {
+          setMediaSyncIndicator('Offline', '#f43f5e');
+        } else {
+          setCloudIndicator('Local Saved (Offline)', '#f43f5e');
+        }
         return false;
+      })
+      .finally(function() {
+        if (timer) clearTimeout(timer);
       });
   }
 
@@ -7726,12 +7918,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     try { return JSON.parse(val); } catch (e) { return fallback; }
   }
 
-  function fetchJsonWithTimeout(url, timeoutMs) {
+  function fetchJsonWithTimeout(url, timeoutMs, externalCtrl) {
     const ms = timeoutMs || 10000;
     let timer = null;
-    let ctrl = null;
-    if (typeof AbortController !== 'undefined') {
+    let ctrl = externalCtrl || null;
+    if (!ctrl && typeof AbortController !== 'undefined') {
       ctrl = new AbortController();
+    }
+    if (ctrl) {
       timer = setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, ms);
     }
     const opts = { cache: 'no-store' };
@@ -7890,8 +8084,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function pushPeopleSafeCloud(dirtyKey, url, localState, knownKey, skipMergeEmps) {
     markCloudDirty(dirtyKey, true);
-    return fetch(url + '?t=' + Date.now(), { cache: 'no-store' })
-      .then(function(r) { return r.ok ? r.json() : null; })
+    return fetchJsonWithTimeout(url, 8000)
       .then(function(raw) {
         const parsed = extractPeopleState(raw, knownKey);
         if (parsed) {
@@ -7945,8 +8138,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
   let _homeMediaSyncInFlight = false;
   let _lastHomeMediaSyncAt = 0;
+  let _homeMediaFetchCtrl = null;
+  let _userPhotosSyncedOnce = false;
+  let _syncPendingManual = false;
   let _hasRenderedInitialSync = false;
   let _lastSyncSignature = '';
+
+  function abortBackgroundMediaFetch() {
+    if (_homeMediaFetchCtrl) {
+      try { _homeMediaFetchCtrl.abort(); } catch (e) {}
+      _homeMediaFetchCtrl = null;
+      _homeMediaSyncInFlight = false;
+    }
+  }
 
   function computeSyncSignature() {
     try {
@@ -7996,9 +8200,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function syncHomeMediaCloud(force) {
     const now = Date.now();
+    // Never let background media sync compete with active report data sync or pushes
+    if (!force && (_syncInFlight || hasActiveReportPushes())) return;
     if (_homeMediaSyncInFlight) return;
     if (!force && (now - _lastHomeMediaSyncAt) < 60000) return;
     _homeMediaSyncInFlight = true;
+    if (force) setMediaSyncIndicator('Syncing...', '#f59e0b');
     const dirtyBefore = getDirtyClouds();
     if (dirtyBefore.home_media && typeof pushHomeMediaCloud === 'function') {
       Promise.resolve(pushHomeMediaCloud()).finally(function() {
@@ -8007,13 +8214,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
       return;
     }
-    fetchJsonWithTimeout(URL_HOME_MEDIA, 25000).then(function(mediaRes) {
+    _homeMediaFetchCtrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    fetchJsonWithTimeout(URL_HOME_MEDIA, 25000, _homeMediaFetchCtrl).then(function(mediaRes) {
+      if (_homeMediaFetchCtrl && _homeMediaFetchCtrl.signal && _homeMediaFetchCtrl.signal.aborted) return;
       _lastHomeMediaSyncAt = Date.now();
       const dirtyNow = getDirtyClouds();
       if (mediaRes && typeof mediaRes === 'object' && !dirtyNow.home_media) {
         if (typeof applyRemoteHomeMedia === 'function') applyRemoteHomeMedia(mediaRes);
+        setMediaSyncIndicator('Synced', '#10b981');
+      } else if (mediaRes === null && force) {
+        setMediaSyncIndicator('Offline', '#f43f5e');
       }
     }).finally(function() {
+      _homeMediaFetchCtrl = null;
       _homeMediaSyncInFlight = false;
     });
   }
@@ -8021,20 +8234,27 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   async function resolvePeopleWithFallback(primaryRes, key, altUrls) {
     let parsed = extractPeopleState(primaryRes, key);
     if (parsed) return parsed;
-    for (let i = 0; i < altUrls.length; i++) {
-      const altRes = await fetchJsonWithTimeout(altUrls[i], 8000);
-      parsed = extractPeopleState(altRes, key);
+    if (!Array.isArray(altUrls) || !altUrls.length) return null;
+    const altResults = await Promise.all(altUrls.map(function(u) { return fetchJsonWithTimeout(u, 5000); }));
+    for (let i = 0; i < altResults.length; i++) {
+      parsed = extractPeopleState(altResults[i], key);
       if (parsed) return parsed;
     }
     return null;
   }
 
   function syncAllCloud(manual) {
-    if (_syncInFlight && !manual) return;
+    if (_syncInFlight) {
+      if (manual) {
+        _syncPendingManual = true;
+        setCloudIndicator('Syncing Data...', '#f59e0b');
+      }
+      return;
+    }
     _syncInFlight = true;
+    abortBackgroundMediaFetch();
     if (manual) {
       setCloudIndicator('Syncing Data...', '#f59e0b');
-      syncHomeMediaCloud(true);
     }
     const getJson = function(u) { return fetchJsonWithTimeout(u, 10000); };
     const dirtyBefore = getDirtyClouds();
@@ -8201,10 +8421,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const allOk = !Array.isArray(results) || results.every(function(v) { return v !== false; });
         setCloudIndicator(allOk ? 'Synced (Live)' : 'Local Saved (Offline)', allOk ? '#10b981' : '#f43f5e');
         _syncInFlight = false;
+        if (!_userPhotosSyncedOnce) {
+          _userPhotosSyncedOnce = true;
+          setTimeout(function() {
+            if (typeof syncUserPhotosCloud === 'function') syncUserPhotosCloud();
+            if (typeof syncHomeMediaCloud === 'function') syncHomeMediaCloud(false);
+          }, 400);
+        }
+        if (_syncPendingManual) {
+          _syncPendingManual = false;
+          setTimeout(function() { syncAllCloud(true); }, 80);
+        }
       });
     }).catch(function() {
       _syncInFlight = false;
       setCloudIndicator('Local Saved (Offline)', '#f43f5e');
+      if (_syncPendingManual) {
+        _syncPendingManual = false;
+        setTimeout(function() { syncAllCloud(true); }, 150);
+      }
     });
   }
 
@@ -9641,7 +9876,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   applySidebarUserPhoto();
-  syncUserPhotosCloud();
   sendOnlinePresencePing();
   fetchOnlineUsers();
   setInterval(sendOnlinePresencePing, 8000);
@@ -9836,11 +10070,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }).catch(function() { _actPollInFlight = false; });
   }
   syncAllCloud(false);
-  setTimeout(function() { if (typeof syncHomeMediaCloud === "function") syncHomeMediaCloud(false); }, 350);
   pollActivityFeed(true);
-  setInterval(function() { pollActivityFeed(false); }, 5000);
-  setInterval(function() { if (typeof syncAllCloud === "function") syncAllCloud(false); }, 5000);
-  setInterval(function() { if (typeof syncHomeMediaCloud === "function") syncHomeMediaCloud(false); }, 15000);
+  setInterval(function() { if (!document.hidden) pollActivityFeed(false); }, 5000);
+  setInterval(function() { if (!document.hidden && typeof syncAllCloud === "function") syncAllCloud(false); }, 5000);
+  setInterval(function() { if (!document.hidden && typeof syncHomeMediaCloud === "function") syncHomeMediaCloud(false); }, 60000);
 
   // =========================================================
   // ANIMATED KMI SPLASH & HOME MEDIA (ADMIN UPLOAD + ALL VIEW)
@@ -9976,7 +10209,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function setDashStageMode(mode) {
     if (!isAdminUser()) {
-      alert('Only Admin can change the main display mode.');
+      KMIToast('Only Admin can change the main display mode.');
       return;
     }
     if (!['slideshow', 'reels', '3d'].includes(mode)) mode = 'slideshow';
@@ -10084,7 +10317,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       dashSelectedReels: dashSelectedReels,
       photos: homePhotos,
       reels: homeReels
-    });
+    }, { isMedia: true, timeoutMs: 30000 });
   }
 
   function applyRemoteHomeMedia(remote) {
@@ -10610,9 +10843,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   resetIdleLockTimer();
 </script>
 <script>
-  window.addEventListener('online', function() { if (typeof syncAllCloud === 'function') syncAllCloud(true); if (typeof pollActivityFeed === 'function') pollActivityFeed(false); });
-  window.addEventListener('focus', function() { if (typeof syncAllCloud === 'function') syncAllCloud(false); if (typeof pollActivityFeed === 'function') pollActivityFeed(false); });
-  document.addEventListener('visibilitychange', function() { if (!document.hidden) { if (typeof syncAllCloud === 'function') syncAllCloud(false); if (typeof pollActivityFeed === 'function') pollActivityFeed(false); } });
+  (function() {
+    let _resyncDebounce = null;
+    function scheduleResumeSync(manual) {
+      clearTimeout(_resyncDebounce);
+      _resyncDebounce = setTimeout(function() {
+        if (typeof syncAllCloud === 'function') syncAllCloud(!!manual);
+        if (typeof pollActivityFeed === 'function') pollActivityFeed(false);
+      }, 200);
+    }
+    window.addEventListener('online', function() { scheduleResumeSync(true); });
+    window.addEventListener('focus', function() { scheduleResumeSync(false); });
+    document.addEventListener('visibilitychange', function() { if (!document.hidden) scheduleResumeSync(false); });
+  })();
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
       const hadCtrl = !!navigator.serviceWorker.controller;
@@ -10636,7 +10879,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 <script>
 (function() {
   const AI_MODULES = [
-    { viewId: 'viewProdEntry', label: '1. Production & Stoppage', fields: { prodDate: 'Date (YYYY-MM-DD)', _prodShift: 'Shift (day/night)', _prodThick: 'Thickness (mm)', _prodPress: 'Total Press', _prodBoards: 'Total Boards', _stopHours: 'Break Hours', _stopMins: 'Break Mins', _stopDept: 'Stoppage Dept', _stopDetail: 'Stoppage / Work Summary (English)', prodSegment: 'Segment Disc Pos (mm)', dayAvgGlue: 'Day Glue/Sheet (kg)', nightAvgGlue: 'Night Glue/Sheet (kg)', prodCakeWt: 'Cake Weight (kg)' } },
+    { viewId: 'viewProdEntry', label: '1. Production & Stoppage', fields: { prodDate: 'Date (YYYY-MM-DD)', _prodShift: 'Shift (day/night)', _leadRole: 'Lead Role (Shift Incharge/Shift Supervisor)', _leadBy: 'Shift Leading By Name', _prodThick: 'Thickness (mm)', _prodPress: 'Total Press', _prodBoards: 'Total Boards', _stopHours: 'Break Hours', _stopMins: 'Break Mins', _stopDept: 'Stoppage Dept', _stopDetail: 'Stoppage / Work Summary (English)', prodSegment: 'Segment Disc Pos (mm)', dayAvgGlue: 'Day Glue/Sheet (kg)', nightAvgGlue: 'Night Glue/Sheet (kg)', prodCakeWt: 'Cake Weight (kg)' } },
     { viewId: 'viewSorting', label: '2. Shift Sorting', fields: { sortDate: 'Sorting Date (YYYY-MM-DD)', _sortShift: 'Sorting Shift (day/night)', _sortThick: 'Thickness (mm)', _sortAraw: 'A-Raw', _sortAl: 'A-Lam', _sortSl: 'SL', _sortSb: 'SB', _sortB: 'B', _sortC: 'C', _sortBurst: 'Burst' } },
     { viewId: 'viewPowder', label: '3. Consumption', fields: { powDate: 'Date', powType: 'Powder Type (CaCO3/Wax)', powCakeWt: 'Cake Wt', powDayBags: 'Day CaCO3 Bags', powNightBags: 'Night CaCO3 Bags', powDayWater: 'Day Water', powNightWater: 'Night Water', powDayGlue: 'Day Glue (kg)', powNightGlue: 'Night Glue (kg)', powDayPress: 'Day Press', powNightPress: 'Night Press', powPowerKwh: 'Electricity (kWh)' } },
     { viewId: 'viewQcMech', label: '4. QC Mechanical', fields: { qcDate: 'Date', qcShift: 'Shift (Day/Night)', qcThick: 'Thickness (mm)', qcAnalyst: 'Analyst', qcSandedWt: 'Sanded Wt', qcMw1: 'Moisture Wet 1', qcMd1: 'Moisture Dry 1', qcMw2: 'Moisture Wet 2', qcMd2: 'Moisture Dry 2' } },
@@ -10645,7 +10888,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { viewId: 'viewLabour', label: '7. Labour Attendance', fields: { attDate: 'Date', attNewName: 'Worker Name', attNewCode: 'Code', attNewShift: 'Shift (Day/Night/General)', attNewDept: 'Department' } },
     { viewId: 'viewStaff', label: '8. Operating Staff', fields: { stfDate: 'Date', stfNewName: 'Staff Name', stfNewCode: 'Code', stfNewShift: 'Shift', stfNewDept: 'Department', stfNewDesig: 'Designation' } },
     { viewId: 'viewParams', label: '9. Process & PLC Params', fields: { paramDate: 'Date', paramShift: 'Shift', paramThick: 'Thickness (mm)', paramGamma: 'Gamma Density', paramDigBar: 'Digester Bar', paramDigTemp: 'Digester Temp', paramDefiAmp: 'Defibrator Amp', paramGlueHz: 'Glue Hz', paramDryIn: 'Dryer In °C', paramDryOut: 'Dryer Out °C', paramCakeWt: 'Cake Wt', paramRemarks: 'Remarks (English)' } },
-    { viewId: 'viewSanding', label: '10. Sanding Wastage', fields: { sndDate: 'Date', sndShift: 'Shift', sndTime: 'Time', sndProdBatch: 'Prod Batch', sndRemarks: 'Remarks (English)' } },
+    { viewId: 'viewSanding', label: '10. Sanding Wastage', fields: { sndDate: 'Date', sndShift: 'Shift', sndProdThick: 'Prod Thickness (mm)', sndProdBatch: 'Prod Batch', sndRemarks: 'Remarks (English)' } },
     { viewId: 'viewRecipeSim', label: '11. 3D AI Recipe Sim', fields: { simRecipeName: 'Recipe Name', simThick: 'Thickness (mm)', simResinPct: 'Resin %', simHardenerPct: 'Hardener %', simWaxPct: 'Wax %', simHardwoodPct: 'Hardwood %', simPressTemp: 'Press Temp °C', simMatMoist: 'Mat Moisture %' } },
     { viewId: 'viewMaint', label: '12. Maintenance WOs', fields: { woDate: 'Date', woMachine: 'Machine Name', woLocation: 'Location', woFaultDept: 'Fault Dept', woAssignDept: 'Assign Dept', woAssignee: 'Assignee', woPriority: 'Priority (Low/Medium/High/Urgent)', woDueDate: 'Due Date', woTaskDesc: 'Task Description (English)' } }
   ];
@@ -10668,7 +10911,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   const URDU_TO_EN = [
-    [/شفٹ\s*انچارج|شفٹ\s*سپر\s*وائزر/g, 'Shift Incharge'],
+    [/شفٹ\s*سپر\s*وائزر/g, 'Shift Supervisor'],
+    [/شفٹ\s*انچارج/g, 'Shift Incharge'],
+    [/بلال\s*ریاض/gi, 'Mr. Bilal Riaz'],
+    [/عماد\s*الرحمن|اماد\s*الرحمن|حماد\s*الرحمن/gi, 'Mr. Ammad Ur Rehman'],
+    [/خورشید/gi, 'Mr. Khursheed'],
+    [/عبدالرحمن|عبد\s*الرحمن/gi, 'Mr. Abdulrehman'],
     [/شفٹ\s*[:：]?\s*نائٹ|رات\s*شفٹ|نائٹ\s*شفٹ|raat\s*shift/gi, 'Night shift'],
     [/شفٹ\s*[:：]?\s*ڈے|دن\s*شفٹ|صبح\s*شفٹ|ڈے\s*شفٹ|din\s*shift|subah/gi, 'Day shift'],
     [/جنرل\s*شفٹ/gi, 'General shift'],
@@ -10677,7 +10925,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     [/سیگمنٹ\s*ڈسک\s*پوزیشن/gi, 'Segment disc position'],
     [/ٹوٹل\s*پریس/gi, 'Total press'],
     [/ٹوٹل\s*بورڈ/gi, 'Total boards'],
-    [/ٹوٹل\s*بریک\s*ٹائم|بریک\s*ٹائم/gi, 'Break time'],
+    [/ٹوٹل\s*بریک\s*ٹائم/gi, 'Total break time'],
+    [/بریک\s*ٹائم/gi, 'Break time'],
     [/ڈیفی\s*بریک/gi, 'Defi break'],
     [/لائن\s*بریک/gi, 'Line break'],
     [/ٹوٹل\s*رجیکٹ\s*بورڈ|رجیکٹ\s*بورڈ/gi, 'Total reject boards'],
@@ -10685,12 +10934,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     [/گلیو\s*کے\s*جی\s*فی\s*شیٹ/gi, 'Glue kg per sheet'],
     [/گھنٹے|گھنٹہ/gi, 'hours'],
     [/منٹس|منٹ/gi, 'mins'],
+    [/(\d+)\s*ٹائم\s*\(\s*(\d+)\s*بار\s*\)/gi, '$1 mins ($2 times)'],
+    [/(\d+)\s*ٹائم/gi, '$1 mins'],
+    [/ٹائم/gi, 'time'],
+    [/بار\s*بار\s*بند\s*ہونے/gi, 'repeatedly stopping'],
+    [/بار/gi, 'times'],
     [/پریس\s*سیکشن\s*بند\s*(?:حالت\s*)?میں\s*ملا/gi, 'Press section received closed'],
     [/پریس\s*سیکشن\s*چالو\s*(?:حالت\s*)?میں\s*ملا/gi, 'Press section received running'],
     [/پریس\s*سیکشن\s*بند\s*حالت\s*میں\s*شفٹ\s*(?:ڈے|نائٹ)\s*کے\s*حوالے\s*کیا\s*گیا/gi, 'Press section handed over closed'],
     [/پریس\s*سیکشن\s*چالو\s*حالت\s*میں\s*شفٹ\s*(?:ڈے|نائٹ)\s*کے\s*حوالے\s*کیا\s*گیا/gi, 'Press section handed over running'],
     [/نیو\s*ڈرائیر\s*سائیکلون/gi, 'New Dryer Cyclone'],
     [/آفٹر\s*ڈرائیر/gi, 'After Dryer'],
+    [/آفٹر\s*سائیکلون/gi, 'After Cyclone'],
+    [/نیو\s*سائیکلون/gi, 'New Cyclone'],
+    [/سائیکلون/gi, 'Cyclone'],
+    [/فارمنگ\s*پن\s*رولر|پن\s*رولر/gi, 'Forming pin roller'],
+    [/بیک\s*سائیڈ\s*گیٹ|سائیڈ\s*گیٹ|گیٹ/gi, 'back side gate'],
+    [/بند\s*کرنے/gi, 'closing'],
+    [/بند\s*ہونے/gi, 'stopping'],
     [/فریش\s*ووڈ/gi, 'Fresh wood'],
     [/موئسچر\s*کنٹرول\s*پرابلم/gi, 'moisture control problem'],
     [/لائن\s*سپیڈ\s*کم\s*چلتی\s*رہی\s*(?:ہے)?/gi, 'line speed remained slow'],
@@ -10698,9 +10959,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     [/روٹری\s*وال/gi, 'rotary valve'],
     [/پری\s*لوڈر/gi, 'pre-loader'],
     [/لوڈر/gi, 'loader'],
-    [/سینسر\s*مسنگ\s*کرنے\s*کی\s*وجہ\s*سے/gi, 'sensor missing causing'],
+    [/سینسر\s*مسنگ\s*کرنے\s*کی\s*وجہ\s*سے/gi, 'sensor missing due to'],
     [/کیک\s*ڈبل\s*ہونے\s*کی\s*وجہ\s*سے/gi, 'double cake'],
-    [/کی\s*وجہ\s*سے/gi, 'due to'],
+    [/کی\s*وجہ\s*سے|وجہ\s*سے/gi, 'due to'],
     [/بوائلر/gi, 'Boiler'],
     [/آئل\s*چیمبروں|آئل\s*چیمبر/gi, 'oil chambers'],
     [/ٹیوب/gi, 'tubes'],
@@ -10782,6 +11043,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         return { kind: 'text', text: 'Excel file: ' + file.name + ' (offline fallback: paste CSV/text or connect internet)' };
       }
     }
+    if (name.endsWith('.docx')) {
+      try {
+        if (typeof mammoth === 'undefined') {
+          await loadExtScript('https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js');
+        }
+        const buf = await file.arrayBuffer();
+        const res = await mammoth.extractRawText({ arrayBuffer: buf });
+        if (res && res.value && res.value.trim()) {
+          return { kind: 'text', text: res.value.trim() };
+        }
+      } catch (e) {
+        return { kind: 'text', text: 'Word file: ' + file.name + ' (offline fallback: paste text or connect internet)' };
+      }
+    }
     if (name.endsWith('.pdf')) {
       try {
         if (typeof pdfjsLib === 'undefined') {
@@ -10798,13 +11073,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         }
         if (out.trim().length > 15) return { kind: 'text', text: out.trim() };
       } catch (e) {}
-      // Fallback: base64 for Gemini AI if scanned PDF
       const b64 = await fileToBase64(file);
-      return { kind: 'binary', mime: 'application/pdf', base64: b64, fileName: file.name };
+      return { kind: 'binary', mime: 'application/pdf', base64: b64, fileName: file.name, rawFile: file };
     }
     if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(name)) {
       const b64 = await fileToBase64(file);
-      return { kind: 'binary', mime: file.type || 'image/jpeg', base64: b64, fileName: file.name };
+      return { kind: 'binary', mime: file.type || 'image/jpeg', base64: b64, fileName: file.name, rawFile: file };
     }
     return { kind: 'text', text: await file.text() };
   }
@@ -10818,9 +11092,77 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
   }
 
+  async function runLocalOcr(payload, statusEl) {
+    if (!payload) return '';
+    if (typeof Tesseract === 'undefined') {
+      await loadExtScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    }
+    if (typeof Tesseract === 'undefined') throw new Error('OCR library unavailable');
+    let target = payload.rawFile || ('data:' + payload.mime + ';base64,' + payload.base64);
+    if (payload.mime === 'application/pdf' && window.pdfjsLib && payload.rawFile) {
+      const buf = await payload.rawFile.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      let ocrAll = '';
+      for (let p = 1; p <= Math.min(pdf.numPages, 3); p++) {
+        if (statusEl) statusEl.textContent = '⏳ Reading scanned PDF page ' + p + '...';
+        const page = await pdf.getPage(p);
+        const vp = page.getViewport({ scale: 2.0 });
+        const canvas = document.createElement('canvas');
+        canvas.width = vp.width; canvas.height = vp.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        const res = await Tesseract.recognize(canvas, 'eng');
+        ocrAll += (res?.data?.text || '') + '\n';
+      }
+      return ocrAll.trim();
+    }
+    if (statusEl) statusEl.textContent = '⏳ Reading image text (built-in OCR)...';
+    try {
+      const res = await Tesseract.recognize(target, 'eng+urd');
+      return (res?.data?.text || '').trim();
+    } catch (e) {
+      const res = await Tesseract.recognize(target, 'eng');
+      return (res?.data?.text || '').trim();
+    }
+  }
+
+  function parseBreakDuration(line) {
+    let hrs = 0, mins = 0;
+    const hm = line.match(/(?:break\s*time\s*[:=]?\s*)?(\d+(?:\.\d+)?)\s*(hours?|hrs?|h)\b(?:\s*(\d+(?:\.\d+)?)\s*(mins?|min|m)\b)?/i);
+    if (hm) {
+      hrs = parseFloat(hm[1]) || 0;
+      if (hm[3]) mins = parseFloat(hm[3]) || 0;
+      return { hrs: String(Math.floor(hrs)), mins: String(Math.round(mins + (hrs % 1) * 60)) };
+    }
+    const mm = line.match(/(?:break\s*time\s*[:=]?\s*)?(\d+(?:\.\d+)?)\s*(mins?|min|m)\b/i);
+    if (mm) {
+      const totalM = Math.round(parseFloat(mm[1]) || 0);
+      return { hrs: String(Math.floor(totalM / 60)), mins: String(totalM % 60) };
+    }
+    const bare = line.match(/break\s*time\s*[:=]?\s*(\d+(?:\.\d+)?)\b/i);
+    if (bare) {
+      const totalM = Math.round(parseFloat(bare[1]) || 0);
+      return { hrs: String(Math.floor(totalM / 60)), mins: String(totalM % 60) };
+    }
+    return { hrs: '0', mins: '0' };
+  }
+
+  function detectStopDept(line) {
+    if (/maintenance/i.test(line)) return 'Maintenance';
+    if (/electrical/i.test(line)) return 'Electrical';
+    if (/mechanical/i.test(line)) return 'Mechanical';
+    if (/boiler/i.test(line)) return 'Boiler';
+    if (/refiner|defi/i.test(line)) return 'Refiner';
+    if (/hot\s*press/i.test(line)) return 'Hot Press';
+    if (/sanding/i.test(line)) return 'Sanding';
+    if (/production/i.test(line)) return 'Production';
+    return 'Mechanical';
+  }
+
   function localRegexExtract(viewId, enText) {
     const out = {};
     const t = enText;
+    let stoppages = [];
+    let bundles = [];
     const dateMatch = t.match(/\b(20\d{2}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]20\d{2})\b/);
     let parsedDate = '';
     if (dateMatch) {
@@ -10839,7 +11181,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     };
 
     const mod = AI_MODULES.find(m => m.viewId === viewId);
-    if (!mod) return { englishText: t, fields: out };
+    if (!mod) return { englishText: t, fields: out, stoppages, bundles };
     Object.keys(mod.fields).forEach(fid => {
       if (/Date$/.test(fid) && parsedDate) out[fid] = parsedDate;
       if (/Shift$/.test(fid) && shiftMatch) out[fid] = shiftMatch;
@@ -10850,44 +11192,62 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const headTxt = t.split(/\r?\n/).filter(l => !/handed over/i.test(l)).slice(0, 6).join(' ');
       const sh = /\bnight\s*shift\b/i.test(headTxt) ? 'night' : (/\bday\s*shift\b/i.test(headTxt) ? 'day' : (/\bnight\b/i.test(headTxt) ? 'night' : 'day'));
       out._prodShift = sh;
+      const supM = t.match(/shift\s*supervisor\s*[:=]?\s*([^\n]+)/i);
+      const incM = t.match(/shift\s*incharge\s*[:=]?\s*([^\n]+)/i);
+      if (supM) {
+        out._leadRole = 'Shift Supervisor';
+        const rawN = supM[1].trim();
+        if (/khursheed/i.test(rawN) && /abdulrehman/i.test(rawN)) out._leadBy = 'Mr. Khursheed & Mr. Abdulrehman';
+        else if (/khursheed/i.test(rawN)) out._leadBy = 'Mr. Khursheed';
+        else if (/abdulrehman/i.test(rawN)) out._leadBy = 'Mr. Abdulrehman';
+        else out._leadBy = rawN;
+      } else if (incM) {
+        out._leadRole = 'Shift Incharge';
+        const rawN = incM[1].trim();
+        if (/bilal/i.test(rawN)) out._leadBy = 'Mr. Bilal Riaz';
+        else if (/ammad/i.test(rawN)) out._leadBy = 'Mr. Ammad Ur Rehman';
+        else out._leadBy = rawN;
+      }
       if (thickM) out._prodThick = thickM[1];
       const tp = numAfter('total\\s*press'); if (tp !== '') out._prodPress = tp;
       const tb = numAfter('total\\s*boards'); if (tb !== '') out._prodBoards = tb;
 
-      // Accurate Hours vs Mins break time parsing
-      let bHrs = '0', bMins = '0';
-      const hm = t.match(/break\s*time\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(hours?|hrs?|mins?|min)\b(?:\s*(\d+(?:\.\d+)?)\s*(mins?|min))?/i);
-      if (hm) {
-        const v1 = hm[1], u1 = hm[2].toLowerCase();
-        if (u1.startsWith('min')) { bMins = v1; }
-        else { bHrs = v1; if (hm[3]) bMins = hm[3]; }
-      }
-      if (parseFloat(bHrs) > 0 || parseFloat(bMins) > 0) {
-        out._stopHours = bHrs;
-        out._stopMins = bMins;
-      }
-
-      if (/maintenance/i.test(t)) out._stopDept = 'Maintenance';
-      else if (/electrical/i.test(t)) out._stopDept = 'Electrical';
-      else if (/boiler/i.test(t)) out._stopDept = 'Boiler';
-      else if (/mechanical/i.test(t)) out._stopDept = 'Mechanical';
-
-      // Extract ONLY stoppage / maintenance work lines (exclude status, totals, notes, headers)
       const lines = t.split(/\r?\n/);
-      const stopLines = [];
+      let totMinsSum = 0;
       lines.forEach(line => {
         const clean = line.replace(/^\d{1,2}\s*[-.)]?\s*/, '').trim();
         if (!clean) return;
-        if (/^(?:Shift Incharge|Day shift|Night shift|Production thickness|Press section|Total |Defi break|Line break|Segment |Glue |Note:|20\d{2}-)/i.test(clean)) return;
-        if (/(?:break time|replaced|cleaning|setting|checked|sensor|double cake|fault|breakdown|Maintenance|Electrical|Mechanical)/i.test(clean)) {
-          const stripped = clean
-            .replace(/break\s*time\s*[:=]?\s*\d+(?:\.\d+)?\s*(?:hours?|hrs?|mins?|min)/gi, '')
-            .replace(/\(\s*(?:Maintenance|Electrical|Mechanical|Boiler)\s*\)/gi, '')
-            .replace(/\s+/g, ' ').replace(/^[-\s.:]+|[-\s.:]+$/g, '').trim();
-          if (stripped) stopLines.push(stripped);
+        if (/^(?:Shift Incharge|Day shift|Night shift|Production thickness|Press section|Total\b|Defi break|Line break|Segment\b|Glue\b|Note:|20\d{2}-|\d{1,2}[-/]\d{1,2}[-/]20\d{2})/i.test(clean)) return;
+        const isStopLine = /(?:break\s*time|replaced|cleaning|setting|checked|sensor|double cake|fault|breakdown|stopping|closing|cyclone|roller|belt|gate|taking into line|Maintenance|Electrical|Mechanical|Boiler|Refiner)/i.test(clean);
+        if (!isStopLine) return;
+        const dur = parseBreakDuration(clean);
+        const hVal = parseInt(dur.hrs, 10) || 0;
+        const mVal = parseInt(dur.mins, 10) || 0;
+        const dept = detectStopDept(clean);
+        const stripped = clean
+          .replace(/break\s*time\s*[:=]?\s*(?:\d+(?:\.\d+)?\s*(?:hours?|hrs?|h)\b\s*)?(?:\d+(?:\.\d+)?\s*(?:mins?|min|m)\b)?/gi, '')
+          .replace(/\(\s*(?:Maintenance|Electrical|Mechanical|Boiler|Refiner|Hot Press|Sanding|Production)\s*\)/gi, '')
+          .replace(/\s*\bdue to\s*(?=\(|$)/gi, '')
+          .replace(/\s+/g, ' ').replace(/^[-\s.:]+|[-\s.:]+$/g, '').trim();
+        if (hVal > 0 || mVal > 0 || stripped.length > 3) {
+          stoppages.push({ dept, hrs: String(hVal), mins: String(mVal), detail: stripped || clean });
+          totMinsSum += hVal * 60 + mVal;
         }
       });
-      if (stopLines.length) out._stopDetail = stopLines.join('; ');
+
+      if (stoppages.length > 0) {
+        out._stopHours = String(Math.floor(totMinsSum / 60));
+        out._stopMins = String(totMinsSum % 60);
+        out._stopDept = stoppages[0].dept;
+        out._stopDetail = stoppages.map(s => s.detail).join('; ');
+      } else {
+        const dur = parseBreakDuration(t);
+        if (parseInt(dur.hrs, 10) > 0 || parseInt(dur.mins, 10) > 0) {
+          out._stopHours = dur.hrs;
+          out._stopMins = dur.mins;
+        }
+        out._stopDept = detectStopDept(t);
+      }
 
       const segAct = t.match(/active\s*segment\s*[:=]?\s*([A-Za-z][A-Za-z0-9 _-]{1,24})/i); if (segAct) out.prodSegment = segAct[1].trim();
       const gSheet = numAfter('glue\\s*kg\\s*per\\s*sheet');
@@ -10943,7 +11303,55 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     } else if (viewId === 'viewWoodMoist') {
       out.fwRemarks = t;
     } else if (viewId === 'viewSanding') {
-      out.sndRemarks = t;
+      if (shiftMatch) out.sndShift = shiftMatch === 'Night' ? 'Night Shift' : 'Day Shift';
+      if (thickM) out.sndProdThick = thickM[1];
+      const batchM = t.match(/batch\s*[:=]?\s*([^\n|]+)/i);
+      if (batchM) out.sndProdBatch = batchM[1].trim();
+
+      const sLines = t.split(/\r?\n/);
+      sLines.forEach(line => {
+        if (/avg|average|summary/i.test(line)) return;
+        const uM = line.match(/un-?sanded(?:\s*wt)?\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+        const sM = line.match(/(?:^|[^a-z-])sand(?:ing|ed)(?:\s*wt)?\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+        const dM = line.match(/(?:diff(?:erence)?|dust(?:\s*wastage)?)\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+        const stM = line.match(/(?:sticks|patti|pati)(?:\s*wastage|\s*wt)?\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+        const tmM = line.match(/\b(\d{1,2}:\d{2})\b/);
+        const shM = line.match(/sheets?\s*[:=]?\s*(\d+)/i);
+        const minM = line.match(/(?:time|mins?)\s*[:=]?\s*(\d+)/i);
+        const uthM = line.match(/un-?sanded\s*thick(?:ness)?\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+        const sthM = line.match(/sand(?:ed|ing)\s*thick(?:ness)?\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+        if (uM || sM || dM || stM) {
+          const uVal = uM ? parseFloat(uM[1]) : 0;
+          const sVal = sM ? parseFloat(sM[1]) : 0;
+          let dVal = dM ? parseFloat(dM[1]) : 0;
+          const stVal = stM ? parseFloat(stM[1]) : 0;
+          if (!dM && uVal > 0 && sVal > 0) dVal = Math.max(0, Math.max(0, uVal - sVal) - stVal);
+          bundles.push({
+            time: tmM ? tmM[1] : '',
+            sheets: shM ? shM[1] : '1',
+            unsandTh: uthM ? uthM[1] : '',
+            sandTh: sthM ? sthM[1] : '',
+            mins: minM ? minM[1] : '',
+            unsand: uM ? uVal.toFixed(2) : '',
+            sand: sM ? sVal.toFixed(2) : '',
+            sticks: stM ? parseFloat(stM[1]).toFixed(2) : '',
+            dust: (dM || (uVal > 0 && sVal > 0)) ? dVal.toFixed(2) : ''
+          });
+        }
+      });
+
+      const uAvg = numAfter('un-?sanded\\s*avg');
+      const sAvg = numAfter('(?:^|[^a-z-])sand(?:ing|ed)\\s*avg');
+      const dAvg = numAfter('average\\s*diff(?:erence)?');
+      if (bundles.length > 0) {
+        const parts = ['Weight Comparison (' + bundles.length + ' samples)'];
+        if (uAvg) parts.push('Un-Sanded Avg: ' + uAvg + ' kg');
+        if (sAvg) parts.push('Sanding Avg: ' + sAvg + ' kg');
+        if (dAvg) parts.push('Avg Diff: ' + dAvg + ' kg');
+        out.sndRemarks = parts.join(' | ');
+      } else {
+        out.sndRemarks = t.slice(0, 180);
+      }
     } else if (viewId === 'viewRecipeSim') {
       const rp = numAfter('resin'); if (rp) out.simResinPct = rp;
       const hp = numAfter('hardener'); if (hp) out.simHardenerPct = hp;
@@ -10951,7 +11359,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const pt = numAfter('temp'); if (pt) out.simPressTemp = pt;
       const mm = numAfter('moisture'); if (mm) out.simMatMoist = mm;
     }
-    return { englishText: t, fields: out };
+    return { englishText: t, fields: out, stoppages, bundles };
   }
 
   async function callGeminiExtract(viewId, payload, rawText) {
@@ -10959,7 +11367,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (!apiKey) return null;
     const mod = AI_MODULES.find(m => m.viewId === viewId);
     const schemaHint = Object.entries(mod.fields).map(([k, v]) => `"${k}": "${v}"`).join(', ');
-    const prompt = `You are an MDF Board Plant ERP assistant. Read the uploaded report (which may be in Urdu script, Roman Urdu, English, table, image, or PDF). Translate all Urdu text into clear English and extract values for module "${mod.label}". Return ONLY valid JSON with keys: {"englishText": "concise English translation/summary", "fields": { ${schemaHint} }}. Omit any field not found. User text: ${rawText || '(see attached file)'}`;
+    let extraHint = '';
+    if (viewId === 'viewProdEntry') extraHint = ', "stoppages": [{"dept": "Mechanical|Electrical|Maintenance|Boiler|Refiner", "hrs": "0", "mins": "25", "detail": "English description"}]';
+    if (viewId === 'viewSanding') extraHint = ', "bundles": [{"sheets": "1", "unsand": "40.10", "sand": "32.20", "dust": "7.90", "sticks": "0"}]';
+    const prompt = `You are an MDF Board Plant ERP assistant. Read the uploaded report (which may be in Urdu script, Roman Urdu, English, table, image, or PDF). Translate all Urdu text into clear English and extract values for module "${mod.label}". Return ONLY valid JSON with keys: {"englishText": "concise English translation/summary", "fields": { ${schemaHint} }${extraHint}}. Omit any field not found. User text: ${rawText || '(see attached file)'}`;
     const parts = [{ text: prompt }];
     if (payload && payload.kind === 'binary') {
       parts.push({ inline_data: { mime_type: payload.mime, data: payload.base64 } });
@@ -10985,7 +11396,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const rawText = (ta && ta.value || '').trim();
     const file = fi && fi.files && fi.files[0];
     if (!rawText && !file) {
-      alert('Pehle Urdu/English text likhein ya Image / PDF / Excel file select karein.');
+      KMIToast('Pehle Urdu/English text likhein ya Image / PDF / Excel file select karein.');
       return;
     }
     if (statusEl) statusEl.textContent = '⏳ Detecting & translating to English...';
@@ -11007,9 +11418,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       }
       if (!result) {
         if (payload && payload.kind === 'binary') {
-          if (statusEl) statusEl.textContent = '🔑 Image/Scanned PDF ke liye 🤖 AI Key set karein (top bar).';
-          openAiKeyModal();
-          return;
+          try {
+            const ocrText = await runLocalOcr(payload, statusEl);
+            if (ocrText) combinedText = (combinedText ? combinedText + '\n' : '') + ocrText;
+          } catch (ocrErr) {
+            console.warn('Built-in OCR error:', ocrErr);
+          }
+          if (!combinedText.trim()) {
+            if (statusEl) statusEl.innerHTML = '⚠️ Image text could not be read offline — paste text or <a href="javascript:void(0)" onclick="openAiKeyModal()" style="color:#38bdf8;text-decoration:underline;">set optional Gemini Key</a>.';
+            KMIToast('Image text read nahi ho saka — text paste karein ya optional AI Key set karein.');
+            return;
+          }
         }
         const enText = localUrduToEnglish(combinedText);
         result = localRegexExtract(viewId, enText);
@@ -11017,12 +11436,35 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
       const mod = AI_MODULES.find(m => m.viewId === viewId);
       const fields = result.fields || {};
-      window._aiPendingFill[viewId] = fields;
+      const stoppages = Array.isArray(result.stoppages) ? result.stoppages : [];
+      const bundles = Array.isArray(result.bundles) ? result.bundles : [];
+      window._aiPendingFill[viewId] = { fields, stoppages, bundles };
 
       const rowsHtml = Object.entries(fields).map(([fid, val]) => {
         const label = (mod && mod.fields[fid]) || fid;
         return `<tr><td><strong>${label}</strong></td><td><code>${fid}</code></td><td><input type="text" data-ai-fid="${fid}" value="${String(val).replace(/"/g, '&quot;')}" style="width:100%;padding:3px 6px;border-radius:4px;border:1px solid #475569;background:rgba(15,23,42,0.5);color:#fff;"></td></tr>`;
       }).join('');
+
+      const stopRowsHtml = stoppages.map((st, idx) => `
+        <tr data-ai-stop-idx="${idx}">
+          <td><strong>Stop #${idx + 1}</strong></td>
+          <td><input type="text" data-ai-stop="dept" value="${String(st.dept || 'Mechanical').replace(/"/g, '&quot;')}" style="width:95px;padding:3px 5px;border-radius:4px;border:1px solid #475569;background:rgba(15,23,42,0.5);color:#fff;"></td>
+          <td><input type="number" data-ai-stop="hrs" value="${st.hrs || 0}" style="width:45px;padding:3px 5px;border-radius:4px;border:1px solid #475569;background:rgba(15,23,42,0.5);color:#fff;">h <input type="number" data-ai-stop="mins" value="${st.mins || 0}" style="width:45px;padding:3px 5px;border-radius:4px;border:1px solid #475569;background:rgba(15,23,42,0.5);color:#fff;">m</td>
+          <td><input type="text" data-ai-stop="detail" value="${String(st.detail || '').replace(/"/g, '&quot;')}" style="width:100%;padding:3px 6px;border-radius:4px;border:1px solid #475569;background:rgba(15,23,42,0.5);color:#fff;"></td>
+        </tr>
+      `).join('');
+
+      const bundleRowsHtml = bundles.map((b, idx) => `
+        <tr data-ai-bundle-idx="${idx}">
+          <td><strong>S-${idx + 1}</strong></td>
+          <td><input type="time" data-ai-b="time" value="${b.time || ''}" style="width:82px;padding:3px 5px;border-radius:4px;border:1px solid #475569;background:rgba(15,23,42,0.5);color:#fff;"></td>
+          <td><input type="number" data-ai-b="sheets" value="${b.sheets || 1}" style="width:48px;padding:3px 5px;border-radius:4px;border:1px solid #475569;background:rgba(15,23,42,0.5);color:#fff;"></td>
+          <td><input type="number" step="0.01" data-ai-b="unsand" value="${b.unsand || ''}" style="width:72px;padding:3px 5px;border-radius:4px;border:1px solid #475569;background:rgba(15,23,42,0.5);color:#fff;"></td>
+          <td><input type="number" step="0.01" data-ai-b="sand" value="${b.sand || ''}" style="width:72px;padding:3px 5px;border-radius:4px;border:1px solid #475569;background:rgba(15,23,42,0.5);color:#fff;"></td>
+          <td><input type="number" step="0.01" data-ai-b="dust" value="${b.dust || ''}" style="width:68px;padding:3px 5px;border-radius:4px;border:1px solid #475569;background:rgba(15,23,42,0.5);color:#fff;"></td>
+          <td><input type="number" step="0.01" data-ai-b="sticks" value="${b.sticks || ''}" style="width:62px;padding:3px 5px;border-radius:4px;border:1px solid #475569;background:rgba(15,23,42,0.5);color:#fff;"></td>
+        </tr>
+      `).join('');
 
       prev.innerHTML = `
         <div style="font-size:0.82rem;margin-bottom:6px;">
@@ -11030,6 +11472,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <span>${String(result.englishText || '').replace(/</g, '&lt;')}</span>
         </div>
         ${rowsHtml ? `<table><thead><tr><th>Input Cell</th><th>ID</th><th>Detected Value (Editable)</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : '<div style="font-size:0.8rem;color:#fbbf24;">Koi exact numeric cell match nahi mila — English translation upar tayyar hai.</div>'}
+        ${stopRowsHtml ? `<div style="margin-top:8px;"><strong style="color:#f43f5e;font-size:0.8rem;">🛑 Detected Stoppages (${stoppages.length})</strong><table><thead><tr><th>#</th><th>Department</th><th>Duration</th><th>Reason / Work</th></tr></thead><tbody>${stopRowsHtml}</tbody></table></div>` : ''}
+        ${bundleRowsHtml ? `<div style="margin-top:8px;"><strong style="color:#38bdf8;font-size:0.8rem;">♻ Detected Samples / Bundles (${bundles.length})</strong><table><thead><tr><th>#</th><th>Time</th><th>Sheets</th><th>Un-Sanded (kg)</th><th>Sanded (kg)</th><th>Diff/Dust (kg)</th><th>Sticks (kg)</th></tr></thead><tbody>${bundleRowsHtml}</tbody></table></div>` : ''}
         <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;">
           <button type="button" class="btn-outline btn-xs" onclick="document.getElementById('aiPrev_${viewId}').style.display='none'">✖ Cancel</button>
           <button type="button" class="btn-primary btn-xs" onclick="confirmAiFill('${viewId}')">✅ Confirm &amp; Fill Cells</button>
@@ -11065,21 +11509,49 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         count++;
       }
     });
-    // Special row-level injection for viewProdEntry (Thickness & Stoppage rows)
+    // Special row-level injection for viewProdEntry (Thickness & Multi-Stoppage rows)
     if (viewId === 'viewProdEntry') {
       const map = {};
       inputs.forEach(inp => { map[inp.getAttribute('data-ai-fid')] = inp.value; });
       const sh = (map._prodShift || 'day').toLowerCase() === 'night' ? 'night' : 'day';
-      const stopTotalHrs = parseFloat(map._stopHours || 0) + (parseFloat(map._stopMins || 0) / 60);
+      if ((map._leadRole || map._leadBy) && typeof setShiftLead === 'function') {
+        setShiftLead(sh, map._leadRole || 'Shift Incharge', map._leadBy || '');
+      }
+      const stopRows = prev ? Array.from(prev.querySelectorAll('tr[data-ai-stop-idx]')) : [];
+      let stopTotalHrs = 0;
+      if (stopRows.length > 0) {
+        const tbody = document.getElementById(sh === 'day' ? 'dayStopBody' : 'nightStopBody');
+        if (tbody) {
+          Array.from(tbody.querySelectorAll('tr')).forEach(tr => {
+            const h = tr.querySelector('.st-hrs')?.value || '';
+            const m = tr.querySelector('.st-mins')?.value || '';
+            const d = tr.querySelector('.st-detail')?.value || '';
+            if (!h && !m && !d) tr.remove();
+          });
+        }
+        stopRows.forEach(tr => {
+          const dept = tr.querySelector('input[data-ai-stop="dept"]')?.value || 'Mechanical';
+          const hrs = tr.querySelector('input[data-ai-stop="hrs"]')?.value || '0';
+          const mins = tr.querySelector('input[data-ai-stop="mins"]')?.value || '0';
+          const detail = tr.querySelector('input[data-ai-stop="detail"]')?.value || '';
+          stopTotalHrs += (parseFloat(hrs) || 0) + ((parseFloat(mins) || 0) / 60);
+          if (typeof addStopRow === 'function') {
+            addStopRow(sh, { dept, hrs, mins, detail });
+            count++;
+          }
+        });
+      } else {
+        stopTotalHrs = parseFloat(map._stopHours || 0) + (parseFloat(map._stopMins || 0) / 60);
+        if (map._stopHours || map._stopMins || map._stopDetail) {
+          if (typeof addStopRow === 'function') {
+            addStopRow(sh, { dept: map._stopDept || 'Maintenance', hrs: map._stopHours || '0', mins: map._stopMins || '0', detail: map._stopDetail || '' });
+            count++;
+          }
+        }
+      }
       if (map._prodThick || map._prodPress !== undefined) {
         if (typeof addProdThickRow === 'function') {
           addProdThickRow(sh, { thick: map._prodThick || '16', press: map._prodPress || '0', hrs: stopTotalHrs > 0 ? Math.max(0, 12 - stopTotalHrs).toFixed(2) : '12' });
-          count++;
-        }
-      }
-      if (map._stopHours || map._stopMins || map._stopDetail) {
-        if (typeof addStopRow === 'function') {
-          addStopRow(sh, { dept: map._stopDept || 'Maintenance', hrs: map._stopHours || '0', mins: map._stopMins || '0', detail: map._stopDetail || '' });
           count++;
         }
       }
@@ -11104,6 +11576,32 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       }
       if (typeof recalcSortForm === 'function') recalcSortForm();
     }
+    if (viewId === 'viewSanding') {
+      const bRows = prev ? Array.from(prev.querySelectorAll('tr[data-ai-bundle-idx]')) : [];
+      if (bRows.length > 0 && typeof addSandingBundleRow === 'function') {
+        const tbody = document.getElementById('sndBundleBody');
+        if (tbody) {
+          Array.from(tbody.querySelectorAll('tr')).forEach(tr => {
+            const u = tr.querySelector('.sn-unsand')?.value || '';
+            const s = tr.querySelector('.sn-sand')?.value || '';
+            const st = tr.querySelector('.sn-sticks')?.value || '';
+            const du = tr.querySelector('.sn-dust')?.value || '';
+            if (!u && !s && !st && !du) tr.remove();
+          });
+        }
+        bRows.forEach(tr => {
+          const time = tr.querySelector('input[data-ai-b="time"]')?.value || '';
+          const sheets = tr.querySelector('input[data-ai-b="sheets"]')?.value || '1';
+          const unsand = tr.querySelector('input[data-ai-b="unsand"]')?.value || '';
+          const sand = tr.querySelector('input[data-ai-b="sand"]')?.value || '';
+          const dust = tr.querySelector('input[data-ai-b="dust"]')?.value || '';
+          const sticks = tr.querySelector('input[data-ai-b="sticks"]')?.value || '';
+          addSandingBundleRow({ time, sheets, unsand, sand, dust, sticks });
+          count++;
+        });
+        if (typeof recalcSanding === 'function') recalcSanding();
+      }
+    }
     if (prev) prev.style.display = 'none';
     const _bar = prev && prev.closest('.ai-autofill-bar'); if (_bar) _bar.classList.remove('open');
     if (statusEl) statusEl.textContent = `✅ ${count} input cell(s) filled in English! Review karke module ka Save button dabayein.`;
@@ -11114,7 +11612,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const entered = prompt('Gemini AI API Key enter karein (Handwritten Urdu Images aur Scanned PDFs auto-read karne ke liye; Text/Excel/CSV bina key ke bhi kaam karte hain):', cur);
     if (entered !== null) {
       localStorage.setItem('kmi_gemini_api_key', entered.trim());
-      alert(entered.trim() ? '✅ Gemini AI Key saved!' : 'AI Key cleared (local Urdu->English & Excel/CSV mode active).');
+      KMIToast(entered.trim() ? '✅ Gemini AI Key saved!' : 'AI Key cleared (local Urdu->English & Excel/CSV mode active).');
     }
   };
 
@@ -11128,7 +11626,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="ai-autofill-head" onclick="this.parentElement.classList.toggle('open')">
           <div class="ai-autofill-title">
             <span>🤖 AI Auto-Fill</span>
-            <span class="ai-autofill-badge">Urdu / Image / PDF / Excel → English</span>
+            <span class="ai-autofill-badge">Urdu / Image / PDF / Word / Excel → English</span>
             <span id="aiStat_${mod.viewId}" style="font-size:0.72rem;font-weight:600;color:#38bdf8;"></span>
           </div>
           <button type="button" class="btn-outline btn-xs" style="padding:2px 8px;font-size:0.7rem;" onclick="event.stopPropagation(); this.closest('.ai-autofill-bar').classList.toggle('open');">✨ Paste / Upload</button>
@@ -11139,7 +11637,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <div class="ai-autofill-actions">
               <label class="ai-file-pill" title="Upload Image, PDF, Excel, or Text">
                 📎 <span id="aiFileLbl_${mod.viewId}">File</span>
-                <input type="file" id="aiFile_${mod.viewId}" accept=".jpg,.jpeg,.png,.webp,.pdf,.xlsx,.xls,.csv,.txt" style="display:none;" onchange="var l=document.getElementById('aiFileLbl_${mod.viewId}'); if(l) l.textContent=(this.files&&this.files[0])?this.files[0].name:'File';">
+                <input type="file" id="aiFile_${mod.viewId}" accept=".jpg,.jpeg,.png,.webp,.pdf,.xlsx,.xls,.docx,.csv,.txt" style="display:none;" onchange="var l=document.getElementById('aiFileLbl_${mod.viewId}'); if(l) l.textContent=(this.files&&this.files[0])?this.files[0].name:'File';">
               </label>
               <button type="button" class="btn-primary btn-xs" style="padding:5px 10px;font-size:0.74rem;" onclick="runAiAutoDetect('${mod.viewId}')">✨ Detect</button>
             </div>
@@ -11166,22 +11664,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 </script>
 
 
-<script>
-(function() {
-  let _visTimer = null;
-  function triggerQuickSync(manual) {
-    if (typeof syncAllCloud === 'function') {
-      clearTimeout(_visTimer);
-      _visTimer = setTimeout(function() { syncAllCloud(!!manual); }, 250);
-    }
-  }
-  window.addEventListener('online', function() { triggerQuickSync(true); });
-  window.addEventListener('focus', function() { triggerQuickSync(false); });
-  document.addEventListener('visibilitychange', function() {
-    if (!document.hidden) triggerQuickSync(false);
-  });
-})();
-</script>
+<!-- Duplicate visibility sync listener removed; consolidated above -->
 
 </body>
 </html>
