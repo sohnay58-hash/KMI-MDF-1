@@ -869,6 +869,10 @@
   .view-pane.pane-readonly div.no-print[style*="justify-content:space-between"] {
     display: none !important;
   }
+  .view-pane.pane-no-edit-old .tbl-box td.no-print,
+  .view-pane.pane-no-edit-old .tbl-box th.no-print {
+    display: none !important;
+  }
 
   /* ========================================================= */
   /* SLEEK DARK-GLASS LEFT SIDEBAR + TOP COMMAND BAR SHELL     */
@@ -2794,6 +2798,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <button type="button" id="notifEnableToggleBtn" class="btn-xs" onclick="toggleNotifEnabled()" title="Turn Mobile Status Bar Notifications ON or OFF">🔔 Alerts: ON</button>
     <button type="button" id="notifSoundToggleBtn" class="btn-xs" onclick="toggleNotifSound()" title="Mute or Unmute Notification Sound">🔊 Sound: ON</button>
     <button type="button" class="btn-xs btn-primary" onclick="testPlantNotification()" title="Send a Test Mobile Status Bar Notification">▶ Test</button>
+    <button type="button" id="notifPushSetupBtn" class="btn-xs btn-success" onclick="enableKmiBackgroundPush()" title="Enable Mobile Status Bar Push Notifications even when app is closed or logged out">📲 Enable Push</button>
   </div>
   <div id="notifPermHint" style="font-size:10px; color:var(--text-3); margin-bottom:6px; display:none;"></div>
   <div id="notifListBody" style="font-size:11.5px; color:var(--text-2);">No new updates from other users.</div>
@@ -3676,6 +3681,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Thickness (mm)</label><select id="qcThick" onchange="calcQcMech()"><option value="18">18 mm</option><option value="17" selected>17 mm</option><option value="16">16 mm</option><option value="15">15 mm</option><option value="12">12 mm</option><option value="10">10 mm</option><option value="9">9 mm</option><option value="6.5">6.5 mm</option></select></div>
         <div class="f-group"><label>Lab Analyst</label><input type="text" id="qcAnalyst" placeholder="Analyst Name"></div>
         <div class="f-group"><label>Sanded Wt (kg)</label><input type="number" step="0.01" id="qcSandedWt" placeholder="36.2"></div>
+        <div class="f-group"><label>Test Category</label><select id="qcTestMode" onchange="toggleQcBrandField('qcTestMode','qcBrandWrap')"><option value="Regular Production">1. Regular Production</option><option value="Trial Production">2. Trial Production</option><option value="Other Brand Board">3. Other Brand Board</option></select></div>
+        <div class="f-group" id="qcBrandWrap" style="display:none;"><label>Manual Brand Name *</label><input type="text" id="qcBrandName" placeholder="Enter Brand Name"></div>
       </div>
 
       <div class="grid-2" style="margin-bottom:12px;">
@@ -3753,6 +3760,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Shift</label><select id="qc2Shift"><option value="DAY">Day Shift</option><option value="NIGHT">Night Shift</option></select></div>
         <div class="f-group"><label>Nominal Thickness (mm)</label><select id="qc2Thick"><option value="18">18 mm</option><option value="17">17 mm</option><option value="16" selected>16 mm</option><option value="15">15 mm</option><option value="12">12 mm</option><option value="9">9 mm</option><option value="6.5">6.5 mm</option></select></div>
         <div class="f-group"><label>Lab Analyst</label><input type="text" id="qc2Analyst" placeholder="QC Inspector"></div>
+        <div class="f-group"><label>Test Category</label><select id="qc2TestMode" onchange="toggleQcBrandField('qc2TestMode','qc2BrandWrap')"><option value="Regular Production">1. Regular Production</option><option value="Trial Production">2. Trial Production</option><option value="Other Brand Board">3. Other Brand Board</option></select></div>
+        <div class="f-group" id="qc2BrandWrap" style="display:none;"><label>Manual Brand Name *</label><input type="text" id="qc2BrandName" placeholder="Enter Brand Name"></div>
       </div>
 
       <div class="tbl-box" style="margin-bottom:10px;">
@@ -3839,6 +3848,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Shift</label><select id="fwShift"><option value="Day">Day Shift</option><option value="Night">Night Shift</option><option value="General">General</option></select></div>
         <div class="f-group"><label>Lab Analyst</label><input type="text" id="fwAnalyst" placeholder="Inspector Name"></div>
         <div class="f-group"><label>Remarks / Lot Note</label><input type="text" id="fwRemarks" placeholder="Optional notes"></div>
+        <div class="f-group"><label>Test Category</label><select id="fwTestMode" onchange="toggleQcBrandField('fwTestMode','fwBrandWrap')"><option value="Regular Production">1. Regular Production</option><option value="Trial Production">2. Trial Production</option><option value="Other Brand Board">3. Other Brand Board</option></select></div>
+        <div class="f-group" id="fwBrandWrap" style="display:none;"><label>Manual Brand Name *</label><input type="text" id="fwBrandName" placeholder="Enter Brand Name"></div>
       </div>
 
       <div class="tbl-box" style="margin-bottom:10px;">
@@ -4199,16 +4210,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div class="card-3d no-print">
       <div class="card-header">
         <h2>♻ 10. Sanding &amp; Cutting Sample Wastage Report (Sample Avg)</h2>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <span class="badge b-amber" id="sndEditModeBadge" style="display:none;">Editing Saved Report</span>
-          <button type="button" class="btn-primary btn-xs" onclick="addSandingBundleRow()">+ Add Sample / Bundle</button>
+          <button type="button" class="btn-primary btn-xs" onclick="addSandingBundleRow()">+ Add Board / Sample</button>
+          <button type="button" class="btn-success btn-xs" onclick="shareSandingWeightComparison('jpeg')">📲 Quick Share Comparison</button>
+          <button type="button" class="btn-outline btn-xs" onclick="downloadSandingWeightComparison()">🖼 Comparison JPEG</button>
           <button type="button" class="btn-xs" onclick="resetSandingForm()">+ Clear / New</button>
         </div>
       </div>
 
-      <input type="hidden" id="editSndId" value=""><input type="hidden" id="sndTime" value="">
+      <input type="hidden" id="editSndId" value="">
       <div class="field-grid" style="margin-bottom:12px;">
         <div class="f-group"><label>Date *</label><input type="date" id="sndDate"></div>
+        <div class="f-group"><label>Time (Corner)</label><input type="time" id="sndTime"></div>
         <div class="f-group"><label>Shift *</label><select id="sndShift"><option value="Day Shift">Day Shift (7AM–7PM)</option><option value="Night Shift">Night Shift (7PM–7AM)</option></select></div>
         <div class="f-group"><label>Production Thickness (mm) *</label><input type="text" id="sndProdThick" list="sndThickList" placeholder="e.g. 16"><datalist id="sndThickList"><option value="2.5"><option value="3"><option value="4"><option value="6"><option value="8"><option value="12"><option value="16"><option value="17"><option value="18"><option value="22"><option value="25"></datalist></div>
         <div class="f-group"><label>Batch / Sample Note</label><input type="text" id="sndProdBatch" placeholder="e.g. 16mm Batch A"></div>
@@ -4547,6 +4561,62 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           </div>
         </div>
       </div>
+
+      <!-- SANDING WASTAGE DEDICATED FILTERS IN DOWNLOADS & REPORTS -->
+      <div id="repSandingFilterBar" class="card-3d no-print" style="display:none; margin-bottom:12px; padding:10px 12px; border-top:2px solid var(--amber); background:var(--surface-2);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <strong style="font-size:12px; color:var(--amber);">🪚 Sanding Wastage Filtration, Sample-Wise View &amp; Export</strong>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn-outline btn-xs" onclick="printRepSanding()">🖨 Print</button>
+            <button type="button" class="btn-primary btn-xs" onclick="downloadRepSandingPDF()">📄 Download PDF</button>
+            <button type="button" class="btn-outline btn-xs" onclick="downloadRepSandingJPEG()">🖼 Download JPEG</button>
+            <button type="button" class="btn-xs" onclick="exportRepSandingExcel()">📊 Excel (.xlsx)</button>
+            <button type="button" class="btn-success btn-xs" onclick="shareRepSandingWhatsApp('jpeg')">📲 WhatsApp (JPEG)</button>
+            <button type="button" class="btn-success btn-xs" onclick="shareRepSandingWhatsApp('pdf')">📲 WhatsApp (PDF)</button>
+            <button type="button" class="btn-primary btn-xs" onclick="shareSandingWeightComparison('jpeg', true)">⚖️ Quick Share Board Comparison</button>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="f-group">
+            <label>Duration Mode</label>
+            <select id="repSndDurMode" onchange="onRepSndDurModeChange()">
+              <option value="TOP">Use Top Period Range</option>
+              <option value="DAILY">Daily (Specific Date)</option>
+              <option value="MONTHLY">Monthly</option>
+              <option value="RANGE">Manual Date Range</option>
+              <option value="ALL">All Time</option>
+            </select>
+          </div>
+          <div class="f-group" id="repSndDailyWrap" style="display:none;"><label>Date</label><input type="date" id="repSndDate" onchange="renderConsolidatedReport()"></div>
+          <div class="f-group" id="repSndMonthWrap" style="display:none;"><label>Month</label><input type="month" id="repSndMonth" onchange="renderConsolidatedReport()"></div>
+          <div class="f-group" id="repSndFromWrap" style="display:none;"><label>From</label><input type="date" id="repSndFrom" onchange="renderConsolidatedReport()"></div>
+          <div class="f-group" id="repSndToWrap" style="display:none;"><label>To</label><input type="date" id="repSndTo" onchange="renderConsolidatedReport()"></div>
+          <div class="f-group">
+            <label>Shift Filter</label>
+            <select id="repSndShift" onchange="renderConsolidatedReport()">
+              <option value="ALL">All Shifts (Day + Night)</option>
+              <option value="Day">Day Shift Only</option>
+              <option value="Night">Night Shift Only</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label>Report View Mode</label>
+            <select id="repSndViewMode" onchange="renderConsolidatedReport()">
+              <option value="SUMMARY">Shift / Report Summary</option>
+              <option value="SAMPLE">Sample-Wise Detail (S-1, S-2...)</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label>Thickness (mm)</label>
+            <select id="repSndThick" onchange="renderConsolidatedReport()"><option value="ALL">All Thicknesses</option></select>
+          </div>
+          <div class="f-group">
+            <label>Search (Batch / Mode / Sample)</label>
+            <input type="text" id="repSndSearch" placeholder="Batch, thickness, remarks..." oninput="renderConsolidatedReport()">
+          </div>
+        </div>
+      </div>
+
 
       <!-- DYNAMIC KPI SUMMARY STRIP FOR SELECTED REPORT -->
       <div class="summary-strip" id="repSummaryStrip" style="margin-bottom:12px;"></div>
@@ -4941,8 +5011,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="card-header">
           <h2>🔑 Individual Module &amp; Report Permissions</h2>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-xs" onclick="applyRbacPreset('entry_only')">📝 Report Entry Only (No Edit Old)</button>
+            <button type="button" class="btn-xs" onclick="applyRbacPreset('attendance_only')">👷 Attendance Only (No Edit Old)</button>
             <button type="button" class="btn-xs" onclick="setAllAdmPermDropdowns('read')">All Read-Only</button>
             <button type="button" class="btn-primary btn-xs" onclick="setAllAdmPermDropdowns('write')">All Read &amp; Write</button>
+          </div>
+        </div>
+        <div class="field-grid" style="margin-bottom:10px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.35);">
+          <div class="f-group">
+            <label style="color:var(--amber);">🔒 Old / Saved Reports Edit &amp; Delete Access</label>
+            <select id="admPermEditOld" class="adm-perm-sel" data-mod="editOldReports">
+              <option value="allow">Allow Editing &amp; Deleting Old Reports</option>
+              <option value="none">Entry Only — Block Editing / Deleting Old Reports</option>
+            </select>
           </div>
         </div>
         <div style="font-size:11px; color:var(--accent); font-weight:800; margin-bottom:6px;">APP MODULES (Read &amp; Write / Read-Only / Hidden):</div>
@@ -5448,6 +5529,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { id: 'rep_mech_demands', rep: 'mech_demands', label: '⚙️ Mechanical Demands' }
   ];
   function isAdminUser() { return activeUserRole === 'admin'; }
+  function canEditOldReports() {
+    if (isAdminUser()) return true;
+    return !(activeUserPerms && activeUserPerms.editOldReports === 'none');
+  }
+  function guardOldReportEdit() {
+    if (canEditOldReports()) return true;
+    if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You can only add new entries, not edit or delete old reports.');
+    return false;
+  }
   function getModulePerm(viewId) {
     if (activeUserRole === 'admin') return 'write';
     if (activeUserPerms && activeUserPerms[viewId]) return activeUserPerms[viewId];
@@ -5473,6 +5563,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const pane = document.getElementById(m.id);
       if (pane && m.id !== 'viewHome') {
         pane.classList.toggle('pane-readonly', getModulePerm(m.id) !== 'write');
+        pane.classList.toggle('pane-no-edit-old', !canEditOldReports());
       }
     });
     let firstAllowedRepBtn = null;
@@ -5510,6 +5601,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const todayStr = _now.getFullYear() + '-' + String(_now.getMonth() + 1).padStart(2, '0') + '-' + String(_now.getDate()).padStart(2, '0');
 
   // INITIALIZE ALL DATE INPUTS TO TODAY
+  if (document.getElementById('sndTime') && !document.getElementById('sndTime').value) {
+    document.getElementById('sndTime').value = String(_now.getHours()).padStart(2, '0') + ':' + String(_now.getMinutes()).padStart(2, '0');
+  }
   ['prodDate', 'sortDate', 'invDate', 'powDate', 'qcDate', 'qc2Date', 'fwDate', 'sndDate', 'woDate', 'woDueDate', 'mechDmDate', 'mechRecDate', 'mechFltDate', 'paramDate', 'attDate', 'stfDate', 'repRefDate', 'hoDate'].forEach(function(id) {
     const el = document.getElementById(id);
     if (el) el.value = todayStr;
@@ -6443,6 +6537,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function editProdRecord(id, idx) {
+    if (!guardOldReportEdit()) return;
     let rec = prodRecords.find(function(r) { return id && String(r.id) === String(id); });
     if (!rec && typeof idx === 'number' && idx >= 0 && prodRecords[idx]) rec = prodRecords[idx];
     if (!rec) return;
@@ -6484,6 +6579,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteProdRecord(id) {
+    if (!guardOldReportEdit()) return;
     if (false && !('Delete this production record?')) return;
     const oldProdRec = prodRecords.find(function(r) { return String(r.id) === String(id); }) || null;
     if (typeof recordAuditLog === 'function' && oldProdRec) recordAuditLog('Production & Stoppage', 'DELETE', oldProdRec.date || id, oldProdRec, null);
@@ -6861,6 +6957,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function editSortRecord(id) {
+    if (!guardOldReportEdit()) return;
     const rec = sortRecords.find(function(r) { return String(r.id) === String(id); });
     if (!rec) return;
     document.getElementById('editSortId').value = rec.id;
@@ -6878,6 +6975,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteSortRecord(id) {
+    if (!guardOldReportEdit()) return;
     if (false && !('Delete this sorting record?')) return;
     markRecordDeleted(id);
     sortRecords = sortRecords.filter(function(r) { return String(r.id) !== String(id); });
@@ -7024,6 +7122,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function editPowderRecord(id) {
+    if (!guardOldReportEdit()) return;
     const r = (powderState.records || []).find(function(x) { return String(x.id) === String(id); });
     if (!r) return;
     document.getElementById('editPowId').value = r.id;
@@ -7046,6 +7145,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deletePowderRecord(id) {
+    if (!guardOldReportEdit()) return;
     if (false && !('Delete this consumption record?')) return;
     markRecordDeleted(id);
     powderState.records = (powderState.records || []).filter(function(x) { return String(x.id) !== String(id); });
@@ -7143,6 +7243,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }).join('');
   }
 
+
+  function toggleQcBrandField(selId, wrapId) {
+    const sel = document.getElementById(selId);
+    const wrap = document.getElementById(wrapId);
+    if (!sel || !wrap) return;
+    wrap.style.display = (sel.value === 'Other Brand Board') ? 'flex' : 'none';
+  }
+
   function calcQcMech() {
     const pt = parseFloat(document.getElementById('qcThick').value) || 17;
     let sDen = 0, cDen = 0, sBs = 0, cBs = 0, sIb = 0, cIb = 0;
@@ -7208,6 +7316,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       th: document.getElementById('qcThick').value,
       analyst: document.getElementById('qcAnalyst').value.trim(),
       sandedWt: document.getElementById('qcSandedWt').value,
+      testMode: (document.getElementById('qcTestMode') && document.getElementById('qcTestMode').value) || 'Regular Production',
+      brandName: (document.getElementById('qcBrandName') && document.getElementById('qcBrandName').value.trim()) || '',
+      /* helper below */
       samples: res.samples,
       mw1: res.mw1, md1: res.md1, mw2: res.mw2, md2: res.md2,
       den: res.den, bs: res.bs, ib: res.ib, mo: res.mo,
@@ -7241,6 +7352,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function editQcMechRecord(id, idx) {
+    if (!guardOldReportEdit()) return;
     let r = qc1Records.find(function(x) { return id && String(x.id) === String(id); });
     if (!r && typeof idx === 'number' && idx >= 0 && qc1Records[idx]) r = qc1Records[idx];
     if (!r) return;
@@ -7259,6 +7371,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     document.getElementById('qcAnalyst').value = r.analyst || '';
     document.getElementById('qcSandedWt').value = r.sandedWt != null ? r.sandedWt : '';
+    if (document.getElementById('qcTestMode')) document.getElementById('qcTestMode').value = r.testMode || 'Regular Production';
+    if (document.getElementById('qcBrandName')) document.getElementById('qcBrandName').value = r.brandName || '';
+    if (typeof toggleQcBrandField === 'function') toggleQcBrandField('qcTestMode', 'qcBrandWrap');
     const _qcNum = function(v) { if (v === '' || v == null) return ''; const n = parseFloat(String(v).replace(/[^0-9.-]/g, '')); return isNaN(n) ? '' : n; };
     let sampleSrc = r.samples || r.rows || r.readings || r.tests || r.entries || r.items || r.data || r.s || r.sampleList || r.specimens || r.details || r.lines || r.arr || [];
     if (typeof sampleSrc === 'string') { try { sampleSrc = JSON.parse(sampleSrc); } catch (e) { sampleSrc = []; } }
@@ -7321,6 +7436,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteQcMechRecord(id) {
+    if (!guardOldReportEdit()) return;
     if (false && !('Delete QC mechanical report?')) return;
     const _oldQc1 = qc1Records.find(function(r) { return String(r.id) === String(id); }) || null;
     if (typeof recordAuditLog === 'function' && _oldQc1) recordAuditLog('QC Mechanical', 'DELETE', _oldQc1.d || _oldQc1.date || id, _oldQc1, null);
@@ -7338,7 +7454,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('qc1LedgerCount').textContent = f1.length + ' Reports';
     document.getElementById('qcMechLedgerBody').innerHTML = f1.length
       ? f1.map(function(r) {
-          return '<tr class="clickable-row" onclick="if(!event.target.closest(\'button,a,input,select\'))openDetailDrawer(\'qc1\',\'' + escapeHtml(r.id || (r.d + '_' + r.sh)) + '\')"><td><strong>' + escapeHtml(r.d) + '</strong></td><td>' + escapeHtml(r.sh) + '</td><td>' + escapeHtml(r.th) + 'mm</td><td>' + escapeHtml(r.den) + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.bs) + '</td><td>' + escapeHtml(r.ib) + '</td><td style="color:var(--accent);">' + escapeHtml(r.mo) + '</td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editQcMechRecord(\'' + escapeHtml(String(r.id != null ? r.id : '')) + '\', ' + qc1Records.indexOf(r) + ')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteQcMechRecord(\'' + r.id + '\')">🗑</button></td></tr>';
+          const _tm1 = r.testMode && r.testMode !== 'Regular Production' ? ('<br><span class="badge b-amber">' + escapeHtml(r.testMode === 'Other Brand Board' && r.brandName ? r.brandName : r.testMode) + '</span>') : '';
+          return '<tr class="clickable-row" onclick="if(!event.target.closest(\'button,a,input,select\'))openDetailDrawer(\'qc1\',\'' + escapeHtml(r.id || (r.d + '_' + r.sh)) + '\')"><td><strong>' + escapeHtml(r.d) + '</strong>' + _tm1 + '</td><td>' + escapeHtml(r.sh) + '</td><td>' + escapeHtml(r.th) + 'mm</td><td>' + escapeHtml(r.den) + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.bs) + '</td><td>' + escapeHtml(r.ib) + '</td><td style="color:var(--accent);">' + escapeHtml(r.mo) + '</td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editQcMechRecord(\'' + escapeHtml(String(r.id != null ? r.id : '')) + '\', ' + qc1Records.indexOf(r) + ')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteQcMechRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
       : '<tr><td colspan="8">No QC mechanical reports for this period.</td></tr>';
 
@@ -7501,6 +7618,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       sh: document.getElementById('qc2Shift').value,
       th: document.getElementById('qc2Thick').value,
       analyst: document.getElementById('qc2Analyst').value.trim(),
+      testMode: (document.getElementById('qc2TestMode') && document.getElementById('qc2TestMode').value) || 'Regular Production',
+      brandName: (document.getElementById('qc2BrandName') && document.getElementById('qc2BrandName').value.trim()) || '',
       samples: res.samples,
       sampleCount: res.sampleCount,
       sf: res.sf, se: res.se, tol: res.tol,
@@ -7524,6 +7643,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function editQcPhysRecord(id) {
+    if (!guardOldReportEdit()) return;
     const r = qc2Records.find(function(x) { return String(x.id) === String(id); });
     if (!r) return;
     document.getElementById('editQc2Id').value = r.id;
@@ -7532,6 +7652,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('qc2Shift').value = String(r.sh || r.shift || 'DAY').toUpperCase();
     document.getElementById('qc2Thick').value = String(r.th || r.thickness || '16');
     document.getElementById('qc2Analyst').value = r.analyst || '';
+    if (document.getElementById('qc2TestMode')) document.getElementById('qc2TestMode').value = r.testMode || 'Regular Production';
+    if (document.getElementById('qc2BrandName')) document.getElementById('qc2BrandName').value = r.brandName || '';
+    if (typeof toggleQcBrandField === 'function') toggleQcBrandField('qc2TestMode', 'qc2BrandWrap');
 
     const tbody = document.getElementById('qc2SampleBody');
     tbody.innerHTML = '';
@@ -7550,6 +7673,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteQcPhysRecord(id) {
+    if (!guardOldReportEdit()) return;
     if (false && !('Delete physical test report?')) return;
     const _oldQc2 = qc2Records.find(function(r) { return String(r.id) === String(id); }) || null;
     if (typeof recordAuditLog === 'function' && _oldQc2) recordAuditLog('QC Physical', 'DELETE', _oldQc2.d || _oldQc2.date || id, _oldQc2, null);
@@ -7576,7 +7700,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           const sCnt = r.sampleCount || (Array.isArray(r.samples) ? r.samples.length : 1);
           const swTxt = (r.ts2 || '-') + (r.ts24 && r.ts24 !== '-' ? ' / ' + r.ts24 : '');
           const waTxt = (r.wa2 || '-') + (r.wa24 && r.wa24 !== '-' ? ' / ' + r.wa24 : '');
-          return '<tr class="clickable-row" onclick="if(!event.target.closest(\'button,a,input,select\'))openDetailDrawer(\'qc2\',\'' + escapeHtml(r.id || (dt + '_' + sh)) + '\')"><td><strong>' + escapeHtml(dt) + '</strong></td><td>' + escapeHtml(sh) + '</td><td>' + escapeHtml(th) + 'mm</td><td><span class="badge b-cyan">' + sCnt + '</span></td><td>' + escapeHtml(r.sf || '-') + ' / ' + escapeHtml(r.se || '-') + '</td><td>' + escapeHtml(r.tol || '-') + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.ss || '-') + '</td><td style="color:var(--amber);">' + escapeHtml(swTxt) + '</td><td style="color:var(--accent);">' + escapeHtml(waTxt) + '</td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editQcPhysRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteQcPhysRecord(\'' + r.id + '\')">🗑</button></td></tr>';
+          const _tm2 = r.testMode && r.testMode !== 'Regular Production' ? ('<br><span class="badge b-amber">' + escapeHtml(r.testMode === 'Other Brand Board' && r.brandName ? r.brandName : r.testMode) + '</span>') : '';
+          return '<tr class="clickable-row" onclick="if(!event.target.closest(\'button,a,input,select\'))openDetailDrawer(\'qc2\',\'' + escapeHtml(r.id || (dt + '_' + sh)) + '\')"><td><strong>' + escapeHtml(dt) + '</strong>' + _tm2 + '</td><td>' + escapeHtml(sh) + '</td><td>' + escapeHtml(th) + 'mm</td><td><span class="badge b-cyan">' + sCnt + '</span></td><td>' + escapeHtml(r.sf || '-') + ' / ' + escapeHtml(r.se || '-') + '</td><td>' + escapeHtml(r.tol || '-') + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.ss || '-') + '</td><td style="color:var(--amber);">' + escapeHtml(swTxt) + '</td><td style="color:var(--accent);">' + escapeHtml(waTxt) + '</td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editQcPhysRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteQcPhysRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
       : '<tr><td colspan="10">No physical reports found for this period.</td></tr>';
 
@@ -7685,6 +7810,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       shift: document.getElementById('fwShift').value,
       analyst: document.getElementById('fwAnalyst').value.trim(),
       remarks: document.getElementById('fwRemarks').value.trim(),
+      testMode: (document.getElementById('fwTestMode') && document.getElementById('fwTestMode').value) || 'Regular Production',
+      brandName: (document.getElementById('fwBrandName') && document.getElementById('fwBrandName').value.trim()) || '',
       samples: sum.rows,
       summary: sum.summaryList,
       totalSamples: sum.totalSamples,
@@ -7707,6 +7834,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function editWoodMoistRecord(id) {
+    if (!guardOldReportEdit()) return;
     const r = woodRecords.find(function(x) { return String(x.id) === String(id); });
     if (!r) return;
     document.getElementById('editFwId').value = r.id;
@@ -7716,6 +7844,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('fwShift').value = r.shift || 'Day';
     document.getElementById('fwAnalyst').value = r.analyst || '';
     document.getElementById('fwRemarks').value = r.remarks || '';
+    if (document.getElementById('fwTestMode')) document.getElementById('fwTestMode').value = r.testMode || 'Regular Production';
+    if (document.getElementById('fwBrandName')) document.getElementById('fwBrandName').value = r.brandName || '';
+    if (typeof toggleQcBrandField === 'function') toggleQcBrandField('fwTestMode', 'fwBrandWrap');
 
     const tbody = document.getElementById('fwSampleBody');
     tbody.innerHTML = '';
@@ -7731,6 +7862,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteWoodMoistRecord(id) {
+    if (!guardOldReportEdit()) return;
     if (false && !('Delete wood moisture report?')) return;
     const _oldWood = woodRecords.find(function(r) { return String(r.id) === String(id); }) || null;
     if (typeof recordAuditLog === 'function' && _oldWood) recordAuditLog('Wood Moisture', 'DELETE', _oldWood.date || id, _oldWood, null);
@@ -7757,7 +7889,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             : (r.wood || 'Composite Wood');
           const totS = r.totalSamples || (Array.isArray(r.samples) ? r.samples.length : 1);
           const avgV = Number(r.overallAvg || r.avg || r.moist || 0).toFixed(2);
-          return '<tr><td><strong>' + escapeHtml(dt) + '</strong></td><td>' + escapeHtml(r.dept || 'MDF-1') + ' / ' + escapeHtml(r.shift || 'Day') + '</td><td style="text-align:left;">' + escapeHtml(bd) + '</td><td>' + totS + '</td><td style="color:var(--accent);font-weight:700;">' + avgV + '%</td><td>' + escapeHtml((r.analyst || '-') + (r.remarks ? ' • ' + r.remarks : '')) + '</td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editWoodMoistRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteWoodMoistRecord(\'' + r.id + '\')">🗑</button></td></tr>';
+          const _tmFw = r.testMode && r.testMode !== 'Regular Production' ? ('<br><span class="badge b-amber">' + escapeHtml(r.testMode === 'Other Brand Board' && r.brandName ? r.brandName : r.testMode) + '</span>') : '';
+          return '<tr><td><strong>' + escapeHtml(dt) + '</strong>' + _tmFw + '</td><td>' + escapeHtml(r.dept || 'MDF-1') + ' / ' + escapeHtml(r.shift || 'Day') + '</td><td style="text-align:left;">' + escapeHtml(bd) + '</td><td>' + totS + '</td><td style="color:var(--accent);font-weight:700;">' + avgV + '%</td><td>' + escapeHtml((r.analyst || '-') + (r.remarks ? ' • ' + r.remarks : '')) + '</td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editWoodMoistRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteWoodMoistRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
       : '<tr><td colspan="7">No wood moisture reports found for this period.</td></tr>';
 
@@ -8633,6 +8766,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function editParamRecord(id) {
+    if (!guardOldReportEdit()) return;
     const r = paramRecords.find(function(x) { return String(x.id) === String(id); });
     if (!r) return;
     document.getElementById('editParamId').value = r.id;
@@ -8694,6 +8828,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteParamRecord(id) {
+    if (!guardOldReportEdit()) return;
     if (false && !('Delete parameter version?')) return;
     markRecordDeleted(id);
     paramRecords = paramRecords.filter(function(r) { return String(r.id) !== String(id); });
@@ -8913,6 +9048,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function editSandingRecord(id) {
+    if (!guardOldReportEdit()) return;
     const r = sandingRecords.find(function(x) { return String(x.id) === String(id); });
     if (!r) return;
     document.getElementById('editSndId').value = r.id;
@@ -8936,6 +9072,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteSandingRecord(id) {
+    if (!guardOldReportEdit()) return;
     markRecordDeleted(id);
     sandingRecords = sandingRecords.filter(function(r) { return String(r.id) !== String(id); });
     store.set(KEY_SANDING, JSON.stringify(sandingRecords));
@@ -9193,6 +9330,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function editWorkOrder(id) {
+    if (!guardOldReportEdit()) return;
     const w = workOrders.find(function(x) { return String(x.id) === String(id); });
     if (!w) return;
     document.getElementById('editWoId').value = w.id;
@@ -9220,6 +9358,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteWorkOrder(id) {
+    if (!guardOldReportEdit()) return;
     if (false && !('Delete this Work Order?')) return;
     markRecordDeleted(id);
     workOrders = workOrders.filter(function(x) { return String(x.id) !== String(id); });
@@ -9290,6 +9429,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const mechBar = document.getElementById('repMechFilterBar');
     if (mechBar) mechBar.style.display = activeConsolidatedType === 'mech_demands' ? 'block' : 'none';
     if (activeConsolidatedType === 'mech_demands' && typeof populateRepMechFilters === 'function') populateRepMechFilters();
+    const sndBar = document.getElementById('repSandingFilterBar');
+    if (sndBar) sndBar.style.display = activeConsolidatedType === 'sanding' ? 'block' : 'none';
+    if (activeConsolidatedType === 'sanding' && typeof populateRepSndFilters === 'function') populateRepSndFilters();
     const sel = document.getElementById('repSubFilter');
     if (!sel) return;
     if (activeConsolidatedType === 'stoppage') {
@@ -9702,16 +9844,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       lastReportShareText = '*🪵 KMI SORTING & GRADING REPORT (' + bounds.label + ')*\nTotal Sorted: *' + grand + ' Bds* (A-Grade: *' + aPct + '%*)\nA-Raw: *' + sumAraw + '* | A-Lam: *' + sumAl + '* | SL: *' + sumSl + '* | Reject: *' + sumRej + '*';
 
     } else if (activeConsolidatedType === 'sanding') {
-      document.getElementById('repActiveTitle').value = 'Sanding & Wastage Analysis Report';
-      document.getElementById('repGraphHeading').textContent = '🪚 Sanding Wastage (kg) & Shift Wastage %';
-      const fSnd = (sandingRecords || []).filter(function(r) {
-        const dt = r.date || '';
-        return dt >= bounds.start && dt <= bounds.end && (sub === 'ALL' || String(r.shift || '').toLowerCase() === String(sub).toLowerCase());
-      }).slice().sort(function(a, b) { return String(a.date).localeCompare(String(b.date)); });
+      const sndState = typeof getFilteredRepSanding === 'function' ? getFilteredRepSanding() : { records: [], samples: [], viewMode: 'SUMMARY', label: bounds.label };
+      const fSnd = sndState.records;
+      const fSamples = sndState.samples;
+      const isSampleWise = sndState.viewMode === 'SAMPLE';
+      document.getElementById('repDateRangeBadge').textContent = sndState.label || bounds.label;
+      document.getElementById('repActiveTitle').value = isSampleWise ? 'Sanding Wastage Sample-Wise Report' : 'Sanding & Wastage Analysis Report';
+      document.getElementById('repGraphHeading').textContent = isSampleWise ? '🪚 Sample-Wise Sanding Wastage (kg)' : '🪚 Sanding Wastage (kg) & Shift Wastage %';
 
       let sumBundles = 0, sumBds = 0, sumSticks = 0, sumDust = 0, sumTotal = 0, sumPct = 0;
       fSnd.forEach(function(r) {
-        sumBundles += Number(r.bundleCount || 0);
+        sumBundles += Number(r.bundleCount || (Array.isArray(r.bundles) ? r.bundles.length : 0));
         sumBds += Number(r.totalBoards || 0);
         sumSticks += Number(r.sticks || 0);
         sumDust += Number(r.dust || 0);
@@ -9719,23 +9862,36 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         sumPct += Number(r.avgShiftPct || 0);
       });
       const avgPct = fSnd.length ? (sumPct / fSnd.length).toFixed(2) : '0.00';
-      strip.innerHTML = '<div><span>Reports / Bundles</span><strong>' + fSnd.length + ' (' + sumBundles + ' Bdl / ' + sumBds + ' Bds)</strong></div>' +
-        '<div><span>Total Patti / Sticks</span><strong style="color:var(--amber);">' + sumSticks.toFixed(1) + ' kg</strong></div>' +
-        '<div><span>Total Dust</span><strong style="color:var(--accent);">' + sumDust.toFixed(1) + ' kg</strong></div>' +
-        '<div><span>Total Wastage / Avg %</span><strong style="color:var(--rose);">' + sumTotal.toFixed(1) + ' kg (' + avgPct + '%)</strong></div>';
+      strip.innerHTML = '<div><span>Reports / Samples</span><strong>' + fSnd.length + ' (' + (isSampleWise ? fSamples.length : sumBundles) + ' Spl / ' + sumBds + ' Bds)</strong></div>' +
+        '<div><span>Total Patti / Sticks</span><strong style="color:var(--amber);">' + sumSticks.toFixed(2) + ' kg</strong></div>' +
+        '<div><span>Total Dust</span><strong style="color:var(--accent);">' + sumDust.toFixed(2) + ' kg</strong></div>' +
+        '<div><span>Total Wastage / Avg %</span><strong style="color:var(--rose);">' + sumTotal.toFixed(2) + ' kg (' + avgPct + '%)</strong></div>';
 
-      thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thick</th><th>Batch / Mode</th><th>Bundles</th><th>Boards</th><th>Patti (kg)</th><th>Dust (kg)</th><th>Total (kg)</th><th>Shift %</th></tr>';
-      tbody.innerHTML = fSnd.length ? fSnd.slice().reverse().map(function(r) {
-        return '<tr><td><strong>' + escapeHtml(r.date) + '</strong></td><td>' + escapeHtml(r.shift || '-') + '</td><td>' + escapeHtml(r.prodThick || '-') + '</td><td>' + escapeHtml((r.batch || '-') + ' / ' + (r.mode || '-')) + '</td><td>' + (r.bundleCount || 0) + '</td><td>' + (r.totalBoards || 0) + '</td><td>' + Number(r.sticks || 0).toFixed(1) + '</td><td>' + Number(r.dust || 0).toFixed(1) + '</td><td style="color:var(--rose);font-weight:700;">' + Number(r.total || 0).toFixed(1) + '</td><td><span class="badge b-amber">' + Number(r.avgShiftPct || 0).toFixed(2) + '%</span></td></tr>';
-      }).join('') : '<tr><td colspan="10">No sanding wastage records for selected period.</td></tr>';
-
-      chartLabels = fSnd.length ? fSnd.map(function(r) { return String(r.date || '').slice(5) + ' ' + String(r.shift || '').charAt(0); }) : ['No Data'];
-      chartDatasets = [
-        { label: 'Total Wastage (kg)', data: fSnd.map(function(r) { return Number(r.total || 0); }), backgroundColor: 'rgba(244,63,94,0.82)', borderRadius: 6 },
-        { label: 'Patti / Sticks (kg)', data: fSnd.map(function(r) { return Number(r.sticks || 0); }), backgroundColor: 'rgba(245,158,11,0.8)', borderRadius: 6 },
-        { label: 'Dust (kg)', data: fSnd.map(function(r) { return Number(r.dust || 0); }), backgroundColor: 'rgba(56,189,248,0.8)', borderRadius: 6 }
-      ];
-      lastReportShareText = '*🪚 KMI SANDING WASTAGE REPORT (' + bounds.label + ')*\nReports: *' + fSnd.length + '* | Bundles: *' + sumBundles + '* (' + sumBds + ' Bds)\nPatti: *' + sumSticks.toFixed(1) + ' kg* | Dust: *' + sumDust.toFixed(1) + ' kg*\nTotal Wastage: *' + sumTotal.toFixed(1) + ' kg* (Avg *' + avgPct + '%*)';
+      if (isSampleWise) {
+        thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thick</th><th>Sample</th><th>Time</th><th>Bds</th><th>Thick (mm)</th><th>Wt (kg)</th><th>Patti (kg)</th><th>Dust (kg)</th><th>Total (kg)</th><th>%</th></tr>';
+        tbody.innerHTML = fSamples.length ? fSamples.slice().reverse().map(function(s) {
+          return '<tr><td><strong>' + escapeHtml(s.date) + '</strong></td><td>' + escapeHtml(s.shift) + '</td><td>' + escapeHtml(s.prodThick || '-') + '</td><td><span class="badge b-cyan">' + escapeHtml(s.sampleNo) + '</span></td><td>' + escapeHtml(s.time || '-') + '</td><td>' + s.sheets + '</td><td>' + s.thickStr + '</td><td>' + s.wtStr + '</td><td>' + s.sticks.toFixed(2) + '</td><td>' + s.dust.toFixed(2) + '</td><td style="color:var(--rose);font-weight:700;">' + s.total.toFixed(2) + '</td><td><span class="badge b-amber">' + s.pct.toFixed(2) + '%</span></td></tr>';
+        }).join('') : '<tr><td colspan="12">No sample-wise sanding records for selected filter.</td></tr>';
+        const cS = fSamples.slice(-24);
+        chartLabels = cS.length ? cS.map(function(s) { return String(s.date || '').slice(5) + ' ' + s.sampleNo; }) : ['No Data'];
+        chartDatasets = [
+          { label: 'Total Wastage (kg)', data: cS.map(function(s) { return Number(s.total.toFixed(2)); }), backgroundColor: 'rgba(244,63,94,0.82)', borderRadius: 5 },
+          { label: 'Dust (kg)', data: cS.map(function(s) { return Number(s.dust.toFixed(2)); }), backgroundColor: 'rgba(56,189,248,0.8)', borderRadius: 5 },
+          { label: 'Patti (kg)', data: cS.map(function(s) { return Number(s.sticks.toFixed(2)); }), backgroundColor: 'rgba(245,158,11,0.8)', borderRadius: 5 }
+        ];
+      } else {
+        thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thick</th><th>Batch / Mode</th><th>Samples</th><th>Boards</th><th>Patti (kg)</th><th>Dust (kg)</th><th>Total (kg)</th><th>Shift %</th></tr>';
+        tbody.innerHTML = fSnd.length ? fSnd.slice().reverse().map(function(r) {
+          return '<tr><td><strong>' + escapeHtml(r.date) + '</strong></td><td>' + escapeHtml(r.shift || '-') + '</td><td>' + escapeHtml(r.prodThick ? r.prodThick + ' mm' : '-') + '</td><td>' + escapeHtml((r.batch || '-') + ' / ' + (r.mode || '-')) + '</td><td>' + (r.bundleCount || 0) + '</td><td>' + (r.totalBoards || 0) + '</td><td>' + Number(r.sticks || 0).toFixed(2) + '</td><td>' + Number(r.dust || 0).toFixed(2) + '</td><td style="color:var(--rose);font-weight:700;">' + Number(r.total || 0).toFixed(2) + '</td><td><span class="badge b-amber">' + Number(r.avgShiftPct || 0).toFixed(2) + '%</span></td></tr>';
+        }).join('') : '<tr><td colspan="10">No sanding wastage records for selected period.</td></tr>';
+        chartLabels = fSnd.length ? fSnd.map(function(r) { return String(r.date || '').slice(5) + ' ' + String(r.shift || '').charAt(0); }) : ['No Data'];
+        chartDatasets = [
+          { label: 'Total Wastage (kg)', data: fSnd.map(function(r) { return Number(r.total || 0); }), backgroundColor: 'rgba(244,63,94,0.82)', borderRadius: 6 },
+          { label: 'Patti / Sticks (kg)', data: fSnd.map(function(r) { return Number(r.sticks || 0); }), backgroundColor: 'rgba(245,158,11,0.8)', borderRadius: 6 },
+          { label: 'Dust (kg)', data: fSnd.map(function(r) { return Number(r.dust || 0); }), backgroundColor: 'rgba(56,189,248,0.8)', borderRadius: 6 }
+        ];
+      }
+      lastReportShareText = '*🪚 KMI SANDING WASTAGE REPORT (' + (sndState.label || bounds.label) + ')*\nReports: *' + fSnd.length + '* | Samples: *' + sumBundles + '* (' + sumBds + ' Bds)\nPatti: *' + sumSticks.toFixed(2) + ' kg* | Dust: *' + sumDust.toFixed(2) + ' kg*\nTotal Wastage: *' + sumTotal.toFixed(2) + ' kg* (Avg *' + avgPct + '%*)';
 
     } else if (activeConsolidatedType === 'parameters') {
       document.getElementById('repActiveTitle').value = 'Production Parameters & Speeds Report';
@@ -9945,6 +10101,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (activeConsolidatedType === 'mech_demands' && typeof shareRepMechWhatsApp === 'function') {
       return shareRepMechWhatsApp('jpeg');
     }
+    if (activeConsolidatedType === 'sanding' && typeof shareRepSandingWhatsApp === 'function') {
+      return shareRepSandingWhatsApp('jpeg');
+    }
     if (!lastReportShareText) renderConsolidatedReport();
     const title = (document.getElementById('repActiveTitle') && document.getElementById('repActiveTitle').value) || 'KMI Consolidated Report';
     const rangeLbl = (document.getElementById('repDateRangeBadge') && document.getElementById('repDateRangeBadge').textContent) || '';
@@ -10113,8 +10272,32 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (box) box.style.display = (r === 'admin') ? 'none' : 'block';
   }
 
+  function applyRbacPreset(preset) {
+    const editOldSel = document.getElementById('admPermEditOld');
+    if (preset === 'attendance_only') {
+      document.querySelectorAll('#admModulePermGrid .adm-perm-sel').forEach(function(sel) {
+        const mId = sel.getAttribute('data-mod');
+        if (mId === 'viewLabour' || mId === 'viewStaff') sel.value = 'write';
+        else if (mId === 'viewHome') sel.value = 'read';
+        else sel.value = 'none';
+      });
+      document.querySelectorAll('#admReportPermGrid .adm-perm-sel').forEach(function(sel) { sel.value = 'none'; });
+      if (editOldSel) editOldSel.value = 'none';
+    } else if (preset === 'entry_only') {
+      document.querySelectorAll('#admModulePermGrid .adm-perm-sel').forEach(function(sel) {
+        const mId = sel.getAttribute('data-mod');
+        if (mId === 'viewHome') sel.value = 'read';
+        else if (mId === 'viewReports' || mId === 'viewDashboard' || mId === 'viewOeeCost' || mId === 'viewShiftLeaderboard') sel.value = 'read';
+        else sel.value = 'write';
+      });
+      document.querySelectorAll('#admReportPermGrid .adm-perm-sel').forEach(function(sel) { sel.value = 'read'; });
+      if (editOldSel) editOldSel.value = 'none';
+    }
+  }
   function renderAdmPermDropdowns(permsObj, defaultRole) {
     const curPerms = (permsObj && typeof permsObj === 'object') ? permsObj : {};
+    const editOldSel = document.getElementById('admPermEditOld');
+    if (editOldSel) editOldSel.value = (curPerms.editOldReports === 'none') ? 'none' : 'allow';
     const defOther = defaultRole === 'readonly' ? 'read' : 'write';
     const modGrid = document.getElementById('admModulePermGrid');
     const repGrid = document.getElementById('admReportPermGrid');
@@ -10147,6 +10330,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.querySelectorAll('#admReportPermGrid .adm-perm-sel').forEach(function(sel) {
       sel.value = 'read';
     });
+    const editOldSel = document.getElementById('admPermEditOld');
+    if (editOldSel) editOldSel.value = mode === 'write' ? 'allow' : 'none';
   }
 
   function collectAdmPermDropdowns() {
@@ -10216,7 +10401,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const p = x.perms || {};
         const wCnt = MODULE_PERM_DEFS.filter(function(m) { return (p[m.id] || (m.id === 'viewHome' ? 'read' : (x.r === 'readonly' ? 'read' : 'write'))) === 'write'; }).length;
         const rCnt = MODULE_PERM_DEFS.filter(function(m) { return (p[m.id] || (m.id === 'viewHome' ? 'read' : (x.r === 'readonly' ? 'read' : 'write'))) === 'read'; }).length;
-        sumTxt = wCnt + ' Write • ' + rCnt + ' Read';
+        sumTxt = wCnt + ' Write • ' + rCnt + ' Read' + (p.editOldReports === 'none' ? ' • 🔒 No Old Edit' : '');
       }
       const dispU = (x.customU && x.customU !== x.u) ? (escapeHtml(x.customU) + ' <span style="font-size:10px;color:var(--text-3);">(' + escapeHtml(x.u) + ')</span>') : escapeHtml(x.u);
       const desigTxt = x.desig ? '<span class="badge b-amber">' + escapeHtml(x.desig) + '</span>' : '<span style="color:var(--text-3); font-size:11px;">—</span>';
@@ -12844,10 +13029,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function getUnreadOtherUpdates() {
-    const me = String(activeUserName || 'admin').toLowerCase();
+    const me = activeUserName ? String(activeUserName).toLowerCase() : '';
     const seen = getSeenActivityMap();
     return (activityFeed || []).filter(function(ev) {
-      return ev && ev.id && String(ev.author || '').toLowerCase() !== me && !seen[ev.id];
+      return ev && ev.id && (!me || String(ev.author || '').toLowerCase() !== me) && !seen[ev.id];
     });
   }
 
@@ -13022,7 +13207,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           silent: !soundOn
         };
         if (soundOn) nOpts.vibrate = [180, 80, 180];
-        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        if (navigator.serviceWorker) {
           navigator.serviceWorker.ready.then(function(reg) {
             if (reg && reg.showNotification) reg.showNotification(title, nOpts);
             else new Notification(title, nOpts);
@@ -13109,6 +13294,50 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     renderNotifBadges();
   }
 
+
+  function syncStateToServiceWorker() {
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        const latestTs = (activityFeed && activityFeed[0] && activityFeed[0].ts) ? Number(activityFeed[0].ts) : 0;
+        navigator.serviceWorker.controller.postMessage({
+          type: 'KMI_SYNC_STATE',
+          lastTs: latestTs,
+          enabled: isNotifEnabled(),
+          sound: isNotifSoundOn()
+        });
+      }
+    } catch (e) {}
+  }
+
+  async function enableKmiBackgroundPush() {
+    store.set(KEY_NOTIF_ENABLED, 'on');
+    unlockPlantAudio();
+    if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
+      try { await Notification.requestPermission(); } catch (e) {}
+    }
+    syncNotifControlUI();
+    syncStateToServiceWorker();
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        if ('periodicSync' in reg) {
+          try { await reg.periodicSync.register('kmi-plant-alerts-sync', { minInterval: 15 * 60 * 1000 }); } catch (e) {}
+        }
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          await reg.showNotification('KMI MDF-1 • Status Bar Alerts Active', {
+            body: 'Mobile status-bar notifications are active (works even before login and in background).',
+            tag: 'kmi-push-ready',
+            renotify: true,
+            vibrate: [160, 70, 160]
+          });
+          if (typeof KMIToast === 'function') KMIToast('📲 Mobile Status-Bar Alerts Enabled!');
+          return;
+        }
+      } catch (e) {}
+    }
+    if (typeof KMIToast === 'function') KMIToast('⚠️ Please allow Notifications in browser site settings.');
+  }
+
   let _actPollInFlight = false;
   function pollActivityFeed(silentInit) {
     if (_actPollInFlight) return;
@@ -13130,6 +13359,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         }
       });
       renderNotifBadges();
+      if (typeof syncStateToServiceWorker === 'function') syncStateToServiceWorker();
       _actPollInFlight = false;
     }).catch(function() { _actPollInFlight = false; });
   }
@@ -14397,7 +14627,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const hadCtrl = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.register('sw.js').then(function(reg) {
         try { reg.update(); } catch (e) {}
+        if ('periodicSync' in reg) {
+          reg.periodicSync.register('kmi-plant-alerts-sync', { minInterval: 15 * 60 * 1000 }).catch(function() {});
+        }
+        if ('sync' in reg) {
+          reg.sync.register('kmi-plant-alerts-sync').catch(function() {});
+        }
       }).catch(function() {});
+      navigator.serviceWorker.addEventListener('message', function(ev) {
+        if (ev && ev.data && ev.data.type === 'KMI_OPEN_MODULE' && ev.data.module && typeof switchView === 'function') {
+          switchView(ev.data.module);
+        }
+      });
       if (hadCtrl) {
         navigator.serviceWorker.addEventListener('controllerchange', function() {
           try {
@@ -14533,11 +14774,40 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     [/خرابی|بریک\s*ڈاؤن|فالٹ/gi, 'fault breakdown'],
     [/ہنگامی|فوری/gi, 'Urgent'],
     [/آج/g, 'today'], [/تاریخ/g, 'date'], [/پریس/g, 'press'],
+    [/مدثر\s*نذیر/gi, 'Mudasir Nazeer'],
+    [/ایم\s*ڈی\s*ایف\s*بورڈ\s*ٹیسٹ\s*رپورٹ/gi, 'MDF Board Test Report'],
+    [/ڈینسٹی/gi, 'Density'],
+    [/بینڈنگ\s*اسٹرینتھ/gi, 'Bending Strength'],
+    [/انٹرنل\s*بانڈنگ/gi, 'Internal Bonding'],
+    [/موئسچر\s*کنٹینٹ/gi, 'Moisture Content'],
+    [/پروڈکشن\s*شفٹ/gi, 'Production Shift'],
+    [/پروڈکشن\s*ملی\s*میٹر/gi, 'Production mm'],
+    [/لیب\s*اینالسٹ/gi, 'Lab Analyst'],
+    [/سینڈڈ\s*بورڈ\s*کا\s*وزن/gi, 'Sanded Board Wt'],
+    [/ان\s*سینڈڈ\s*بورڈ\s*کا\s*وزن/gi, 'Unsanded Board Wt'],
+    [/لیفٹ/gi, 'Left'],
+    [/سینٹر/gi, 'Center'],
+    [/رائٹ/gi, 'Right'],
+    [/لمبائی/gi, 'Length'],
+    [/چوڑائی/gi, 'Width'],
+    [/سمپل\s*کا\s*وزن/gi, 'Sample Wt'],
+    [/سمپل\s*#/gi, 'Sample #'],
+    [/پوزیشن/gi, 'Position'],
+    [/لوڈ/gi, 'Load'],
+    [/ایوریج/gi, 'Average'],
+    [/ڈے/gi, 'Day'],
+    [/نائٹ/gi, 'Night'],
     [/صاحب/g, '']
   ];
 
   function localUrduToEnglish(raw) {
     let txt = normDigits(raw);
+    txt = txt.replace(/\b(\d{1,2})[-\s/]([A-Za-z]{3,9})[-\s/](\d{2,4})\b/g, (m, d, mon, y) => {
+      const mm = URDU_MONTHS[mon.toLowerCase()];
+      if (!mm) return m;
+      const yr = y.length === 2 ? ('20' + y) : y;
+      return `${yr}-${mm}-${d.padStart(2, '0')}`;
+    });
     txt = txt.replace(/\b(\d{1,2})\s+([^\s\d]+)\s+(20\d{2})\b/g, (m, d, mon, y) => {
       const mm = URDU_MONTHS[mon.toLowerCase()] || URDU_MONTHS[mon];
       return mm ? `${y}-${mm}-${d.padStart(2, '0')}` : m;
@@ -14571,11 +14841,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: 'array' });
         const lines = [];
+        const rows2d = [];
         wb.SheetNames.forEach(sn => {
           lines.push('Sheet: ' + sn);
           lines.push(XLSX.utils.sheet_to_csv(wb.Sheets[sn]));
+          const grid = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: false, defval: '' });
+          grid.forEach(r => rows2d.push(r));
         });
-        return { kind: 'text', text: lines.join('\n') };
+        return { kind: 'text', text: lines.join('\n'), rows2d: rows2d };
       } catch (e) {
         return { kind: 'text', text: 'Excel file: ' + file.name + ' (offline fallback: paste CSV/text or connect internet)' };
       }
@@ -14695,11 +14968,231 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return 'Mechanical';
   }
 
-  function localRegexExtract(viewId, enText) {
+  function parseQcMechStructured(enText, payload) {
+    const out = {};
+    const samples = [
+      { pos: 'L1', t: '', l: '150', w: '50', m: '', bf: '', inf: '' },
+      { pos: 'L2', t: '', l: '150', w: '50', m: '', bf: '', inf: '' },
+      { pos: 'C1', t: '', l: '150', w: '50', m: '', bf: '', inf: '' },
+      { pos: 'C2', t: '', l: '150', w: '50', m: '', bf: '', inf: '' },
+      { pos: 'R1', t: '', l: '150', w: '50', m: '', bf: '', inf: '' },
+      { pos: 'R2', t: '', l: '150', w: '50', m: '', bf: '', inf: '' }
+    ];
+    const grid = (payload && Array.isArray(payload.rows2d)) ? payload.rows2d : [];
+    const normCell = (c) => localUrduToEnglish(String(c == null ? '' : c));
+    const toNums = (arr) => arr.map(c => normDigits(String(c == null ? '' : c)).trim()).filter(s => /^\d+(?:\.\d+)?$/.test(s)).map(Number);
+
+    if (grid.length > 0) {
+      let section = '';
+      grid.forEach(rawRow => {
+        const rowEn = rawRow.map(normCell);
+        const joined = rowEn.join(' ').trim();
+        if (!joined) return;
+
+        if (/Production Shift|\bShift\b/i.test(joined)) {
+          if (/\bNight\b/i.test(joined)) out.qcShift = 'Night';
+          else if (/\bDay\b/i.test(joined)) out.qcShift = 'Day';
+        }
+        if (/Lab Analyst|Analyst/i.test(joined)) {
+          const cand = rowEn.find(c => c && !/Lab Analyst|Analyst|Production|mm|Line|Speed/i.test(c) && !/^\d+(?:\.\d+)?$/.test(c));
+          if (cand) out.qcAnalyst = cand;
+        }
+        if (/Production mm|Thickness/i.test(joined)) {
+          const nums = toNums(rowEn);
+          const th = nums.find(n => [18,17,16,15,12,10,9,6.5].includes(n) || (n >= 6 && n <= 25 && Number.isInteger(n)));
+          if (th != null) out.qcThick = String(th);
+        }
+        if (/Sanded Board Wt|Sanded Wt/i.test(joined)) {
+          const swIdx = rowEn.findIndex(c => /Sanded Board Wt|Sanded Wt/i.test(c) && !/Unsanded/i.test(c));
+          if (swIdx >= 0) {
+            const nearby = [rowEn[swIdx - 1], rowEn[swIdx + 1], rowEn[swIdx - 2], rowEn[swIdx + 2]].map(s => parseFloat(normDigits(s))).find(n => !isNaN(n) && n > 10 && n < 120);
+            if (nearby != null) out.qcSandedWt = nearby.toFixed(2);
+          }
+        }
+        const dm = joined.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+        if (dm && !out.qcDate) out.qcDate = dm[1];
+
+        if (/Density/i.test(joined) && !/Board Density/i.test(joined)) { section = 'DENSITY'; return; }
+        if (/Bending Strength/i.test(joined)) { section = 'BENDING'; return; }
+        if (/Internal Bonding/i.test(joined)) { section = 'IB'; return; }
+        if (/Moisture Content/i.test(joined)) { section = 'MOISTURE'; return; }
+        if (/Average/i.test(joined)) return;
+
+        const nums = toNums(rowEn);
+        if (!nums.length) return;
+        const idxCand = nums.find(n => Number.isInteger(n) && n >= 1 && n <= 6);
+        if (section === 'DENSITY' && idxCand) {
+          const s = samples[idxCand - 1];
+          const others = nums.filter((n, i) => !(n === idxCand && (i === 0 || i === nums.length - 1)));
+          const th = others.find(n => n >= 5 && n <= 25);
+          const ln = others.find(n => n >= 100 && n <= 450);
+          const wd = others.find(n => n >= 40 && n <= 70);
+          const wt = others.find(n => n > 70 && n < 450 && n !== ln);
+          if (th != null) s.t = String(th);
+          if (ln != null) s.l = String(ln);
+          if (wd != null) s.w = String(wd);
+          if (wt != null) s.m = String(wt);
+        } else if (section === 'BENDING' && idxCand) {
+          const s = samples[idxCand - 1];
+          const load = nums.find(n => n >= 150 && n <= 3000 && n !== 370);
+          if (load != null) s.bf = String(Math.round(load));
+        } else if (section === 'IB' && idxCand) {
+          const s = samples[idxCand - 1];
+          const load = nums.find(n => n >= 250 && n <= 5000);
+          if (load != null) s.inf = String(Math.round(load));
+        } else if (section === 'MOISTURE' && (idxCand === 1 || idxCand === 2 || /Left|Right/i.test(joined))) {
+          const wts = nums.filter(n => n >= 20 && n <= 300).sort((a, b) => b - a);
+          if (wts.length >= 2) {
+            if (idxCand === 1 || /Left/i.test(joined)) {
+              out.qcMw1 = wts[0].toFixed(2);
+              out.qcMd1 = wts[1].toFixed(2);
+            } else if (idxCand === 2 || /Right/i.test(joined)) {
+              out.qcMw2 = wts[0].toFixed(2);
+              out.qcMd2 = wts[1].toFixed(2);
+            }
+          }
+        }
+      });
+    }
+
+    const lines = enText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let sec = '';
+    lines.forEach(line => {
+      if (/Mudasir\s*Nazeer/i.test(line) && !out.qcAnalyst) out.qcAnalyst = 'Mudasir Nazeer';
+      if (/Sanded Board Wt/i.test(line) && !out.qcSandedWt) {
+        const m = line.match(/(\d{2,3}(?:\.\d+)?)/);
+        if (m) out.qcSandedWt = parseFloat(m[1]).toFixed(2);
+      }
+      if (/Density/i.test(line) && !/Board Density/i.test(line)) { sec = 'DENSITY'; return; }
+      if (/Bending Strength/i.test(line)) { sec = 'BENDING'; return; }
+      if (/Internal Bonding/i.test(line)) { sec = 'IB'; return; }
+      if (/Moisture Content/i.test(line)) { sec = 'MOISTURE'; return; }
+      if (/Average/i.test(line)) return;
+
+      const nums = (line.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+      if (!nums.length) return;
+      const idxCand = nums.find(n => Number.isInteger(n) && n >= 1 && n <= 6);
+      if (sec === 'DENSITY' && idxCand && !samples[idxCand - 1].m) {
+        const s = samples[idxCand - 1];
+        const th = nums.find(n => n >= 5 && n <= 25 && n !== idxCand);
+        const ln = nums.find(n => n >= 100 && n <= 450);
+        const wd = nums.find(n => n >= 40 && n <= 70);
+        const wt = nums.find(n => n > 70 && n < 450 && n !== ln);
+        if (th != null) s.t = String(th);
+        if (ln != null) s.l = String(ln);
+        if (wd != null) s.w = String(wd);
+        if (wt != null) s.m = String(wt);
+      } else if (sec === 'BENDING' && idxCand && !samples[idxCand - 1].bf) {
+        const load = nums.find(n => n >= 150 && n <= 3000 && n !== 370);
+        if (load != null) samples[idxCand - 1].bf = String(Math.round(load));
+      } else if (sec === 'IB' && idxCand && !samples[idxCand - 1].inf) {
+        const load = nums.find(n => n >= 250 && n <= 5000);
+        if (load != null) samples[idxCand - 1].inf = String(Math.round(load));
+      } else if (sec === 'MOISTURE' && (idxCand === 1 || idxCand === 2 || /Left|Right/i.test(line))) {
+        const wts = nums.filter(n => n >= 20 && n <= 300).sort((a, b) => b - a);
+        if (wts.length >= 2) {
+          if ((idxCand === 1 || /Left/i.test(line)) && !out.qcMw1) { out.qcMw1 = wts[0].toFixed(2); out.qcMd1 = wts[1].toFixed(2); }
+          if ((idxCand === 2 || /Right/i.test(line)) && !out.qcMw2) { out.qcMw2 = wts[0].toFixed(2); out.qcMd2 = wts[1].toFixed(2); }
+        }
+      }
+    });
+    return { fields: out, qcSamples: samples };
+  }
+
+  function parseQcPhysStructured(enText, payload) {
+    const out = {};
+    let sf = '', se = '', tol = '', ssl = '', ssc = '', ssr = '';
+    const swellRows = {};
+    const absorbRows = {};
+    const grid = (payload && Array.isArray(payload.rows2d)) ? payload.rows2d : [];
+
+    const parseLines = (grid.length > 0)
+      ? grid.map(r => r.map(c => String(c == null ? '' : c).trim()).filter(Boolean).join(' | '))
+      : enText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+    let section = '';
+    parseLines.forEach(line => {
+      const dm = line.match(/\b(20\d{2}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]20\d{2})\b/);
+      if (dm && !out.qc2Date) {
+        const p = dm[1].replace(/\//g, '-').split('-');
+        out.qc2Date = p[0].length === 4 ? (p[0] + '-' + p[1].padStart(2,'0') + '-' + p[2].padStart(2,'0')) : (p[2] + '-' + p[1].padStart(2,'0') + '-' + p[0].padStart(2,'0'));
+      }
+      if (/SHIFT\s*[:=]?\s*(DAY|NIGHT)/i.test(line)) {
+        out.qc2Shift = /NIGHT/i.test(line) ? 'NIGHT' : 'DAY';
+      }
+      const thM = line.match(/BOARD\s*THICKNESS\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+      if (thM) out.qc2Thick = thM[1];
+      const anM = line.match(/LAB\s*ANAL[IY]ST\s*[:=]?\s*([^|\n]+)/i);
+      if (anM) out.qc2Analyst = anM[1].trim();
+
+      if (/SCREW\s*HOLDING/i.test(line)) { section = 'SCREW'; return; }
+      if (/SURFACE\s*SOUNDNESS/i.test(line)) { section = 'SS'; return; }
+      if (/TOLUENE\s*TEST/i.test(line)) { section = 'TOLUENE'; return; }
+      if (/THICKNESS\s*SWELLAGE/i.test(line)) { section = 'SWELL'; return; }
+      if (/WATER\s*ABSORPTION/i.test(line)) { section = 'ABSORB'; return; }
+      if (/AVERAGE|DESCRIPTION|SAMPLE\s*No/i.test(line)) return;
+
+      const nums = (line.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+      if (section === 'SCREW') {
+        if (/FACE/i.test(line) && nums.length) sf = String(Math.round(nums[nums.length - 1]));
+        if (/EDGE/i.test(line) && nums.length) se = String(Math.round(nums[nums.length - 1]));
+      } else if (section === 'SS') {
+        const load = nums.find(n => n >= 200 && n <= 6000);
+        if (/SAMPLE\s*L\b/i.test(line) && load != null) ssl = String(Math.round(load));
+        else if (/SAMPLE\s*C\b/i.test(line) && load != null) ssc = String(Math.round(load));
+        else if (/SAMPLE\s*R\b/i.test(line) && load != null) ssr = String(Math.round(load));
+      } else if (section === 'TOLUENE') {
+        const tv = nums.find(n => n >= 50 && n <= 2000);
+        if (tv != null) tol = String(tv);
+      } else if (section === 'SWELL' && nums.length >= 2) {
+        const idx = Number.isInteger(nums[0]) && nums[0] >= 1 && nums[0] <= 12 ? nums[0] : (Object.keys(swellRows).length + 1);
+        const vals = nums.slice(nums[0] === idx ? 1 : 0);
+        const ts1 = vals[0] != null ? String(vals[0]) : '';
+        const ts2 = vals[1] != null ? String(vals[1]) : '';
+        let ts24 = '';
+        if (vals.length >= 4 && vals[2] > 5 && vals[2] <= 30 && vals[2] >= Number(ts1)) ts24 = String(vals[2]);
+        swellRows[idx] = { ts1, ts2, ts24 };
+      } else if (section === 'ABSORB' && nums.length >= 2) {
+        const idx = Number.isInteger(nums[0]) && nums[0] >= 1 && nums[0] <= 12 ? nums[0] : (Object.keys(absorbRows).length + 1);
+        const vals = nums.slice(nums[0] === idx ? 1 : 0);
+        const wa1 = vals[0] != null ? String(vals[0]) : '';
+        const wa2 = vals[1] != null ? String(vals[1]) : '';
+        let wa24 = '';
+        if (vals.length >= 4 && vals[2] >= Number(wa1)) wa24 = String(vals[2]);
+        absorbRows[idx] = { wa1, wa2, wa24 };
+      }
+    });
+
+    const maxRows = Math.max(1, Object.keys(swellRows).length, Object.keys(absorbRows).length);
+    const physSamples = [];
+    for (let i = 1; i <= maxRows; i++) {
+      const sw = swellRows[i] || {};
+      const ab = absorbRows[i] || {};
+      physSamples.push({
+        sf: i === 1 ? sf : '',
+        se: i === 1 ? se : '',
+        tol: i === 1 ? tol : '',
+        ssl: i === 1 ? ssl : '',
+        ssc: i === 1 ? ssc : '',
+        ssr: i === 1 ? ssr : '',
+        ts1: sw.ts1 || '',
+        ts2: sw.ts2 || '',
+        ts24: sw.ts24 || '',
+        wa1: ab.wa1 || '',
+        wa2: ab.wa2 || '',
+        wa24: ab.wa24 || ''
+      });
+    }
+    return { fields: out, physSamples: physSamples };
+  }
+
+  function localRegexExtract(viewId, enText, payload) {
     const out = {};
     const t = enText;
     let stoppages = [];
     let bundles = [];
+    let qcSamples = [];
+    let physSamples = [];
     const dateMatch = t.match(/\b(20\d{2}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]20\d{2})\b/);
     let parsedDate = '';
     if (dateMatch) {
@@ -14916,6 +15409,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       } else {
         out.sndRemarks = t.slice(0, 180);
       }
+    } else if (viewId === 'viewQcMech') {
+      const qm = parseQcMechStructured(t, payload);
+      Object.assign(out, qm.fields);
+      qcSamples = qm.qcSamples || [];
+    } else if (viewId === 'viewQcPhys') {
+      const qp = parseQcPhysStructured(t, payload);
+      Object.assign(out, qp.fields);
+      physSamples = qp.physSamples || [];
     } else if (viewId === 'viewRecipeSim') {
       const rp = numAfter('resin'); if (rp) out.simResinPct = rp;
       const hp = numAfter('hardener'); if (hp) out.simHardenerPct = hp;
@@ -14923,7 +15424,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const pt = numAfter('temp'); if (pt) out.simPressTemp = pt;
       const mm = numAfter('moisture'); if (mm) out.simMatMoist = mm;
     }
-    return { englishText: t, fields: out, stoppages, bundles };
+    return { englishText: t, fields: out, stoppages, bundles, qcSamples, physSamples };
   }
 
   async function callGeminiExtract(viewId, payload, rawText) {
@@ -14934,6 +15435,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     let extraHint = '';
     if (viewId === 'viewProdEntry') extraHint = ', "stoppages": [{"dept": "Mechanical|Electrical|Maintenance|Boiler|Refiner", "hrs": "0", "mins": "25", "detail": "English description"}]';
     if (viewId === 'viewSanding') extraHint = ', "bundles": [{"sheets": "1", "unsand": "40.10", "sand": "32.20", "dust": "7.90", "sticks": "0"}]';
+    if (viewId === 'viewQcMech') extraHint = ', "qcSamples": [{"pos":"L1","t":"15.86","l":"370","w":"50","m":"205.88","bf":"601","inf":"1497"}] (6 rows for L1,L2,C1,C2,R1,R2)';
+    if (viewId === 'viewQcPhys') extraHint = ', "physSamples": [{"sf":"1134","se":"829","tol":"438","ssl":"1811","ssc":"1881","ssr":"1904","ts1":"16.86","ts2":"19.17","ts24":"","wa1":"119.16","wa2":"166.35","wa24":""}]';
     const prompt = `You are an MDF Board Plant ERP assistant. Read the uploaded report (which may be in Urdu script, Roman Urdu, English, table, image, or PDF). Translate all Urdu text into clear English and extract values for module "${mod.label}". Return ONLY valid JSON with keys: {"englishText": "concise English translation/summary", "fields": { ${schemaHint} }${extraHint}}. Omit any field not found. User text: ${rawText || '(see attached file)'}`;
     const parts = [{ text: prompt }];
     if (payload && payload.kind === 'binary') {
@@ -14995,14 +15498,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           }
         }
         const enText = localUrduToEnglish(combinedText);
-        result = localRegexExtract(viewId, enText);
+        result = localRegexExtract(viewId, enText, payload);
       }
 
       const mod = AI_MODULES.find(m => m.viewId === viewId);
       const fields = result.fields || {};
       const stoppages = Array.isArray(result.stoppages) ? result.stoppages : [];
       const bundles = Array.isArray(result.bundles) ? result.bundles : [];
-      window._aiPendingFill[viewId] = { fields, stoppages, bundles };
+      const qcSamples = Array.isArray(result.qcSamples) ? result.qcSamples : [];
+      const physSamples = Array.isArray(result.physSamples) ? result.physSamples : [];
+      window._aiPendingFill[viewId] = { fields, stoppages, bundles, qcSamples, physSamples };
 
       const rowsHtml = Object.entries(fields).map(([fid, val]) => {
         const label = (mod && mod.fields[fid]) || fid;
@@ -15038,6 +15543,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         ${rowsHtml ? `<table><thead><tr><th>Input Cell</th><th>ID</th><th>Detected Value (Editable)</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : '<div style="font-size:0.8rem;color:#fbbf24;">Koi exact numeric cell match nahi mila — English translation upar tayyar hai.</div>'}
         ${stopRowsHtml ? `<div style="margin-top:8px;"><strong style="color:#f43f5e;font-size:0.8rem;">🛑 Detected Stoppages (${stoppages.length})</strong><table><thead><tr><th>#</th><th>Department</th><th>Duration</th><th>Reason / Work</th></tr></thead><tbody>${stopRowsHtml}</tbody></table></div>` : ''}
         ${bundleRowsHtml ? `<div style="margin-top:8px;"><strong style="color:#38bdf8;font-size:0.8rem;">♻ Detected Samples / Bundles (${bundles.length})</strong><table><thead><tr><th>#</th><th>Time</th><th>Sheets</th><th>Un-Sanded (kg)</th><th>Sanded (kg)</th><th>Diff/Dust (kg)</th><th>Sticks (kg)</th></tr></thead><tbody>${bundleRowsHtml}</tbody></table></div>` : ''}
+        ${qcSamples.length ? `<div style="margin-top:8px;"><strong style="color:#fbbf24;font-size:0.8rem;">🔬 Detected 6-Point QC Mechanical Samples (${qcSamples.length})</strong><table><thead><tr><th>Pos</th><th>Thick</th><th>Len</th><th>Wid</th><th>Wt(g)</th><th>BS Load(N)</th><th>IB Load(N)</th></tr></thead><tbody>${qcSamples.map((s, idx) => `<tr data-ai-qc-idx="${idx}"><td><strong>${s.pos || ('S'+(idx+1))}</strong></td><td><input type="number" step="0.01" data-ai-qc="t" value="${s.t||''}" style="width:58px;"></td><td><input type="number" data-ai-qc="l" value="${s.l||''}" style="width:52px;"></td><td><input type="number" data-ai-qc="w" value="${s.w||''}" style="width:48px;"></td><td><input type="number" step="0.01" data-ai-qc="m" value="${s.m||''}" style="width:62px;"></td><td><input type="number" data-ai-qc="bf" value="${s.bf||''}" style="width:58px;"></td><td><input type="number" data-ai-qc="inf" value="${s.inf||''}" style="width:58px;"></td></tr>`).join('')}</tbody></table></div>` : ''}
+        ${physSamples.length ? `<div style="margin-top:8px;"><strong style="color:#38bdf8;font-size:0.8rem;">🧱 Detected QC Physical &amp; Surface Samples (${physSamples.length})</strong><table><thead><tr><th>#</th><th>Face</th><th>Edge</th><th>Tol</th><th>SS L</th><th>SS C</th><th>SS R</th><th>Sw 1st</th><th>Sw 2h</th><th>Sw 24h</th><th>Ab 1st</th><th>Ab 2h</th><th>Ab 24h</th></tr></thead><tbody>${physSamples.map((s, idx) => `<tr data-ai-phys-idx="${idx}"><td><strong>S-${idx+1}</strong></td><td><input type="number" data-ai-ph="sf" value="${s.sf||''}" style="width:52px;"></td><td><input type="number" data-ai-ph="se" value="${s.se||''}" style="width:52px;"></td><td><input type="number" data-ai-ph="tol" value="${s.tol||''}" style="width:48px;"></td><td><input type="number" data-ai-ph="ssl" value="${s.ssl||''}" style="width:52px;"></td><td><input type="number" data-ai-ph="ssc" value="${s.ssc||''}" style="width:52px;"></td><td><input type="number" data-ai-ph="ssr" value="${s.ssr||''}" style="width:52px;"></td><td><input type="number" step="0.01" data-ai-ph="ts1" value="${s.ts1||''}" style="width:52px;"></td><td><input type="number" step="0.01" data-ai-ph="ts2" value="${s.ts2||''}" style="width:52px;"></td><td><input type="number" step="0.01" data-ai-ph="ts24" value="${s.ts24||''}" style="width:52px;"></td><td><input type="number" step="0.01" data-ai-ph="wa1" value="${s.wa1||''}" style="width:56px;"></td><td><input type="number" step="0.01" data-ai-ph="wa2" value="${s.wa2||''}" style="width:56px;"></td><td><input type="number" step="0.01" data-ai-ph="wa24" value="${s.wa24||''}" style="width:56px;"></td></tr>`).join('')}</tbody></table></div>` : ''}
         <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;">
           <button type="button" class="btn-outline btn-xs" onclick="document.getElementById('aiPrev_${viewId}').style.display='none'">✖ Cancel</button>
           <button type="button" class="btn-primary btn-xs" onclick="confirmAiFill('${viewId}')">✅ Confirm &amp; Fill Cells</button>
@@ -15171,6 +15678,43 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           count++;
         });
         if (typeof recalcSanding === 'function') recalcSanding();
+      }
+    }
+    if (viewId === 'viewQcMech') {
+      const qRows = prev ? Array.from(prev.querySelectorAll('tr[data-ai-qc-idx]')) : [];
+      qRows.forEach((tr, idx) => {
+        const i = idx + 1;
+        if (i > 6) return;
+        const setV = (id, sel) => {
+          const el = document.getElementById(id);
+          const v = tr.querySelector(sel)?.value || '';
+          if (el && v !== '') { el.value = v; count++; }
+        };
+        setV('qct' + i, 'input[data-ai-qc="t"]');
+        setV('qcl' + i, 'input[data-ai-qc="l"]');
+        setV('qcw' + i, 'input[data-ai-qc="w"]');
+        setV('qcm' + i, 'input[data-ai-qc="m"]');
+        setV('qcbf' + i, 'input[data-ai-qc="bf"]');
+        setV('qcif' + i, 'input[data-ai-qc="inf"]');
+      });
+      if (typeof calcQcMech === 'function') calcQcMech();
+    }
+    if (viewId === 'viewQcPhys') {
+      const pRows = prev ? Array.from(prev.querySelectorAll('tr[data-ai-phys-idx]')) : [];
+      if (pRows.length > 0 && typeof addQcPhysSampleRow === 'function') {
+        const tbody = document.getElementById('qc2SampleBody');
+        if (tbody) tbody.innerHTML = '';
+        pRows.forEach(tr => {
+          const g = (k) => tr.querySelector('input[data-ai-ph="' + k + '"]')?.value || '';
+          addQcPhysSampleRow({
+            sf: g('sf'), se: g('se'), tol: g('tol'),
+            ssl: g('ssl'), ssc: g('ssc'), ssr: g('ssr'),
+            ts1: g('ts1'), ts2: g('ts2'), ts24: g('ts24'),
+            wa1: g('wa1'), wa2: g('wa2'), wa24: g('wa24')
+          });
+          count++;
+        });
+        if (typeof calcQcPhys === 'function') calcQcPhys();
       }
     }
     if (prev) prev.style.display = 'none';
@@ -15472,6 +16016,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function editMechDemand(id) {
+    if (!guardOldReportEdit()) return;
     const d = mechDemands.find(function(x) { return String(x.id) === String(id); });
     if (!d) return;
     document.getElementById('mechEditId').value = d.id;
@@ -15507,6 +16052,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteMechDemand(id) {
+    if (!guardOldReportEdit()) return;
     if (!confirm('Delete this Mechanical Demand record?')) return;
     markIdDeleted(id);
     mechDemands = mechDemands.filter(function(x) { return String(x.id) !== String(id); });
@@ -16445,6 +16991,468 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const dm = (document.getElementById('repMechDmNo') && document.getElementById('repMechDmNo').value) || 'ALL';
     const lbl = 'Reports • Status: ' + (document.getElementById('repMechStatus')?.value || 'OPEN') + (dm !== 'ALL' ? ' | DM#: ' + dm : '');
     return shareMechWhatsApp(fmt || 'jpeg', rows, lbl);
+  }
+
+  // DOWNLOADS & REPORTS -> SANDING WASTAGE FILTRATION, PRINT, PDF, JPEG, EXCEL & WHATSAPP
+  function populateRepSndFilters() {
+    const thSel = document.getElementById('repSndThick');
+    if (thSel) {
+      const prev = thSel.value;
+      const ths = Array.from(new Set((sandingRecords || []).map(function(r) { return String(r.prodThick || '').trim(); }).filter(Boolean))).sort(function(a, b) { return Number(a) - Number(b); });
+      thSel.innerHTML = '<option value="ALL">All Thicknesses</option>' + ths.map(function(t) { return '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + ' mm</option>'; }).join('');
+      if (prev && (prev === 'ALL' || ths.indexOf(prev) >= 0)) thSel.value = prev;
+    }
+    if (document.getElementById('repSndDate') && !document.getElementById('repSndDate').value) document.getElementById('repSndDate').value = todayStr;
+    if (document.getElementById('repSndMonth') && !document.getElementById('repSndMonth').value) document.getElementById('repSndMonth').value = todayStr.slice(0, 7);
+  }
+  function onRepSndDurModeChange() {
+    const m = (document.getElementById('repSndDurMode') && document.getElementById('repSndDurMode').value) || 'TOP';
+    document.getElementById('repSndDailyWrap').style.display = m === 'DAILY' ? 'flex' : 'none';
+    document.getElementById('repSndMonthWrap').style.display = m === 'MONTHLY' ? 'flex' : 'none';
+    document.getElementById('repSndFromWrap').style.display = m === 'RANGE' ? 'flex' : 'none';
+    document.getElementById('repSndToWrap').style.display = m === 'RANGE' ? 'flex' : 'none';
+    renderConsolidatedReport();
+  }
+  function getFilteredRepSanding() {
+    const bounds = getConsolidatedDateBounds();
+    const topSub = (document.getElementById('repSubFilter') && document.getElementById('repSubFilter').value) || 'ALL';
+    const durMode = (document.getElementById('repSndDurMode') && document.getElementById('repSndDurMode').value) || 'TOP';
+    const shFlt = (document.getElementById('repSndShift') && document.getElementById('repSndShift').value) || 'ALL';
+    const effShift = shFlt !== 'ALL' ? shFlt : topSub;
+    const viewMode = (document.getElementById('repSndViewMode') && document.getElementById('repSndViewMode').value) || 'SUMMARY';
+    const thFlt = (document.getElementById('repSndThick') && document.getElementById('repSndThick').value) || 'ALL';
+    const q = ((document.getElementById('repSndSearch') && document.getElementById('repSndSearch').value) || '').trim().toLowerCase();
+
+    const dDay = (document.getElementById('repSndDate') && document.getElementById('repSndDate').value) || todayStr;
+    const dMon = (document.getElementById('repSndMonth') && document.getElementById('repSndMonth').value) || todayStr.slice(0, 7);
+    const dFrom = (document.getElementById('repSndFrom') && document.getElementById('repSndFrom').value) || '';
+    const dTo = (document.getElementById('repSndTo') && document.getElementById('repSndTo').value) || '';
+
+    let label = bounds.label;
+    if (durMode === 'DAILY') label = dDay;
+    else if (durMode === 'MONTHLY') label = dMon;
+    else if (durMode === 'RANGE') label = (dFrom || 'Start') + ' to ' + (dTo || 'End');
+    else if (durMode === 'ALL') label = 'All Time';
+
+    const records = (sandingRecords || []).filter(function(r) {
+      const dt = String(r.date || '');
+      if (durMode === 'TOP' && (dt < bounds.start || dt > bounds.end)) return false;
+      if (durMode === 'DAILY' && dDay && dt !== dDay) return false;
+      if (durMode === 'MONTHLY' && dMon && dt.indexOf(dMon) !== 0) return false;
+      if (durMode === 'RANGE') {
+        if (dFrom && dt < dFrom) return false;
+        if (dTo && dt > dTo) return false;
+      }
+      if (effShift !== 'ALL') {
+        const rs = String(r.shift || '').toLowerCase();
+        if (rs.indexOf(String(effShift).toLowerCase()) === -1) return false;
+      }
+      if (thFlt !== 'ALL' && String(r.prodThick || '').trim() !== String(thFlt)) return false;
+      if (q) {
+        const hay = [r.date, r.shift, r.prodThick, r.batch, r.mode, r.remarks].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    }).slice().sort(function(a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+
+    const samples = [];
+    records.forEach(function(r) {
+      const bList = Array.isArray(r.bundles) && r.bundles.length ? r.bundles : [{
+        time: '', sheets: r.totalBoards || 1, unsandTh: r.avgUnsandTh || 0, sandTh: r.avgSandTh || 0,
+        unsand: r.avgUnsandWt || 0, sand: r.avgSandWt || 0, sticks: r.sticks || 0, dust: r.dust || 0
+      }];
+      bList.forEach(function(b, idx) {
+        const uWt = Number(b.unsand || 0);
+        const sWt = Number(b.sand || 0);
+        const st = Number(b.sticks || 0);
+        const du = Number(b.dust || 0);
+        const tot = st + du;
+        const pct = uWt > 0 ? (tot / uWt) * 100 : Number(r.avgShiftPct || 0);
+        samples.push({
+          date: r.date || '-',
+          shift: r.shift || '-',
+          prodThick: r.prodThick ? (r.prodThick + ' mm') : '-',
+          batch: r.batch || '-',
+          sampleNo: 'S-' + (idx + 1),
+          time: b.time || '-',
+          sheets: Number(b.sheets || 1),
+          thickStr: (Number(b.unsandTh || 0) || Number(b.sandTh || 0)) ? (Number(b.unsandTh || 0).toFixed(2) + '→' + Number(b.sandTh || 0).toFixed(2)) : '-',
+          wtStr: (uWt || sWt) ? (uWt.toFixed(2) + '→' + sWt.toFixed(2)) : '-',
+          sticks: st,
+          dust: du,
+          total: tot,
+          pct: pct
+        });
+      });
+    });
+
+    return { records: records, samples: samples, viewMode: viewMode, label: label, effShift: effShift };
+  }
+  async function buildSandingReportCanvases(state) {
+    const W = 1240, H = 1754;
+    const isSample = state.viewMode === 'SAMPLE';
+    const items = isSample ? state.samples : state.records;
+    const rowsPerPage = 24;
+    const totalPages = Math.max(1, Math.ceil(items.length / rowsPerPage));
+    const pages = [];
+
+    let sumBdl = 0, sumBds = 0, sumSt = 0, sumDu = 0, sumTot = 0, sumPct = 0;
+    state.records.forEach(function(r) {
+      sumBdl += Number(r.bundleCount || 0);
+      sumBds += Number(r.totalBoards || 0);
+      sumSt += Number(r.sticks || 0);
+      sumDu += Number(r.dust || 0);
+      sumTot += Number(r.total || 0);
+      sumPct += Number(r.avgShiftPct || 0);
+    });
+    const avgPct = state.records.length ? (sumPct / state.records.length).toFixed(2) : '0.00';
+
+    for (let p = 0; p < totalPages; p++) {
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0b1220'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#111c33'; ctx.fillRect(36, 36, W - 72, 118);
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.strokeRect(36, 36, W - 72, 118);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 28px Arial';
+      ctx.fillText('KMI MDF-1 • SANDING WASTAGE REPORT' + (isSample ? ' (SAMPLE-WISE)' : ' (SHIFT SUMMARY)'), 56, 82);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '18px Arial';
+      ctx.fillText('Period: ' + state.label + '   |   Shift: ' + state.effShift + '   |   Page ' + (p + 1) + ' of ' + totalPages, 56, 122);
+
+      let y = 176;
+      if (p === 0) {
+        const cards = [
+          ['Reports / Samples', state.records.length + ' (' + sumBdl + ' Spl)'],
+          ['Total Boards', String(sumBds)],
+          ['Patti / Sticks', sumSt.toFixed(2) + ' kg'],
+          ['Dust Wastage', sumDu.toFixed(2) + ' kg'],
+          ['Total Wastage', sumTot.toFixed(2) + ' kg (' + avgPct + '%)']
+        ];
+        const cw = (W - 72 - 48) / 5;
+        cards.forEach(function(cd, i) {
+          const x = 36 + i * (cw + 12);
+          ctx.fillStyle = '#13203a'; ctx.fillRect(x, y, cw, 74);
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, cw, 74);
+          ctx.fillStyle = '#94a3b8'; ctx.font = '14px Arial'; ctx.fillText(cd[0], x + 12, y + 26);
+          ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 20px Arial'; ctx.fillText(cd[1], x + 12, y + 56);
+        });
+        y += 96;
+      }
+
+      const slice = items.slice(p * rowsPerPage, (p + 1) * rowsPerPage);
+      const cols = isSample
+        ? ['Date', 'Shift', 'Thick', 'Spl', 'Time', 'Thick(mm)', 'Wt(kg)', 'Patti', 'Dust', 'Total', '%']
+        : ['Date', 'Shift', 'Thick', 'Batch / Mode', 'Samples', 'Boards', 'Patti(kg)', 'Dust(kg)', 'Total(kg)', 'Shift %'];
+      const colW = isSample
+        ? [112, 100, 72, 62, 74, 134, 134, 92, 92, 98, 98]
+        : [120, 115, 80, 235, 90, 90, 105, 105, 115, 113];
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(36, y, W - 72, 42);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Arial';
+      let cx = 44;
+      cols.forEach(function(h, idx) { ctx.fillText(h, cx, y + 27); cx += colW[idx]; });
+      y += 42;
+
+      slice.forEach(function(it, rIdx) {
+        ctx.fillStyle = rIdx % 2 === 0 ? '#0f172a' : '#131f38';
+        ctx.fillRect(36, y, W - 72, 44);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '15px Arial';
+        const vals = isSample
+          ? [it.date, it.shift, it.prodThick, it.sampleNo, it.time, it.thickStr, it.wtStr, it.sticks.toFixed(2), it.dust.toFixed(2), it.total.toFixed(2), it.pct.toFixed(2) + '%']
+          : [it.date, it.shift || '-', it.prodThick ? it.prodThick + 'mm' : '-', ((it.batch || '-') + ' / ' + (it.mode || '-')).slice(0, 24), String(it.bundleCount || 0), String(it.totalBoards || 0), Number(it.sticks || 0).toFixed(2), Number(it.dust || 0).toFixed(2), Number(it.total || 0).toFixed(2), Number(it.avgShiftPct || 0).toFixed(2) + '%'];
+        let rx = 44;
+        vals.forEach(function(v, idx) { ctx.fillText(String(v), rx, y + 28); rx += colW[idx]; });
+        y += 44;
+      });
+      pages.push(c);
+    }
+    return pages;
+  }
+  function printRepSanding() {
+    renderConsolidatedReport();
+    setTimeout(function() { window.print(); }, 180);
+  }
+  async function downloadRepSandingPDF() {
+    const state = getFilteredRepSanding();
+    const pages = await buildSandingReportCanvases(state);
+    const blob = buildPdfBlobFromCanvases(pages);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'KMI_Sanding_Wastage_' + state.viewMode + '_' + todayStr + '.pdf';
+    a.click();
+    KMIToast('📄 Sanding Wastage PDF downloaded.');
+  }
+  async function downloadRepSandingJPEG() {
+    const state = getFilteredRepSanding();
+    const pages = await buildSandingReportCanvases(state);
+    const items = await canvasesToJpegFiles(pages, 'KMI_Sanding_Wastage_' + state.viewMode + '_' + todayStr);
+    await triggerSequentialDownloads(items);
+    KMIToast('🖼 Sanding Wastage JPEG downloaded.');
+  }
+  function exportRepSandingExcel() {
+    const state = getFilteredRepSanding();
+    if (typeof XLSX === 'undefined') { KMIToast('Excel library loading — try again in a moment.'); return; }
+    const rows = state.viewMode === 'SAMPLE'
+      ? state.samples.map(function(s) {
+          return { Date: s.date, Shift: s.shift, Thickness: s.prodThick, Batch: s.batch, Sample: s.sampleNo, Time: s.time, Boards: s.sheets, 'Thickness (mm)': s.thickStr, 'Weight (kg)': s.wtStr, 'Patti (kg)': Number(s.sticks.toFixed(2)), 'Dust (kg)': Number(s.dust.toFixed(2)), 'Total Wastage (kg)': Number(s.total.toFixed(2)), 'Wastage %': Number(s.pct.toFixed(2)) };
+        })
+      : state.records.map(function(r) {
+          return { Date: r.date, Shift: r.shift, Thickness: r.prodThick || '-', Batch: r.batch || '-', Mode: r.mode || '-', Samples: r.bundleCount || 0, Boards: r.totalBoards || 0, 'Patti (kg)': Number(r.sticks || 0), 'Dust (kg)': Number(r.dust || 0), 'Total Wastage (kg)': Number(r.total || 0), 'Shift %': Number(r.avgShiftPct || 0) };
+        });
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sanding Wastage');
+    XLSX.writeFile(wb, 'KMI_Sanding_Wastage_' + state.viewMode + '_' + todayStr + '.xlsx');
+    KMIToast('📊 Sanding Wastage Excel exported.');
+  }
+  async function shareRepSandingWhatsApp(fmt) {
+    const state = getFilteredRepSanding();
+    const pages = await buildSandingReportCanvases(state);
+    const txt = '*🪚 KMI SANDING WASTAGE (' + state.label + ' | ' + state.effShift + ')*\nReports: ' + state.records.length + ' | Samples: ' + state.samples.length;
+    if (fmt === 'pdf') {
+      const blob = buildPdfBlobFromCanvases(pages);
+      const fname = 'KMI_Sanding_Wastage_' + todayStr + '.pdf';
+      const file = new File([blob], fname, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'KMI Sanding Wastage Report', text: txt }); return; } catch (e) {}
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
+      window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+      return;
+    }
+    return shareOrDownloadJpegPages(pages, 'KMI_Sanding_Wastage_' + todayStr, 'KMI Sanding Wastage Report', txt);
+  }
+
+  function buildBoardWeightComparisonCanvas(opts) {
+    const o = opts || {};
+    const rows = Array.isArray(o.rows) ? o.rows : [];
+    const dateVal = o.date || todayStr;
+    const shiftVal = String(o.shift || 'Day Shift').replace(/\s*shift.*/i, '').toUpperCase();
+    const timeVal = o.time || new Date().toTimeString().slice(0, 5);
+    const avgUnsandTh = Number(o.avgUnsandTh || 0);
+    const avgSandTh = Number(o.avgSandTh || 0);
+
+    let sumU = 0, cU = 0, sumS = 0, cS = 0, sumD = 0, cD = 0;
+    const cleanRows = rows.map(function(b, idx) {
+      const u = Number(b.unsand || 0);
+      const s = Number(b.sand || 0);
+      const d = (u > 0 && s > 0) ? Math.max(0, u - s) : (Number(b.sticks || 0) + Number(b.dust || 0));
+      if (u > 0) { sumU += u; cU++; }
+      if (s > 0) { sumS += s; cS++; }
+      if (u > 0 || s > 0 || d > 0) { sumD += d; cD++; }
+      return { no: idx + 1, u: u, s: s, d: d };
+    });
+
+    const avgU = cU > 0 ? (sumU / cU) : 0;
+    const avgS = cS > 0 ? (sumS / cS) : 0;
+    const avgD = cD > 0 ? (sumD / cD) : 0;
+
+    const W = 1080;
+    const rowH = 44;
+    const tableH = 54 + Math.max(1, cleanRows.length) * rowH;
+    const H = Math.max(1220, 620 + tableH);
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+
+    function roundRect(x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+    }
+
+    // Light outer frame
+    ctx.fillStyle = '#eef4fa';
+    ctx.fillRect(0, 0, W, H);
+    roundRect(36, 28, W - 72, H - 56, 20, '#ffffff', '#cbd5e1');
+
+    // Top dark navy header
+    ctx.save();
+    roundRect(36, 28, W - 72, 148, 20, '#0a3d6b', null);
+    ctx.fillStyle = '#0a3d6b';
+    ctx.fillRect(36, 130, W - 72, 46);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 38px Arial';
+    ctx.fillText('MDF BOARD WEIGHT', 72, 82);
+    ctx.fillText('COMPARISON REPORT', 72, 126);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 19px Arial';
+    ctx.fillText('QUALITY CONTROL DEPARTMENT', 72, 158);
+
+    // Time cell on the top-right corner
+    roundRect(W - 260, 52, 190, 56, 10, 'rgba(255,255,255,0.14)', '#7dd3fc');
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = 'bold 14px Arial';
+    ctx.fillText('TIME', W - 242, 74);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 24px Arial';
+    ctx.fillText(timeVal, W - 242, 99);
+    ctx.restore();
+
+    // Date & Shift pill bar
+    const fmtDate = (function(dt) {
+      const p = String(dt).split('-');
+      return p.length === 3 ? (p[2] + '-' + p[1] + '-' + p[0]) : dt;
+    })(dateVal);
+    roundRect(64, 196, W - 128, 54, 12, '#e8f1fb', '#cbd5e1');
+    ctx.fillStyle = '#0a3d6b';
+    ctx.font = 'bold 21px Arial';
+    ctx.fillText('DATE:  ' + fmtDate, 90, 231);
+    ctx.fillText('SHIFT:  ' + shiftVal, 560, 231);
+
+    // Individual Board Weight Title
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 24px Arial';
+    ctx.fillText('INDIVIDUAL BOARD WEIGHT', 64, 290);
+
+    // Table Header (No Patti column)
+    let y = 308;
+    roundRect(64, y, W - 128, 54, 10, '#0a3d6b', null);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 18px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('BOARD', 148, y + 34);
+    ctx.fillText('UN-SANDED WEIGHT (kg)', 385, y + 34);
+    ctx.fillText('SANDING WEIGHT (kg)', 660, y + 34);
+    ctx.fillText('DIFFERENCE (kg)', 905, y + 34);
+    y += 54;
+
+    if (!cleanRows.length) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '18px Arial';
+      ctx.fillText('No boards entered.', W / 2, y + 32);
+      y += rowH;
+    } else {
+      cleanRows.forEach(function(r, idx) {
+        ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#eef5fc';
+        ctx.fillRect(64, y, W - 128, rowH);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(64, y + rowH); ctx.lineTo(W - 64, y + rowH); ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 20px Arial';
+        ctx.fillText(String(r.no), 148, y + 29);
+        ctx.font = '20px Arial';
+        ctx.fillText(r.u > 0 ? r.u.toFixed(2) : '-', 385, y + 29);
+        ctx.fillText(r.s > 0 ? r.s.toFixed(2) : '-', 660, y + 29);
+        ctx.font = 'bold 20px Arial';
+        ctx.fillStyle = '#0a3d6b';
+        ctx.fillText((r.u > 0 || r.s > 0 || r.d > 0) ? r.d.toFixed(2) : '-', 905, y + 29);
+        y += rowH;
+      });
+    }
+
+    // Average Weight Summary
+    y += 38;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 24px Arial';
+    ctx.fillText('AVERAGE WEIGHT SUMMARY', 64, y);
+    y += 20;
+
+    const cardW = (W - 128 - 32) / 3;
+    const sumCards = [
+      ['UN-SANDED AVERAGE', avgU.toFixed(3) + ' kg'],
+      ['SANDING AVERAGE', avgS.toFixed(3) + ' kg'],
+      ['AVERAGE DIFFERENCE', avgD.toFixed(3) + ' kg']
+    ];
+    sumCards.forEach(function(sc, i) {
+      const cx = 64 + i * (cardW + 16);
+      roundRect(cx, y, cardW, 118, 14, '#e8f1fb', '#cbd5e1');
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 17px Arial';
+      ctx.fillText(sc[0], cx + 22, y + 40);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 34px Arial';
+      ctx.fillText(sc[1], cx + 22, y + 90);
+    });
+    y += 146;
+
+    // Thickness Information
+    roundRect(64, y, W - 128, 46, 10, '#0a3d6b', null);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 22px Arial';
+    ctx.fillText('THICKNESS INFORMATION', 84, y + 31);
+    y += 64;
+
+    const thW = (W - 128 - 20) / 2;
+    const thCards = [
+      ['AFTER PRESS', 'AVERAGE THICKNESS', avgUnsandTh.toFixed(2) + ' mm'],
+      ['AFTER SANDING', 'AVERAGE THICKNESS', avgSandTh.toFixed(2) + ' mm']
+    ];
+    thCards.forEach(function(tc, i) {
+      const tx = 64 + i * (thW + 20);
+      roundRect(tx, y, thW, 134, 14, '#e8f1fb', '#cbd5e1');
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 18px Arial';
+      ctx.fillText(tc[0], tx + thW / 2, y + 34);
+      ctx.fillText(tc[1], tx + thW / 2, y + 58);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 36px Arial';
+      ctx.fillText(tc[2], tx + thW / 2, y + 108);
+    });
+    ctx.textAlign = 'left';
+    return c;
+  }
+
+  function getBoardWeightComparisonData(fromReports) {
+    if (fromReports && typeof getFilteredRepSanding === 'function') {
+      const st = getFilteredRepSanding();
+      const recs = st.records || [];
+      const rows = [];
+      let sumUth = 0, cUth = 0, sumSth = 0, cSth = 0;
+      recs.forEach(function(r) {
+        if (Array.isArray(r.bundles) && r.bundles.length) {
+          r.bundles.forEach(function(b) {
+            rows.push(b);
+            if (Number(b.unsandTh) > 0) { sumUth += Number(b.unsandTh); cUth++; }
+            if (Number(b.sandTh) > 0) { sumSth += Number(b.sandTh); cSth++; }
+          });
+        }
+      });
+      const lastR = recs[recs.length - 1] || {};
+      return {
+        date: recs.length === 1 ? lastR.date : todayStr,
+        shift: st.effShift !== 'ALL' ? st.effShift : (lastR.shift || 'Day Shift'),
+        time: (rows[rows.length - 1] && rows[rows.length - 1].time) || new Date().toTimeString().slice(0, 5),
+        rows: rows,
+        avgUnsandTh: cUth > 0 ? (sumUth / cUth) : Number(lastR.avgUnsandTh || 0),
+        avgSandTh: cSth > 0 ? (sumSth / cSth) : Number(lastR.avgSandTh || 0)
+      };
+    }
+    const res = recalcSanding();
+    return {
+      date: (document.getElementById('sndDate') && document.getElementById('sndDate').value) || todayStr,
+      shift: (document.getElementById('sndShift') && document.getElementById('sndShift').value) || 'Day Shift',
+      time: (document.getElementById('sndTime') && document.getElementById('sndTime').value) || new Date().toTimeString().slice(0, 5),
+      rows: res.bundles || [],
+      avgUnsandTh: res.avgUnsandTh || 0,
+      avgSandTh: res.avgSandTh || 0
+    };
+  }
+
+  async function downloadSandingWeightComparison(fromReports) {
+    const data = getBoardWeightComparisonData(fromReports);
+    if (!data.rows.length) { KMIToast('Add at least one board first.'); return; }
+    const canvas = buildBoardWeightComparisonCanvas(data);
+    const items = await canvasesToJpegFiles([canvas], 'MDF_Board_Weight_Comparison_' + data.date);
+    await triggerSequentialDownloads(items);
+    KMIToast('🖼 Board Weight Comparison JPEG downloaded.');
+  }
+
+  async function shareSandingWeightComparison(fmt, fromReports) {
+    const data = getBoardWeightComparisonData(fromReports);
+    if (!data.rows.length) { KMIToast('Add at least one board first.'); return; }
+    const canvas = buildBoardWeightComparisonCanvas(data);
+    const txt = '*MDF BOARD WEIGHT COMPARISON REPORT*\nDate: ' + data.date + ' | Shift: ' + data.shift + ' | Time: ' + data.time + '\nBoards: ' + data.rows.length;
+    return shareOrDownloadJpegPages([canvas], 'MDF_Board_Weight_Comparison_' + data.date, 'MDF Board Weight Comparison Report', txt);
   }
 
   // =========================================================
@@ -17682,6 +18690,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     KMIToast('Shift Handover signed off by ' + shiftHandovers[idx].incomingSup);
   }
   function editShiftHandover(id) {
+    if (!guardOldReportEdit()) return;
     const r = shiftHandovers.find(function(x) { return String(x.id) === String(id); });
     if (!r) return;
     document.getElementById('editHoId').value = r.id;
@@ -17697,6 +18706,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function deleteShiftHandover(id) {
+    if (!guardOldReportEdit()) return;
     const oldHo = shiftHandovers.find(function(x) { return String(x.id) === String(id); }) || null;
     if (oldHo) recordAuditLog('Shift Handover', 'DELETE', (oldHo.date || '') + ' • ' + (oldHo.shift || ''), oldHo, null);
     shiftHandovers = shiftHandovers.filter(function(x) { return String(x.id) !== String(id); });
