@@ -2379,14 +2379,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <form onsubmit="event.preventDefault(); erpLogin();" autocomplete="on">
       <div class="f-group" style="margin-bottom:10px;">
         <label>Username</label>
-        <input type="text" id="authUser" name="username" autocomplete="username" placeholder="Username">
+        <input type="text" id="authUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Username">
       </div>
       <div class="f-group" style="margin-bottom:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
           <label style="margin:0;">Password</label>
           <button type="button" id="authAutofillBtn" class="btn-xs" style="padding:2px 7px; font-size:10px;" onclick="autoFetchSavedPassword()" title="Fetch saved password into field">🔑 Auto-Fetch</button>
         </div>
-        <input type="password" id="authPass" name="password" autocomplete="current-password" placeholder="••••••">
+        <input type="password" id="authPass" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="••••••">
       </div>
       <label style="display:flex; align-items:center; gap:8px; margin-bottom:7px; font-size:11.5px; color:var(--emerald); font-weight:700; cursor:pointer;"><input type="checkbox" id="authAutoFetchChk" style="width:auto; min-height:auto;" checked> 🔑 Save &amp; Auto-Fetch Password (requires Unlock)</label>
       <label style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:11.5px; color:var(--accent); font-weight:700; cursor:pointer;"><input type="checkbox" id="authEnableBio" style="width:auto; min-height:auto;"> 👆 Enable Fingerprint / FaceID on this device</label>
@@ -5768,8 +5768,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       }
     }
     if (viewId === 'viewReports') renderConsolidatedReport();
-    if (viewId === 'viewRecipeSim') { resizeRecipe3D(); runRecipeAI(); }
-    if (viewId === 'viewDashboard') resizeTwin3D();
+    if (viewId === 'viewRecipeSim') { if (!recipeRenderer && typeof initRecipe3D === 'function') initRecipe3D(); resizeRecipe3D(); runRecipeAI(); }
+    if (viewId === 'viewDashboard') { if (!twinRenderer && typeof initTwin3D === 'function') initTwin3D(); resizeTwin3D(); }
     if (typeof markModuleSeen === 'function') markModuleSeen(viewId);
   }
 
@@ -5913,17 +5913,61 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   // ROLE-BASED AUTHENTICATION
-  function erpLogin() {
+  // Fast boot pre-fetch of usersList so first-time logins never miss cloud users
+  setTimeout(function() {
+    if (navigator.onLine === false || typeof fetchJsonWithTimeout !== 'function') return;
+    fetchJsonWithTimeout(URL_USERS, 8000).then(function(remoteUsers) {
+      const rArr = normalizeArrayResponse(remoteUsers);
+      if (rArr.length) {
+        usersList = rArr;
+        store.set(KEY_USERS, JSON.stringify(usersList));
+      }
+    }).catch(function() {});
+  }, 15);
+
+  let _loginInFlight = false;
+  async function erpLogin() {
+    if (_loginInFlight) return;
     const u = document.getElementById('authUser').value.trim().toLowerCase();
     const p = document.getElementById('authPass').value.trim();
-    let found = usersList.find(function(x) {
-      const bu = String(x.u || '').toLowerCase();
-      const cu = String(x.customU || '').toLowerCase();
-      return (bu === u || (cu && cu === u)) && String(x.p || '') === p;
-    });
+    const findUser = function(list) {
+      return (Array.isArray(list) ? list : []).find(function(x) {
+        if (!x || typeof x !== 'object') return false;
+        const bu = String(x.u || '').trim().toLowerCase();
+        const cu = String(x.customU || '').trim().toLowerCase();
+        const xp = String(x.p != null ? x.p : '').trim();
+        return (bu === u || (cu && cu === u)) && xp === p;
+      });
+    };
+    let found = findUser(usersList);
     if (!found && u === 'admin' && p === 'kmi786') found = { u: 'admin', p: 'kmi786', r: 'admin' };
+    let cloudFetchFailed = false;
+    if (!found && navigator.onLine !== false) {
+      _loginInFlight = true;
+      const errEl = document.getElementById('authErr');
+      if (errEl) { errEl.textContent = 'Checking cloud users...'; errEl.style.color = 'var(--amber)'; errEl.style.display = 'block'; }
+      try {
+        const remoteUsers = await fetchJsonWithTimeout(URL_USERS, 10000);
+        if (remoteUsers === null) cloudFetchFailed = true;
+        const rArr = normalizeArrayResponse(remoteUsers);
+        if (rArr.length) {
+          usersList = rArr;
+          store.set(KEY_USERS, JSON.stringify(usersList));
+          found = findUser(usersList);
+        }
+      } catch (e) {
+        cloudFetchFailed = true;
+      } finally {
+        _loginInFlight = false;
+      }
+    }
     if (!found) {
-      document.getElementById('authErr').style.display = 'block';
+      const errEl = document.getElementById('authErr');
+      if (errEl) {
+        errEl.textContent = cloudFetchFailed ? 'Could not reach cloud users — check internet & tap Launch again.' : 'Invalid username or password!';
+        errEl.style.color = 'var(--rose)';
+        errEl.style.display = 'block';
+      }
       return;
     }
     document.getElementById('authErr').style.display = 'none';
@@ -5947,7 +5991,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof applySidebarUserPhoto === 'function') applySidebarUserPhoto();
     if (typeof sendOnlinePresencePing === 'function') sendOnlinePresencePing();
     if (typeof fetchOnlineUsers === 'function') fetchOnlineUsers();
-    document.getElementById('authModal').style.display = 'none';
+    document.getElementById('authModal').style.display = 'none'; setTimeout(function() { if (!twinRenderer && document.getElementById('viewDashboard')?.classList.contains('active') && typeof initTwin3D === 'function') initTwin3D(); }, 80);
     const admBtn = document.getElementById('navAdminBtn');
     if (admBtn) admBtn.style.display = found.r === 'admin' ? 'flex' : 'none';
     if (typeof updateHomeAdminUI === 'function') updateHomeAdminUI();
@@ -10526,7 +10570,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     renderAdmPermDropdowns({}, 'input');
     toggleAdmPermEditorVisibility();
     renderAdminUsers();
-    fetch(URL_USERS, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(usersList) })
+    putCloudJson('users', URL_USERS, usersList)
       .then(function() { setCloudIndicator('Users Synced', '#10b981'); });
     KMIToast('✔ Saved user & individual module/report permissions!');
   }
@@ -10548,7 +10592,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     usersList = usersList.filter(function(x) { return x.u !== u; });
     store.set(KEY_USERS, JSON.stringify(usersList));
     renderAdminUsers();
-    fetch(URL_USERS, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(usersList) });
+    putCloudJson('users', URL_USERS, usersList);
   }
 
   function renderAdminUsers() {
@@ -11167,7 +11211,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (manual) {
       setCloudIndicator('Syncing Data...', '#f59e0b');
     }
-    const getJson = function(u) { return fetchJsonWithTimeout(u, 4000); };
+    const getJson = function(u) { return fetchJsonWithTimeout(u, (!_hasRenderedInitialSync || manual) ? 14000 : 8000); };
     const dirtyBefore = getDirtyClouds();
     Promise.all([
       getJson(URL_PROD_SORT), getJson(URL_POWDER), getJson(URL_QC1), getJson(URL_QC2),
@@ -11275,13 +11319,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       } else if (paramRecords.length) needPush.push(pushParamCloud());
 
       const rUsers = normalizeArrayResponse(res[7]);
-      if (rUsers.length) {
+      if (rUsers.length && !(dirtyBefore.users || dirtyAfterFetch.users || (_pushInFlight['users'] || 0) > 0)) {
         usersList = rUsers;
         store.set(KEY_USERS, JSON.stringify(usersList));
-        const meObj = usersList.find(function(x) { return String(x.u || '').toLowerCase() === String(activeUserName || '').toLowerCase(); });
+        const meObj = usersList.find(function(x) {
+          const bu = String(x.u || '').toLowerCase();
+          const cu = String(x.customU || '').toLowerCase();
+          const cur = String(activeUserBaseName || activeUserName || '').toLowerCase();
+          const curDisp = String(activeUserName || '').toLowerCase();
+          return bu === cur || (cu && cu === curDisp);
+        });
         if (meObj) {
           activeUserRole = meObj.r || activeUserRole;
           activeUserPerms = (meObj.perms && typeof meObj.perms === 'object') ? meObj.perms : {};
+          if (typeof applyUserDesignationUI === 'function') applyUserDesignationUI(meObj.desig || '');
           if (typeof applyModulePermissions === 'function') applyModulePermissions();
     if (typeof applyPlantTargetsToUI === 'function') applyPlantTargetsToUI();
     if (typeof pullPlantTargetCloud === 'function') pullPlantTargetCloud(); if (typeof pullSandingTargetCloud === 'function') pullSandingTargetCloud();
@@ -11354,12 +11405,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const allOk = !Array.isArray(results) || results.every(function(v) { return v !== false; });
         setCloudIndicator(allOk ? 'Synced (Live)' : 'Local Saved (Offline)', allOk ? '#10b981' : '#f43f5e');
         finishSyncState();
+        const hadNullEndpoint = Array.isArray(res) && res.some(function(x) { return x === null; });
+        if (hadNullEndpoint && navigator.onLine !== false && (window._kmiBootRetryCount || 0) < 3) {
+          window._kmiBootRetryCount = (window._kmiBootRetryCount || 0) + 1;
+          setTimeout(function() { syncAllCloud(false); }, 2500);
+        }
         if (!_userPhotosSyncedOnce) {
           _userPhotosSyncedOnce = true;
           setTimeout(function() {
             if (typeof syncUserPhotosCloud === 'function') syncUserPhotosCloud();
             if (typeof syncHomeMediaCloud === 'function') syncHomeMediaCloud(false);
-          }, 3500);
+          }, 4500);
         }
         if (_syncPendingManual) {
           _syncPendingManual = false;
@@ -13060,7 +13116,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof renderAdminUsers === 'function') renderAdminUsers();
     if (typeof sendOnlinePresencePing === 'function') sendOnlinePresencePing();
     if (typeof fetchOnlineUsers === 'function') fetchOnlineUsers();
-    fetch(URL_USERS, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(usersList) })
+    putCloudJson('users', URL_USERS, usersList)
       .then(function() { setCloudIndicator('Account Synced', '#10b981'); })
       .catch(function() {});
     sendOnlinePresencePing();
@@ -13148,22 +13204,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   setInterval(sendOnlinePresencePing, 8000);
   setInterval(fetchOnlineUsers, 8000);
 
-  // INITIALIZE ALL MODULES, 3D CANVASES & SYNC ALL 11 CLOUD DATABASES
-  resetProdForm();
-  resetSortForm();
-  initQc6Rows();
-  resetQcPhysForm();
-  resetWoodMoistForm();
-  resetSandingForm();
-  initBelt25Grid();
-  onParamThicknessChange();
-  renderCustom3DPresets();
-  populateConsolidatedSubFilter();
-  renderConsolidatedReport();
-  initTwin3D();
-  initRecipe3D();
-  runRecipeAI();
-  renderAllModules();
+  // INITIALIZE MODULES AFTER FIRST PAINT (NON-BLOCKING FAST LAUNCH; 3D WEBGL LAZY-LOADED)
+  setTimeout(function() {
+    resetProdForm();
+    resetSortForm();
+    initQc6Rows();
+    resetQcPhysForm();
+    resetWoodMoistForm();
+    resetSandingForm();
+    initBelt25Grid();
+    onParamThicknessChange();
+    renderCustom3DPresets();
+    populateConsolidatedSubFilter();
+    renderAllModules();
+  }, 0);
 
   function getSeenKey() {
     return 'kmi_seen_activity_' + String(activeUserName || 'admin').toLowerCase();
@@ -13539,13 +13593,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof pullPlantTargetCloud === 'function') pullPlantTargetCloud();
     if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
   }, 120);
-  setInterval(function() { if (!document.hidden) pollActivityFeed(false); }, 30000);
+  setInterval(function() { if (!document.hidden) pollActivityFeed(false); }, 15000);
   setInterval(function() {
     if (!document.hidden && typeof syncAllCloud === "function") syncAllCloud(false);
     if (!document.hidden && typeof flushOfflineSyncQueue === "function" && typeof getOfflineQueue === "function" && getOfflineQueue().length > 0) {
       flushOfflineSyncQueue(false);
     }
-  }, 45000);
+  }, 15000);
   window.addEventListener('focus', function() {
     if (typeof syncAllCloud === 'function') syncAllCloud(false);
     if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
@@ -13588,7 +13642,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           try {
             const payload = JSON.parse(ev.data);
             if (!payload || payload.data == null) return;
-            onData(payload.data);
+            onData(payload.data, payload.path || '/');
             if (typeof setCloudIndicator === 'function' && navigator.onLine) setCloudIndicator('⚡ Real-Time', '#10b981');
           } catch (err) {}
         };
@@ -13598,12 +13652,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           try { es.close(); } catch (e) {}
           es = null;
           if (!closedByHidden && !document.hidden && navigator.onLine) {
-            setTimeout(connect, 2000);
+            setTimeout(connect, 1500);
           }
         };
       } catch (e) {}
     }
-    setTimeout(connect, 2200 + (_rtStreams.length * 350));
+    setTimeout(connect, 120 + (_rtStreams.length * 60));
     return {
       pause: function() { closedByHidden = true; if (es) { try { es.close(); } catch (e) {} es = null; } },
       resume: function() { closedByHidden = false; if (!es) connect(); }
@@ -13688,6 +13742,141 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     _rtStreams.push(attachRealtimeStream(URL_HANDOVER, 'handover', function(data) {
       const arr = normalizeArrayResponse(data);
       if (arr.length) { shiftHandovers = syncArrayWithCloud(shiftHandovers, arr, false); store.set(KEY_HANDOVER, JSON.stringify(shiftHandovers)); scheduleRealtimeUiRefresh(); }
+    }));
+  }
+
+  // Helper for real-time path-aware People/Attendance SSE updates
+  function applyPeopleStreamEvent(dirtyKey, knownKey, localState, data, path, renderFn) {
+    if (!data || typeof data !== 'object') return;
+    const p = String(path || '/');
+    if (p === '/' || p === '') {
+      const parsed = extractPeopleState(data, knownKey);
+      if (!parsed) return;
+      localState.deletedIds = mergeDeletedIds(parsed.deletedIds, localState.deletedIds);
+      localState.employees = dedupeEmployeesList(filterDeletedEmps(syncArrayWithCloud(localState.employees, parsed.employees, false), localState.deletedIds));
+      localState.logs = mergePeopleLogs(parsed.logs, localState.logs, false);
+      if (parsed.req && Number(parsed.reqUpdatedAt || 0) >= Number(localState.reqUpdatedAt || 0)) {
+        localState.req = parsed.req;
+        localState.reqUpdatedAt = parsed.reqUpdatedAt || 0;
+      }
+      store.set(knownKey, JSON.stringify(localState));
+      if (typeof renderFn === 'function') scheduleRealtimeUiRefresh();
+      return;
+    }
+    // Instant single-entry attendance patch/put: /logs/YYYY-MM-DD/empId
+    if (p.indexOf('/logs/') === 0) {
+      const parts = p.slice(6).split('/').filter(Boolean);
+      if (!localState.logs) localState.logs = {};
+      if (parts.length >= 2) {
+        const dt = decodeURIComponent(parts[0]);
+        const eid = decodeURIComponent(parts[1]);
+        if (!localState.logs[dt]) localState.logs[dt] = {};
+        const cur = localState.logs[dt][eid];
+        const lTs = (cur && typeof cur === 'object') ? Number(cur.updatedAt || 0) : 0;
+        const rTs = (data && typeof data === 'object') ? Number(data.updatedAt || 0) : 0;
+        if (!cur || rTs >= lTs) {
+          localState.logs[dt][eid] = data;
+          store.set(knownKey, JSON.stringify(localState));
+          scheduleRealtimeUiRefresh();
+        }
+      } else if (parts.length === 1) {
+        const dt = decodeURIComponent(parts[0]);
+        const tmp = {}; tmp[dt] = data;
+        localState.logs = mergePeopleLogs(tmp, localState.logs, false);
+        store.set(knownKey, JSON.stringify(localState));
+        scheduleRealtimeUiRefresh();
+      }
+      return;
+    }
+    if (p === '/logs' || p === '/attendance') {
+      localState.logs = mergePeopleLogs(data, localState.logs, false);
+      store.set(knownKey, JSON.stringify(localState));
+      scheduleRealtimeUiRefresh();
+    }
+  }
+
+  // Stream 6: Users & RBAC (Instant login & designation sync)
+  if (typeof URL_USERS !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_USERS, 'users', function(data, path) {
+      if ((path || '/') !== '/') return;
+      const arr = normalizeArrayResponse(data);
+      if (!arr.length) return;
+      usersList = arr;
+      store.set(KEY_USERS, JSON.stringify(usersList));
+      const meObj = usersList.find(function(x) {
+        const bu = String(x.u || '').toLowerCase();
+        const cu = String(x.customU || '').toLowerCase();
+        const cur = String(activeUserBaseName || activeUserName || '').toLowerCase();
+        const curDisp = String(activeUserName || '').toLowerCase();
+        return bu === cur || (cu && cu === curDisp);
+      });
+      if (meObj) {
+        activeUserRole = meObj.r || activeUserRole;
+        activeUserPerms = (meObj.perms && typeof meObj.perms === 'object') ? meObj.perms : {};
+        if (typeof applyUserDesignationUI === 'function') applyUserDesignationUI(meObj.desig || '');
+        if (typeof applyModulePermissions === 'function') applyModulePermissions();
+      }
+      if (typeof renderAdminUsers === 'function') renderAdminUsers();
+    }));
+  }
+
+  // Stream 7: Labour Attendance (Zero-delay Desktop <-> Mobile)
+  if (typeof URL_LABOUR !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_LABOUR, 'labour', function(data, path) {
+      applyPeopleStreamEvent('labour', KEY_LABOUR, labourState, data, path, renderAttendanceModule);
+    }));
+  }
+
+  // Stream 8: Operating Staff Attendance (Zero-delay Desktop <-> Mobile)
+  if (typeof URL_STAFF !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_STAFF, 'staff', function(data, path) {
+      applyPeopleStreamEvent('staff', KEY_STAFF, staffState, data, path, renderStaffAttendanceModule);
+    }));
+  }
+
+  // Stream 9: Sanding & Wastage
+  if (typeof URL_SANDING !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_SANDING, 'sanding', function(data, path) {
+      if ((path || '/') !== '/') return;
+      const arr = normalizeArrayResponse(data);
+      if (arr.length) { sandingRecords = syncArrayWithCloud(sandingRecords, arr, false); store.set(KEY_SANDING, JSON.stringify(sandingRecords)); scheduleRealtimeUiRefresh(); }
+    }));
+  }
+
+  // Stream 10: Wood Moisture
+  if (typeof URL_WOOD !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_WOOD, 'wood', function(data, path) {
+      if ((path || '/') !== '/') return;
+      const arr = normalizeArrayResponse(data);
+      if (arr.length) { woodRecords = syncArrayWithCloud(woodRecords, arr, false); store.set(KEY_WOOD, JSON.stringify(woodRecords)); scheduleRealtimeUiRefresh(); }
+    }));
+  }
+
+  // Stream 11: Powder & Chemical
+  if (typeof URL_POWDER !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_POWDER, 'powder', function(data, path) {
+      if ((path || '/') !== '/' || !data || typeof data !== 'object') return;
+      const inv = normalizeArrayResponse(data.inventory);
+      const recs = normalizeArrayResponse(data.records);
+      if (inv.length || recs.length) {
+        powderState.inventory = syncArrayWithCloud(powderState.inventory, inv, false);
+        powderState.records = syncArrayWithCloud(powderState.records, recs, false).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+        store.set(KEY_POWDER, JSON.stringify(powderState));
+        scheduleRealtimeUiRefresh();
+      }
+    }));
+  }
+
+  // Stream 12: Process Parameters
+  if (typeof URL_PARAM !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_PARAM, 'param', function(data, path) {
+      if ((path || '/') !== '/' || !data || typeof data !== 'object' || data[KEY_PARAM] === undefined) return;
+      const parsed = safeJsonParse(data[KEY_PARAM], null);
+      if (parsed !== null) {
+        paramRecords = syncArrayWithCloud(paramRecords, normalizeArrayResponse(parsed), false);
+        store.set(KEY_PARAM, JSON.stringify(paramRecords));
+        scheduleRealtimeUiRefresh();
+      }
     }));
   }
 

@@ -74,12 +74,15 @@ self.addEventListener('fetch', function(event) {
   if (url.indexOf('firebaseio.com') >= 0 || url.indexOf('googleapis.com') >= 0) return;
   if (req.mode === 'navigate' || url.endsWith('.html') || url.endsWith('manifest.json')) {
     event.respondWith(
-      fetch(req).then(function(resp) {
-        const clone = resp.clone();
-        caches.open(KMI_CACHE_NAME).then(function(c) { c.put(req, clone); }).catch(function() {});
-        return resp;
-      }).catch(function() {
-        return caches.match(req).then(function(m) { return m || caches.match('./index.html'); });
+      caches.match(req).then(function(cached) {
+        const netFetch = fetch(req).then(function(resp) {
+          if (resp && resp.ok) {
+            const clone = resp.clone();
+            caches.open(KMI_CACHE_NAME).then(function(c) { c.put(req, clone); }).catch(function() {});
+          }
+          return resp;
+        }).catch(function() { return cached; });
+        return cached || netFetch;
       })
     );
   }
