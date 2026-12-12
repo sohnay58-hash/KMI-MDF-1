@@ -15609,7 +15609,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     [/خرابی|بریک\s*ڈاؤن|فالٹ/gi, 'fault breakdown'],
     [/ہنگامی|فوری/gi, 'Urgent'],
     [/آج/g, 'today'], [/تاریخ/g, 'date'], [/پریس/g, 'press'],
-    [/مدثر\s*نذیر/gi, 'Mudasir Nazeer'],
+    [/مدثر\s*نذیر/gi, 'Mudassar Nazeer'],
+    [/مدثر/gi, 'Mudassar Nazeer'],
     [/ایم\s*ڈی\s*ایف\s*بورڈ\s*ٹیسٹ\s*رپورٹ/gi, 'MDF Board Test Report'],
     [/ڈینسٹی/gi, 'Density'],
     [/بینڈنگ\s*اسٹرینتھ/gi, 'Bending Strength'],
@@ -15760,14 +15761,160 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       }
       return ocrAll.trim();
     }
-    if (statusEl) statusEl.textContent = '⏳ Reading image text (built-in OCR)...';
+    if (statusEl) statusEl.textContent = '⏳ Enhancing table cells & reading numbers (built-in OCR)...';
+    let ocrInput = target;
+    let headerUrdCanvas = null;
     try {
-      const res = await Tesseract.recognize(target, 'eng+urd');
-      return (res?.data?.text || '').trim();
-    } catch (e) {
-      const res = await Tesseract.recognize(target, 'eng');
-      return (res?.data?.text || '').trim();
-    }
+      const imgUrl = (typeof target === 'string') ? target : URL.createObjectURL(target);
+      const preCanvas = await new Promise(function(resolve, reject) {
+        const im = new Image();
+        im.onload = function() {
+          const w0 = im.width, h0 = im.height;
+          const srcC = document.createElement('canvas');
+          srcC.width = w0; srcC.height = h0;
+          const sCtx = srcC.getContext('2d');
+          sCtx.fillStyle = '#ffffff';
+          sCtx.fillRect(0, 0, w0, h0);
+          sCtx.drawImage(im, 0, 0, w0, h0);
+          const sData = sCtx.getImageData(0, 0, w0, h0).data;
+          const lumAt = function(x, y) {
+            const p = (y * w0 + x) * 4;
+            return 0.299 * sData[p] + 0.587 * sData[p + 1] + 0.114 * sData[p + 2];
+          };
+          const hLines = [];
+          for (let y = 0; y < h0; y++) {
+            let dark = 0;
+            for (let x = 0; x < w0; x++) if (lumAt(x, y) < 140) dark++;
+            if (dark > w0 * 0.45) hLines.push(y);
+          }
+          const cluster = function(arr, gap) {
+            if (!arr.length) return [];
+            const g = [[arr[0]]];
+            for (let i = 1; i < arr.length; i++) {
+              if (arr[i] - g[g.length - 1][g[g.length - 1].length - 1] <= gap) g[g.length - 1].push(arr[i]);
+              else g.push([arr[i]]);
+            }
+            return g.map(function(a) { return [a[0], a[a.length - 1]]; });
+          };
+          const hBands = cluster(hLines, 3);
+          if (hBands.length >= 6) {
+            const scale = w0 < 900 ? 3 : (w0 < 1400 ? 2 : 1.5);
+            const rowsOut = [];
+            for (let i = 0; i < hBands.length - 1; i++) {
+              const y1 = hBands[i][1] + 2;
+              const y2 = hBands[i + 1][0] - 2;
+              const rh = y2 - y1;
+              if (rh < 6) continue;
+              const vCols = [];
+              for (let x = 0; x < w0; x++) {
+                let dark = 0;
+                for (let y = y1; y < y2; y++) if (lumAt(x, y) < 140) dark++;
+                if (dark >= rh * 0.8) vCols.push(x);
+              }
+              const vBands = cluster(vCols, 3);
+              const cells = [];
+              for (let j = 0; j <= vBands.length; j++) {
+                const x1 = (j === 0) ? 0 : (vBands[j - 1][1] + 2);
+                const x2 = (j === vBands.length) ? w0 : (vBands[j][0] - 2);
+                const cw = x2 - x1;
+                if (cw < 8) continue;
+                cells.push({ x: x1, y: y1, w: cw, h: rh, pw: Math.round(cw * scale) + 32, ph: Math.round(rh * scale) + 24 });
+              }
+              if (cells.length) rowsOut.push(cells);
+            }
+            let maxW = 100, totalH = 20;
+            rowsOut.forEach(function(r) {
+              const rw = r.reduce(function(acc, c) { return acc + c.pw; }, 0);
+              if (rw > maxW) maxW = rw;
+              totalH += r[0].ph;
+            });
+            const sheet = document.createElement('canvas');
+            sheet.width = maxW + 20;
+            sheet.height = totalH;
+            const shCtx = sheet.getContext('2d');
+            shCtx.fillStyle = '#ffffff';
+            shCtx.fillRect(0, 0, sheet.width, sheet.height);
+            shCtx.imageSmoothingEnabled = true;
+            shCtx.imageSmoothingQuality = 'high';
+            let cy = 10;
+            rowsOut.forEach(function(r) {
+              let cx = 10;
+              r.forEach(function(c) {
+                shCtx.drawImage(srcC, c.x, c.y, c.w, c.h, cx + 16, cy + 12, Math.round(c.w * scale), Math.round(c.h * scale));
+                cx += c.pw;
+              });
+              cy += r[0].ph;
+            });
+            // Soft contrast stretch on stitched sheet so decimal points stay crisp
+            const shImg = shCtx.getImageData(0, 0, sheet.width, sheet.height);
+            const sd = shImg.data;
+            for (let p = 0; p < sd.length; p += 4) {
+              const lum = 0.299 * sd[p] + 0.587 * sd[p + 1] + 0.114 * sd[p + 2];
+              const v = lum < 115 ? 0 : (lum > 205 ? 255 : Math.round((lum - 115) * 255 / 90));
+              sd[p] = sd[p + 1] = sd[p + 2] = v;
+            }
+            shCtx.putImageData(shImg, 0, 0);
+            try {
+              const hdrH = Math.max(40, Math.round(h0 * 0.24));
+              const hc = document.createElement('canvas');
+              hc.width = Math.round(w0 * 2.5);
+              hc.height = Math.round(hdrH * 2.5);
+              const hCtx = hc.getContext('2d');
+              hCtx.fillStyle = '#ffffff';
+              hCtx.fillRect(0, 0, hc.width, hc.height);
+              hCtx.imageSmoothingEnabled = true;
+              hCtx.imageSmoothingQuality = 'high';
+              hCtx.drawImage(srcC, 0, 0, w0, hdrH, 0, 0, hc.width, hc.height);
+              headerUrdCanvas = hc;
+            } catch (he) {}
+            if (typeof target !== 'string') try { URL.revokeObjectURL(imgUrl); } catch (e) {}
+            resolve(sheet);
+            return;
+          }
+          // Non-table image fallback: upscale & boost contrast
+          const scale = w0 < 1200 ? Math.min(2.2, 2400 / Math.max(1, w0)) : (w0 > 2400 ? 2400 / w0 : 1.35);
+          const w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(im, 0, 0, w, h);
+          if (typeof target !== 'string') try { URL.revokeObjectURL(imgUrl); } catch (e) {}
+          resolve(c);
+        };
+        im.onerror = function(err) {
+          if (typeof target !== 'string') try { URL.revokeObjectURL(imgUrl); } catch (e) {}
+          reject(err);
+        };
+        im.src = imgUrl;
+      });
+      ocrInput = preCanvas;
+    } catch (prepErr) {}
+    try {
+      if (typeof Tesseract.createWorker === 'function') {
+        const worker = await Tesseract.createWorker('eng');
+        await worker.setParameters({
+          tessedit_pageseg_mode: '6',
+          tessedit_char_whitelist: '0123456789.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-:%/ '
+        });
+        const res = await worker.recognize(ocrInput);
+        await worker.terminate();
+        let txt = (res?.data?.text || '').trim();
+        if (headerUrdCanvas) {
+          try {
+            const uRes = await Tesseract.recognize(headerUrdCanvas, 'eng+urd');
+            const uTxt = (uRes?.data?.text || '').trim();
+            if (uTxt) txt = uTxt + '\n' + txt;
+          } catch (ue) {}
+        }
+        if (txt) return txt;
+      }
+    } catch (e) {}
+    const resFallback = await Tesseract.recognize(ocrInput, 'eng');
+    return (resFallback?.data?.text || '').trim();
   }
 
   function parseBreakDuration(line) {
@@ -15806,12 +15953,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function parseQcMechStructured(enText, payload) {
     const out = {};
     const samples = [
-      { pos: 'L1', t: '', l: '150', w: '50', m: '', bf: '', inf: '' },
-      { pos: 'L2', t: '', l: '150', w: '50', m: '', bf: '', inf: '' },
-      { pos: 'C1', t: '', l: '150', w: '50', m: '', bf: '', inf: '' },
-      { pos: 'C2', t: '', l: '150', w: '50', m: '', bf: '', inf: '' },
-      { pos: 'R1', t: '', l: '150', w: '50', m: '', bf: '', inf: '' },
-      { pos: 'R2', t: '', l: '150', w: '50', m: '', bf: '', inf: '' }
+      { pos: 'L1', t: '', l: '', w: '', m: '', bf: '', inf: '' },
+      { pos: 'L2', t: '', l: '', w: '', m: '', bf: '', inf: '' },
+      { pos: 'C1', t: '', l: '', w: '', m: '', bf: '', inf: '' },
+      { pos: 'C2', t: '', l: '', w: '', m: '', bf: '', inf: '' },
+      { pos: 'R1', t: '', l: '', w: '', m: '', bf: '', inf: '' },
+      { pos: 'R2', t: '', l: '', w: '', m: '', bf: '', inf: '' }
     ];
     const grid = (payload && Array.isArray(payload.rows2d)) ? payload.rows2d : [];
     const normCell = (c) => localUrduToEnglish(String(c == null ? '' : c));
@@ -15890,10 +16037,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
     }
 
+    const monMap = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+    if (!out.qcDate) {
+      const dmY = enText.match(/\b(\d{1,2})[-/](Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[-/](\d{2,4})\b/i);
+      if (dmY) {
+        const yr = dmY[3].length === 2 ? ('20' + dmY[3]) : dmY[3];
+        out.qcDate = yr + '-' + monMap[dmY[2].toLowerCase()] + '-' + String(dmY[1]).padStart(2, '0');
+      }
+    }
     const lines = enText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     let sec = '';
+    const densityRows = [], bendingRows = [], ibRows = [], moistRows = [];
     lines.forEach(line => {
-      if (/Mudasir\s*Nazeer/i.test(line) && !out.qcAnalyst) out.qcAnalyst = 'Mudasir Nazeer';
+      if (/Mudass?[aei]r\s*Nazeer/i.test(line) && !out.qcAnalyst) out.qcAnalyst = 'Mudassar Nazeer';
       if (/Sanded Board Wt/i.test(line) && !out.qcSandedWt) {
         const m = line.match(/(\d{2,3}(?:\.\d+)?)/);
         if (m) out.qcSandedWt = parseFloat(m[1]).toFixed(2);
@@ -15904,7 +16060,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (/Moisture Content/i.test(line)) { sec = 'MOISTURE'; return; }
       if (/Average/i.test(line)) return;
 
-      const nums = (line.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+      const rawToks = (line.match(/\d+(?:\.\d+)?/g) || []);
+      const nums = rawToks.map(Number);
       if (!nums.length) return;
       const idxCand = nums.find(n => Number.isInteger(n) && n >= 1 && n <= 6);
       if (sec === 'DENSITY' && idxCand && !samples[idxCand - 1].m) {
@@ -15930,7 +16087,79 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           if ((idxCand === 2 || /Right/i.test(line)) && !out.qcMw2) { out.qcMw2 = wts[0].toFixed(2); out.qcMd2 = wts[1].toFixed(2); }
         }
       }
+
+      // Header-resilient pattern detection for OCR output where Urdu section titles are unreadable
+      if (!out.qcSandedWt && nums.some(n => n >= 180 && n <= 240) && nums.some(n => n >= 20 && n <= 70)) {
+        const sw = nums.find(n => n >= 20 && n <= 70 && String(n).indexOf('.') !== -1);
+        if (sw != null) out.qcSandedWt = sw.toFixed(2);
+      }
+      if (!out.qcThick && nums.some(n => n >= 8 && n <= 35 && String(n).indexOf('.') !== -1)) {
+        const stdTh = nums.find(n => [18,17,16,15,12,10,9,6.5,6,3].includes(n));
+        if (stdTh != null) out.qcThick = String(stdTh);
+      }
+      const ibIdx = nums.findIndex(n => n >= 0.15 && n <= 2.5 && String(n).indexOf('.') !== -1);
+      const ibLoad = (ibIdx >= 0) ? nums.slice(ibIdx + 1).find(n => Number.isInteger(n) && n >= 300 && n <= 3900) : null;
+      if (ibIdx >= 0 && ibLoad != null && ibRows.length < 6) {
+        ibRows.push({ inf: String(ibLoad) });
+        return;
+      }
+      const bsIdx = nums.findIndex(n => n >= 8 && n <= 65 && String(n).indexOf('.') !== -1 && (n < 15.5 || n > 16.5));
+      const bsVal = bsIdx >= 0 ? nums[bsIdx] : null;
+      const bsLoad = (bsVal != null) ? nums.slice(bsIdx + 1).find(n => Number.isInteger(n) && n >= 180 && n <= 1800 && n !== 370) : null;
+      if (bsVal != null && bsLoad != null && bendingRows.length < 6) {
+        const th = nums.find(n => n >= 5 && n <= 25 && String(n).indexOf('.') !== -1 && n !== bsVal);
+        const ln = nums.find(n => n === 370 || n === 150);
+        const wd = nums.find(n => n >= 40 && n <= 70);
+        bendingRows.push({ bf: String(bsLoad), t: th != null ? String(th) : '', l: ln != null ? String(ln) : '', w: wd != null ? String(wd) : '' });
+        return;
+      }
+      const densVal = nums.find(n => Number.isInteger(n) && n >= 450 && n <= 950);
+      const wtCand = nums.map(n => (n >= 10000 && n <= 45000 && Number.isInteger(n)) ? Number((n / 100).toFixed(2)) : n)
+        .find(n => n > 70 && n < 450 && n !== 370 && n !== 150 && n !== densVal && String(n).indexOf('.') !== -1);
+      if (densVal != null && wtCand != null && densityRows.length < 6) {
+        const th = nums.map(n => (n >= 1000 && n <= 2500 && Number.isInteger(n)) ? Number((n / 100).toFixed(2)) : n)
+          .find(n => n >= 5 && n <= 25 && String(n).indexOf('.') !== -1);
+        const ln = nums.find(n => n === 370 || n === 150);
+        const wd = nums.find(n => n >= 40 && n <= 70);
+        densityRows.push({ m: wtCand.toFixed(2), t: th != null ? String(th) : '', l: ln != null ? String(ln) : '', w: wd != null ? String(wd) : '' });
+        return;
+      }
+      // Recover space-split moisture decimals like "107 49 112 02" -> 107.49, 112.02
+      const moistLine = line.replace(/\b(\d{2,3})\s+(\d{2})\b/g, '$1.$2');
+      const mNums = (moistLine.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+      const mWts = mNums.map(n => (n >= 5000 && n <= 25000 && Number.isInteger(n)) ? Number((n / 100).toFixed(2)) : n)
+        .filter(n => n >= 50 && n <= 250 && String(n).indexOf('.') !== -1).sort((a, b) => b - a);
+      const mPct = mNums.map(n => (n >= 150 && n <= 1200 && Number.isInteger(n)) ? Number((n / 100).toFixed(2)) : n)
+        .find(n => n >= 1.0 && n <= 15.0);
+      if (mWts.length >= 2 && mPct != null && moistRows.length < 2) {
+        moistRows.push({ mw: mWts[0].toFixed(2), md: mWts[1].toFixed(2) });
+      }
     });
+
+    for (let i = 0; i < 6; i++) {
+      if (!samples[i].m && densityRows[i]) {
+        samples[i].m = densityRows[i].m;
+        if (densityRows[i].t) samples[i].t = densityRows[i].t;
+        if (densityRows[i].l) samples[i].l = densityRows[i].l;
+        if (densityRows[i].w) samples[i].w = densityRows[i].w;
+      }
+      if (!samples[i].bf && bendingRows[i]) {
+        samples[i].bf = bendingRows[i].bf;
+        if (!samples[i].t && bendingRows[i].t) samples[i].t = bendingRows[i].t;
+        if (bendingRows[i].l) samples[i].l = bendingRows[i].l;
+        if (bendingRows[i].w) samples[i].w = bendingRows[i].w;
+      }
+      if (!samples[i].inf && ibRows[i]) {
+        samples[i].inf = ibRows[i].inf;
+      }
+    }
+    const knownLen = samples.map(s => s.l).find(l => l === '370' || l === '150');
+    const knownWid = samples.map(s => s.w).find(w => !!w);
+    if (knownLen) samples.forEach(s => { if (!s.l) s.l = knownLen; });
+    if (knownWid) samples.forEach(s => { if (!s.w) s.w = knownWid; });
+    if (!out.qcMw1 && moistRows[0]) { out.qcMw1 = moistRows[0].mw; out.qcMd1 = moistRows[0].md; }
+    if (!out.qcMw2 && moistRows[1]) { out.qcMw2 = moistRows[1].mw; out.qcMd2 = moistRows[1].md; }
+    if (!out.qcThick && samples[0].t) out.qcThick = String(Math.round(parseFloat(samples[0].t)));
     return { fields: out, qcSamples: samples };
   }
 
