@@ -5462,11 +5462,23 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const URL_MECH_IMG_BASE = BASE_DB + "kmi_mech_demand_images/";
   const URL_EMP_PHOTO_BASE = BASE_DB + "kmi_emp_photos/";
 
-  // UNIFIED PERSISTENT INDEXEDDB MEDIA CACHE (Survives reloads/APK restarts; never hits 5MB localStorage limit)
+  // UNIFIED PERSISTENT INDEXEDDB MEDIA CACHE (500+ MB disk safe; 80-item LRU RAM cache = 0ms boot)
   const _memMediaCache = {};
+  const _memMediaOrder = [];
   const _mediaFetchInFlight = {};
   const _mediaUploadDone = {};
   let _kmiMediaDbPromise = null;
+  function memMediaPutLru(key, ver, dataUrl) {
+    if (!key || !dataUrl) return;
+    if (!_memMediaCache[key]) {
+      _memMediaOrder.push(key);
+      if (_memMediaOrder.length > 80) {
+        const oldest = _memMediaOrder.shift();
+        if (oldest && oldest !== key) delete _memMediaCache[oldest];
+      }
+    }
+    _memMediaCache[key] = { ver: Number(ver || 0), data: dataUrl };
+  }
 
   function openKmiMediaDB() {
     if (_kmiMediaDbPromise) return _kmiMediaDbPromise;
@@ -5486,7 +5498,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function mediaCacheSet(key, ver, dataUrl) {
     if (!key || !dataUrl) return;
     const v = Number(ver || Date.now());
-    _memMediaCache[key] = { ver: v, data: dataUrl };
+    memMediaPutLru(key, v, dataUrl);
     openKmiMediaDB().then(function(db) {
       const tx = db.transaction('media', 'readwrite');
       tx.objectStore('media').put({ key: key, ver: v, data: dataUrl, updatedAt: Date.now() });
@@ -5521,19 +5533,34 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (cached && cached.data && (!reqVer || Number(cached.ver || 0) >= reqVer)) {
       return cached.data;
     }
-    if (firebaseUrl && !_mediaFetchInFlight[key]) {
+    if (!_mediaFetchInFlight[key]) {
       _mediaFetchInFlight[key] = true;
-      fetch(firebaseUrl + '?t=' + Date.now(), { cache: 'no-store' })
-        .then(function(r) { return r.ok ? r.json() : null; })
-        .then(function(val) {
-          const url = typeof val === 'string' ? val : (val && val.data ? val.data : '');
-          if (url && url.indexOf('data:image') === 0) {
-            mediaCacheSet(key, reqVer || Date.now(), url);
-            applyMediaKeyToDom(key, url);
-          }
-        })
-        .catch(function() {})
-        .finally(function() { delete _mediaFetchInFlight[key]; });
+      // 1) Check single-key IndexedDB (<2ms, 0 network, never loads 500MB into RAM!)
+      openKmiMediaDB().then(function(db) {
+        return new Promise(function(resolve) {
+          const tx = db.transaction('media', 'readonly');
+          const req = tx.objectStore('media').get(key);
+          req.onsuccess = function() { resolve(req.result || null); };
+          req.onerror = function() { resolve(null); };
+        });
+      }).catch(function() { return null; }).then(function(idbItem) {
+        if (idbItem && idbItem.data && (!reqVer || Number(idbItem.ver || 0) >= reqVer)) {
+          memMediaPutLru(key, idbItem.ver, idbItem.data);
+          applyMediaKeyToDom(key, idbItem.data);
+          return null;
+        }
+        if (!firebaseUrl) return null;
+        // 2) Only fetch from Firebase if missing or edited
+        return fetch(firebaseUrl + '?t=' + Date.now(), { cache: 'no-store' })
+          .then(function(r) { return r.ok ? r.json() : null; })
+          .then(function(val) {
+            const url = typeof val === 'string' ? val : (val && val.data ? val.data : '');
+            if (url && url.indexOf('data:image') === 0) {
+              mediaCacheSet(key, reqVer || Date.now(), url);
+              applyMediaKeyToDom(key, url);
+            }
+          });
+      }).catch(function() {}).finally(function() { delete _mediaFetchInFlight[key]; });
     }
     return (cached && cached.data) ? cached.data : (defaultSrc || '');
   }
@@ -5587,20 +5614,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return changed;
   }
 
-  // Hydrate _memMediaCache from IndexedDB immediately on boot (0 network)
-  openKmiMediaDB().then(function(db) {
-    const tx = db.transaction('media', 'readonly');
-    const req = tx.objectStore('media').getAll();
-    req.onsuccess = function() {
-      const items = req.result || [];
-      items.forEach(function(it) {
-        if (it && it.key && it.data) {
-          _memMediaCache[it.key] = { ver: Number(it.ver || 0), data: it.data };
-          applyMediaKeyToDom(it.key, it.data);
-        }
-      });
-    };
-  }).catch(function() {});
+  // Media stays on IndexedDB disk (500+ MB safe) and loads per-key on demand into 80-item LRU RAM cache
   const URL_LABOUR = BASE_DB + "kmi_labour_attendance.json";
   const URL_STAFF = BASE_DB + "kmi_production_staff.json";
   const URL_USERS = BASE_DB + "kmi_erp_users.json";
@@ -13508,8 +13522,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const quotaEl = document.getElementById('devStorQuota');
     const cntEl = document.getElementById('devStorMediaCnt');
     const perEl = document.getElementById('devStorPersist');
-    const mediaCnt = Object.keys(_memMediaCache || {}).length + (typeof homePhotos !== 'undefined' ? homePhotos.length : 0) + (typeof homeReels !== 'undefined' ? homeReels.length : 0);
-    if (cntEl) cntEl.textContent = mediaCnt + ' items';
+    const homeCnt = (typeof homePhotos !== 'undefined' ? homePhotos.length : 0) + (typeof homeReels !== 'undefined' ? homeReels.length : 0);
+    if (cntEl) cntEl.textContent = (Object.keys(_memMediaCache || {}).length + homeCnt) + ' items';
+    if (typeof openKmiMediaDB === 'function' && cntEl) {
+      openKmiMediaDB().then(function(db) {
+        const req = db.transaction('media', 'readonly').objectStore('media').count();
+        req.onsuccess = function() { cntEl.textContent = (Number(req.result || 0) + homeCnt) + ' items'; };
+      }).catch(function() {});
+    }
     if (navigator.storage && navigator.storage.estimate) {
       navigator.storage.estimate().then(function(est) {
         const u = Number(est.usage || 0);
@@ -18999,7 +19019,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     if (!online) setCloudIndicator('Offline • Cached (' + q.length + ')', '#f59e0b');
   }
+  let _snapIdbTimer = null;
   function saveOfflineSnapshotIDB() {
+    if (typeof indexedDB === 'undefined') return;
+    if (_snapIdbTimer) return;
+    _snapIdbTimer = setTimeout(function() {
+      _snapIdbTimer = null;
+      _runSaveOfflineSnapshotIDB();
+    }, 30000);
+  }
+  function _runSaveOfflineSnapshotIDB() {
     if (typeof indexedDB === 'undefined') return;
     try {
       const req = indexedDB.open('KMI_Offline_Cache_DB', 1);
