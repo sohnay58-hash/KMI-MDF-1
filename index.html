@@ -4578,7 +4578,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div id="subStripMech1" class="sub-strip-host"></div>
 
     <!-- TOP KPI STRIP -->
-    <div class="kpi-grid-5" style="margin-bottom:14px;">
+    <div class="kpi-grid-5 no-print" style="margin-bottom:14px;">
       <div class="kpi-card" style="border-top:3px solid var(--accent);">
         <span class="kpi-lbl">All Pending Demand</span>
         <strong class="kpi-val" id="mechKpiPending">0</strong>
@@ -4612,6 +4612,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <h2>🔔 Priority Reminder &amp; Follow-Up Alerts</h2>
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
           <button type="button" class="btn-xs" onclick="toggleMechRemSettings()">⚙ Reminder Intervals</button>
+          <select id="mechRemShareMode" class="btn-xs" style="padding:4px 8px; border-radius:6px; border:1px solid var(--border-1); background:var(--surface-2); color:var(--text-1); font-size:11px; font-weight:600;" title="Reminder Share Format">
+            <option value="jpeg" selected>🖼 Report JPEG (Pic)</option>
+            <option value="text">📝 Text Only</option>
+          </select>
           <button type="button" class="btn-success btn-xs" onclick="shareMechRemindersWhatsApp()">📲 Send Due Reminders (WhatsApp)</button>
         </div>
       </div>
@@ -9742,6 +9746,53 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     setTimeout(function() { window.print(); }, 200);
   }
 
+  async function canvasesToJpegFiles(canvases, baseName) {
+    const total = canvases.length;
+    const out = [];
+    for (let i = 0; i < total; i++) {
+      const blob = await new Promise(function(res) { canvases[i].toBlob(res, 'image/jpeg', 0.92); });
+      const fname = total === 1
+        ? (baseName + '.jpg')
+        : (baseName + '_Page_' + (i + 1) + '_of_' + total + '.jpg');
+      out.push({ blob: blob, fname: fname, file: new File([blob], fname, { type: 'image/jpeg' }) });
+    }
+    return out;
+  }
+
+  async function triggerSequentialDownloads(items) {
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const url = URL.createObjectURL(item.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = item.fname;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(u) { URL.revokeObjectURL(u); }, 4000, url);
+      if (i < items.length - 1) {
+        await new Promise(function(r) { setTimeout(r, 260); });
+      }
+    }
+  }
+
+  async function shareOrDownloadJpegPages(canvases, baseName, title, text) {
+    const items = await canvasesToJpegFiles(canvases, baseName);
+    const files = items.map(function(x) { return x.file; });
+    if (navigator.canShare && navigator.canShare({ files: files })) {
+      try {
+        await navigator.share({ files: files, title: title, text: text });
+        return true;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return false;
+      }
+    }
+    await triggerSequentialDownloads(items);
+    KMIToast('📲 Downloaded ' + items.length + ' JPEG page(s). Attach all ' + items.length + ' page(s) in WhatsApp!');
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    return false;
+  }
+
   async function shareSelectedReportWhatsApp() {
     if (activeConsolidatedType === 'mech_demands' && typeof shareRepMechWhatsApp === 'function') {
       return shareRepMechWhatsApp('jpeg');
@@ -9764,147 +9815,145 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }).filter(function(r) { return r.length > 0; });
 
     const chartCanvas = document.getElementById('consolidatedReportChart');
+    const hasChart = !!(chartCanvas && chartCanvas.width > 0 && chartCanvas.height > 0);
     const W = 1240;
+    const H = 1754;
     const pad = 36;
     const headerH = 92;
     const kpiH = kpis.length ? 86 : 0;
-    const chartBoxH = chartCanvas ? 340 : 0;
+    const chartBoxH = hasChart ? 340 : 0;
     const rowH = 34;
     const headH = 38;
-    const maxRows = Math.min(bodyRows.length, 45);
-    const tableH = headCells.length ? (headH + Math.max(1, maxRows) * rowH + 24) : 0;
-    const H = headerH + kpiH + chartBoxH + tableH + 64;
 
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
+    const firstPageStartY = headerH + 18 + kpiH + chartBoxH;
+    const rowsPerPageFirst = headCells.length ? Math.max(8, Math.floor((H - firstPageStartY - headH - 36) / rowH)) : 0;
+    const rowsPerPageNext = headCells.length ? Math.max(10, Math.floor((H - (headerH + 18) - headH - 36) / rowH)) : 0;
 
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, W, H);
+    const chunks = [];
+    if (!headCells.length || !bodyRows.length) {
+      chunks.push([]);
+    } else {
+      chunks.push(bodyRows.slice(0, rowsPerPageFirst));
+      let pos = rowsPerPageFirst;
+      while (pos < bodyRows.length) {
+        chunks.push(bodyRows.slice(pos, pos + rowsPerPageNext));
+        pos += rowsPerPageNext;
+      }
+    }
 
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, W, headerH);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(0, headerH - 4, W, 4);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 26px Arial, sans-serif';
-    ctx.fillText('KMI BOARD PLANT — ' + title.toUpperCase(), pad, 42);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '16px Arial, sans-serif';
-    ctx.fillText('Period: ' + (rangeLbl || 'All') + '   |   Generated: ' + new Date().toLocaleDateString(), pad, 70);
+    const pages = [];
+    chunks.forEach(function(chunk, pIdx) {
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
 
-    let curY = headerH + 18;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
 
-    if (kpis.length) {
-      const gap = 14;
-      const boxW = (W - pad * 2 - gap * (kpis.length - 1)) / kpis.length;
-      kpis.forEach(function(k, i) {
-        const x = pad + i * (boxW + gap);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, headerH);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(0, headerH - 4, W, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px Arial, sans-serif';
+      ctx.fillText('KMI BOARD PLANT — ' + title.toUpperCase(), pad, 42);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '16px Arial, sans-serif';
+      ctx.fillText('Period: ' + (rangeLbl || 'All') + '   |   Page ' + (pIdx + 1) + '/' + chunks.length + '   |   Generated: ' + new Date().toLocaleDateString(), pad, 70);
+
+      let curY = headerH + 18;
+
+      if (pIdx === 0 && kpis.length) {
+        const gap = 14;
+        const boxW = (W - pad * 2 - gap * (kpis.length - 1)) / kpis.length;
+        kpis.forEach(function(k, i) {
+          const x = pad + i * (boxW + gap);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(x, curY, boxW, 68);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x, curY, boxW, 68);
+          ctx.fillStyle = '#475569';
+          ctx.font = 'bold 13px Arial, sans-serif';
+          ctx.fillText(k.lbl.toUpperCase(), x + 14, curY + 24);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 22px Arial, sans-serif';
+          ctx.fillText(k.val, x + 14, curY + 52);
+        });
+        curY += kpiH;
+      }
+
+      if (pIdx === 0 && hasChart) {
         ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(x, curY, boxW, 68);
+        ctx.fillRect(pad, curY, W - pad * 2, chartBoxH - 14);
         ctx.strokeStyle = '#cbd5e1';
         ctx.lineWidth = 1.5;
-        ctx.strokeRect(x, curY, boxW, 68);
-        ctx.fillStyle = '#475569';
-        ctx.font = 'bold 13px Arial, sans-serif';
-        ctx.fillText(k.lbl.toUpperCase(), x + 14, curY + 24);
+        ctx.strokeRect(pad, curY, W - pad * 2, chartBoxH - 14);
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 22px Arial, sans-serif';
-        ctx.fillText(k.val, x + 14, curY + 52);
-      });
-      curY += kpiH;
-    }
+        ctx.font = 'bold 16px Arial, sans-serif';
+        ctx.fillText(graphTitle, pad + 16, curY + 26);
 
-    if (chartCanvas && chartCanvas.width > 0 && chartCanvas.height > 0) {
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(pad, curY, W - pad * 2, chartBoxH - 14);
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(pad, curY, W - pad * 2, chartBoxH - 14);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 16px Arial, sans-serif';
-      ctx.fillText(graphTitle, pad + 16, curY + 26);
+        const gX = pad + 16, gY = curY + 38, gW = W - pad * 2 - 32, gH = chartBoxH - 64;
+        ctx.fillStyle = '#0b1528';
+        ctx.fillRect(gX, gY, gW, gH);
+        ctx.drawImage(chartCanvas, gX + 8, gY + 6, gW - 16, gH - 12);
+        curY += chartBoxH;
+      }
 
-      const gX = pad + 16, gY = curY + 38, gW = W - pad * 2 - 32, gH = chartBoxH - 64;
-      ctx.fillStyle = '#0b1528';
-      ctx.fillRect(gX, gY, gW, gH);
-      ctx.drawImage(chartCanvas, gX + 8, gY + 6, gW - 16, gH - 12);
-      curY += chartBoxH;
-    }
+      if (headCells.length) {
+        const tblW = W - pad * 2;
+        const colW = tblW / headCells.length;
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(pad, curY, tblW, headH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px Arial, sans-serif';
+        headCells.forEach(function(h, idx) {
+          const txt = h.length > 22 ? h.slice(0, 20) + '..' : h;
+          ctx.fillText(txt, pad + idx * colW + 10, curY + 24);
+        });
+        curY += headH;
 
-    if (headCells.length) {
-      const tblW = W - pad * 2;
-      const colW = tblW / headCells.length;
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(pad, curY, tblW, headH);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 14px Arial, sans-serif';
-      headCells.forEach(function(h, idx) {
-        const txt = h.length > 22 ? h.slice(0, 20) + '..' : h;
-        ctx.fillText(txt, pad + idx * colW + 10, curY + 24);
-      });
-      curY += headH;
-
-      const drawRows = bodyRows.slice(0, maxRows);
-      if (!drawRows.length) {
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(pad, curY, tblW, rowH);
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.strokeRect(pad, curY, tblW, rowH);
-        ctx.fillStyle = '#64748b';
-        ctx.font = '14px Arial, sans-serif';
-        ctx.fillText('No rows recorded for selected period.', pad + 12, curY + 22);
-        curY += rowH;
-      } else {
-        drawRows.forEach(function(row, rIdx) {
-          const isTotal = row[0] && (row[0].indexOf('TOTAL') !== -1 || row[0].indexOf('Thickness Segregation') !== -1);
-          ctx.fillStyle = isTotal ? '#e0f2fe' : (rIdx % 2 === 0 ? '#ffffff' : '#f8fafc');
+        if (!chunk.length) {
+          ctx.fillStyle = '#f8fafc';
           ctx.fillRect(pad, curY, tblW, rowH);
           ctx.strokeStyle = '#cbd5e1';
-          ctx.lineWidth = 1;
           ctx.strokeRect(pad, curY, tblW, rowH);
-
-          const spanCount = row.length === 1 ? headCells.length : 1;
-          row.forEach(function(cell, cIdx) {
-            if (cIdx >= headCells.length) return;
-            const cx = pad + cIdx * colW;
-            if (cIdx > 0 && spanCount === 1) {
-              ctx.beginPath(); ctx.moveTo(cx, curY); ctx.lineTo(cx, curY + rowH); ctx.stroke();
-            }
-            ctx.fillStyle = isTotal ? '#0369a1' : '#0f172a';
-            ctx.font = (isTotal || cIdx === 0) ? 'bold 13.5px Arial, sans-serif' : '13.5px Arial, sans-serif';
-            const maxChars = Math.max(10, Math.floor((colW * spanCount) / 8.5));
-            const txt = cell.length > maxChars ? cell.slice(0, maxChars - 2) + '..' : cell;
-            ctx.fillText(txt, cx + 10, curY + 22);
-          });
+          ctx.fillStyle = '#64748b';
+          ctx.font = '14px Arial, sans-serif';
+          ctx.fillText('No rows recorded for selected period.', pad + 12, curY + 22);
           curY += rowH;
-        });
+        } else {
+          chunk.forEach(function(row, rIdx) {
+            const isTotal = row[0] && (row[0].indexOf('TOTAL') !== -1 || row[0].indexOf('Thickness Segregation') !== -1);
+            ctx.fillStyle = isTotal ? '#e0f2fe' : (rIdx % 2 === 0 ? '#ffffff' : '#f8fafc');
+            ctx.fillRect(pad, curY, tblW, rowH);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(pad, curY, tblW, rowH);
+
+            const spanCount = row.length === 1 ? headCells.length : 1;
+            row.forEach(function(cell, cIdx) {
+              if (cIdx >= headCells.length) return;
+              const cx = pad + cIdx * colW;
+              if (cIdx > 0 && spanCount === 1) {
+                ctx.beginPath(); ctx.moveTo(cx, curY); ctx.lineTo(cx, curY + rowH); ctx.stroke();
+              }
+              ctx.fillStyle = isTotal ? '#0369a1' : '#0f172a';
+              ctx.font = (isTotal || cIdx === 0) ? 'bold 13.5px Arial, sans-serif' : '13.5px Arial, sans-serif';
+              const maxChars = Math.max(10, Math.floor((colW * spanCount) / 8.5));
+              const txt = cell.length > maxChars ? cell.slice(0, maxChars - 2) + '..' : cell;
+              ctx.fillText(txt, cx + 10, curY + 22);
+            });
+            curY += rowH;
+          });
+        }
       }
-      if (bodyRows.length > maxRows) {
-        ctx.fillStyle = '#64748b';
-        ctx.font = 'italic 13px Arial, sans-serif';
-        ctx.fillText('Showing first ' + maxRows + ' of ' + bodyRows.length + ' rows (use Print / PDF for full multi-page list).', pad, curY + 20);
-      }
-    }
+      pages.push(canvas);
+    });
 
-    const blob = await new Promise(function(res) { canvas.toBlob(res, 'image/jpeg', 0.92); });
-    const fname = 'KMI_' + activeConsolidatedType + '_' + (rangeLbl || 'report').replace(/[^a-z0-9_-]+/gi, '_') + '.jpg';
-    const file = new File([blob], fname, { type: 'image/jpeg' });
-
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: title, text: lastReportShareText });
-        return;
-      } catch (e) {}
-    }
-
-    const aTag = document.createElement('a');
-    aTag.href = URL.createObjectURL(blob);
-    aTag.download = fname;
-    aTag.click();
-    KMIToast('Report image (graph + table) downloaded. Attach it in WhatsApp!');
-    window.open('https://wa.me/?text=' + encodeURIComponent(lastReportShareText), '_blank');
+    const baseName = 'KMI_' + activeConsolidatedType + '_' + (rangeLbl || 'report').replace(/[^a-z0-9_-]+/gi, '_');
+    await shareOrDownloadJpegPages(pages, baseName, title, lastReportShareText);
   }
 
   // =========================================================
@@ -10947,6 +10996,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const repPane = document.getElementById('viewReports');
     if (repPane && repPane.classList.contains('active')) {
       shareSelectedReportWhatsApp();
+      return;
+    }
+    const mechPane = document.getElementById('viewMechDemands');
+    if (mechPane && mechPane.classList.contains('active')) {
+      shareMechWhatsApp('jpeg');
       return;
     }
     const month = document.getElementById('reportMonth').value || 'All Active Records';
@@ -15719,7 +15773,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         pos += rowsPerPageNext;
       }
     }
-    const stats = getMechDemandStats();
+    let totDem = 0, totRec = 0, totRem = 0, urgInReport = 0;
+    rows.forEach(function(d) {
+      totDem += Number(d.demandQty || 0);
+      totRec += Number(d.receivedQty || 0);
+      totRem += Number(d.remainingQty || 0);
+      if (d.priority === 'Urgent' && String(d.status || '').toUpperCase() !== 'RECEIVED') urgInReport++;
+    });
     const fltLbl = customLabel || getMechFilterLabel();
 
     chunks.forEach(function(chunk, pIdx) {
@@ -15743,11 +15803,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       let curY = 108;
       if (pIdx === 0) {
         const kpis = [
-          { l: 'ALL PENDING', v: String(stats.allPending) },
-          { l: 'URGENT PENDING', v: String(stats.urgentPending) },
-          { l: 'PARTIAL REC.', v: String(stats.partialCount) },
-          { l: 'TOTAL RECEIVED', v: String(stats.totalReceived) },
-          { l: 'ITEMS IN REPORT', v: String(rows.length) }
+          { l: 'FILTERED ITEMS', v: String(rows.length) },
+          { l: 'TOTAL DEMAND QTY', v: String(totDem) },
+          { l: 'RECEIVED QTY', v: String(totRec) },
+          { l: 'REMAINING QTY', v: String(totRem) },
+          { l: 'URGENT IN REPORT', v: String(urgInReport) }
         ];
         const gap = 12, bw = (W - pad * 2 - gap * 4) / 5;
         kpis.forEach(function(k, i) {
@@ -15953,12 +16013,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   async function downloadMechReportJPEG() {
     const rows = getFilteredMechDemands();
     const pages = await buildMechReportCanvases(rows);
-    const blob = await new Promise(function(res) { pages[0].toBlob(res, 'image/jpeg', 0.92); });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'KMI_Mechanical_Demands_' + todayStr + '.jpg';
-    a.click();
-    KMIToast('🖼 Mechanical Demands JPEG downloaded.');
+    const items = await canvasesToJpegFiles(pages, 'KMI_Mechanical_Demands_' + todayStr);
+    await triggerSequentialDownloads(items);
+    KMIToast('🖼 Downloaded ' + items.length + ' Mechanical Demands JPEG page(s).');
   }
 
   async function downloadMechReportPDF() {
@@ -15992,48 +16049,71 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   async function shareMechWhatsApp(fmt, customRows, customLabel) {
     const rows = Array.isArray(customRows) ? customRows : getFilteredMechDemands();
-    const stats = getMechDemandStats();
+    let totDem = 0, totRec = 0, totRem = 0, urgOpen = 0;
+    rows.forEach(function(d) {
+      totDem += Number(d.demandQty || 0);
+      totRec += Number(d.receivedQty || 0);
+      totRem += Number(d.remainingQty || 0);
+      if (d.priority === 'Urgent' && String(d.status || '').toUpperCase() !== 'RECEIVED') urgOpen++;
+    });
     const msg = '*⚙️ KMI MDF-1 MECHANICAL DEMANDS REPORT*\n' +
       '📅 ' + todayStr + '\n' +
       '🔎 ' + (customLabel || getMechFilterLabel()) + '\n' +
-      '• All Pending: *' + stats.allPending + '* | Urgent: *' + stats.urgentPending + '* | Received: *' + stats.totalReceived + '*\n' +
-      '• Rows in Report: *' + rows.length + '*';
+      '• Filtered Items: *' + rows.length + '* | Demand Qty: *' + totDem + '* | Received: *' + totRec + '* | Remaining: *' + totRem + '* | Urgent Open: *' + urgOpen + '*';
 
     const pages = await buildMechReportCanvases(rows, customLabel);
-    let blob, fname, mime;
     if (fmt === 'pdf') {
-      blob = buildPdfBlobFromCanvases(pages);
-      fname = 'KMI_Mechanical_Demands_' + todayStr + '.pdf';
-      mime = 'application/pdf';
-    } else {
-      blob = await new Promise(function(res) { pages[0].toBlob(res, 'image/jpeg', 0.92); });
-      fname = 'KMI_Mechanical_Demands_' + todayStr + '.jpg';
-      mime = 'image/jpeg';
+      const blob = buildPdfBlobFromCanvases(pages);
+      const fname = 'KMI_Mechanical_Demands_' + todayStr + '.pdf';
+      const file = new File([blob], fname, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'KMI Mechanical Demands Report', text: msg });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
+      KMIToast('📲 PDF downloaded (' + pages.length + ' page(s)). Attach it in WhatsApp!');
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      return;
     }
-    const file = new File([blob], fname, { type: mime });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: 'KMI Mechanical Demands Report', text: msg });
-        return;
-      } catch (e) {}
-    }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = fname;
-    a.click();
-    KMIToast('📲 ' + fmt.toUpperCase() + ' downloaded. Attach it in WhatsApp!');
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+
+    await shareOrDownloadJpegPages(pages, 'KMI_Mechanical_Demands_' + todayStr, 'KMI Mechanical Demands Report', msg);
   }
 
-  function shareMechRemindersWhatsApp() {
+  async function shareMechRemindersWhatsApp(modeOverride) {
     const due = getDueMechReminders();
     if (!due.length) { KMIToast('✅ No due reminders to share.'); return; }
-    const lines = due.slice(0, 20).map(function(d, i) {
-      return (i + 1) + '. [' + d.priority + '] DM#' + d.dmNo + ' (' + d.section + ') — ' + d.desc + ' (Rem: ' + d.remainingQty + ')';
+    const modeEl = document.getElementById('mechRemShareMode');
+    const mode = modeOverride || (modeEl ? modeEl.value : 'jpeg');
+
+    if (mode === 'text') {
+      const lines = due.slice(0, 25).map(function(d, i) {
+        return (i + 1) + '. [' + d.priority + '] DM#' + d.dmNo + ' (' + d.section + ') — ' + d.desc + ' (Rem: ' + d.remainingQty + ')';
+      });
+      const extra = due.length > 25 ? ('\n...and ' + (due.length - 25) + ' more due item(s).') : '';
+      const msg = '*🔔 KMI MDF-1 MECHANICAL DEMAND REMINDERS (' + todayStr + ')*\n' +
+        'Total Due: *' + due.length + '*\n━━━━━━━━━━━━━━━━━━\n' + lines.join('\n') + extra;
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      return;
+    }
+
+    let totDem = 0, totRec = 0, totRem = 0, urgOpen = 0;
+    due.forEach(function(d) {
+      totDem += Number(d.demandQty || 0);
+      totRec += Number(d.receivedQty || 0);
+      totRem += Number(d.remainingQty || 0);
+      if (d.priority === 'Urgent' && String(d.status || '').toUpperCase() !== 'RECEIVED') urgOpen++;
     });
     const msg = '*🔔 KMI MDF-1 MECHANICAL DEMAND REMINDERS (' + todayStr + ')*\n' +
-      'Total Due: *' + due.length + '*\n━━━━━━━━━━━━━━━━━━\n' + lines.join('\n');
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      '• Due Items: *' + due.length + '* | Demand Qty: *' + totDem + '* | Received: *' + totRec + '* | Remaining: *' + totRem + '* | Urgent: *' + urgOpen + '*';
+    const pages = await buildMechReportCanvases(due, 'Due Priority Reminders (' + due.length + ' items)');
+    await shareOrDownloadJpegPages(pages, 'KMI_Mechanical_Reminders_' + todayStr, 'KMI Mechanical Demand Reminders', msg);
   }
 
   // DOWNLOADS & REPORTS -> MECHANICAL DEMANDS FILTRATION HELPERS
