@@ -16885,6 +16885,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     } catch (e) {}
   }
   let _flushQueueInFlight = false;
+  const _lastQueueErrors = {};
   async function flushOfflineSyncQueue(manual) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       updateOfflineBadgeUI();
@@ -16915,27 +16916,51 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       audit: function() { return pushAuditCloud(true); }
     };
     const remaining = [];
+    const failDetails = [];
     try {
       for (let i = 0; i < q.length; i++) {
         const key = q[i];
+        delete _lastQueueErrors[key];
         try {
           if (map[key]) {
             const ok = await Promise.race([
               Promise.resolve(map[key]()),
-              new Promise(function(resolve) { setTimeout(function() { resolve(false); }, 15000); })
+              new Promise(function(resolve) {
+                setTimeout(function() {
+                  _lastQueueErrors[key] = _lastQueueErrors[key] || 'timeout';
+                  resolve(false);
+                }, 25000);
+              })
             ]);
-            if (ok === false) remaining.push(key);
+            if (ok === false) {
+              remaining.push(key);
+              failDetails.push(key + ' (' + (_lastQueueErrors[key] || 'failed') + ')');
+            }
           }
         } catch (e) {
           remaining.push(key);
+          _lastQueueErrors[key] = (e && e.message) ? e.message : 'error';
+          failDetails.push(key + ' (' + _lastQueueErrors[key] + ')');
         }
       }
       saveOfflineQueue(remaining);
+      const badge = document.getElementById('offlineSyncBadge');
+      if (badge) {
+        badge.title = failDetails.length ? ('Pending sync failed: ' + failDetails.join(', ')) : 'Offline Cache & Auto-Sync Status';
+      }
       if (!remaining.length) {
         setCloudIndicator('Synced', '#10b981');
         if (manual) KMIToast('Offline queue synced to cloud!');
       } else if (manual) {
-        KMIToast('Some items could not sync yet (' + remaining.length + ' remaining).');
+        const detailStr = failDetails.join(', ');
+        KMIToast('Sync failed: ' + detailStr);
+        const hasPermErr = remaining.some(function(k) {
+          const err = String(_lastQueueErrors[k] || '');
+          return /HTTP (400|401|403|404|413)/.test(err);
+        });
+        if (hasPermErr && typeof confirm === 'function' && confirm('Cloud rejected: ' + detailStr + '.\n\nData is saved locally. Clear this stuck item from the sync badge?')) {
+          saveOfflineQueue([]);
+        }
       }
     } finally {
       _flushQueueInFlight = false;
@@ -17000,9 +17025,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return diffs.slice(0, 8);
   }
   function pushAuditCloud(skipEnqueue) {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) { if (!skipEnqueue) enqueueOfflineSync('audit'); return Promise.resolve(false); }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      _lastQueueErrors['audit'] = 'offline';
+      if (!skipEnqueue) enqueueOfflineSync('audit');
+      return Promise.resolve(false);
+    }
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, 12000) : null;
+    const timer = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, 20000) : null;
     const opts = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -17014,8 +17043,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return true;
       }),
-      new Promise(function(_, reject) { setTimeout(function() { reject(new Error('timeout')); }, 12500); })
-    ]).catch(function() {
+      new Promise(function(_, reject) { setTimeout(function() { reject(new Error('timeout')); }, 20500); })
+    ]).catch(function(err) {
+      _lastQueueErrors['audit'] = (err && err.message) ? err.message : 'network error';
       if (!skipEnqueue) enqueueOfflineSync('audit');
       return false;
     }).finally(function() {
@@ -17264,9 +17294,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   // DIGITAL SHIFT HANDOVER LOGBOOK
   // =========================================================
   function pushHandoverCloud(skipEnqueue) {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) { if (!skipEnqueue) enqueueOfflineSync('handover'); return Promise.resolve(false); }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      _lastQueueErrors['handover'] = 'offline';
+      if (!skipEnqueue) enqueueOfflineSync('handover');
+      return Promise.resolve(false);
+    }
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, 12000) : null;
+    const timer = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, 20000) : null;
     const opts = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -17278,8 +17312,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return true;
       }),
-      new Promise(function(_, reject) { setTimeout(function() { reject(new Error('timeout')); }, 12500); })
-    ]).catch(function() {
+      new Promise(function(_, reject) { setTimeout(function() { reject(new Error('timeout')); }, 20500); })
+    ]).catch(function(err) {
+      _lastQueueErrors['handover'] = (err && err.message) ? err.message : 'network error';
       if (!skipEnqueue) enqueueOfflineSync('handover');
       return false;
     }).finally(function() {
