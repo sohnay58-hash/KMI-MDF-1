@@ -5400,6 +5400,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     },
     set: function(k, v) {
       const str = String(v);
+      if (_memStoreFallback[k] === str) return;
       _memStoreFallback[k] = str;
       // Write asynchronously to IndexedDB (100+ MB safe, 0ms UI block)
       idbKvSet(k, str);
@@ -5498,6 +5499,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function mediaCacheSet(key, ver, dataUrl) {
     if (!key || !dataUrl) return;
     const v = Number(ver || Date.now());
+    const prev = _memMediaCache[key];
+    if (prev && Number(prev.ver || 0) === v && prev.data === dataUrl) return;
     memMediaPutLru(key, v, dataUrl);
     openKmiMediaDB().then(function(db) {
       const tx = db.transaction('media', 'readwrite');
@@ -11069,7 +11072,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           setCloudIndicator('Local Saved (Retry)', '#f59e0b');
           if (dirtyKey && dirtyKey !== 'users' && !_syncInFlight && typeof enqueueOfflineSync === 'function') {
             enqueueOfflineSync(dirtyKey);
-            if (navigator.onLine !== false) setTimeout(function() { if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false); }, 4000);
+            if (navigator.onLine !== false && !_flushQueueInFlight) setTimeout(function() { if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false); }, 4000);
           }
         }
         return false;
@@ -11372,6 +11375,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function hasLocalOnlyOrNewer(localArr, remoteArr) {
+    const delMap = getDeletedIdsMap();
     const rMap = {};
     (Array.isArray(remoteArr) ? remoteArr : []).forEach(function(it) {
       if (it && typeof it === 'object' && it.id != null) rMap[String(it.id)] = it;
@@ -11379,7 +11383,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const lArr = Array.isArray(localArr) ? localArr : [];
     for (let i = 0; i < lArr.length; i++) {
       const it = lArr[i];
-      if (!it || typeof it !== 'object' || it.id == null) continue;
+      if (!it || typeof it !== 'object' || it.id == null || isRecordDeleted(it, delMap)) continue;
       const rem = rMap[String(it.id)];
       if (!rem || Number(it.updatedAt || 0) > Number(rem.updatedAt || 0)) return true;
     }
@@ -11455,18 +11459,21 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     setTimeout(function() {
       if (window._kmiSyncGen === syncGen) document.body.classList.remove('kmi-syncing');
     }, 4500);
+    if (typeof pauseAllRealtimeStreams === 'function') pauseAllRealtimeStreams();
     _syncWatchdogTimer = setTimeout(function() {
       if (window._kmiSyncGen === syncGen && _syncInFlight) {
         _syncInFlight = false;
         document.body.classList.remove('kmi-syncing');
+        if (typeof resumeAllRealtimeStreams === 'function') resumeAllRealtimeStreams();
         setCloudIndicator(navigator.onLine === false ? 'Local Saved (Offline)' : 'Synced (Live)', navigator.onLine === false ? '#f43f5e' : '#10b981');
       }
-    }, 16000);
+    }, 45000);
     function finishSyncState() {
       if (window._kmiSyncGen !== syncGen) return;
       if (_syncWatchdogTimer) { clearTimeout(_syncWatchdogTimer); _syncWatchdogTimer = null; }
       _syncInFlight = false;
       document.body.classList.remove('kmi-syncing');
+      if (typeof resumeAllRealtimeStreams === 'function') setTimeout(resumeAllRealtimeStreams, 300);
     }
     if (manual) abortBackgroundMediaFetch();
     if (manual) {
@@ -11512,9 +11519,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           }
         } else if (sortRecords.length) { prodSortNeedsPush = true; }
 
-        if (prodSortNeedsPush) needPush.push(pushProdSortCloud());
-      } else if (prodRecords.length || sortRecords.length) {
-        needPush.push(pushProdSortCloud());
+        if (prodSortNeedsPush) needPush.push(function() { return pushProdSortCloud(); });
+      } else if (prodSortNeedsPush) {
+        needPush.push(function() { return pushProdSortCloud(); });
       }
 
       if (res[1] && res[1][KEY_POWDER]) {
@@ -11526,12 +11533,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           powderState.records = syncArrayWithCloud(powderState.records, rPow.records || [], powDirty)
             .sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
           store.set(KEY_POWDER, JSON.stringify(powderState));
-          if (powDirty) needPush.push(pushPowderCloud());
+          if (powDirty) needPush.push(function() { return pushPowderCloud(); });
         } else if ((dirtyBefore.powder || dirtyAfterFetch.powder || (_pushInFlight['powder'] || 0) > 0)) {
-          needPush.push(pushPowderCloud());
+          needPush.push(function() { return pushPowderCloud(); });
         }
-      } else if ((powderState.records || []).length || (powderState.inventory || []).length) {
-        needPush.push(pushPowderCloud());
+      } else if ((dirtyBefore.powder || dirtyAfterFetch.powder || (_pushInFlight['powder'] || 0) > 0)) {
+        needPush.push(function() { return pushPowderCloud(); });
       }
 
       const rQc1 = normalizeArrayResponse(res[2]);
@@ -11539,32 +11546,32 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const qc1Dirty = !!(dirtyBefore.qc1 || dirtyAfterFetch.qc1 || (_pushInFlight['qc1'] || 0) > 0) || hasLocalOnlyOrNewer(qc1Records, rQc1);
         qc1Records = syncArrayWithCloud(qc1Records, rQc1, qc1Dirty);
         store.set(KEY_QC1, JSON.stringify(qc1Records));
-        if (qc1Dirty) needPush.push(pushQc1Cloud());
-      } else if (qc1Records.length) needPush.push(pushQc1Cloud());
+        if (qc1Dirty) needPush.push(function() { return pushQc1Cloud(); });
+      } else if (dirtyBefore.qc1 || dirtyAfterFetch.qc1 || (_pushInFlight['qc1'] || 0) > 0) needPush.push(function() { return pushQc1Cloud(); });
 
       const rQc2 = normalizeArrayResponse(res[3]);
       if (res[3] !== null) {
         const qc2Dirty = !!(dirtyBefore.qc2 || dirtyAfterFetch.qc2 || (_pushInFlight['qc2'] || 0) > 0) || hasLocalOnlyOrNewer(qc2Records, rQc2);
         qc2Records = syncArrayWithCloud(qc2Records, rQc2, qc2Dirty);
         store.set(KEY_QC2, JSON.stringify(qc2Records));
-        if (qc2Dirty) needPush.push(pushQc2Cloud());
-      } else if (qc2Records.length) needPush.push(pushQc2Cloud());
+        if (qc2Dirty) needPush.push(function() { return pushQc2Cloud(); });
+      } else if (dirtyBefore.qc2 || dirtyAfterFetch.qc2 || (_pushInFlight['qc2'] || 0) > 0) needPush.push(function() { return pushQc2Cloud(); });
 
       const rWood = normalizeArrayResponse(res[4]);
       if (res[4] !== null) {
         const woodDirty = !!(dirtyBefore.wood || dirtyAfterFetch.wood || (_pushInFlight['wood'] || 0) > 0) || hasLocalOnlyOrNewer(woodRecords, rWood);
         woodRecords = syncArrayWithCloud(woodRecords, rWood, woodDirty);
         store.set(KEY_WOOD, JSON.stringify(woodRecords));
-        if (woodDirty) needPush.push(pushWoodCloud());
-      } else if (woodRecords.length) needPush.push(pushWoodCloud());
+        if (woodDirty) needPush.push(function() { return pushWoodCloud(); });
+      } else if (dirtyBefore.wood || dirtyAfterFetch.wood || (_pushInFlight['wood'] || 0) > 0) needPush.push(function() { return pushWoodCloud(); });
 
       const rSand = normalizeArrayResponse(res[5]);
       if (res[5] !== null) {
         const sandDirty = !!(dirtyBefore.sanding || dirtyAfterFetch.sanding || (_pushInFlight['sanding'] || 0) > 0) || hasLocalOnlyOrNewer(sandingRecords, rSand);
         sandingRecords = syncArrayWithCloud(sandingRecords, rSand, sandDirty);
         store.set(KEY_SANDING, JSON.stringify(sandingRecords));
-        if (sandDirty) needPush.push(pushSandingCloud());
-      } else if (sandingRecords.length) needPush.push(pushSandingCloud());
+        if (sandDirty) needPush.push(function() { return pushSandingCloud(); });
+      } else if (dirtyBefore.sanding || dirtyAfterFetch.sanding || (_pushInFlight['sanding'] || 0) > 0) needPush.push(function() { return pushSandingCloud(); });
 
       if (res[6] && res[6][KEY_PARAM] !== undefined) {
         const parsedPar = safeJsonParse(res[6][KEY_PARAM], null);
@@ -11573,11 +11580,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           const parDirty = !!(dirtyBefore.param || dirtyAfterFetch.param || (_pushInFlight['param'] || 0) > 0) || hasLocalOnlyOrNewer(paramRecords, rPar);
           paramRecords = syncArrayWithCloud(paramRecords, rPar, parDirty);
           store.set(KEY_PARAM, JSON.stringify(paramRecords));
-          if (parDirty) needPush.push(pushParamCloud());
+          if (parDirty) needPush.push(function() { return pushParamCloud(); });
         } else if ((dirtyBefore.param || dirtyAfterFetch.param || (_pushInFlight['param'] || 0) > 0)) {
-          needPush.push(pushParamCloud());
+          needPush.push(function() { return pushParamCloud(); });
         }
-      } else if (paramRecords.length) needPush.push(pushParamCloud());
+      } else if (dirtyBefore.param || dirtyAfterFetch.param || (_pushInFlight['param'] || 0) > 0) needPush.push(function() { return pushParamCloud(); });
 
       const rUsers = normalizeArrayResponse(res[7]);
       if (rUsers.length && !(dirtyBefore.users || dirtyAfterFetch.users || (_pushInFlight['users'] || 0) > 0)) {
@@ -11605,8 +11612,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const woDirty = !!(dirtyBefore.wo || dirtyAfterFetch.wo || (_pushInFlight['wo'] || 0) > 0) || hasLocalOnlyOrNewer(workOrders, rWo);
         workOrders = syncArrayWithCloud(workOrders, rWo, woDirty);
         store.set(KEY_WO, JSON.stringify(workOrders));
-        if (woDirty) needPush.push(pushWorkOrdersCloud());
-      } else if (workOrders.length) needPush.push(pushWorkOrdersCloud());
+        if (woDirty) needPush.push(function() { return pushWorkOrdersCloud(); });
+      } else if (dirtyBefore.wo || dirtyAfterFetch.wo || (_pushInFlight['wo'] || 0) > 0) needPush.push(function() { return pushWorkOrdersCloud(); });
 
       const labParsed = await resolvePeopleWithFallback(res[9], KEY_LABOUR, [URL_LABOUR_ALT1, URL_LABOUR_ALT2]);
       if (labParsed) {
@@ -11620,8 +11627,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           labourState.reqUpdatedAt = labParsed.reqUpdatedAt || 0;
         }
         store.set(KEY_LABOUR, JSON.stringify(labourState));
-        if ((dirtyBefore.labour || dirtyAfterFetch.labour || (_pushInFlight['labour'] || 0) > 0) || labHadNewer) needPush.push(pushLabourCloud(labHadDeleted));
-      } else if (Object.keys(labourState.logs || {}).length) { needPush.push(pushLabourCloud()); }
+        if ((dirtyBefore.labour || dirtyAfterFetch.labour || (_pushInFlight['labour'] || 0) > 0) || labHadNewer) needPush.push(function() { return pushLabourCloud(labHadDeleted); });
+      } else if (dirtyBefore.labour || dirtyAfterFetch.labour || (_pushInFlight['labour'] || 0) > 0) { needPush.push(function() { return pushLabourCloud(); }); }
 
       const stfParsed = await resolvePeopleWithFallback(res[10], KEY_STAFF, [URL_STAFF_ALT1, URL_STAFF_ALT2]);
       if (stfParsed) {
@@ -11635,8 +11642,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           staffState.reqUpdatedAt = stfParsed.reqUpdatedAt || 0;
         }
         store.set(KEY_STAFF, JSON.stringify(staffState));
-        if ((dirtyBefore.staff || dirtyAfterFetch.staff || (_pushInFlight['staff'] || 0) > 0) || stfHadNewer) needPush.push(pushStaffCloud(stfHadDeleted));
-      } else if (Object.keys(staffState.logs || {}).length) { needPush.push(pushStaffCloud()); }
+        if ((dirtyBefore.staff || dirtyAfterFetch.staff || (_pushInFlight['staff'] || 0) > 0) || stfHadNewer) needPush.push(function() { return pushStaffCloud(stfHadDeleted); });
+      } else if (dirtyBefore.staff || dirtyAfterFetch.staff || (_pushInFlight['staff'] || 0) > 0) { needPush.push(function() { return pushStaffCloud(); }); }
 
       const rMech = normalizeArrayResponse(res[11]);
       if (res[11] !== null && rMech.length) {
@@ -11647,14 +11654,28 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         store.set(KEY_MECH_DEMANDS, JSON.stringify(mechDemands));
         if (mechDirty) {
           window._mechMigratedNeedsPush = false;
-          needPush.push(pushMechDemandsCloud());
+          needPush.push(function() { return pushMechDemandsCloud(); });
         }
-      } else if (mechDemands.length) {
+      } else if (dirtyBefore.mech || dirtyAfterFetch.mech || (_pushInFlight['mech'] || 0) > 0) {
         window._mechMigratedNeedsPush = false;
-        needPush.push(pushMechDemandsCloud());
+        needPush.push(function() { return pushMechDemandsCloud(); });
       }
 
-      return Promise.all(needPush).then(function(results) {
+      const runThrottledPushes = async function(tasks, limit) {
+        const out = new Array(tasks.length);
+        let idx = 0;
+        const worker = async function() {
+          while (idx < tasks.length) {
+            const cur = idx++;
+            try { out[cur] = await Promise.resolve(tasks[cur]()); } catch (e) { out[cur] = false; }
+          }
+        };
+        const workers = [];
+        for (let w = 0; w < Math.min(limit || 3, tasks.length); w++) workers.push(worker());
+        await Promise.all(workers);
+        return out;
+      };
+      return runThrottledPushes(needPush, 3).then(function(results) {
         const ae = document.activeElement;
         const isEditingInput = ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA') && ae.closest('tbody');
         const newSig = computeSyncSignature();
@@ -13997,10 +14018,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   setInterval(function() { if (!document.hidden) pollActivityFeed(false); }, 15000);
   setInterval(function() {
     if (!document.hidden && typeof syncAllCloud === "function") syncAllCloud(false);
-    if (!document.hidden && typeof flushOfflineSyncQueue === "function" && typeof getOfflineQueue === "function" && getOfflineQueue().length > 0) {
+  }, 20000);
+  setInterval(function() {
+    if (!document.hidden && !_syncInFlight && typeof flushOfflineSyncQueue === "function" && typeof getOfflineQueue === "function" && getOfflineQueue().length > 0) {
       flushOfflineSyncQueue(false);
     }
-  }, 15000);
+  }, 25000);
   window.addEventListener('focus', function() {
     if (typeof syncAllCloud === 'function') syncAllCloud(false);
     if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
@@ -14029,12 +14052,22 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   // Unified Zero-Delay Firebase RTDB SSE Streams for Mobile & Desktop
   const _rtStreams = [];
+  let _rtPausedForSync = false;
+  function pauseAllRealtimeStreams() {
+    _rtPausedForSync = true;
+    _rtStreams.forEach(function(st) { if (st && st.pause) st.pause(); });
+  }
+  function resumeAllRealtimeStreams() {
+    _rtPausedForSync = false;
+    if (document.hidden || navigator.onLine === false) return;
+    _rtStreams.forEach(function(st) { if (st && st.resume) st.resume(); });
+  }
   function attachRealtimeStream(url, pushKey, onData) {
     if (typeof EventSource === 'undefined' || !url) return null;
     let es = null;
     let closedByHidden = false;
     function connect() {
-      if (document.hidden || !navigator.onLine) return;
+      if (document.hidden || !navigator.onLine || _rtPausedForSync) return;
       try {
         if (es) { try { es.close(); } catch (e) {} }
         es = new EventSource(url);
@@ -14052,7 +14085,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         es.onerror = function() {
           try { es.close(); } catch (e) {}
           es = null;
-          if (!closedByHidden && !document.hidden && navigator.onLine) {
+          if (!closedByHidden && !document.hidden && navigator.onLine && !_rtPausedForSync) {
             setTimeout(connect, 1500);
           }
         };
@@ -14099,6 +14132,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }));
   }
 
+  if (false) { // Consolidated to 3 SSE streams to prevent mobile HTTP/1.1 6-socket starvation
   // Stream 2: Production & Sorting
   if (typeof URL_PROD_SORT !== 'undefined') {
     _rtStreams.push(attachRealtimeStream(URL_PROD_SORT, 'prodsort', function(data) {
@@ -14196,6 +14230,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
   }
 
+  } // end consolidated non-critical streams
+  if (false) {
   // Stream 6: Users & RBAC (Instant login & designation sync)
   if (typeof URL_USERS !== 'undefined') {
     _rtStreams.push(attachRealtimeStream(URL_USERS, 'users', function(data, path) {
@@ -14253,6 +14289,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
   }
 
+  }
   // Stream 7: Labour Attendance Logs (Lightweight /logs.json — Zero-delay Desktop <-> Mobile)
   if (typeof BASE_DB !== 'undefined') {
     _rtStreams.push(attachRealtimeStream(BASE_DB + 'kmi_labour_attendance/logs.json', 'labour', function(data, path) {
@@ -14267,6 +14304,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }));
   }
 
+  if (false) {
   // Stream 9: Sanding & Wastage
   if (typeof URL_SANDING !== 'undefined') {
     _rtStreams.push(attachRealtimeStream(URL_SANDING, 'sanding', function(data, path) {
@@ -14345,6 +14383,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     setTimeout(connect, 3800);
   })();
+  }
   setInterval(function() { if (!document.hidden && typeof syncHomeMediaCloud === "function") syncHomeMediaCloud(false); }, 180000);
 
   // =========================================================
@@ -14655,7 +14694,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
   }
 
-  function saveHomeMediaCache() {
+  let _lastSavedHomeMediaSig = '';
+  function saveHomeMediaCache(force) {
+    const sig = String(homeMediaUpdatedAt || 0) + ':' + (homePhotos ? homePhotos.length : 0) + ':' + (homeReels ? homeReels.length : 0);
+    if (!force && _lastSavedHomeMediaSig === sig) return;
+    _lastSavedHomeMediaSig = sig;
     openHomeMediaDB().then(function(db) {
       const tx = db.transaction('media', 'readwrite');
       tx.objectStore('media').put({ id: 'bundle', updatedAt: homeMediaUpdatedAt, photos: homePhotos, reels: homeReels });
@@ -14672,9 +14715,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           homeMediaUpdatedAt = Number(res.updatedAt || 0);
           homePhotos = Array.isArray(res.photos) ? res.photos : [];
           homeReels = Array.isArray(res.reels) ? res.reels : [];
+          _lastSavedHomeMediaSig = String(homeMediaUpdatedAt || 0) + ':' + homePhotos.length + ':' + homeReels.length;
           renderHomeSlideshow();
           renderHomeReels();
-          setTimeout(function() { if (typeof compressAllExistingMedia === 'function') compressAllExistingMedia(false); }, 4000);
         }
       };
     }).catch(function() {});
@@ -18989,9 +19032,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function enqueueOfflineSync(cloudKey) {
     if (!cloudKey || cloudKey === 'audit') return;
     const q = getOfflineQueue();
-    if (q.indexOf(cloudKey) === -1) q.push(cloudKey);
-    saveOfflineQueue(q);
-    saveOfflineSnapshotIDB();
+    if (q.indexOf(cloudKey) === -1) {
+      q.push(cloudKey);
+      saveOfflineQueue(q);
+      saveOfflineSnapshotIDB();
+    }
   }
   function removeFromOfflineQueue(cloudKey) {
     const q = getOfflineQueue();
@@ -19031,9 +19076,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       _runSaveOfflineSnapshotIDB();
     }, 30000);
   }
+  let _lastIdbSnapSig = '';
   function _runSaveOfflineSnapshotIDB() {
     if (typeof indexedDB === 'undefined') return;
     try {
+      const sig = [
+        prodRecords.length, sortRecords.length,
+        (powderState && powderState.records ? powderState.records.length : 0),
+        qc1Records.length, qc2Records.length, woodRecords.length,
+        sandingRecords.length, workOrders.length, mechDemands.length,
+        paramRecords.length, shiftHandovers.length, auditTrailLogs.length
+      ].join(':');
+      if (sig === _lastIdbSnapSig) return;
+      _lastIdbSnapSig = sig;
       const req = indexedDB.open('KMI_Offline_Cache_DB', 1);
       req.onupgradeneeded = function(e) {
         const db = e.target.result;
@@ -19061,7 +19116,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return;
     }
     if (_flushQueueInFlight) return;
+    if (!manual && _syncInFlight) return;
     _flushQueueInFlight = true;
+    if (typeof pauseAllRealtimeStreams === 'function') pauseAllRealtimeStreams();
     const map = {
       prodsort: function() { return typeof pushProdSortCloud === 'function' ? pushProdSortCloud() : true; },
       powder: function() { return typeof pushPowderCloud === 'function' ? pushPowderCloud() : true; },
@@ -19081,30 +19138,37 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const remaining = [];
     const failDetails = [];
     try {
-      await Promise.all(q.map(async function(key) {
-        delete _lastQueueErrors[key];
-        try {
-          if (map[key]) {
-            const ok = await Promise.race([
-              Promise.resolve(map[key]()),
-              new Promise(function(resolve) {
-                setTimeout(function() {
-                  _lastQueueErrors[key] = _lastQueueErrors[key] || 'timeout';
-                  resolve(false);
-                }, 15000);
-              })
-            ]);
-            if (ok === false) {
-              if (key !== 'audit') remaining.push(key);
-              failDetails.push(key + ' (' + (_lastQueueErrors[key] || 'failed') + ')');
+      let qIdx = 0;
+      const runQueueWorker = async function() {
+        while (qIdx < q.length) {
+          const key = q[qIdx++];
+          delete _lastQueueErrors[key];
+          try {
+            if (map[key]) {
+              const ok = await Promise.race([
+                Promise.resolve(map[key]()),
+                new Promise(function(resolve) {
+                  setTimeout(function() {
+                    _lastQueueErrors[key] = _lastQueueErrors[key] || 'timeout';
+                    resolve(false);
+                  }, 40000);
+                })
+              ]);
+              if (ok === false) {
+                if (key !== 'audit') remaining.push(key);
+                failDetails.push(key + ' (' + (_lastQueueErrors[key] || 'failed') + ')');
+              }
             }
+          } catch (e) {
+            if (key !== 'audit') remaining.push(key);
+            _lastQueueErrors[key] = (e && e.message) ? e.message : 'error';
+            failDetails.push(key + ' (' + _lastQueueErrors[key] + ')');
           }
-        } catch (e) {
-          if (key !== 'audit') remaining.push(key);
-          _lastQueueErrors[key] = (e && e.message) ? e.message : 'error';
-          failDetails.push(key + ' (' + _lastQueueErrors[key] + ')');
         }
-      }));
+      };
+      const qWorkers = [];
+      for (let w = 0; w < Math.min(2, q.length); w++) qWorkers.push(runQueueWorker());
+      await Promise.all(qWorkers);
       saveOfflineQueue(remaining);
       const badge = document.getElementById('offlineSyncBadge');
       if (badge) {
@@ -19122,6 +19186,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       }
     } finally {
       _flushQueueInFlight = false;
+      if (!_syncInFlight && typeof resumeAllRealtimeStreams === 'function') {
+        setTimeout(resumeAllRealtimeStreams, 300);
+      }
     }
   }
   window.addEventListener('online', function() {
