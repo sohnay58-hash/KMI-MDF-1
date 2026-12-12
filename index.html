@@ -11067,7 +11067,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           setMediaSyncIndicator('Offline', '#f43f5e');
         } else {
           setCloudIndicator('Local Saved (Retry)', '#f59e0b');
-          if (dirtyKey && dirtyKey !== 'users' && typeof enqueueOfflineSync === 'function') {
+          if (dirtyKey && dirtyKey !== 'users' && !_syncInFlight && typeof enqueueOfflineSync === 'function') {
             enqueueOfflineSync(dirtyKey);
             if (navigator.onLine !== false) setTimeout(function() { if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false); }, 4000);
           }
@@ -11077,7 +11077,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const hardTimeoutPromise = new Promise(function(resolve) {
       setTimeout(function() {
         if (_pushInFlight[dirtyKey] === reqSeq) _pushInFlight[dirtyKey] = 0;
-        if (!isMedia && dirtyKey && dirtyKey !== 'users' && typeof enqueueOfflineSync === 'function') {
+        if (!isMedia && dirtyKey && dirtyKey !== 'users' && !_syncInFlight && typeof enqueueOfflineSync === 'function') {
           enqueueOfflineSync(dirtyKey);
         }
         resolve(false);
@@ -11452,13 +11452,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       document.body.classList.add('kmi-syncing');
     }
     if (_syncWatchdogTimer) { clearTimeout(_syncWatchdogTimer); _syncWatchdogTimer = null; }
+    setTimeout(function() {
+      if (window._kmiSyncGen === syncGen) document.body.classList.remove('kmi-syncing');
+    }, 4500);
     _syncWatchdogTimer = setTimeout(function() {
       if (window._kmiSyncGen === syncGen && _syncInFlight) {
         _syncInFlight = false;
         document.body.classList.remove('kmi-syncing');
         setCloudIndicator(navigator.onLine === false ? 'Local Saved (Offline)' : 'Synced (Live)', navigator.onLine === false ? '#f43f5e' : '#10b981');
       }
-    }, 20000);
+    }, 16000);
     function finishSyncState() {
       if (window._kmiSyncGen !== syncGen) return;
       if (_syncWatchdogTimer) { clearTimeout(_syncWatchdogTimer); _syncWatchdogTimer = null; }
@@ -19078,8 +19081,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const remaining = [];
     const failDetails = [];
     try {
-      for (let i = 0; i < q.length; i++) {
-        const key = q[i];
+      await Promise.all(q.map(async function(key) {
         delete _lastQueueErrors[key];
         try {
           if (map[key]) {
@@ -19089,27 +19091,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
                 setTimeout(function() {
                   _lastQueueErrors[key] = _lastQueueErrors[key] || 'timeout';
                   resolve(false);
-                }, 25000);
+                }, 15000);
               })
             ]);
             if (ok === false) {
-              if (key === 'audit') {
-                window._auditFailCnt = (window._auditFailCnt || 0) + 1;
-                if (window._auditFailCnt < 2) remaining.push(key);
-              } else {
-                remaining.push(key);
-              }
+              if (key !== 'audit') remaining.push(key);
               failDetails.push(key + ' (' + (_lastQueueErrors[key] || 'failed') + ')');
-            } else if (key === 'audit') {
-              window._auditFailCnt = 0;
             }
           }
         } catch (e) {
-          remaining.push(key);
+          if (key !== 'audit') remaining.push(key);
           _lastQueueErrors[key] = (e && e.message) ? e.message : 'error';
           failDetails.push(key + ' (' + _lastQueueErrors[key] + ')');
         }
-      }
+      }));
       saveOfflineQueue(remaining);
       const badge = document.getElementById('offlineSyncBadge');
       if (badge) {
