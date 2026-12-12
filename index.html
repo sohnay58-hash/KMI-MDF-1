@@ -5600,17 +5600,68 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof markModuleSeen === 'function') markModuleSeen(viewId);
   }
 
+  const URL_PLANT_TARGET = BASE_DB + 'kmi_plant_target.json';
+  const KEY_TARGET_TS = 'kmi_plant_target_ts_v1';
+  let _targetPushTimer = null;
+
+  function applyPlantTargetsToUI() {
+    const shVal = Number(store.get('kmi_lb_shift_target_m3_v1')) || (Math.round((dailyTargetM3 / 2) * 10) / 10) || 90;
+    const dInp = document.getElementById('cfgDailyTargetM3');
+    const shInp = document.getElementById('cfgShiftTargetM3');
+    const lbInp = document.getElementById('lbTargetM3');
+    if (dInp && document.activeElement !== dInp) dInp.value = dailyTargetM3;
+    if (shInp && document.activeElement !== shInp) shInp.value = shVal;
+    if (lbInp && document.activeElement !== lbInp) lbInp.value = shVal;
+  }
+
+  function persistPlantTargetCloud(dailyVal, shiftVal) {
+    const ts = Date.now();
+    store.set(KEY_TARGET, String(dailyVal));
+    store.set('kmi_lb_shift_target_m3_v1', String(shiftVal));
+    store.set(KEY_TARGET_TS, String(ts));
+    clearTimeout(_targetPushTimer);
+    _targetPushTimer = setTimeout(function() {
+      try {
+        fetch(URL_PLANT_TARGET, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dailyTargetM3: dailyVal, shiftTargetM3: shiftVal, updatedAt: ts })
+        }).catch(function() {});
+      } catch (e) {}
+    }, 250);
+  }
+
+  function pullPlantTargetCloud() {
+    try {
+      fetch(URL_PLANT_TARGET).then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+        if (!d || typeof d !== 'object') return;
+        const rTs = Number(d.updatedAt || 0);
+        const lTs = Number(store.get(KEY_TARGET_TS) || 0);
+        const rDaily = Number(d.dailyTargetM3 || 0);
+        const rShift = Number(d.shiftTargetM3 || 0);
+        if (rDaily > 0 && rShift > 0 && rTs >= lTs) {
+          dailyTargetM3 = rDaily;
+          store.set(KEY_TARGET, String(rDaily));
+          store.set('kmi_lb_shift_target_m3_v1', String(rShift));
+          store.set(KEY_TARGET_TS, String(rTs));
+          applyPlantTargetsToUI();
+          if (typeof renderProdModule === 'function') renderProdModule();
+          if (typeof renderShiftLeaderboard === 'function') renderShiftLeaderboard();
+        } else if (lTs > rTs && dailyTargetM3 > 0) {
+          const curSh = Number(store.get('kmi_lb_shift_target_m3_v1')) || (dailyTargetM3 / 2);
+          persistPlantTargetCloud(dailyTargetM3, curSh);
+        }
+      }).catch(function() {});
+    } catch (e) {}
+  }
+
   function saveDailyTarget() {
     const raw = Number((document.getElementById('cfgDailyTargetM3') || {}).value);
     if (!(raw > 0)) return;
     dailyTargetM3 = raw;
     const shTgt = Math.round((raw / 2) * 10) / 10;
-    store.set(KEY_TARGET, String(dailyTargetM3));
-    store.set('kmi_lb_shift_target_m3_v1', String(shTgt));
-    const shInp = document.getElementById('cfgShiftTargetM3');
-    const lbInp = document.getElementById('lbTargetM3');
-    if (shInp && document.activeElement !== shInp) shInp.value = shTgt;
-    if (lbInp && document.activeElement !== lbInp) lbInp.value = shTgt;
+    persistPlantTargetCloud(dailyTargetM3, shTgt);
+    applyPlantTargetsToUI();
     renderProdModule();
     if (typeof renderShiftLeaderboard === 'function') renderShiftLeaderboard();
   }
@@ -5619,12 +5670,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const raw = Number((document.getElementById('cfgShiftTargetM3') || {}).value);
     if (!(raw > 0)) return;
     dailyTargetM3 = Math.round(raw * 2 * 10) / 10;
-    store.set(KEY_TARGET, String(dailyTargetM3));
-    store.set('kmi_lb_shift_target_m3_v1', String(raw));
-    const dInp = document.getElementById('cfgDailyTargetM3');
-    const lbInp = document.getElementById('lbTargetM3');
-    if (dInp && document.activeElement !== dInp) dInp.value = dailyTargetM3;
-    if (lbInp && document.activeElement !== lbInp) lbInp.value = raw;
+    persistPlantTargetCloud(dailyTargetM3, raw);
+    applyPlantTargetsToUI();
     renderProdModule();
     if (typeof renderShiftLeaderboard === 'function') renderShiftLeaderboard();
   }
@@ -10666,6 +10713,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           activeUserRole = meObj.r || activeUserRole;
           activeUserPerms = (meObj.perms && typeof meObj.perms === 'object') ? meObj.perms : {};
           if (typeof applyModulePermissions === 'function') applyModulePermissions();
+    if (typeof applyPlantTargetsToUI === 'function') applyPlantTargetsToUI();
+    if (typeof pullPlantTargetCloud === 'function') pullPlantTargetCloud();
         }
       }
 
@@ -12854,6 +12903,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   setTimeout(function() {
     syncAllCloud(false);
     pollActivityFeed(true);
+    if (typeof pullPlantTargetCloud === 'function') pullPlantTargetCloud();
   }, 120);
   setInterval(function() { if (!document.hidden) pollActivityFeed(false); }, 30000);
   setInterval(function() { if (!document.hidden && typeof syncAllCloud === "function") syncAllCloud(false); }, 45000);
@@ -17559,13 +17609,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function saveLeaderboardCfg() {
     const v = Number((document.getElementById('lbTargetM3') || {}).value);
     if (!(v > 0)) return;
-    store.set(KEY_LB_TARGET, String(v));
     dailyTargetM3 = Math.round(v * 2 * 10) / 10;
-    store.set(KEY_TARGET, String(dailyTargetM3));
-    const dInp = document.getElementById('cfgDailyTargetM3');
-    const shInp = document.getElementById('cfgShiftTargetM3');
-    if (dInp && document.activeElement !== dInp) dInp.value = dailyTargetM3;
-    if (shInp && document.activeElement !== shInp) shInp.value = v;
+    if (typeof persistPlantTargetCloud === 'function') persistPlantTargetCloud(dailyTargetM3, v);
+    else { store.set(KEY_LB_TARGET, String(v)); store.set(KEY_TARGET, String(dailyTargetM3)); }
+    if (typeof applyPlantTargetsToUI === 'function') applyPlantTargetsToUI();
     renderProdModule();
     renderShiftLeaderboard();
   }
