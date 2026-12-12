@@ -16954,11 +16954,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       } else if (manual) {
         const detailStr = failDetails.join(', ');
         KMIToast('Sync failed: ' + detailStr);
-        const hasPermErr = remaining.some(function(k) {
-          const err = String(_lastQueueErrors[k] || '');
-          return /HTTP (400|401|403|404|413)/.test(err);
-        });
-        if (hasPermErr && typeof confirm === 'function' && confirm('Cloud rejected: ' + detailStr + '.\n\nData is saved locally. Clear this stuck item from the sync badge?')) {
+        if (typeof confirm === 'function' && confirm('Could not sync: ' + detailStr + '.\n\nYour data is saved locally. Clear this stuck item from the sync badge?')) {
           saveOfflineQueue([]);
         }
       }
@@ -17035,7 +17031,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const opts = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(auditTrailLogs.slice(0, 500))
+      body: JSON.stringify(auditTrailLogs.slice(0, skipEnqueue ? 200 : 500))
     };
     if (ctrl) opts.signal = ctrl.signal;
     return Promise.race([
