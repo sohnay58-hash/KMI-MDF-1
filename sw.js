@@ -1,5 +1,5 @@
 /* KMI MDF-1 ERP Service Worker — Offline Shell + Background & Push Notifications */
-const KMI_CACHE_NAME = 'kmi-mdf1-erp-v1';
+const KMI_CACHE_NAME = 'kmi-mdf1-erp-v2';
 const KMI_ACTIVITY_URL = 'https://kmi-production-default-rtdb.firebaseio.com/kmi_activity_feed.json';
 const KMI_IDB_NAME = 'kmi_sw_state_v1';
 const KMI_IDB_STORE = 'kv';

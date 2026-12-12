@@ -8102,12 +8102,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       _attPatchInFlight[dirtyKey] = Math.max(0, (_attPatchInFlight[dirtyKey] || 1) - 1);
       if (_attPatchInFlight[dirtyKey] === 0 && !_attPatchFailed[dirtyKey]) {
         markCloudDirty(dirtyKey, false);
+        if (typeof removeFromOfflineQueue === 'function') removeFromOfflineQueue(dirtyKey);
         setCloudIndicator('Synced (Live)', '#10b981');
       }
     }).catch(function() {
       _attPatchInFlight[dirtyKey] = Math.max(0, (_attPatchInFlight[dirtyKey] || 1) - 1);
       _attPatchFailed[dirtyKey] = true;
       markCloudDirty(dirtyKey, true);
+      if (typeof enqueueOfflineSync === 'function') enqueueOfflineSync(dirtyKey);
       setCloudIndicator('Local Saved (Retry)', '#f59e0b');
     });
     if (_attFullPushTimers[dirtyKey]) clearTimeout(_attFullPushTimers[dirtyKey]);
@@ -10756,6 +10758,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function extractPeopleState(raw, knownKey) {
     if (!raw) return null;
+    const rootLogs = (typeof raw === 'object' && !Array.isArray(raw) && raw.logs && typeof raw.logs === 'object') ? raw.logs : null;
     let obj = raw;
     if (knownKey && obj[knownKey]) {
       obj = typeof obj[knownKey] === 'string' ? safeJsonParse(obj[knownKey], null) : obj[knownKey];
@@ -10771,7 +10774,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (Array.isArray(obj) && obj.length) return { employees: obj, logs: {} };
     if (obj && typeof obj === 'object') {
       const list = obj.employees || obj.staff || obj.workers || obj.members || obj.roster || obj.list;
-      const logs = obj.logs || obj.attendance || obj.records || obj.daily || {};
+      let logs = obj.logs || obj.attendance || obj.records || obj.daily || {};
+      if (rootLogs && rootLogs !== logs) logs = mergePeopleLogs(rootLogs, logs, false);
       const req = (obj.req && typeof obj.req === 'object') ? obj.req : null;
       const reqUpdatedAt = Number(obj.reqUpdatedAt || 0);
       const deletedIds = (obj.deletedIds && typeof obj.deletedIds === 'object') ? obj.deletedIds : {};
@@ -10808,6 +10812,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (_pushInFlight[dirtyKey] === reqSeq) {
           _pushInFlight[dirtyKey] = 0;
           markCloudDirty(dirtyKey, false);
+          if (typeof removeFromOfflineQueue === 'function') removeFromOfflineQueue(dirtyKey);
         }
         if (isMedia) {
           setMediaSyncIndicator('Synced', '#10b981');
@@ -10821,13 +10826,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (isMedia) {
           setMediaSyncIndicator('Offline', '#f43f5e');
         } else {
-          setCloudIndicator('Local Saved (Offline)', '#f43f5e');
+          setCloudIndicator('Local Saved (Retry)', '#f59e0b');
+          if (dirtyKey && dirtyKey !== 'users' && typeof enqueueOfflineSync === 'function') {
+            enqueueOfflineSync(dirtyKey);
+            if (navigator.onLine !== false) setTimeout(function() { if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false); }, 4000);
+          }
         }
         return false;
       });
     const hardTimeoutPromise = new Promise(function(resolve) {
       setTimeout(function() {
         if (_pushInFlight[dirtyKey] === reqSeq) _pushInFlight[dirtyKey] = 0;
+        if (!isMedia && dirtyKey && dirtyKey !== 'users' && typeof enqueueOfflineSync === 'function') {
+          enqueueOfflineSync(dirtyKey);
+        }
         resolve(false);
       }, timeoutMs + 500);
     });
@@ -11040,21 +11052,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         return putCloudJson(dirtyKey, url, {
           employees: localState.employees,
           logs: localState.logs,
-          attendance: localState.logs,
           deletedIds: localState.deletedIds || {},
           req: localState.req || getShiftReq(dirtyKey),
           reqUpdatedAt: localState.reqUpdatedAt || 0
-        });
+        }, { timeoutMs: 25000 });
       })
       .catch(function() {
         return putCloudJson(dirtyKey, url, {
           employees: localState.employees,
           logs: localState.logs,
-          attendance: localState.logs,
           deletedIds: localState.deletedIds || {},
           req: localState.req || getShiftReq(dirtyKey),
           reqUpdatedAt: localState.reqUpdatedAt || 0
-        });
+        }, { timeoutMs: 25000 });
       });
   }
 
@@ -13820,17 +13830,49 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }));
   }
 
-  // Stream 7: Labour Attendance (Zero-delay Desktop <-> Mobile)
-  if (typeof URL_LABOUR !== 'undefined') {
-    _rtStreams.push(attachRealtimeStream(URL_LABOUR, 'labour', function(data, path) {
-      applyPeopleStreamEvent('labour', KEY_LABOUR, labourState, data, path, renderAttendanceModule);
+  function applyPeopleLogsStreamEvent(knownKey, localState, data, path) {
+    if (!data || typeof data !== 'object') return;
+    const p = String(path || '/');
+    if (!localState.logs) localState.logs = {};
+    if (p === '/' || p === '') {
+      localState.logs = mergePeopleLogs(data, localState.logs, false);
+      store.set(knownKey, JSON.stringify(localState));
+      scheduleRealtimeUiRefresh();
+      return;
+    }
+    const parts = p.replace(/^\/+/, '').split('/').filter(Boolean);
+    if (parts.length >= 2) {
+      const dt = decodeURIComponent(parts[0]);
+      const eid = decodeURIComponent(parts[1]);
+      if (!localState.logs[dt]) localState.logs[dt] = {};
+      const cur = localState.logs[dt][eid];
+      const lTs = (cur && typeof cur === 'object') ? Number(cur.updatedAt || 0) : 0;
+      const rTs = Number(data.updatedAt || 0);
+      if (!cur || rTs >= lTs) {
+        localState.logs[dt][eid] = data;
+        store.set(knownKey, JSON.stringify(localState));
+        scheduleRealtimeUiRefresh();
+      }
+    } else if (parts.length === 1) {
+      const dt = decodeURIComponent(parts[0]);
+      const tmp = {}; tmp[dt] = data;
+      localState.logs = mergePeopleLogs(tmp, localState.logs, false);
+      store.set(knownKey, JSON.stringify(localState));
+      scheduleRealtimeUiRefresh();
+    }
+  }
+
+  // Stream 7: Labour Attendance Logs (Lightweight /logs.json — Zero-delay Desktop <-> Mobile)
+  if (typeof BASE_DB !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(BASE_DB + 'kmi_labour_attendance/logs.json', 'labour', function(data, path) {
+      applyPeopleLogsStreamEvent(KEY_LABOUR, labourState, data, path);
     }));
   }
 
-  // Stream 8: Operating Staff Attendance (Zero-delay Desktop <-> Mobile)
-  if (typeof URL_STAFF !== 'undefined') {
-    _rtStreams.push(attachRealtimeStream(URL_STAFF, 'staff', function(data, path) {
-      applyPeopleStreamEvent('staff', KEY_STAFF, staffState, data, path, renderStaffAttendanceModule);
+  // Stream 8: Operating Staff Attendance Logs (Lightweight /logs.json — Zero-delay Desktop <-> Mobile)
+  if (typeof BASE_DB !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(BASE_DB + 'kmi_production_staff/logs.json', 'staff', function(data, path) {
+      applyPeopleLogsStreamEvent(KEY_STAFF, staffState, data, path);
     }));
   }
 
@@ -18516,14 +18558,29 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     try { return JSON.parse(store.get(KEY_OFFLINE_QUEUE) || '[]'); } catch (e) { return []; }
   }
   function saveOfflineQueue(q) {
-    try { store.set(KEY_OFFLINE_QUEUE, JSON.stringify(Array.from(new Set(q || [])))); } catch (e) {}
+    const clean = Array.from(new Set(q || [])).filter(function(k) { return k && k !== 'audit'; });
+    try { store.set(KEY_OFFLINE_QUEUE, JSON.stringify(clean)); } catch (e) {}
     updateOfflineBadgeUI();
   }
+  (function cleanStaleOfflineQueue() {
+    try {
+      const raw = JSON.parse(store.get(KEY_OFFLINE_QUEUE) || '[]');
+      if (Array.isArray(raw) && raw.indexOf('audit') >= 0) {
+        store.set(KEY_OFFLINE_QUEUE, JSON.stringify(raw.filter(function(k) { return k && k !== 'audit'; })));
+      }
+    } catch (e) {}
+  })();
   function enqueueOfflineSync(cloudKey) {
+    if (!cloudKey || cloudKey === 'audit') return;
     const q = getOfflineQueue();
     if (q.indexOf(cloudKey) === -1) q.push(cloudKey);
     saveOfflineQueue(q);
     saveOfflineSnapshotIDB();
+  }
+  function removeFromOfflineQueue(cloudKey) {
+    const q = getOfflineQueue();
+    const next = q.filter(function(k) { return k !== cloudKey; });
+    if (next.length !== q.length) saveOfflineQueue(next);
   }
   function updateOfflineBadgeUI() {
     const badge = document.getElementById('offlineSyncBadge');
@@ -18592,6 +18649,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       labour: function() { return typeof pushLabourCloud === 'function' ? pushLabourCloud() : true; },
       staff: function() { return typeof pushStaffCloud === 'function' ? pushStaffCloud() : true; },
       mech: function() { return typeof pushMechDemandsCloud === 'function' ? pushMechDemandsCloud() : true; },
+      users: function() { return putCloudJson('users', URL_USERS, usersList); },
       handover: function() { return pushHandoverCloud(true); },
       audit: function() { return pushAuditCloud(true); }
     };
@@ -18613,8 +18671,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
               })
             ]);
             if (ok === false) {
-              remaining.push(key);
+              if (key === 'audit') {
+                window._auditFailCnt = (window._auditFailCnt || 0) + 1;
+                if (window._auditFailCnt < 2) remaining.push(key);
+              } else {
+                remaining.push(key);
+              }
               failDetails.push(key + ' (' + (_lastQueueErrors[key] || 'failed') + ')');
+            } else if (key === 'audit') {
+              window._auditFailCnt = 0;
             }
           }
         } catch (e) {
@@ -18703,7 +18768,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function pushAuditCloud(skipEnqueue) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       _lastQueueErrors['audit'] = 'offline';
-      if (!skipEnqueue) enqueueOfflineSync('audit');
+      // audit log is best-effort; never block status bar queue
       return Promise.resolve(false);
     }
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -18711,18 +18776,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const opts = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(auditTrailLogs.slice(0, skipEnqueue ? 200 : 500))
+      body: JSON.stringify(auditTrailLogs.slice(0, skipEnqueue ? 80 : 120))
     };
     if (ctrl) opts.signal = ctrl.signal;
     return Promise.race([
       fetch(URL_AUDIT, opts).then(function(r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (typeof removeFromOfflineQueue === 'function') removeFromOfflineQueue('audit');
         return true;
       }),
       new Promise(function(_, reject) { setTimeout(function() { reject(new Error('timeout')); }, 20500); })
     ]).catch(function(err) {
       _lastQueueErrors['audit'] = (err && err.message) ? err.message : 'network error';
-      if (!skipEnqueue) enqueueOfflineSync('audit');
+      // audit log is best-effort; never block status bar queue
       return false;
     }).finally(function() {
       if (timer) clearTimeout(timer);
