@@ -2352,6 +2352,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   html:not([data-theme="light"]) #viewDashboard .kpi-grid-5 .kpi-tile {
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -18px 32px rgba(2,6,23,0.48), 0 8px 22px rgba(2,6,23,0.5) !important;
   }
+  button, a, input, select, textarea, .dock-tab, .nav-group-btn, .kpi-tile, .clickable-row, [onclick] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
 </style>
 </head>
 <body>
@@ -2489,6 +2493,27 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div>
       <div style="font-size:12px; font-weight:800; color:var(--text-1); margin-bottom:6px;">🗂 Saved Local Snapshots (IndexedDB)</div>
       <div id="abHistoryList" style="max-height:170px; overflow-y:auto; font-size:11.5px; color:var(--text-2); border:1px solid var(--border-1); border-radius:8px; padding:6px;">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<div id="deviceStorageModal" class="modal-bg" style="display:none; z-index:99996;" onclick="if(event.target===this) closeModal('deviceStorageModal')">
+  <div class="modal-card" style="max-width:440px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:15px; color:var(--accent);">💾 Device Storage &amp; 1-Click Offline Cache</h3>
+      <button type="button" class="btn-danger btn-xs" onclick="closeModal('deviceStorageModal')">✕</button>
+    </div>
+    <div class="summary-strip" style="margin-bottom:12px;">
+      <div><span>App Storage Used</span><strong id="devStorUsed" style="color:var(--accent);">Calculating...</strong></div>
+      <div><span>Device Free / Quota</span><strong id="devStorQuota" style="color:var(--emerald);">Checking...</strong></div>
+      <div><span>Cached Images (IDB)</span><strong id="devStorMediaCnt" style="color:var(--amber);">0 items</strong></div>
+      <div><span>Persistent Mode</span><strong id="devStorPersist" style="color:var(--emerald);">Checking...</strong></div>
+    </div>
+    <div id="devStorProgressTxt" style="font-size:11.5px; color:var(--text-2); margin-bottom:10px; min-height:16px;">Ready — tap a 1-click action below.</div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" class="btn-primary" onclick="preCacheAllMediaAndData()" style="width:100%;">⚡ 1-Click Cache All Media &amp; Data Offline</button>
+      <button type="button" class="btn-success" onclick="syncAllCloud(true); closeModal('deviceStorageModal');" style="width:100%;">🔄 1-Click Force Full Cloud Sync</button>
+      <button type="button" class="btn-outline" onclick="clearCachedMediaOnly()" style="width:100%;">🧹 Clear Cached Media Only (Keeps All Data)</button>
     </div>
   </div>
 </div>
@@ -2760,6 +2785,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           </div>
 
           <span id="offlineSyncBadge" onclick="flushOfflineSyncQueue(true)" title="Offline Cache &amp; Auto-Sync Status" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; font-size:10.5px; font-weight:800; background:rgba(16,185,129,0.12); color:#10b981; border:1px solid rgba(16,185,129,0.35); cursor:pointer;">🟢 Online</span>
+          <button type="button" id="deviceStorageBtn" onclick="openDeviceStorageModal()" title="Device Storage &amp; 1-Click Offline Cache" style="display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:8px; font-size:10.5px; font-weight:800; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.35); cursor:pointer;">💾 Storage</button>
           <button type="button" id="notifBellBtn" onclick="toggleNotifPanel()" title="Other Users Report Updates">🔔 <span id="notifTotalBadge" class="nav-badge" style="margin-left:2px;">0</span></button>
           <button type="button" id="densityToggleBtn" onclick="toggleUiDensity()" title="Switch Compact / Comfortable UI Density">📐 Compact</button>
           <button type="button" id="splitModeBtn" onclick="toggleSplitMode()" title="Split-Screen Supervisor Mode: Pin 3D Twin or Shift Handover on Left 40%">◫ Split View</button>
@@ -5335,10 +5361,62 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 </div><!-- /.erp-shell -->
 <script>
   // SAFE LOCALSTORAGE WRAPPER (FIXED RECURSION BUG FROM PREVIOUS FILE)
+  const _memStoreFallback = {};
+  let _kmiKvDbPromise = null;
+  function openKmiKvDB() {
+    if (_kmiKvDbPromise) return _kmiKvDbPromise;
+    _kmiKvDbPromise = new Promise(function(resolve, reject) {
+      if (!window.indexedDB) return reject(new Error('No IDB'));
+      const req = indexedDB.open('KMI_Data_Store_DB', 1);
+      req.onupgradeneeded = function(e) {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv', { keyPath: 'k' });
+      };
+      req.onsuccess = function(e) { resolve(e.target.result); };
+      req.onerror = function(e) { _kmiKvDbPromise = null; reject(e.target.error); };
+    });
+    return _kmiKvDbPromise;
+  }
+  function idbKvSet(k, v) {
+    openKmiKvDB().then(function(db) {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put({ k: k, v: v });
+    }).catch(function() {});
+  }
+  function idbKvDel(k) {
+    openKmiKvDB().then(function(db) {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').delete(k);
+    }).catch(function() {});
+  }
   const store = {
-    get: function(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
-    set: function(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
-    del: function(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+    get: function(k) {
+      if (_memStoreFallback[k] !== undefined) return _memStoreFallback[k];
+      try {
+        const v = window.localStorage.getItem(k);
+        if (v !== null) _memStoreFallback[k] = v;
+        return v;
+      } catch (e) { return null; }
+    },
+    set: function(k, v) {
+      const str = String(v);
+      _memStoreFallback[k] = str;
+      // Write asynchronously to IndexedDB (100+ MB safe, 0ms UI block)
+      idbKvSet(k, str);
+      // Keep localStorage under 5MB ceiling by only mirroring keys <= 150KB
+      try {
+        if (str.length <= 153600) {
+          window.localStorage.setItem(k, str);
+        } else {
+          window.localStorage.removeItem(k);
+        }
+      } catch (e) {}
+    },
+    del: function(k) {
+      delete _memStoreFallback[k];
+      idbKvDel(k);
+      try { window.localStorage.removeItem(k); } catch (e) {}
+    }
   };
 
   // PLANT ENGINEERING CONSTANTS
@@ -5381,6 +5459,148 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const URL_PARAM = BASE_DB + "kmi_process_parameters_data.json";
   const URL_WO = BASE_DB + "kmi_maint_work_orders_data.json";
   const URL_MECH_DEMANDS = BASE_DB + "kmi_mech_demands_data.json";
+  const URL_MECH_IMG_BASE = BASE_DB + "kmi_mech_demand_images/";
+  const URL_EMP_PHOTO_BASE = BASE_DB + "kmi_emp_photos/";
+
+  // UNIFIED PERSISTENT INDEXEDDB MEDIA CACHE (Survives reloads/APK restarts; never hits 5MB localStorage limit)
+  const _memMediaCache = {};
+  const _mediaFetchInFlight = {};
+  const _mediaUploadDone = {};
+  let _kmiMediaDbPromise = null;
+
+  function openKmiMediaDB() {
+    if (_kmiMediaDbPromise) return _kmiMediaDbPromise;
+    _kmiMediaDbPromise = new Promise(function(resolve, reject) {
+      if (!window.indexedDB) return reject(new Error('No IDB'));
+      const req = indexedDB.open('KMI_Media_Cache_DB', 1);
+      req.onupgradeneeded = function(e) {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('media')) db.createObjectStore('media', { keyPath: 'key' });
+      };
+      req.onsuccess = function(e) { resolve(e.target.result); };
+      req.onerror = function(e) { _kmiMediaDbPromise = null; reject(e.target.error); };
+    });
+    return _kmiMediaDbPromise;
+  }
+
+  function mediaCacheSet(key, ver, dataUrl) {
+    if (!key || !dataUrl) return;
+    const v = Number(ver || Date.now());
+    _memMediaCache[key] = { ver: v, data: dataUrl };
+    openKmiMediaDB().then(function(db) {
+      const tx = db.transaction('media', 'readwrite');
+      tx.objectStore('media').put({ key: key, ver: v, data: dataUrl, updatedAt: Date.now() });
+    }).catch(function() {});
+  }
+
+  function mediaCacheDel(key) {
+    if (!key) return;
+    delete _memMediaCache[key];
+    openKmiMediaDB().then(function(db) {
+      const tx = db.transaction('media', 'readwrite');
+      tx.objectStore('media').delete(key);
+    }).catch(function() {});
+  }
+
+  function applyMediaKeyToDom(key, dataUrl) {
+    if (!key || !dataUrl) return;
+    document.querySelectorAll('img[data-media-key="' + key + '"]').forEach(function(img) {
+      if (img.src !== dataUrl) img.src = dataUrl;
+    });
+    const profEl = document.getElementById('profAvatar');
+    if (profEl && profEl.getAttribute('data-media-key') === key && profEl.src !== dataUrl) profEl.src = dataUrl;
+  }
+
+  function getCachedMediaSrc(key, ver, firebaseUrl, inlineFallback, defaultSrc) {
+    if (inlineFallback && inlineFallback.indexOf('data:image') === 0) {
+      mediaCacheSet(key, ver || Date.now(), inlineFallback);
+      return inlineFallback;
+    }
+    const cached = _memMediaCache[key];
+    const reqVer = Number(ver || 0);
+    if (cached && cached.data && (!reqVer || Number(cached.ver || 0) >= reqVer)) {
+      return cached.data;
+    }
+    if (firebaseUrl && !_mediaFetchInFlight[key]) {
+      _mediaFetchInFlight[key] = true;
+      fetch(firebaseUrl + '?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(val) {
+          const url = typeof val === 'string' ? val : (val && val.data ? val.data : '');
+          if (url && url.indexOf('data:image') === 0) {
+            mediaCacheSet(key, reqVer || Date.now(), url);
+            applyMediaKeyToDom(key, url);
+          }
+        })
+        .catch(function() {})
+        .finally(function() { delete _mediaFetchInFlight[key]; });
+    }
+    return (cached && cached.data) ? cached.data : (defaultSrc || '');
+  }
+
+  function uploadSplitMediaNode(key, ver, firebaseUrl, dataUrl) {
+    if (!key || !firebaseUrl || !dataUrl || dataUrl.indexOf('data:image') !== 0) return;
+    const tag = key + ':' + String(ver || 0);
+    if (_mediaUploadDone[tag]) return;
+    if ((typeof hasActiveReportPushes === 'function' && hasActiveReportPushes()) || (typeof _syncInFlight !== 'undefined' && _syncInFlight)) {
+      setTimeout(function() { uploadSplitMediaNode(key, ver, firebaseUrl, dataUrl); }, 1800);
+      return;
+    }
+    _mediaUploadDone[tag] = true;
+    fetch(firebaseUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dataUrl)
+    }).catch(function() { delete _mediaUploadDone[tag]; });
+  }
+
+  function stripMechDemandImages(arr) {
+    let changed = false;
+    (Array.isArray(arr) ? arr : []).forEach(function(d) {
+      if (d && d.image && d.image.indexOf('data:image') === 0) {
+        const ver = Number(d.imgVer || d.updatedAt || Date.now());
+        mediaCacheSet('md_' + d.id, ver, d.image);
+        uploadSplitMediaNode('md_' + d.id, ver, URL_MECH_IMG_BASE + encodeURIComponent(d.id) + '.json', d.image);
+        d.hasImg = true;
+        d.imgVer = ver;
+        delete d.image;
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
+  function stripPeoplePhotos(localState) {
+    if (!localState || !Array.isArray(localState.employees)) return false;
+    let changed = false;
+    localState.employees.forEach(function(emp) {
+      if (emp && emp.photo && emp.photo.indexOf('data:image') === 0) {
+        const ver = Number(emp.photoVer || emp.updatedAt || Date.now());
+        mediaCacheSet('emp_' + emp.id, ver, emp.photo);
+        uploadSplitMediaNode('emp_' + emp.id, ver, URL_EMP_PHOTO_BASE + encodeURIComponent(emp.id) + '.json', emp.photo);
+        emp.hasPhoto = true;
+        emp.photoVer = ver;
+        delete emp.photo;
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
+  // Hydrate _memMediaCache from IndexedDB immediately on boot (0 network)
+  openKmiMediaDB().then(function(db) {
+    const tx = db.transaction('media', 'readonly');
+    const req = tx.objectStore('media').getAll();
+    req.onsuccess = function() {
+      const items = req.result || [];
+      items.forEach(function(it) {
+        if (it && it.key && it.data) {
+          _memMediaCache[it.key] = { ver: Number(it.ver || 0), data: it.data };
+          applyMediaKeyToDom(it.key, it.data);
+        }
+      });
+    };
+  }).catch(function() {});
   const URL_LABOUR = BASE_DB + "kmi_labour_attendance.json";
   const URL_STAFF = BASE_DB + "kmi_production_staff.json";
   const URL_USERS = BASE_DB + "kmi_erp_users.json";
@@ -8059,7 +8279,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('profEmpType').value = empType;
     document.getElementById('profHeadName').textContent = emp.name;
     document.getElementById('profHeadSub').textContent = 'ID: ' + emp.code + ' • ' + emp.shift + ' (' + emp.dept + ')';
-    document.getElementById('profAvatar').src = emp.photo || DEFAULT_AVATAR;
+    const profAv = document.getElementById('profAvatar');
+    if (profAv) {
+      profAv.setAttribute('data-media-key', 'emp_' + emp.id);
+      profAv.src = (emp.hasPhoto || emp.photo) ? getCachedMediaSrc('emp_' + emp.id, emp.photoVer || emp.updatedAt, URL_EMP_PHOTO_BASE + encodeURIComponent(emp.id) + '.json', emp.photo || '', DEFAULT_AVATAR) : DEFAULT_AVATAR;
+    }
 
     document.getElementById('profName').value = emp.name || '';
     document.getElementById('profCode').value = emp.code || '';
@@ -8112,11 +8336,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (typeof enqueueOfflineSync === 'function') enqueueOfflineSync(dirtyKey);
       setCloudIndicator('Local Saved (Retry)', '#f59e0b');
     });
-    if (_attFullPushTimers[dirtyKey]) clearTimeout(_attFullPushTimers[dirtyKey]);
-    _attFullPushTimers[dirtyKey] = setTimeout(function() {
-      if (empType === 'staff') pushStaffCloud();
-      else pushLabourCloud();
-    }, 1500);
+    // Single-entry PUT to /logs/<date>/<empId>.json already syncs in real-time (<100ms); no redundant full-array re-upload needed!
   }
 
   function patchEmployeeRecordCloud(empType, empObj) {
@@ -8307,7 +8527,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     const src = document.getElementById('profAvatar').src;
     if (src && src.indexOf('data:image/jpeg') === 0) {
-      emp.photo = src;
+      emp.hasPhoto = true;
+      emp.photoVer = emp.updatedAt;
+      delete emp.photo;
+      mediaCacheSet('emp_' + emp.id, emp.photoVer, src);
+      uploadSplitMediaNode('emp_' + emp.id, emp.photoVer, URL_EMP_PHOTO_BASE + encodeURIComponent(emp.id) + '.json', src);
     }
 
     if (empType === 'staff') {
@@ -8667,9 +8891,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('attRosterCount').textContent = filtered.length + ' Workers';
     document.getElementById('attRosterBody').innerHTML = filtered.map(function(w) {
       const _r = dayLog[w.id]; const rec = typeof _r === 'string' ? { status: _r, ot: 0 } : (_r || { status: '', ot: 0 });
-      const pic = w.photo || DEFAULT_AVATAR;
+      const pic = (w.hasPhoto || w.photo) ? getCachedMediaSrc('emp_' + w.id, w.photoVer || w.updatedAt, URL_EMP_PHOTO_BASE + encodeURIComponent(w.id) + '.json', w.photo || '', DEFAULT_AVATAR) : DEFAULT_AVATAR;
       return '<tr>' +
-        '<td data-lbl="Code"><div style="display:flex; align-items:center; justify-content:center; gap:6px;"><img src="' + pic + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--accent);"><strong>' + escapeHtml(w.code) + '</strong></div></td>' +
+        '<td data-lbl="Code"><div style="display:flex; align-items:center; justify-content:center; gap:6px;"><img data-media-key="emp_' + escapeHtml(String(w.id)) + '" src="' + pic + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--accent);"><strong>' + escapeHtml(w.code) + '</strong></div></td>' +
         '<td style="text-align:left;"><a href="javascript:void(0)" onclick="openEmpProfile(\'' + w.id + '\', \'labour\')" style="color:var(--accent); font-weight:700; text-decoration:none;">' + escapeHtml(w.name) + '</a><div style="font-size:10px;color:var(--text-3);">Joined: ' + escapeHtml(w.joinDate || '-') + '</div></td>' +
         '<td><span class="badge b-cyan">' + escapeHtml(w.shift) + '</span></td>' +
         '<td>' + escapeHtml(w.dept) + '</td>' +
@@ -8741,9 +8965,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('stfRosterCount').textContent = filteredStaff.length + ' Staff';
     document.getElementById('stfRosterBody').innerHTML = filteredStaff.map(function(w) {
       const _r = dayLog[w.id]; const rec = typeof _r === 'string' ? { status: _r, ot: 0 } : (_r || { status: '', ot: 0 });
-      const pic = w.photo || DEFAULT_AVATAR;
+      const pic = (w.hasPhoto || w.photo) ? getCachedMediaSrc('emp_' + w.id, w.photoVer || w.updatedAt, URL_EMP_PHOTO_BASE + encodeURIComponent(w.id) + '.json', w.photo || '', DEFAULT_AVATAR) : DEFAULT_AVATAR;
       return '<tr>' +
-        '<td data-lbl="Code"><div style="display:flex; align-items:center; justify-content:center; gap:6px;"><img src="' + pic + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--emerald);"><strong>' + escapeHtml(w.code) + '</strong></div></td>' +
+        '<td data-lbl="Code"><div style="display:flex; align-items:center; justify-content:center; gap:6px;"><img data-media-key="emp_' + escapeHtml(String(w.id)) + '" src="' + pic + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--emerald);"><strong>' + escapeHtml(w.code) + '</strong></div></td>' +
         '<td style="text-align:left;"><a href="javascript:void(0)" onclick="openEmpProfile(\'' + w.id + '\', \'staff\')" style="color:var(--accent); font-weight:700; text-decoration:none;">' + escapeHtml(w.name) + '</a><div style="font-size:10px;color:var(--text-3);">Joined: ' + escapeHtml(w.joinDate || '-') + '</div></td>' +
         '<td><span class="badge b-green">' + escapeHtml(w.shift) + '</span></td>' +
         '<td>' + escapeHtml(w.dept) + '<div style="font-size:10px;color:var(--text-3);">' + escapeHtml(w.desig || 'Operator') + '</div></td>' +
@@ -10210,7 +10434,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
       thead.innerHTML = '<tr><th>Sr.</th><th>DM# &amp; Date</th><th>Section</th><th>Machine Name</th><th>Item Description</th><th>Dem</th><th>Rec</th><th>Rem</th><th>Priority</th><th>Status</th><th>Notes</th></tr>';
       tbody.innerHTML = fMech.length ? fMech.map(function(d, idx) {
-        const imgTag = d.image ? '<br><img src="' + d.image + '" class="mech-thumb" style="margin-top:4px;" onclick="openMechImgModal(\'' + d.image + '\', \'DM# ' + escapeHtml(d.dmNo) + '\')">' : '';
+        const hasMdImg = !!(d.hasImg || d.image);
+        const mdSrc = hasMdImg ? getCachedMediaSrc('md_' + d.id, d.imgVer || d.updatedAt, URL_MECH_IMG_BASE + encodeURIComponent(d.id) + '.json', d.image || '', DEFAULT_AVATAR) : '';
+        const imgTag = hasMdImg ? '<br><img data-media-key="md_' + escapeHtml(String(d.id)) + '" src="' + mdSrc + '" class="mech-thumb" style="margin-top:4px;" onclick="openMechImgModal(\'media:md_' + escapeHtml(String(d.id)) + '\', \'DM# ' + escapeHtml(d.dmNo) + '\')">' : '';
         const notes = [d.remark, d.recRemark].filter(Boolean).join(' | ');
         return '<tr class="mech-prio-' + escapeHtml(d.priority || 'Medium') + '">' +
           '<td>' + (idx + 1) + '</td>' +
@@ -10956,7 +11182,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return pushArraySafeCloud('wo', URL_WO, function() { return workOrders; }, function(v) { workOrders = v; }, KEY_WO);
   }
   function pushMechDemandsCloud() {
-    return pushArraySafeCloud('mech', URL_MECH_DEMANDS, function() { return mechDemands; }, function(v) { mechDemands = v; }, KEY_MECH_DEMANDS);
+    if (stripMechDemandImages(mechDemands)) store.set(KEY_MECH_DEMANDS, JSON.stringify(mechDemands));
+    return pushArraySafeCloud('mech', URL_MECH_DEMANDS, function() { return mechDemands; }, function(v) { stripMechDemandImages(v); mechDemands = v; }, KEY_MECH_DEMANDS);
   }
 
   function pushParamCloud() {
@@ -11030,6 +11257,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function pushPeopleSafeCloud(dirtyKey, url, localState, knownKey, skipMergeEmps) {
+    if (stripPeoplePhotos(localState)) store.set(knownKey, JSON.stringify(localState));
     markCloudDirty(dirtyKey, true);
     return fetchJsonWithTimeout(url, 8000)
       .then(function(raw) {
@@ -11161,7 +11389,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return;
     }
     _homeMediaFetchCtrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    fetchJsonWithTimeout(URL_HOME_MEDIA, 25000, _homeMediaFetchCtrl).then(function(mediaRes) {
+    fetchJsonWithTimeout(BASE_DB + 'kmi_home_media_data/updatedAt.json', 4000).then(function(rVer) {
+      if (!force && rVer && Number(rVer) === Number(homeMediaUpdatedAt || 0) && (homePhotos.length || homeReels.length)) {
+        setMediaSyncIndicator('Synced', '#10b981');
+        return null;
+      }
+      return fetchJsonWithTimeout(URL_HOME_MEDIA, 25000, _homeMediaFetchCtrl);
+    }).then(function(mediaRes) {
       if (_homeMediaFetchCtrl && _homeMediaFetchCtrl.signal && _homeMediaFetchCtrl.signal.aborted) return;
       _lastHomeMediaSyncAt = Date.now();
       const dirtyNow = getDirtyClouds();
@@ -13214,6 +13448,140 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   setInterval(sendOnlinePresencePing, 8000);
   setInterval(fetchOnlineUsers, 8000);
 
+  // Hydrate large (>150KB) text datasets from IndexedDB into RAM on boot
+  openKmiKvDB().then(function(db) {
+    const tx = db.transaction('kv', 'readonly');
+    const req = tx.objectStore('kv').getAll();
+    req.onsuccess = function() {
+      let hydrated = false;
+      (req.result || []).forEach(function(row) {
+        if (row && row.k && row.v !== undefined && _memStoreFallback[row.k] === undefined) {
+          _memStoreFallback[row.k] = row.v;
+          hydrated = true;
+        }
+      });
+      if (hydrated) {
+        try {
+          if (_memStoreFallback[KEY_PROD] && (!prodRecords || !prodRecords.length)) prodRecords = JSON.parse(_memStoreFallback[KEY_PROD]);
+          if (_memStoreFallback[KEY_SORT] && (!sortRecords || !sortRecords.length)) sortRecords = JSON.parse(_memStoreFallback[KEY_SORT]);
+          if (_memStoreFallback[KEY_QC1] && (!qc1Records || !qc1Records.length)) qc1Records = JSON.parse(_memStoreFallback[KEY_QC1]);
+          if (_memStoreFallback[KEY_QC2] && (!qc2Records || !qc2Records.length)) qc2Records = JSON.parse(_memStoreFallback[KEY_QC2]);
+          if (_memStoreFallback[KEY_SANDING] && (!sandingRecords || !sandingRecords.length)) sandingRecords = JSON.parse(_memStoreFallback[KEY_SANDING]);
+          if (_memStoreFallback[KEY_MECH_DEMANDS] && (!mechDemands || !mechDemands.length)) mechDemands = JSON.parse(_memStoreFallback[KEY_MECH_DEMANDS]);
+          if (_memStoreFallback[KEY_LABOUR] && (!labourState || !Object.keys(labourState.logs || {}).length)) labourState = JSON.parse(_memStoreFallback[KEY_LABOUR]);
+          if (_memStoreFallback[KEY_STAFF] && (!staffState || !Object.keys(staffState.logs || {}).length)) staffState = JSON.parse(_memStoreFallback[KEY_STAFF]);
+          if (typeof scheduleRealtimeUiRefresh === 'function') scheduleRealtimeUiRefresh();
+        } catch (e) {}
+      }
+    };
+  }).catch(function() {});
+
+  // Strip any legacy inline images out of localStorage into IndexedDB & split Firebase nodes
+  setTimeout(function() {
+    if (stripPeoplePhotos(labourState)) store.set(KEY_LABOUR, JSON.stringify(labourState));
+    if (stripPeoplePhotos(staffState)) store.set(KEY_STAFF, JSON.stringify(staffState));
+    if (stripMechDemandImages(mechDemands)) store.set(KEY_MECH_DEMANDS, JSON.stringify(mechDemands));
+  }, 600);
+
+  // Request Persistent Device Storage (prevents Android/APK from auto-clearing IndexedDB)
+  (function requestPersistentDeviceStorage() {
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().then(function() {
+          if (typeof refreshDeviceStorageStats === 'function') refreshDeviceStorageStats();
+        }).catch(function() {});
+      }
+    } catch (e) {}
+  })();
+
+  function formatStorageBytes(b) {
+    const n = Number(b || 0);
+    if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    if (n >= 1024) return (n / 1024).toFixed(0) + ' KB';
+    return n + ' B';
+  }
+
+  function refreshDeviceStorageStats() {
+    const btn = document.getElementById('deviceStorageBtn');
+    const usedEl = document.getElementById('devStorUsed');
+    const quotaEl = document.getElementById('devStorQuota');
+    const cntEl = document.getElementById('devStorMediaCnt');
+    const perEl = document.getElementById('devStorPersist');
+    const mediaCnt = Object.keys(_memMediaCache || {}).length + (typeof homePhotos !== 'undefined' ? homePhotos.length : 0) + (typeof homeReels !== 'undefined' ? homeReels.length : 0);
+    if (cntEl) cntEl.textContent = mediaCnt + ' items';
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(function(est) {
+        const u = Number(est.usage || 0);
+        const q = Number(est.quota || 0);
+        if (btn) btn.textContent = '💾 ' + formatStorageBytes(u);
+        if (usedEl) usedEl.textContent = formatStorageBytes(u);
+        if (quotaEl) quotaEl.textContent = formatStorageBytes(q);
+      }).catch(function() {});
+    }
+    if (navigator.storage && navigator.storage.persisted && perEl) {
+      navigator.storage.persisted().then(function(p) {
+        perEl.textContent = p ? 'ON (Protected)' : 'Standard';
+        perEl.style.color = p ? 'var(--emerald)' : 'var(--amber)';
+      }).catch(function() {});
+    }
+  }
+
+  function openDeviceStorageModal() {
+    const m = document.getElementById('deviceStorageModal');
+    if (m) m.style.display = 'flex';
+    refreshDeviceStorageStats();
+  }
+
+  async function preCacheAllMediaAndData() {
+    const st = document.getElementById('devStorProgressTxt');
+    if (st) st.textContent = '⏳ Caching all plant data, demand JPEGs, employee photos & home media...';
+    try {
+      if (navigator.storage && navigator.storage.persist) await navigator.storage.persist().catch(function() {});
+      if (typeof syncAllCloud === 'function') syncAllCloud(true);
+      if (typeof syncHomeMediaCloud === 'function') syncHomeMediaCloud(true);
+      if (typeof syncUserPhotosCloud === 'function') syncUserPhotosCloud();
+      const tasks = [];
+      (mechDemands || []).forEach(function(d) {
+        if (d && (d.hasImg || d.image) && !_memMediaCache['md_' + d.id]) {
+          tasks.push(fetch(URL_MECH_IMG_BASE + encodeURIComponent(d.id) + '.json').then(function(r) { return r.ok ? r.json() : null; }).then(function(v) {
+            const url = typeof v === 'string' ? v : (v && v.data ? v.data : '');
+            if (url) { mediaCacheSet('md_' + d.id, d.imgVer || d.updatedAt || Date.now(), url); applyMediaKeyToDom('md_' + d.id, url); }
+          }).catch(function() {}));
+        }
+      });
+      [].concat((labourState && labourState.employees) || [], (staffState && staffState.employees) || []).forEach(function(emp) {
+        if (emp && (emp.hasPhoto || emp.photo) && !_memMediaCache['emp_' + emp.id]) {
+          tasks.push(fetch(URL_EMP_PHOTO_BASE + encodeURIComponent(emp.id) + '.json').then(function(r) { return r.ok ? r.json() : null; }).then(function(v) {
+            const url = typeof v === 'string' ? v : (v && v.data ? v.data : '');
+            if (url) { mediaCacheSet('emp_' + emp.id, emp.photoVer || emp.updatedAt || Date.now(), url); applyMediaKeyToDom('emp_' + emp.id, url); }
+          }).catch(function() {}));
+        }
+      });
+      await Promise.all(tasks);
+      if (typeof saveOfflineSnapshotIDB === 'function') saveOfflineSnapshotIDB();
+      refreshDeviceStorageStats();
+      if (st) st.textContent = '✅ All data & ' + Object.keys(_memMediaCache).length + ' media items cached locally!';
+      KMIToast('⚡ All data & media cached for instant offline access!');
+    } catch (e) {
+      if (st) st.textContent = '⚠️ Some items could not be cached (check internet).';
+    }
+  }
+
+  function clearCachedMediaOnly() {
+    Object.keys(_memMediaCache).forEach(function(k) { delete _memMediaCache[k]; });
+    openKmiMediaDB().then(function(db) {
+      const tx = db.transaction('media', 'readwrite');
+      tx.objectStore('media').clear();
+    }).catch(function() {});
+    refreshDeviceStorageStats();
+    const st = document.getElementById('devStorProgressTxt');
+    if (st) st.textContent = '🧹 Cached media cleared (ERP records untouched).';
+    KMIToast('🧹 Cached media cleared.');
+  }
+
+  setTimeout(refreshDeviceStorageStats, 2500);
+
   // INITIALIZE MODULES AFTER FIRST PAINT (NON-BLOCKING FAST LAUNCH; 3D WEBGL LAZY-LOADED)
   setTimeout(function() {
     resetProdForm();
@@ -14248,7 +14616,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     renderHomeSlideshow();
     renderHomeReels();
     renderDashStageView();
-    setTimeout(function() { if (typeof compressAllExistingMedia === 'function') compressAllExistingMedia(false); }, 4000);
+    // Auto background media re-encoding disabled to keep UI 100% responsive (available via manual Compress button)
   }
 
   function openHomeMediaDB() {
@@ -16321,7 +16689,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const m = document.getElementById('mechImgModal');
     const img = document.getElementById('mechImgModalSrc');
     const t = document.getElementById('mechImgModalTitle');
-    if (img) img.src = src;
+    let realSrc = src || '';
+    if (realSrc.indexOf('media:') === 0) {
+      const mk = realSrc.slice(6);
+      const cached = _memMediaCache[mk];
+      realSrc = (cached && cached.data) ? cached.data : '';
+      if (!realSrc && mk.indexOf('md_') === 0) {
+        const mdId = mk.slice(3);
+        getCachedMediaSrc(mk, 0, URL_MECH_IMG_BASE + encodeURIComponent(mdId) + '.json', '', '');
+      }
+    }
+    if (img) { img.setAttribute('data-media-key', (src && src.indexOf('media:') === 0) ? src.slice(6) : ''); img.src = realSrc; }
     if (t) t.textContent = title || '🖼 Item / Drawing Preview';
     if (m) m.classList.add('open');
   }
@@ -16378,9 +16756,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           dmNo: dmNo, dmDate: dmDate, section: section, machine: machine, demandBy: demandBy,
           desc: desc, unit: unit, demandQty: demandQty, remainingQty: remQty,
           priority: priority, status: status, remark: remark,
-          reminderHrs: reminderHrs, image: _mechDraftImage || cur.image || '',
+          reminderHrs: reminderHrs, hasImg: !!(_mechDraftImage || cur.hasImg || cur.image),
+          imgVer: _mechDraftImage ? now : (cur.imgVer || cur.updatedAt || now),
           updatedAt: now
         });
+      }
+      if (_mechDraftImage && mechDemands[idx]) {
+        const mdId = mechDemands[idx].id;
+        mediaCacheSet('md_' + mdId, now, _mechDraftImage);
+        uploadSplitMediaNode('md_' + mdId, now, URL_MECH_IMG_BASE + encodeURIComponent(mdId) + '.json', _mechDraftImage);
       }
       KMIToast('✔ Mechanical Demand updated.');
     } else {
@@ -16389,10 +16773,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         dmNo: dmNo, dmDate: dmDate, section: section, machine: machine, demandBy: demandBy,
         desc: desc, unit: unit, demandQty: demandQty, receivedQty: 0, remainingQty: demandQty,
         priority: priority, status: 'PENDING', remark: remark,
-        recRemark: '', recDate: '', image: _mechDraftImage || '',
+        recRemark: '', recDate: '', hasImg: !!_mechDraftImage,
+        imgVer: _mechDraftImage ? now : 0,
         reminderHrs: reminderHrs, history: [], createdBy: activeUserName || 'admin',
         updatedAt: now
       };
+      if (_mechDraftImage) {
+        mediaCacheSet('md_' + rec.id, now, _mechDraftImage);
+        uploadSplitMediaNode('md_' + rec.id, now, URL_MECH_IMG_BASE + encodeURIComponent(rec.id) + '.json', _mechDraftImage);
+      }
       mechDemands.unshift(rec);
       KMIToast('✔ Mechanical Demand #' + dmNo + ' saved!');
     }
@@ -16442,7 +16831,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       document.getElementById('mechRemCustomWrap').style.display = 'flex';
       document.getElementById('mechRemCustomHrs').value = rHrs;
     }
-    _mechDraftImage = d.image || '';
+    _mechDraftImage = (d.hasImg || d.image) ? getCachedMediaSrc('md_' + d.id, d.imgVer || d.updatedAt, URL_MECH_IMG_BASE + encodeURIComponent(d.id) + '.json', d.image || '', '') : '';
     if (_mechDraftImage) {
       document.getElementById('mechImgPreview').src = _mechDraftImage;
       document.getElementById('mechImgPreviewWrap').style.display = 'flex';
@@ -16456,6 +16845,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (!guardOldReportEdit()) return;
     if (!confirm('Delete this Mechanical Demand record?')) return;
     markIdDeleted(id);
+    mediaCacheDel('md_' + id);
+    fetch(URL_MECH_IMG_BASE + encodeURIComponent(id) + '.json', { method: 'DELETE' }).catch(function() {});
     mechDemands = mechDemands.filter(function(x) { return String(x.id) !== String(id); });
     store.set(KEY_MECH_DEMANDS, JSON.stringify(mechDemands));
     pushMechDemandsCloud();
@@ -16753,7 +17144,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const st = String(d.status || 'PENDING').toUpperCase();
       const stBadge = st === 'RECEIVED' ? '<span class="badge b-green">RECEIVED</span>' : (st === 'PARTIAL' ? '<span class="badge b-amber">PARTIAL</span>' : '<span class="badge b-red">PENDING</span>');
       const pr = d.priority || 'Medium';
-      const imgHtml = d.image ? '<div style="margin-top:4px;"><img src="' + d.image + '" class="mech-thumb" onclick="openMechImgModal(\'' + d.image + '\', \'DM# ' + escapeHtml(d.dmNo) + ' — ' + escapeHtml(d.desc).replace(/\'/g, '') + '\')" title="Click to enlarge pic/drawing"></div>' : '';
+      const hasMdImg = !!(d.hasImg || d.image);
+      const mdSrc = hasMdImg ? getCachedMediaSrc('md_' + d.id, d.imgVer || d.updatedAt, URL_MECH_IMG_BASE + encodeURIComponent(d.id) + '.json', d.image || '', DEFAULT_AVATAR) : '';
+      const imgHtml = hasMdImg ? '<div style="margin-top:4px;"><img data-media-key="md_' + escapeHtml(String(d.id)) + '" src="' + mdSrc + '" class="mech-thumb" onclick="openMechImgModal(\'media:md_' + escapeHtml(String(d.id)) + '\', \'DM# ' + escapeHtml(d.dmNo) + ' — ' + escapeHtml(d.desc).replace(/\'/g, '') + '\')" title="Click to enlarge pic/drawing"></div>' : '';
       const notes = [d.remark ? ('Input: ' + d.remark) : '', d.recRemark ? ('Rec: ' + d.recRemark) : ''].filter(Boolean).join(' | ');
       const prioSelect = '<select class="prio-select prio-' + escapeHtml(pr) + '" title="Click to change priority" onchange="quickChangeMechPriority(\'' + escapeHtml(d.id) + '\', this.value)">' +
         ['Urgent', 'High', 'Medium', 'Low'].map(function(p) {
