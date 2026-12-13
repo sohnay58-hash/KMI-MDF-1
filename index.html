@@ -862,11 +862,13 @@
   }
 
   /* PER-MODULE READ-ONLY ENFORCEMENT (ADMIN CONTROLS EACH MEMBER & MODULE) */
-  .view-pane.pane-readonly > .card-3d.no-print,
+  .view-pane.pane-readonly > .card-3d.no-print:not(.ro-keep),
   .view-pane.pane-readonly .grid-2.no-print,
   .view-pane.pane-readonly td.no-print,
   .view-pane.pane-readonly th.no-print,
-  .view-pane.pane-readonly div.no-print[style*="justify-content:space-between"] {
+  .view-pane.pane-readonly div.no-print[style*="justify-content:space-between"],
+  .view-pane.pane-readonly .ai-autofill-bar,
+  .view-pane.pane-readonly .ro-hide {
     display: none !important;
   }
   .view-pane.pane-no-edit-old .tbl-box td.no-print,
@@ -990,9 +992,84 @@
     background: var(--surface-2);
     border: 1px solid var(--border-1);
     display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .sidebar-user-top-row {
+    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    width: 100%;
+  }
+  .sidebar-profile-arrow-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-1);
+    color: var(--text-2);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .sidebar-profile-arrow-btn:hover {
+    border-color: var(--border-accent);
+    color: var(--text-1);
+  }
+  .sidebar-profile-arrow-btn .sidebar-profile-arrow {
+    display: inline-block;
+    font-size: 11px;
+    transition: transform 0.2s ease;
+  }
+  .sidebar-profile-arrow-btn.open .sidebar-profile-arrow {
+    transform: rotate(180deg);
+  }
+  .sidebar-profile-controls-panel {
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border-1);
+  }
+  .sidebar-profile-controls-panel.open {
+    display: flex;
+  }
+  .sidebar-ctrl-lbl {
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-3);
+  }
+  .sidebar-ctrl-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .sidebar-ctrl-grid button {
+    width: 100%;
+    justify-content: center;
+    padding: 5px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 8px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-1);
+    color: var(--text-1);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sidebar-ctrl-grid button:hover {
+    border-color: var(--border-accent);
+    color: var(--accent);
   }
 
   .sidebar-user-info {
@@ -2714,20 +2791,46 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     </div>
 
     <div class="sidebar-user-card">
-      <div class="sidebar-user-info">
-        <label class="sidebar-user-avatar" title="Upload Your Profile Photo" style="cursor:pointer; position:relative; overflow:hidden;">
-          <img id="sidebarUserPhoto" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
-          <span id="sidebarUserEmoji">👤</span>
-          <input type="file" id="userPhotoUploadInput" accept="image/*" style="display:none;" onchange="handleUserProfilePhotoUpload(event)">
-        </label>
-        <div style="min-width:0; display:flex; flex-direction:column; gap:2px;">
-          <span style="font-size:10px; font-weight:700; color:var(--accent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="activeUserLabel">Admin</span>
-          <span style="font-size:9px; font-weight:700; color:var(--emerald); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:none;" id="activeUserDesigLabel"></span>
-          <label for="userPhotoUploadInput" style="font-size:9.5px; color:var(--text-2); cursor:pointer;">📷 Change Photo</label>
-          <button type="button" onclick="openMyAccountModal()" style="background:none; border:none; padding:0; text-align:left; font-size:9.5px; font-weight:700; color:var(--accent-2); cursor:pointer;">⚙️ Edit User / Pass</button>
+      <div class="sidebar-user-top-row">
+        <div class="sidebar-user-info">
+          <label class="sidebar-user-avatar" title="Upload Your Profile Photo" style="cursor:pointer; position:relative; overflow:hidden;">
+            <img id="sidebarUserPhoto" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
+            <span id="sidebarUserEmoji">👤</span>
+            <input type="file" id="userPhotoUploadInput" accept="image/*" style="display:none;" onchange="handleUserProfilePhotoUpload(event)">
+          </label>
+          <div style="min-width:0; display:flex; flex-direction:column; gap:2px;">
+            <span style="font-size:10px; font-weight:700; color:var(--accent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="activeUserLabel">Admin</span>
+            <span style="font-size:9px; font-weight:700; color:var(--emerald); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:none;" id="activeUserDesigLabel"></span>
+            <label for="userPhotoUploadInput" style="font-size:9.5px; color:var(--text-2); cursor:pointer;">📷 Change Photo</label>
+            <button type="button" onclick="openMyAccountModal()" style="background:none; border:none; padding:0; text-align:left; font-size:9.5px; font-weight:700; color:var(--accent-2); cursor:pointer;">⚙️ Edit User / Pass</button>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+          <button type="button" id="sidebarOnlineBadge" class="btn-xs" style="display:none; padding:2px 6px; font-size:9.5px; border-radius:999px; background:rgba(16,185,129,0.16); color:var(--emerald); border:1px solid rgba(16,185,129,0.4);" onclick="switchView('viewAdmin')" title="View Online Users">🟢 1</button>
         </div>
       </div>
-      <button type="button" id="sidebarOnlineBadge" class="btn-xs" style="display:none; padding:2px 6px; font-size:9.5px; border-radius:999px; background:rgba(16,185,129,0.16); color:var(--emerald); border:1px solid rgba(16,185,129,0.4);" onclick="switchView('viewAdmin')" title="View Online Users">🟢 1</button>
+
+      <button type="button" id="sidebarProfileControlsToggle" class="sidebar-profile-arrow-btn" onclick="toggleSidebarProfileControls()" aria-expanded="false" title="Show Display &amp; Backup Controls">
+        <span>⚙️ Display &amp; Backup Controls</span>
+        <span class="sidebar-profile-arrow">▾</span>
+      </button>
+
+      <div id="sidebarProfileControlsPanel" class="sidebar-profile-controls-panel">
+        <div class="sidebar-ctrl-lbl">Display Controls</div>
+        <div class="sidebar-ctrl-grid">
+          <button type="button" id="densityToggleBtn" onclick="toggleUiDensity()" title="Switch Compact / Comfortable UI Density">📐 Compact</button>
+          <button type="button" id="splitModeBtn" onclick="toggleSplitMode()" title="Split-Screen Supervisor Mode: Pin 3D Twin or Shift Handover on Left 40%">◫ Split View</button>
+          <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Dark / Light Theme">☀️ Light</button>
+        </div>
+        <div class="sidebar-ctrl-lbl">Backup &amp; Export</div>
+        <div class="sidebar-ctrl-grid">
+          <button type="button" onclick="exportUnifiedCSV()" title="Export CSV">📄 CSV</button>
+          <button type="button" onclick="backupUnifiedJSON()" title="Download JSON Backup">💾 Backup</button>
+          <button type="button" id="autoBackupHeaderBtn" style="display:none;" onclick="openAutoBackupModal()" title="Admin Only: Auto Daily 12:00 AM JSON Backup (Local & Google Drive)">⏰ Auto Backup</button>
+          <button type="button" onclick="document.getElementById('restoreJsonInput').click()" title="Restore Complete ERP Data from JSON Backup">📂 Restore</button>
+        </div>
+        <input type="file" id="restoreJsonInput" accept=".json,application/json" style="display:none;" onchange="restoreUnifiedJSON(event)">
+      </div>
     </div>
 
     <nav class="sidebar-nav" id="mainModuleDock">
@@ -2847,14 +2950,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <span id="offlineSyncBadge" onclick="flushOfflineSyncQueue(true)" title="Offline Cache &amp; Auto-Sync Status" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; font-size:10.5px; font-weight:800; background:rgba(16,185,129,0.12); color:#10b981; border:1px solid rgba(16,185,129,0.35); cursor:pointer;">🟢 Online</span>
           <button type="button" id="deviceStorageBtn" onclick="openDeviceStorageModal()" title="Device Storage &amp; 1-Click Offline Cache" style="display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:8px; font-size:10.5px; font-weight:800; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.35); cursor:pointer;">💾 Storage</button>
           <button type="button" id="notifBellBtn" onclick="toggleNotifPanel()" title="Other Users Report Updates">🔔 <span id="notifTotalBadge" class="nav-badge" style="margin-left:2px;">0</span></button>
-          <button type="button" id="densityToggleBtn" onclick="toggleUiDensity()" title="Switch Compact / Comfortable UI Density">📐 Compact</button>
-          <button type="button" id="splitModeBtn" onclick="toggleSplitMode()" title="Split-Screen Supervisor Mode: Pin 3D Twin or Shift Handover on Left 40%">◫ Split View</button>
-          <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Dark / Light Theme">☀️ Light</button>
-          <button type="button" onclick="exportUnifiedCSV()">📄 CSV</button>
-          <button type="button" onclick="backupUnifiedJSON()">💾 Backup</button>
-          <button type="button" id="autoBackupHeaderBtn" style="display:none;" onclick="openAutoBackupModal()" title="Admin Only: Auto Daily 12:00 AM JSON Backup (Local & Google Drive)">⏰ Auto Backup</button>
-          <button type="button" onclick="document.getElementById('restoreJsonInput').click()" title="Restore Complete ERP Data from JSON Backup">📂 Restore</button>
-          <input type="file" id="restoreJsonInput" accept=".json,application/json" style="display:none;" onchange="restoreUnifiedJSON(event)">
           <button type="button" class="btn-primary" onclick="printCurrentView()">🖨 Print</button>
           <button type="button" id="aiCopilotBtn" onclick="openAiCopilotDrawer()" title="AI Plant Diagnostics & Live Insights">✨ AI Copilot</button>
           <button type="button" class="btn-success" onclick="openWhatsAppSummaryModal()" title="One-Click WhatsApp Shift Management Summary">📲 Shift Summary</button>
@@ -3093,7 +3188,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
               <button type="button" class="btn-xs" id="simModeBtn_wood" onclick="set3DSimMode('wood', this)">🌲 Wood Chips</button>
               <button type="button" class="btn-xs" id="simModeBtn_press" onclick="set3DSimMode('press', this)">🔥 Hot Press</button>
               <button type="button" class="btn-xs" id="simModeBtn_sand" onclick="set3DSimMode('sand', this)">✨ 5-Head Sanding</button>
-              <button type="button" class="btn-xs btn-warn" onclick="addCustom3DSimPreset()">+ Add 3D Sim</button>
+              <button type="button" class="btn-xs btn-warn ro-hide" onclick="addCustom3DSimPreset()">+ Add 3D Sim</button>
             </div>
           </div>
 
@@ -3109,7 +3204,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
       <!-- LIVE 3D SIMULATION PARAMETER CONTROLLER & TELEMETRY -->
       <div class="card-3d" style="display:flex; flex-direction:column; justify-content:space-between;">
-        <div>
+        <div class="ro-hide">
           <div class="card-header">
             <h2>🎯 Plant Target Control</h2>
             <span class="pill-running">● Target Active</span>
@@ -3350,7 +3445,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       <div class="card-header">
         <h2>♻ Monthly &amp; Shift-Wise Sanding Wastage (Avg Diff Wt × Produced Boards)</h2>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <div class="no-print" style="display:flex; gap:4px; align-items:center;">
+          <div class="no-print ro-hide" style="display:flex; gap:4px; align-items:center;">
             <input type="number" step="0.01" min="0" id="dashSandingTargetKg" placeholder="Target kg/bd" style="width:110px; padding:4px 7px; font-size:11px; border-radius:6px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);">
             <button type="button" class="btn-primary btn-xs" onclick="saveSandingTargetKg('dash')">🎯 Set Target</button>
           </div>
@@ -4032,7 +4127,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div class="grid-2">
       <div class="card-3d">
         <div class="card-header"><h2>📊 Shift-Wise Required, Available (ERP) &amp; Present Labour</h2></div>
-        <div class="field-grid no-print" style="margin-bottom:10px; padding:8px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border-1);">
+        <div class="field-grid no-print ro-hide" style="margin-bottom:10px; padding:8px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border-1);">
           <div class="f-group"><label>Select Shift</label><select id="labReqShiftSel" onchange="syncReqInput('labour')"><option value="Shift A">Day Shift (Shift A)</option><option value="Shift B">Night Shift (Shift B)</option><option value="General">General Shift</option></select></div>
           <div class="f-group"><label>Required Staff</label><input type="number" min="0" id="labReqValInput" placeholder="30"></div>
           <div class="f-group"><label>Update Requirement</label><button type="button" class="btn-primary" onclick="saveShiftReq('labour')">✔ Save Required</button></div>
@@ -4114,7 +4209,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     <div class="card-3d" style="margin-bottom:2px;">
       <div class="card-header"><h2>📊 Shift-Wise Required, Available (ERP) &amp; Present Operating Staff</h2></div>
-      <div class="field-grid no-print" style="margin-bottom:10px; padding:8px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border-1);">
+      <div class="field-grid no-print ro-hide" style="margin-bottom:10px; padding:8px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border-1);">
         <div class="f-group"><label>Select Shift</label><select id="stfReqShiftSel" onchange="syncReqInput('staff')"><option value="Shift A">Day Shift (Shift A)</option><option value="Shift B">Night Shift (Shift B)</option><option value="General">General Shift</option></select></div>
         <div class="f-group"><label>Required Staff</label><input type="number" min="0" id="stfReqValInput" placeholder="24"></div>
         <div class="f-group"><label>Update Requirement</label><button type="button" class="btn-primary" onclick="saveShiftReq('staff')">✔ Save Required</button></div>
@@ -4402,7 +4497,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <canvas id="threeRecipeCanvas"></canvas>
         <div class="twin-hud-top">
           <div class="hud-pill">🧬 3D Fiber-Resin Matrix & Density Simulator</div>
-          <button type="button" class="btn-primary btn-xs" style="pointer-events:auto;" onclick="saveNewRecipeSimulation()">+ Save As New Simulation</button>
+          <button type="button" class="btn-primary btn-xs ro-hide" style="pointer-events:auto;" onclick="saveNewRecipeSimulation()">+ Save As New Simulation</button>
         </div>
         <div class="twin-hud-bottom">
           <div>Predicted Density: <strong id="simOutDensity" style="color:#38bdf8;">745.0 kg/m³</strong></div>
@@ -4414,7 +4509,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
 
       <!-- AI RECIPE & PROCESS PARAMETER CONTROLS -->
-      <div class="card-3d">
+      <div class="card-3d ro-hide">
         <div class="card-header">
           <h2>🧠 11. AI Board Quality & Chemical Recipe Controls</h2>
           <span class="badge b-green" id="simActiveProfileName">Custom Simulation</span>
@@ -4599,7 +4694,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
 
       <!-- MECHANICAL DEMANDS DEDICATED FILTERS IN DOWNLOADS & REPORTS -->
-      <div id="repMechFilterBar" class="card-3d no-print" style="display:none; margin-bottom:12px; padding:10px 12px; border-top:2px solid var(--accent); background:var(--surface-2);">
+      <div id="repMechFilterBar" class="card-3d no-print ro-keep" style="display:none; margin-bottom:12px; padding:10px 12px; border-top:2px solid var(--accent); background:var(--surface-2);">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
           <strong style="font-size:12px; color:var(--accent);">⚙️ Mechanical Demands Filtration &amp; Single-Item Selection</strong>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -4668,7 +4763,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
 
       <!-- VIBRATION ANALYSIS DEDICATED FILTERS IN DOWNLOADS & REPORTS -->
-      <div id="repVibrationFilterBar" class="card-3d no-print" style="display:none; margin-bottom:12px; padding:10px 12px; border-top:2px solid #10b981; background:var(--surface-2);">
+      <div id="repVibrationFilterBar" class="card-3d no-print ro-keep" style="display:none; margin-bottom:12px; padding:10px 12px; border-top:2px solid #10b981; background:var(--surface-2);">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
           <strong style="font-size:12px; color:#10b981;">📳 Vibration Analysis Report Filters (Date, Machine, Section &amp; Condition)</strong>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -4715,7 +4810,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
 
       <!-- SANDING WASTAGE DEDICATED FILTERS IN DOWNLOADS & REPORTS -->
-      <div id="repSandingFilterBar" class="card-3d no-print" style="display:none; margin-bottom:12px; padding:10px 12px; border-top:2px solid var(--amber); background:var(--surface-2);">
+      <div id="repSandingFilterBar" class="card-3d no-print ro-keep" style="display:none; margin-bottom:12px; padding:10px 12px; border-top:2px solid var(--amber); background:var(--surface-2);">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
           <strong style="font-size:12px; color:var(--amber);">🪚 Sanding Wastage Filtration, Sample-Wise View &amp; Export</strong>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -4850,7 +4945,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       <div class="card-header">
         <h2>🔔 Priority Reminder &amp; Follow-Up Alerts</h2>
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-          <button type="button" class="btn-xs" onclick="toggleMechRemSettings()">⚙ Reminder Intervals</button>
+          <button type="button" class="btn-xs ro-hide" onclick="toggleMechRemSettings()">⚙ Reminder Intervals</button>
           <select id="mechRemShareMode" class="btn-xs" style="padding:4px 8px; border-radius:6px; border:1px solid var(--border-1); background:var(--surface-2); color:var(--text-1); font-size:11px; font-weight:600;" title="Reminder Share Format">
             <option value="jpeg" selected>🖼 Report JPEG (Pic)</option>
             <option value="text">📝 Text Only</option>
@@ -4858,7 +4953,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <button type="button" class="btn-success btn-xs" onclick="shareMechRemindersWhatsApp()">📲 Send Due Reminders (WhatsApp)</button>
         </div>
       </div>
-      <div id="mechRemSettingsBox" style="display:none; padding:10px; margin-bottom:10px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border-1);">
+      <div id="mechRemSettingsBox" class="ro-hide" style="display:none; padding:10px; margin-bottom:10px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border-1);">
         <div style="font-size:11px; font-weight:800; color:var(--accent); margin-bottom:8px;">PRIORITY-WISE DEFAULT REMINDER INTERVALS (HOURS / DAYS):</div>
         <div class="field-grid">
           <div class="f-group"><label>Urgent (Default: 24h Daily)</label><input type="number" id="remCfgUrgentHrs" min="1" value="24" onchange="saveMechRemConfig()"></div>
@@ -4873,7 +4968,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <!-- INPUT DEMAND + RECEIVING FOLLOW-UP GRID -->
     <div class="grid-2 no-print" style="margin-bottom:14px;">
       <!-- LEFT: INPUT / EDIT DEMAND -->
-      <div class="card-3d" style="border-top:3px solid var(--accent);">
+      <div class="card-3d ro-hide" style="border-top:3px solid var(--accent);">
         <div class="card-header">
           <h2 id="mechFormTitle">➕ Input Mechanical Store Demand</h2>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -4956,7 +5051,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
 
       <!-- RIGHT: LOG RECEIVING FROM PENDING / OPEN DEMANDS -->
-      <div class="card-3d" style="border-top:3px solid var(--emerald);">
+      <div class="card-3d ro-hide" style="border-top:3px solid var(--emerald);">
         <div class="card-header">
           <h2>📦 Log Receiving (Pending / Open Demands)</h2>
           <span class="badge b-green" id="mechOpenSelectBadge">0 Open</span>
@@ -5138,7 +5233,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <section id="viewVibration" class="view-pane">
     <div id="subStripVib1" class="sub-strip-host"></div>
 
-    <div class="card-3d" style="margin-bottom:14px; border-top:3px solid #10b981;">
+    <div class="card-3d ro-hide" style="margin-bottom:14px; border-top:3px solid #10b981;">
       <div class="card-header">
         <div>
           <h2>📳 Vibration Analysis Report</h2>
@@ -5432,13 +5527,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
 
       <div class="field-grid" style="margin-bottom:12px;">
-        <div class="f-group"><label>Planned Shift Hrs</label><input type="number" step="0.5" id="oeePlannedShiftHrs" value="12" oninput="saveOeeConfigAndRender()"></div>
-        <div class="f-group"><label>Ideal Speed (Press/Hr)</label><input type="number" step="0.5" id="oeeIdealPressHr" value="22" oninput="saveOeeConfigAndRender()"></div>
-        <div class="f-group"><label>Wood Rate (PKR/kg)</label><input type="number" step="0.5" id="oeeWoodRate" value="28" oninput="saveOeeConfigAndRender()"></div>
-        <div class="f-group"><label>Glue/Resin Rate (PKR/kg)</label><input type="number" step="0.5" id="oeeGlueRate" value="195" oninput="saveOeeConfigAndRender()"></div>
-        <div class="f-group"><label>Chem/Powder Rate (PKR/kg)</label><input type="number" step="0.5" id="oeeChemRate" value="240" oninput="saveOeeConfigAndRender()"></div>
-        <div class="f-group"><label>Power Rate (PKR/kWh)</label><input type="number" step="0.5" id="oeePowerRate" value="42" oninput="saveOeeConfigAndRender()"></div>
-        <div class="f-group"><label>Daily Overhead (PKR)</label><input type="number" step="1000" id="oeeDailyOverhead" value="185000" oninput="saveOeeConfigAndRender()"></div>
+        <div class="f-group ro-hide"><label>Planned Shift Hrs</label><input type="number" step="0.5" id="oeePlannedShiftHrs" value="12" oninput="saveOeeConfigAndRender()"></div>
+        <div class="f-group ro-hide"><label>Ideal Speed (Press/Hr)</label><input type="number" step="0.5" id="oeeIdealPressHr" value="22" oninput="saveOeeConfigAndRender()"></div>
+        <div class="f-group ro-hide"><label>Wood Rate (PKR/kg)</label><input type="number" step="0.5" id="oeeWoodRate" value="28" oninput="saveOeeConfigAndRender()"></div>
+        <div class="f-group ro-hide"><label>Glue/Resin Rate (PKR/kg)</label><input type="number" step="0.5" id="oeeGlueRate" value="195" oninput="saveOeeConfigAndRender()"></div>
+        <div class="f-group ro-hide"><label>Chem/Powder Rate (PKR/kg)</label><input type="number" step="0.5" id="oeeChemRate" value="240" oninput="saveOeeConfigAndRender()"></div>
+        <div class="f-group ro-hide"><label>Power Rate (PKR/kWh)</label><input type="number" step="0.5" id="oeePowerRate" value="42" oninput="saveOeeConfigAndRender()"></div>
+        <div class="f-group ro-hide"><label>Daily Overhead (PKR)</label><input type="number" step="1000" id="oeeDailyOverhead" value="185000" oninput="saveOeeConfigAndRender()"></div>
         <div class="f-group"><label>Filter Shift</label><select id="oeeShiftFilter" onchange="renderOeeCostModule()"><option value="ALL">All Shifts (Day + Night)</option><option value="DAY">Day Shift Only</option><option value="NIGHT">Night Shift Only</option></select></div>
       </div>
 
@@ -5478,7 +5573,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <!-- VIEW 15: DIGITAL SHIFT HANDOVER LOGBOOK                   -->
   <!-- ========================================================= -->
   <section id="viewShiftHandover" class="view-pane">
-    <div class="card-3d" style="margin-bottom:14px; border-top:3px solid var(--emerald);">
+    <div class="card-3d ro-hide" style="margin-bottom:14px; border-top:3px solid var(--emerald);">
       <div class="card-header">
         <h2>📋 15. Digital Shift Handover Logbook</h2>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
@@ -5564,7 +5659,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <div style="font-size:11px; color:var(--text-2);">Side-by-side Day (7AM–7PM) vs. Night (7PM–7AM) comparison on OEE %, Stoppage, Sanding Wastage, QC Yield &amp; Monthly Bonus Score</div>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <label style="font-size:11px; color:var(--text-2); display:flex; align-items:center; gap:4px;">
+          <label class="ro-hide" style="font-size:11px; color:var(--text-2); display:flex; align-items:center; gap:4px;">
             12-Hr Shift Target (m³):
             <input type="number" id="lbTargetM3" value="90" min="1" max="1000" step="0.5" style="width:78px; min-height:28px;" oninput="saveLeaderboardCfg()" onchange="saveLeaderboardCfg()">
           </label>
@@ -6072,9 +6167,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { id: 'rep_stoppage', rep: 'stoppage', label: '⏱ Stoppage Report' },
     { id: 'rep_repeated_faults', rep: 'repeated_faults', label: '🔁 Repeated Faults' },
     { id: 'rep_production', rep: 'production', label: '🏭 Dept-Wise Production' },
+    { id: 'rep_sorting', rep: 'sorting', label: '🪵 Sorting & Grading' },
+    { id: 'rep_sanding', rep: 'sanding', label: '🪚 Sanding & Wastage' },
+    { id: 'rep_parameters', rep: 'parameters', label: '🎛 Parameters Report' },
     { id: 'rep_consumption', rep: 'consumption', label: '🧪 Consumption Report' },
-    { id: 'rep_attendance', rep: 'attendance', label: '👷 Attendance Report' },
     { id: 'rep_qc', rep: 'qc', label: '🔬 QC Test Results' },
+    { id: 'rep_wood', rep: 'wood', label: '🌲 Wood Moisture' },
+    { id: 'rep_attendance', rep: 'attendance', label: '👷 Attendance Report' },
+    { id: 'rep_workorders', rep: 'workorders', label: '🛠 Work Orders' },
     { id: 'rep_mech_demands', rep: 'mech_demands', label: '⚙️ Mechanical Demands' },
     { id: 'rep_vibration', rep: 'vibration', label: '📳 Vibration Analysis Report' }
   ];
@@ -6088,17 +6188,42 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You can only add new entries, not edit or delete old reports.');
     return false;
   }
+  function canControlPlantStatus() {
+    return isAdminUser();
+  }
   function getModulePerm(viewId) {
+    if (viewId === 'viewAdmin') return isAdminUser() ? 'write' : 'none';
+    if (!activeUserRole) return 'none';
     if (activeUserRole === 'admin') return 'write';
     if (activeUserPerms && activeUserPerms[viewId]) return activeUserPerms[viewId];
     if (viewId === 'viewHome') return 'read';
     return activeUserRole === 'readonly' ? 'read' : 'write';
   }
+  function canAccessModule(viewId) {
+    if (!viewId) return false;
+    if (viewId === 'viewAdmin') return isAdminUser();
+    if (viewId === 'viewAllModules') return !!activeUserRole;
+    if (viewId === 'viewHubProduction') {
+      return ['viewProdEntry', 'viewSorting', 'viewParams', 'viewSanding', 'viewOeeCost', 'viewShiftHandover', 'viewShiftLeaderboard'].some(function(id) { return getModulePerm(id) !== 'none'; });
+    }
+    if (viewId === 'viewHubQcLab') {
+      return ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewRecipeSim'].some(function(id) { return getModulePerm(id) !== 'none'; });
+    }
+    if (viewId === 'viewHubStaff') {
+      return ['viewLabour', 'viewStaff'].some(function(id) { return getModulePerm(id) !== 'none'; });
+    }
+    if (viewId === 'viewHubMechanical') {
+      return ['viewMechDemands', 'viewVibration'].some(function(id) { return getModulePerm(id) !== 'none'; });
+    }
+    return getModulePerm(viewId) !== 'none';
+  }
   function getReportPerm(repKey) {
+    if (!activeUserRole) return 'none';
     if (activeUserRole === 'admin') return 'read';
+    if (getModulePerm('viewReports') === 'none') return 'none';
     const k = 'rep_' + repKey;
     if (activeUserPerms && activeUserPerms[k]) return activeUserPerms[k];
-    return getModulePerm('viewReports') === 'none' ? 'none' : 'read';
+    return 'read';
   }
   function canUploadHomeMedia() {
     return getModulePerm('viewHome') === 'write';
@@ -6126,16 +6251,36 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (allow && !firstAllowedRepBtn) firstAllowedRepBtn = btn;
       if (!allow && typeof activeConsolidatedType !== 'undefined' && activeConsolidatedType === r.rep) activeRepHidden = true;
     });
-    if (activeRepHidden && firstAllowedRepBtn) {
-      firstAllowedRepBtn.click();
+    if (activeRepHidden) {
+      if (firstAllowedRepBtn) {
+        firstAllowedRepBtn.click();
+      } else if (typeof renderConsolidatedReport === 'function') {
+        renderConsolidatedReport();
+      }
     }
     document.querySelectorAll('#mainModuleDock .nav-group').forEach(function(grp) {
       const anyVisible = Array.from(grp.querySelectorAll('.dock-tab[data-view]')).some(function(t) { return t.style.display !== 'none'; });
       grp.style.display = anyVisible ? 'flex' : 'none';
     });
+    const admBtn = document.getElementById('navAdminBtn');
+    if (admBtn) admBtn.style.display = isAdminUser() ? 'flex' : 'none';
+    const onlineBadge = document.getElementById('sidebarOnlineBadge');
+    if (onlineBadge) {
+      onlineBadge.style.display = isAdminUser() ? 'inline-flex' : 'none';
+      onlineBadge.style.cursor = isAdminUser() ? 'pointer' : 'default';
+    }
+    if (typeof applyPlantStatusUI === 'function') applyPlantStatusUI();
+    if (typeof renderSectionHubs === 'function') renderSectionHubs();
+    if (typeof renderNotifBadges === 'function') renderNotifBadges();
+    if (typeof syncStateToServiceWorker === 'function') syncStateToServiceWorker();
+    const activePane = document.querySelector('.view-pane.active');
+    if (activePane && !canAccessModule(activePane.id)) {
+      const fallback = (MODULE_PERM_DEFS.find(function(m) { return canAccessModule(m.id); }) || { id: 'viewAllModules' }).id;
+      if (typeof switchView === 'function') switchView(fallback);
+    }
     if (typeof updateHomeAdminUI === 'function') updateHomeAdminUI();
     if (typeof updateAutoBackupHeaderBadge === 'function') updateAutoBackupHeaderBadge();
-    if (found.r === 'admin') {
+    if (isAdminUser()) {
       setTimeout(function() { if (typeof executeAutoBackup === 'function') executeAutoBackup(false); }, 1500);
     }
   }
@@ -6195,6 +6340,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof renderAllModules === 'function') renderAllModules();
   }
 
+  function toggleSidebarProfileControls() {
+    const panel = document.getElementById('sidebarProfileControlsPanel');
+    const btn = document.getElementById('sidebarProfileControlsToggle');
+    if (!panel || !btn) return;
+    const isOpen = panel.classList.toggle('open');
+    btn.classList.toggle('open', isOpen);
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
   function toggleTheme() {
     const cur = document.documentElement.getAttribute('data-theme') || 'dark';
     applyTheme(cur === 'dark' ? 'daylight' : 'dark');
@@ -6272,6 +6425,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   setInterval(updateTopLiveClock, 15000);
 
   function switchView(viewId, btn) {
+    if (typeof canAccessModule === 'function' && !canAccessModule(viewId)) {
+      if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission to access this module.');
+      return;
+    }
     document.querySelectorAll('.view-pane').forEach(function(el) { el.classList.remove('active'); });
     document.querySelectorAll('.dock-tab, .nav-group-btn').forEach(function(el) { el.classList.remove('active'); });
     const hubBtn = document.querySelector('.nav-group-btn[data-hub-view="' + viewId + '"]');
@@ -6363,6 +6520,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function saveDailyTarget() {
+    if (getModulePerm("viewDashboard") !== "write") return KMIToast("🔒 Read-Only Access");
     const raw = Number((document.getElementById('cfgDailyTargetM3') || {}).value);
     if (!(raw > 0)) return;
     dailyTargetM3 = raw;
@@ -6374,6 +6532,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function saveShiftTargetFromDash() {
+    if (getModulePerm("viewDashboard") !== "write") return KMIToast("🔒 Read-Only Access");
     const raw = Number((document.getElementById('cfgShiftTargetM3') || {}).value);
     if (!(raw > 0)) return;
     dailyTargetM3 = Math.round(raw * 2 * 10) / 10;
@@ -6434,6 +6593,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function saveSandingTargetKg(src) {
+    if (getModulePerm(src === "dash" ? "viewDashboard" : "viewSanding") !== "write") return KMIToast("🔒 Read-Only Access");
     const inpId = src === 'snd' ? 'sndTargetKg' : 'dashSandingTargetKg';
     const raw = Number((document.getElementById(inpId) || {}).value);
     if (isNaN(raw) || raw < 0) return KMIToast('Enter a valid target weight (kg/bd).');
@@ -6528,6 +6688,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('authModal').style.display = 'none'; setTimeout(function() { if (!twinRenderer && document.getElementById('viewDashboard')?.classList.contains('active') && typeof initTwin3D === 'function') initTwin3D(); }, 80);
     const admBtn = document.getElementById('navAdminBtn');
     if (admBtn) admBtn.style.display = found.r === 'admin' ? 'flex' : 'none';
+    if (typeof applyModulePermissions === 'function') applyModulePermissions();
     if (typeof updateHomeAdminUI === 'function') updateHomeAdminUI();
     if (typeof resetIdleLockTimer === 'function') resetIdleLockTimer();
     const bioChk = document.getElementById('authEnableBio');
@@ -6910,6 +7071,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function saveNewRecipeSimulation() {
+    if (getModulePerm("viewRecipeSim") !== "write") return KMIToast("🔒 Read-Only Access");
     const out = runRecipeAI();
     const sim = {
       id: 'sim_' + Date.now(),
@@ -6953,6 +7115,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function applySimToParams() {
+    if (getModulePerm("viewRecipeSim") !== "write" || getModulePerm("viewParams") !== "write") return KMIToast("🔒 Read-Only Access");
     document.getElementById('paramThick').value = String(Math.round(parseFloat(document.getElementById('simThick').value) || 16));
     document.getElementById('paramOilTemp').value = document.getElementById('simPressTemp').value + ' / 188';
     document.getElementById('paramAfterMoist').value = document.getElementById('simMatMoist').value + ' %';
@@ -8983,6 +9146,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function setWorkerAttendance(empId, status, empType) {
+    if (getModulePerm(empType === "labour" ? "viewLabour" : "viewStaff") !== "write") return KMIToast("🔒 Read-Only Access");
     const dataStore = empType === 'staff' ? staffState : labourState;
     const d = document.getElementById(empType === 'staff' ? 'stfDate' : 'attDate').value || todayStr;
     if (!dataStore.logs[d]) dataStore.logs[d] = {};
@@ -9009,6 +9173,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function setWorkerOT(empId, otVal, empType) {
+    if (getModulePerm(empType === "labour" ? "viewLabour" : "viewStaff") !== "write") return KMIToast("🔒 Read-Only Access");
     const dataStore = empType === 'staff' ? staffState : labourState;
     const d = document.getElementById(empType === 'staff' ? 'stfDate' : 'attDate').value || todayStr;
     if (!dataStore.logs[d]) dataStore.logs[d] = {};
@@ -9107,6 +9272,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function saveShiftReq(empType) {
+    if (getModulePerm(empType === "labour" ? "viewLabour" : "viewStaff") !== "write") return KMIToast("🔒 Read-Only Access");
     const dataStore = empType === 'staff' ? staffState : labourState;
     const sel = document.getElementById(empType === 'staff' ? 'stfReqShiftSel' : 'labReqShiftSel');
     const inp = document.getElementById(empType === 'staff' ? 'stfReqValInput' : 'labReqValInput');
@@ -9204,22 +9370,32 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return matchShift && matchQuery;
     });
 
+    const canWriteLab = getModulePerm('viewLabour') === 'write';
     document.getElementById('attRosterCount').textContent = filtered.length + ' Workers';
     document.getElementById('attRosterBody').innerHTML = filtered.map(function(w) {
       const _r = dayLog[w.id]; const rec = typeof _r === 'string' ? { status: _r, ot: 0 } : (_r || { status: '', ot: 0 });
       const pic = (w.hasPhoto || w.photo) ? getCachedMediaSrc('emp_' + w.id, w.photoVer || w.updatedAt, URL_EMP_PHOTO_BASE + encodeURIComponent(w.id) + '.json', w.photo || '', DEFAULT_AVATAR) : DEFAULT_AVATAR;
+      const markCell = canWriteLab
+        ? '<div style="display:flex; gap:4px; justify-content:center;">' +
+          '<button type="button" class="btn-xs ' + (rec.status === 'P' ? 'btn-success' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'P\', \'labour\')">P</button>' +
+          '<button type="button" class="btn-xs ' + (rec.status === 'A' ? 'btn-danger' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'A\', \'labour\')">A</button>' +
+          '<button type="button" class="btn-xs ' + (rec.status === 'L' ? 'btn-primary' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'L\', \'labour\')">L</button>' +
+          '</div>'
+        : '<span class="badge ' + (rec.status === 'P' ? 'b-green' : (rec.status === 'A' ? 'b-rose' : (rec.status === 'L' ? 'b-cyan' : ''))) + '">' + escapeHtml(rec.status || '—') + '</span>';
+      const otCell = canWriteLab
+        ? '<input type="number" step="0.5" min="0" style="width:70px;" value="' + (rec.ot || '') + '" placeholder="0" onchange="setWorkerOT(\'' + w.id + '\', this.value, \'labour\')">'
+        : '<span>' + escapeHtml(rec.ot ? (rec.ot + 'h') : '—') + '</span>';
+      const nameHtml = canWriteLab
+        ? '<a href="javascript:void(0)" onclick="openEmpProfile(\'' + w.id + '\', \'labour\')" style="color:var(--accent); font-weight:700; text-decoration:none;">' + escapeHtml(w.name) + '</a>'
+        : '<strong style="color:var(--accent);">' + escapeHtml(w.name) + '</strong>';
       return '<tr>' +
         '<td data-lbl="Code"><div style="display:flex; align-items:center; justify-content:center; gap:6px;"><img data-media-key="emp_' + escapeHtml(String(w.id)) + '" src="' + pic + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--accent);"><strong>' + escapeHtml(w.code) + '</strong></div></td>' +
-        '<td style="text-align:left;"><a href="javascript:void(0)" onclick="openEmpProfile(\'' + w.id + '\', \'labour\')" style="color:var(--accent); font-weight:700; text-decoration:none;">' + escapeHtml(w.name) + '</a><div style="font-size:10px;color:var(--text-3);">Joined: ' + escapeHtml(w.joinDate || '-') + '</div></td>' +
+        '<td style="text-align:left;">' + nameHtml + '<div style="font-size:10px;color:var(--text-3);">Joined: ' + escapeHtml(w.joinDate || '-') + '</div></td>' +
         '<td><span class="badge b-cyan">' + escapeHtml(w.shift) + '</span></td>' +
         '<td>' + escapeHtml(w.dept) + '</td>' +
         '<td style="font-size:10.5px;">CNIC: ' + escapeHtml(w.cnic || '-') + '<br>Mob: ' + escapeHtml(w.mobile || '-') + '</td>' +
-        '<td data-lbl="Mark"><div style="display:flex; gap:4px; justify-content:center;">' +
-        '<button type="button" class="btn-xs ' + (rec.status === 'P' ? 'btn-success' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'P\', \'labour\')">P</button>' +
-        '<button type="button" class="btn-xs ' + (rec.status === 'A' ? 'btn-danger' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'A\', \'labour\')">A</button>' +
-        '<button type="button" class="btn-xs ' + (rec.status === 'L' ? 'btn-primary' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'L\', \'labour\')">L</button>' +
-        '</div></td>' +
-        '<td data-lbl="OT Hrs"><input type="number" step="0.5" min="0" style="width:70px;" value="' + (rec.ot || '') + '" placeholder="0" onchange="setWorkerOT(\'' + w.id + '\', this.value, \'labour\')"></td>' +
+        '<td data-lbl="Mark">' + markCell + '</td>' +
+        '<td data-lbl="OT Hrs">' + otCell + '</td>' +
         '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="openEmpProfile(\'' + w.id + '\', \'labour\')">👤 Photo / Edit</button></td></tr>';
     }).join('');
     updateTelemetryStrength();
@@ -9278,22 +9454,32 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const matchQuery = !stfQ || w.name.toLowerCase().indexOf(stfQ) !== -1 || w.code.toLowerCase().indexOf(stfQ) !== -1;
       return matchShift && matchQuery;
     });
+    const canWriteStf = getModulePerm('viewStaff') === 'write';
     document.getElementById('stfRosterCount').textContent = filteredStaff.length + ' Staff';
     document.getElementById('stfRosterBody').innerHTML = filteredStaff.map(function(w) {
       const _r = dayLog[w.id]; const rec = typeof _r === 'string' ? { status: _r, ot: 0 } : (_r || { status: '', ot: 0 });
       const pic = (w.hasPhoto || w.photo) ? getCachedMediaSrc('emp_' + w.id, w.photoVer || w.updatedAt, URL_EMP_PHOTO_BASE + encodeURIComponent(w.id) + '.json', w.photo || '', DEFAULT_AVATAR) : DEFAULT_AVATAR;
+      const markCell = canWriteStf
+        ? '<div style="display:flex; gap:4px; justify-content:center;">' +
+          '<button type="button" class="btn-xs ' + (rec.status === 'P' ? 'btn-success' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'P\', \'staff\')">P</button>' +
+          '<button type="button" class="btn-xs ' + (rec.status === 'A' ? 'btn-danger' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'A\', \'staff\')">A</button>' +
+          '<button type="button" class="btn-xs ' + (rec.status === 'L' ? 'btn-primary' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'L\', \'staff\')">L</button>' +
+          '</div>'
+        : '<span class="badge ' + (rec.status === 'P' ? 'b-green' : (rec.status === 'A' ? 'b-rose' : (rec.status === 'L' ? 'b-cyan' : ''))) + '">' + escapeHtml(rec.status || '—') + '</span>';
+      const otCell = canWriteStf
+        ? '<input type="number" step="0.5" min="0" style="width:70px;" value="' + (rec.ot || '') + '" placeholder="0" onchange="setWorkerOT(\'' + w.id + '\', this.value, \'staff\')">'
+        : '<span>' + escapeHtml(rec.ot ? (rec.ot + 'h') : '—') + '</span>';
+      const nameHtml = canWriteStf
+        ? '<a href="javascript:void(0)" onclick="openEmpProfile(\'' + w.id + '\', \'staff\')" style="color:var(--accent); font-weight:700; text-decoration:none;">' + escapeHtml(w.name) + '</a>'
+        : '<strong style="color:var(--accent);">' + escapeHtml(w.name) + '</strong>';
       return '<tr>' +
         '<td data-lbl="Code"><div style="display:flex; align-items:center; justify-content:center; gap:6px;"><img data-media-key="emp_' + escapeHtml(String(w.id)) + '" src="' + pic + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--emerald);"><strong>' + escapeHtml(w.code) + '</strong></div></td>' +
-        '<td style="text-align:left;"><a href="javascript:void(0)" onclick="openEmpProfile(\'' + w.id + '\', \'staff\')" style="color:var(--accent); font-weight:700; text-decoration:none;">' + escapeHtml(w.name) + '</a><div style="font-size:10px;color:var(--text-3);">Joined: ' + escapeHtml(w.joinDate || '-') + '</div></td>' +
+        '<td style="text-align:left;">' + nameHtml + '<div style="font-size:10px;color:var(--text-3);">Joined: ' + escapeHtml(w.joinDate || '-') + '</div></td>' +
         '<td><span class="badge b-green">' + escapeHtml(w.shift) + '</span></td>' +
         '<td>' + escapeHtml(w.dept) + '<div style="font-size:10px;color:var(--text-3);">' + escapeHtml(w.desig || 'Operator') + '</div></td>' +
         '<td style="font-size:10.5px;">CNIC: ' + escapeHtml(w.cnic || '-') + '<br>Mob: ' + escapeHtml(w.mobile || '-') + '</td>' +
-        '<td data-lbl="Mark"><div style="display:flex; gap:4px; justify-content:center;">' +
-        '<button type="button" class="btn-xs ' + (rec.status === 'P' ? 'btn-success' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'P\', \'staff\')">P</button>' +
-        '<button type="button" class="btn-xs ' + (rec.status === 'A' ? 'btn-danger' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'A\', \'staff\')">A</button>' +
-        '<button type="button" class="btn-xs ' + (rec.status === 'L' ? 'btn-primary' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'L\', \'staff\')">L</button>' +
-        '</div></td>' +
-        '<td data-lbl="OT Hrs"><input type="number" step="0.5" min="0" style="width:70px;" value="' + (rec.ot || '') + '" placeholder="0" onchange="setWorkerOT(\'' + w.id + '\', this.value, \'staff\')"></td>' +
+        '<td data-lbl="Mark">' + markCell + '</td>' +
+        '<td data-lbl="OT Hrs">' + otCell + '</td>' +
         '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="openEmpProfile(\'' + w.id + '\', \'staff\')">👤 Photo / Edit</button></td></tr>';
     }).join('');
     updateTelemetryStrength();
@@ -10146,6 +10332,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   let lastReportShareText = '';
 
   function selectConsolidatedReport(repType, btn) {
+    if (typeof getReportPerm === 'function' && getReportPerm(repType) === 'none') {
+      if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission to view this report.');
+      return;
+    }
     activeConsolidatedType = repType;
     document.querySelectorAll('#reportTypeButtons button').forEach(function(b) {
       b.classList.remove('btn-primary');
@@ -10238,6 +10428,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return { start: start, end: end, label: ref.slice(0, 7) };
   }
   function renderConsolidatedReport() {
+    if ((typeof canAccessModule === 'function' && !canAccessModule('viewReports')) || (typeof getReportPerm === 'function' && getReportPerm(activeConsolidatedType) === 'none')) {
+      const fallbackRep = (typeof REPORT_PERM_DEFS !== 'undefined') ? REPORT_PERM_DEFS.find(function(r) { return getReportPerm(r.rep) !== 'none'; }) : null;
+      if (fallbackRep) {
+        const fallbackBtn = document.querySelector('#reportTypeButtons button[data-rep="' + fallbackRep.rep + '"]');
+        return selectConsolidatedReport(fallbackRep.rep, fallbackBtn);
+      }
+      if (document.getElementById('repActiveTitle')) document.getElementById('repActiveTitle').value = 'Access Restricted';
+      if (document.getElementById('repGraphHeading')) document.getElementById('repGraphHeading').textContent = '🔒 Access Restricted';
+      if (document.getElementById('repSummaryStrip')) document.getElementById('repSummaryStrip').innerHTML = '';
+      if (document.getElementById('repTableHead')) document.getElementById('repTableHead').innerHTML = '';
+      if (document.getElementById('repTableBody')) document.getElementById('repTableBody').innerHTML = '<tr><td style="padding:18px; text-align:center; color:var(--rose); font-weight:700;">🔒 You do not have permission to view any consolidated reports.</td></tr>';
+      if (chartConsolidated) { chartConsolidated.destroy(); chartConsolidated = null; }
+      return;
+    }
     const bounds = getConsolidatedDateBounds();
     const sub = document.getElementById('repSubFilter').value || 'ALL';
     const cc = chartColors();
@@ -10859,6 +11063,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function printSelectedReport() {
+    if ((typeof canAccessModule === 'function' && !canAccessModule('viewReports')) || (typeof getReportPerm === 'function' && getReportPerm(activeConsolidatedType) === 'none')) {
+      if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission to print this report.');
+      return;
+    }
     switchView('viewReports');
     setTimeout(function() { window.print(); }, 200);
   }
@@ -11074,6 +11282,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function downloadSelectedReportPDF() {
+    if ((typeof canAccessModule === 'function' && !canAccessModule('viewReports')) || (typeof getReportPerm === 'function' && getReportPerm(activeConsolidatedType) === 'none')) { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     if (activeConsolidatedType === 'mech_demands' && typeof downloadRepMechPDF === 'function') return downloadRepMechPDF();
     if (activeConsolidatedType === 'sanding' && typeof downloadRepSandingPDF === 'function') return downloadRepSandingPDF();
     if (activeConsolidatedType === 'vibration' && typeof downloadRepVibrationPDF === 'function') return downloadRepVibrationPDF();
@@ -11087,6 +11296,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function downloadSelectedReportJPEG() {
+    if ((typeof canAccessModule === 'function' && !canAccessModule('viewReports')) || (typeof getReportPerm === 'function' && getReportPerm(activeConsolidatedType) === 'none')) { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     if (activeConsolidatedType === 'sanding' && typeof downloadRepSandingJPEG === 'function') return downloadRepSandingJPEG();
     if (activeConsolidatedType === 'vibration' && typeof downloadRepVibrationJPEG === 'function') return downloadRepVibrationJPEG();
     if (activeConsolidatedType === 'mech_demands' && typeof buildMechReportCanvases === 'function') {
@@ -11103,6 +11313,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareSelectedReportWhatsApp() {
+    if ((typeof canAccessModule === 'function' && !canAccessModule('viewReports')) || (typeof getReportPerm === 'function' && getReportPerm(activeConsolidatedType) === 'none')) { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     if (activeConsolidatedType === 'mech_demands' && typeof shareRepMechWhatsApp === 'function') {
       return shareRepMechWhatsApp('jpeg');
     }
@@ -11196,6 +11407,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function saveAdminUser() {
+    if (!isAdminUser()) return KMIToast("🔒 Admin Only");
     const u = document.getElementById('admNewUser').value.trim();
     const p = document.getElementById('admNewPass').value.trim();
     const desig = (document.getElementById('admNewDesig') ? document.getElementById('admNewDesig').value.trim() : '');
@@ -11225,6 +11437,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function editAdminUser(u) {
+    if (!isAdminUser()) return KMIToast("🔒 Admin Only");
     const found = usersList.find(function(x) { return x.u === u; });
     if (!found) return;
     document.getElementById('admNewUser').value = found.u;
@@ -11237,6 +11450,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteAdminUser(u) {
+    if (!isAdminUser()) return KMIToast("🔒 Admin Only");
     if (String(u).toLowerCase() === 'admin') return KMIToast('Main admin account cannot be deleted.');
     usersList = usersList.filter(function(x) { return x.u !== u; });
     store.set(KEY_USERS, JSON.stringify(usersList));
@@ -14141,7 +14355,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const me = activeUserName ? String(activeUserName).toLowerCase() : '';
     const seen = getSeenActivityMap();
     return (activityFeed || []).filter(function(ev) {
-      return ev && ev.id && (!me || String(ev.author || '').toLowerCase() !== me) && !seen[ev.id];
+      if (!ev || !ev.id) return false;
+      if (me && String(ev.author || '').toLowerCase() === me) return false;
+      if (seen[ev.id]) return false;
+      if (ev.module && typeof canAccessModule === 'function' && !canAccessModule(ev.module)) return false;
+      return true;
     });
   }
 
@@ -14212,6 +14430,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function openNotifModule(viewId) {
+    if (typeof canAccessModule === 'function' && !canAccessModule(viewId)) {
+      if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission to view this module.');
+      return;
+    }
     const p = document.getElementById('notifPanel');
     if (p) p.style.display = 'none';
     switchView(viewId);
@@ -14408,11 +14630,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     try {
       if (navigator.serviceWorker && navigator.serviceWorker.controller) {
         const latestTs = (activityFeed && activityFeed[0] && activityFeed[0].ts) ? Number(activityFeed[0].ts) : 0;
+        const allowedMods = MODULE_PERM_DEFS.map(function(m) { return m.id; }).filter(function(id) { return canAccessModule(id); });
+        if (isAdminUser()) allowedMods.push('viewAdmin');
         navigator.serviceWorker.controller.postMessage({
           type: 'KMI_SYNC_STATE',
           lastTs: latestTs,
           enabled: isNotifEnabled(),
-          sound: isNotifSoundOn()
+          sound: isNotifSoundOn(),
+          allowedModules: allowedMods
         });
       }
     } catch (e) {}
@@ -17484,6 +17709,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function saveMechDemand() {
+    if (getModulePerm("viewMechDemands") !== "write") return KMIToast("🔒 Read-Only Access");
     const editId = document.getElementById('mechEditId').value.trim();
     const dmNo = document.getElementById('mechDmNo').value.trim();
     const dmDate = document.getElementById('mechDmDate').value || todayStr;
@@ -17551,6 +17777,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function quickChangeMechPriority(id, newPriority) {
+    if (getModulePerm("viewMechDemands") !== "write") return KMIToast("🔒 Read-Only Access");
     const idx = mechDemands.findIndex(function(x) { return String(x.id) === String(id); });
     if (idx < 0) return;
     mechDemands[idx].priority = newPriority;
@@ -17600,6 +17827,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function deleteMechDemand(id) {
+    if (getModulePerm("viewMechDemands") !== "write") return KMIToast("🔒 Read-Only Access");
     if (!guardOldReportEdit()) return;
     if (!confirm('Delete this Mechanical Demand record?')) return;
     markIdDeleted(id);
@@ -17678,6 +17906,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function submitMechReceiving() {
+    if (getModulePerm("viewMechDemands") !== "write") return KMIToast("🔒 Read-Only Access");
     const id = document.getElementById('mechRecSelectId').value;
     const recType = document.getElementById('mechRecType').value;
     const recDate = document.getElementById('mechRecDate').value || todayStr;
@@ -17906,11 +18135,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const mdSrc = hasMdImg ? getCachedMediaSrc('md_' + d.id, d.imgVer || d.updatedAt, URL_MECH_IMG_BASE + encodeURIComponent(d.id) + '.json', d.image || '', DEFAULT_AVATAR) : '';
       const imgHtml = hasMdImg ? '<div style="margin-top:4px;"><img data-media-key="md_' + escapeHtml(String(d.id)) + '" src="' + mdSrc + '" class="mech-thumb" onclick="openMechImgModal(\'media:md_' + escapeHtml(String(d.id)) + '\', \'DM# ' + escapeHtml(d.dmNo) + ' — ' + escapeHtml(d.desc).replace(/\'/g, '') + '\')" title="Click to enlarge pic/drawing"></div>' : '';
       const notes = [d.remark ? ('Input: ' + d.remark) : '', d.recRemark ? ('Rec: ' + d.recRemark) : ''].filter(Boolean).join(' | ');
-      const prioSelect = '<select class="prio-select prio-' + escapeHtml(pr) + '" title="Click to change priority" onchange="quickChangeMechPriority(\'' + escapeHtml(d.id) + '\', this.value)">' +
-        ['Urgent', 'High', 'Medium', 'Low'].map(function(p) {
-          return '<option value="' + p + '"' + (p === pr ? ' selected' : '') + '>' + p + '</option>';
-        }).join('') +
-      '</select>';
+      const canWriteMech = getModulePerm('viewMechDemands') === 'write';
+      const prioSelect = canWriteMech
+        ? '<select class="prio-select prio-' + escapeHtml(pr) + '" title="Click to change priority" onchange="quickChangeMechPriority(\'' + escapeHtml(d.id) + '\', this.value)">' +
+          ['Urgent', 'High', 'Medium', 'Low'].map(function(p) {
+            return '<option value="' + p + '"' + (p === pr ? ' selected' : '') + '>' + p + '</option>';
+          }).join('') +
+        '</select>'
+        : '<span class="badge ' + (pr === 'Urgent' ? 'b-rose' : (pr === 'High' ? 'b-amber' : 'b-cyan')) + '">' + escapeHtml(pr) + '</span>';
       return '<tr class="mech-prio-' + escapeHtml(pr) + (st === 'RECEIVED' ? ' mech-row-received' : '') + '">' +
         '<td>' + (idx + 1) + '</td>' +
         '<td><strong>' + escapeHtml(d.dmNo) + '</strong><br><small style="color:var(--text-2);">' + escapeHtml(d.dmDate || '-') + '</small>' + (d.demandBy ? '<br><small style="color:var(--emerald);">👤 ' + escapeHtml(d.demandBy) + '</small>' : '') + '</td>' +
@@ -17923,11 +18155,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '<td>' + stBadge + (d.recDate ? '<br><small style="color:var(--text-2);">' + escapeHtml(d.recDate) + '</small>' : '') + '</td>' +
         '<td style="max-width:190px; font-size:11px;">' + escapeHtml(notes || '—') + '</td>' +
         '<td class="no-print" style="white-space:nowrap;">' +
-          (st !== 'RECEIVED' ? '<button type="button" class="btn-success btn-xs" onclick="selectMechForReceiving(\'' + escapeHtml(d.id) + '\')" title="Log Receiving">📦</button> ' : '') +
+          (canWriteMech && st !== 'RECEIVED' ? '<button type="button" class="btn-success btn-xs" onclick="selectMechForReceiving(\'' + escapeHtml(d.id) + '\')" title="Log Receiving">📦</button> ' : '') +
           '<button type="button" class="btn-primary btn-xs" onclick="shareSingleMechItemWhatsApp(\'' + escapeHtml(d.id) + '\')" title="Share Single Item JPEG on WhatsApp">📲</button> ' +
           '<button type="button" class="btn-xs" onclick="printSingleMechItem(\'' + escapeHtml(d.id) + '\')" title="Print Single Item">🖨</button> ' +
-          '<button type="button" class="btn-xs" onclick="editMechDemand(\'' + escapeHtml(d.id) + '\')" title="Edit">✏️</button> ' +
-          '<button type="button" class="btn-danger btn-xs" onclick="deleteMechDemand(\'' + escapeHtml(d.id) + '\')" title="Delete">🗑</button>' +
+          (canWriteMech ? '<button type="button" class="btn-xs" onclick="editMechDemand(\'' + escapeHtml(d.id) + '\')" title="Edit">✏️</button> ' : '') +
+          (canWriteMech ? '<button type="button" class="btn-danger btn-xs" onclick="deleteMechDemand(\'' + escapeHtml(d.id) + '\')" title="Delete">🗑</button>' : '') +
         '</td>' +
       '</tr>';
     }).join('');
@@ -18529,6 +18761,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
   }
   async function downloadRepMechPDF() {
+  if (typeof getReportPerm === 'function' && getReportPerm('mech_demands') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     const rows = getFilteredRepMechDemands();
     const pages = await buildMechReportCanvases(rows, 'Consolidated Report • Mechanical Demands');
     const blob = buildPdfBlobFromCanvases(pages);
@@ -18539,6 +18772,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     KMIToast('📄 Mechanical Demands PDF downloaded.');
   }
   function exportRepMechExcel() {
+  if (typeof getReportPerm === 'function' && getReportPerm('mech_demands') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     exportMechReportExcel(getFilteredRepMechDemands());
   }
   async function shareRepMechWhatsApp(fmt) {
@@ -18734,6 +18968,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     setTimeout(function() { window.print(); }, 180);
   }
   async function downloadRepSandingPDF() {
+  if (typeof getReportPerm === 'function' && getReportPerm('sanding') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     const state = getFilteredRepSanding();
     const pages = await buildSandingReportCanvases(state);
     const blob = buildPdfBlobFromCanvases(pages);
@@ -18744,6 +18979,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     KMIToast('📄 Sanding Wastage PDF downloaded.');
   }
   async function downloadRepSandingJPEG() {
+  if (typeof getReportPerm === 'function' && getReportPerm('sanding') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     const state = getFilteredRepSanding();
     const pages = await buildSandingReportCanvases(state);
     const items = await canvasesToJpegFiles(pages, 'KMI_Sanding_Wastage_' + state.viewMode + '_' + todayStr);
@@ -19585,7 +19821,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     const alerts = [];
     const pendingHandovers = (shiftHandovers || []).filter(function(h) { return h.status !== 'SIGNED_OFF'; });
-    if (pendingHandovers.length) {
+    if (pendingHandovers.length && canAccessModule('viewShiftHandover')) {
       alerts.push({ view: 'viewShiftHandover', text: '📋 ' + pendingHandovers.length + ' Shift Handover(s) Pending Sign-Off' });
     }
     const nowMs = Date.now();
@@ -19594,15 +19830,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const hrs = Number(d.reminderHrs || 168);
       return d.dmDate && (nowMs - new Date(d.dmDate).getTime()) > (hrs * 3600000);
     });
-    if (overdueDemands.length) {
+    if (overdueDemands.length && canAccessModule('viewMechDemands')) {
       alerts.push({ view: 'viewMechDemands', text: '⚙️ ' + overdueDemands.length + ' Overdue Mechanical Demand(s)' });
     }
     const highMoist = (woodRecords || []).slice(0, 5).filter(function(w) { return Number(w.avgMoist || w.moist || 0) > 14; });
-    if (highMoist.length) {
+    if (highMoist.length && canAccessModule('viewWoodMoist')) {
       alerts.push({ view: 'viewWoodMoist', text: '🌲 High Wood Moisture Alert (>14%)' });
     }
     const openWos = (workOrders || []).filter(function(w) { return String(w.status || '').toUpperCase() !== 'COMPLETED'; });
-    if (openWos.length) {
+    if (openWos.length && canAccessModule('viewMaint')) {
       alerts.push({ view: 'viewMaint', text: '🛠️ ' + openWos.length + ' Open Maintenance Work Order(s)' });
     }
     const banner = document.getElementById('dashAlertsBanner');
@@ -20075,6 +20311,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
   }
   function saveOeeConfigAndRender() {
+    if (getModulePerm("viewOeeCost") !== "write") return KMIToast("🔒 Read-Only Access");
     oeeConfig = {
       plannedShiftHrs: parseFloat((document.getElementById('oeePlannedShiftHrs') || {}).value) || 12,
       idealPressHr: parseFloat((document.getElementById('oeeIdealPressHr') || {}).value) || 22,
@@ -20256,6 +20493,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('hoSafety').value = '';
   }
   function saveShiftHandover() {
+    if (getModulePerm("viewShiftHandover") !== "write") return KMIToast("🔒 Read-Only Access");
     const date = document.getElementById('hoDate').value || todayStr;
     const sup = (document.getElementById('hoOutgoingSup').value || '').trim() || activeUserName || 'Supervisor';
     const editId = document.getElementById('editHoId').value;
@@ -20292,6 +20530,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     KMIToast('Shift Handover saved!');
   }
   function signOffShiftHandover(id) {
+    if (getModulePerm("viewShiftHandover") !== "write") return KMIToast("🔒 Read-Only Access");
     const idx = shiftHandovers.findIndex(function(x) { return String(x.id) === String(id); });
     if (idx < 0) return;
     const oldHo = JSON.parse(JSON.stringify(shiftHandovers[idx]));
@@ -20322,6 +20561,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function deleteShiftHandover(id) {
+    if (getModulePerm("viewShiftHandover") !== "write") return KMIToast("🔒 Read-Only Access");
     if (!guardOldReportEdit()) return;
     const oldHo = shiftHandovers.find(function(x) { return String(x.id) === String(id); }) || null;
     if (oldHo) recordAuditLog('Shift Handover', 'DELETE', (oldHo.date || '') + ' • ' + (oldHo.shift || ''), oldHo, null);
@@ -20358,7 +20598,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '<td style="font-size:11px;">Press: <strong>' + escapeHtml(r.pressStatus) + '</strong><br>Refiner: ' + escapeHtml(r.refinerStatus) + '</td>' +
         '<td style="font-size:11px;"><strong>Faults:</strong> ' + escapeHtml(r.pendingFaults) + '<br><strong>Safety:</strong> ' + escapeHtml(r.safetyNotes) + '</td>' +
         '<td>' + stBadge + '</td>' +
-        '<td style="white-space:nowrap;">' +
+        '<td class="ro-hide" style="white-space:nowrap;">' +
           (!signed ? '<button type="button" class="btn-success btn-xs" onclick="signOffShiftHandover(\'' + escapeHtml(r.id) + '\')">✔ Sign Off</button> ' : '') +
           '<button type="button" class="btn-xs" onclick="editShiftHandover(\'' + escapeHtml(r.id) + '\')">✎</button> ' +
           '<button type="button" class="btn-danger btn-xs" onclick="deleteShiftHandover(\'' + escapeHtml(r.id) + '\')">🗑</button>' +
@@ -20925,16 +21165,40 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const sRun = plantMachineStatus.sandingRunning !== false;
     const nodes = plantMachineStatus.nodes || {};
 
+    const canTogglePlant = (typeof canControlPlantStatus === 'function') ? canControlPlantStatus() : false;
     const pBtn = document.getElementById('btnPlantMasterToggle');
     if (pBtn) {
       pBtn.textContent = pRun ? '● Plant: RUNNING' : '■ Plant: STOPPED';
       pBtn.className = 'btn-xs ' + (pRun ? 'btn-success' : 'btn-danger');
+      pBtn.disabled = !canTogglePlant;
+      pBtn.style.cursor = canTogglePlant ? 'pointer' : 'default';
+      pBtn.title = canTogglePlant ? 'Click to toggle Plant Running / Stop' : 'Plant Status (Admin Only)';
     }
     const sBtn = document.getElementById('btnSandingMasterToggle');
     if (sBtn) {
       sBtn.textContent = sRun ? '✨ Sanding: RUNNING' : '■ Sanding: STOPPED';
       sBtn.className = 'btn-xs ' + (sRun ? 'btn-success' : 'btn-danger');
+      sBtn.disabled = !canTogglePlant;
+      sBtn.style.cursor = canTogglePlant ? 'pointer' : 'default';
+      sBtn.title = canTogglePlant ? 'Click to toggle Sanding Running / Stop' : 'Sanding Status (Admin Only)';
     }
+    const sideCard = document.getElementById('sidebarPlantStatusCard');
+    if (sideCard) {
+      sideCard.style.cursor = canTogglePlant ? 'pointer' : 'default';
+      sideCard.title = canTogglePlant ? 'Click to toggle Plant Running / Stop' : 'Plant Status (Admin Only)';
+    }
+    const topChipEl = document.getElementById('topSystemChip');
+    if (topChipEl) {
+      topChipEl.style.cursor = canTogglePlant ? 'pointer' : 'default';
+      topChipEl.title = canTogglePlant ? 'Click to toggle Plant Running / Stop' : 'Plant Status (Admin Only)';
+    }
+    ['pipeNodePrePress', 'pipeNodePress', 'pipeNodeSanding', 'pipeNodeCutting', 'pipeNodePacking'].forEach(function(pid) {
+      const pn = document.getElementById(pid);
+      if (pn) {
+        pn.style.cursor = canTogglePlant ? 'pointer' : 'default';
+        pn.title = canTogglePlant ? 'Click to toggle Running / Stop' : 'Machine Status (Admin Only)';
+      }
+    });
 
     const nodeMap = [
       { id: 'PrePress', key: 'prepress', run: pRun && nodes.prepress !== false },
@@ -21003,6 +21267,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function togglePlantMasterStatus() {
+    if (!canControlPlantStatus()) {
+      if (typeof KMIToast === 'function') KMIToast('🔒 Admin Only: Only full-access Admin can change Plant Running/Stop status.');
+      return;
+    }
     const next = !(plantMachineStatus.plantRunning !== false);
     plantMachineStatus.plantRunning = next;
     plantMachineStatus.nodes = { prepress: next, press: next, cutting: next, packing: next };
@@ -21012,6 +21280,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function toggleSandingStatus() {
+    if (!canControlPlantStatus()) {
+      if (typeof KMIToast === 'function') KMIToast('🔒 Admin Only: Only full-access Admin can change Sanding Running/Stop status.');
+      return;
+    }
     plantMachineStatus.sandingRunning = !(plantMachineStatus.sandingRunning !== false);
     savePlantMachineStatus();
     applyPlantStatusUI();
@@ -21019,6 +21291,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function toggleMachineNodeStatus(nodeKey) {
+    if (!canControlPlantStatus()) {
+      if (typeof KMIToast === 'function') KMIToast('🔒 Admin Only: Only full-access Admin can change machine status.');
+      return;
+    }
     if (!plantMachineStatus.nodes) plantMachineStatus.nodes = { prepress: true, press: true, cutting: true, packing: true };
     const cur = (plantMachineStatus.plantRunning !== false) && (plantMachineStatus.nodes[nodeKey] !== false);
     if (!cur && plantMachineStatus.plantRunning === false) plantMachineStatus.plantRunning = true;
@@ -21623,6 +21899,7 @@ function loadSampleVibrationReport() {
 }
 
 function saveVibrationReport() {
+    if (getModulePerm("viewVibration") !== "write") return KMIToast("🔒 Read-Only Access");
   if (typeof getModulePerm === 'function' && getModulePerm('viewVibration') === 'read') {
     if (typeof KMIToast === 'function') KMIToast('🔒 Read-only access for Vibration Analysis.');
     return;
@@ -21707,6 +21984,7 @@ function editVibrationReport(id) {
 }
 
 function deleteVibrationReport(id) {
+    if (getModulePerm("viewVibration") !== "write") return KMIToast("🔒 Read-Only Access");
   if (typeof guardOldReportEdit === 'function' && !guardOldReportEdit()) return;
   vibrationRecords = vibrationRecords.filter(function(x) { return String(x.id) !== String(id); });
   if (typeof markDeletedId === 'function') markDeletedId(id);
@@ -21787,10 +22065,9 @@ function renderVibrationList() {
       '<td class="' + getVibGsClass(mg) + '">' + mg.toFixed(2) + '</td>' +
       '<td><span class="vib-badge ' + getVibBadgeClass(cond) + '">' + escapeHtml(cond) + '</span></td>' +
       '<td>' + escapeHtml(r.analyst || '-') + '</td>' +
-      '<td class="no-print" style="white-space:nowrap;">' +
+      '<td style="white-space:nowrap;">' +
         '<button type="button" class="btn-outline btn-xs" onclick="openVibDetailModal(\'' + escapeHtml(String(r.id)) + '\')">👁 View</button> ' +
-        '<button type="button" class="btn-primary btn-xs" onclick="editVibrationReport(\'' + escapeHtml(String(r.id)) + '\')">✏️</button> ' +
-        '<button type="button" class="btn-danger btn-xs" onclick="deleteVibrationReport(\'' + escapeHtml(String(r.id)) + '\')">🗑</button>' +
+        (getModulePerm('viewVibration') === 'write' ? '<button type="button" class="btn-primary btn-xs" onclick="editVibrationReport(\'' + escapeHtml(String(r.id)) + '\')">✏️</button> <button type="button" class="btn-danger btn-xs" onclick="deleteVibrationReport(\'' + escapeHtml(String(r.id)) + '\')">🗑</button>' : '') +
       '</td>' +
     '</tr>';
   }).join('') : '<tr><td colspan="10">No vibration analysis reports found. Click "Load Dryer #1 Sample" or enter readings above.</td></tr>';
@@ -22099,6 +22376,7 @@ async function buildVibrationReportCanvases(rows) {
 }
 
 async function downloadRepVibrationPDF() {
+  if (typeof getReportPerm === 'function' && getReportPerm('vibration') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
   const rows = getFilteredRepVibrationReports();
   const pages = await buildVibrationReportCanvases(rows);
   const blob = buildPdfBlobFromCanvases(pages);
@@ -22110,6 +22388,7 @@ async function downloadRepVibrationPDF() {
 }
 
 async function downloadRepVibrationJPEG() {
+  if (typeof getReportPerm === 'function' && getReportPerm('vibration') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
   const rows = getFilteredRepVibrationReports();
   const pages = await buildVibrationReportCanvases(rows);
   const items = await canvasesToJpegFiles(pages, 'KMI_Vibration_Analysis_Report_' + (typeof todayStr !== 'undefined' ? todayStr : 'export'));
