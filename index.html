@@ -511,7 +511,8 @@
   .b-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
   .b-rose { background: rgba(244, 63, 94, 0.16); color: var(--rose); }
 
-  .tbl-box { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid var(--border-1); }
+  .tbl-box, .table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; border: 1px solid var(--border-1); box-sizing: border-box; }
+  .table-wrap table, .tbl-box table { width: 100%; border-collapse: collapse; }
   table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
   th { background: var(--table-head); color: var(--text-2); font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 7px 6px; border-bottom: 1px solid var(--border-1); white-space: nowrap; }
   td { padding: 6px 5px; text-align: center; border-bottom: 1px solid var(--border-1); }
@@ -589,6 +590,8 @@
     .kpi-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
     .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     .field-grid > * { grid-column: span 1 !important; min-width: 0; }
+    .field-grid > .f-group[style*="1 / -1"] { grid-column: 1 / -1 !important; }
+    .view-pane, .card-3d, .grid-2, .table-wrap, .tbl-box { max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
     input, select, textarea { font-size: 14px !important; min-height: 38px; max-width: 100%; }
     button { min-height: 38px; touch-action: manipulation; }
     .btn-xs { min-height: 30px; padding: 4px 8px; }
@@ -3816,13 +3819,26 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Night Bags</label><input type="number" step="0.5" id="powNightBags" placeholder="0"></div>
         <div class="f-group"><label>Day Water (L/m)</label><input type="number" step="0.1" id="powDayWater" placeholder="10.0"></div>
         <div class="f-group"><label>Night Water (L/m)</label><input type="number" step="0.1" id="powNightWater" placeholder="10.0"></div>
+        <div class="f-group"><label>Day Feeding Screw Freq (Hz)</label><input type="number" step="0.1" id="powDayScrewFreq" placeholder="40"></div>
+        <div class="f-group"><label>Night Feeding Screw Freq (Hz)</label><input type="number" step="0.1" id="powNightScrewFreq" placeholder="40"></div>
+        <div class="f-group"><label>Day Feeding Pump Freq (Hz)</label><input type="number" step="0.1" id="powDayPumpFreq" placeholder="15"></div>
+        <div class="f-group"><label>Night Feeding Pump Freq (Hz)</label><input type="number" step="0.1" id="powNightPumpFreq" placeholder="15"></div>
         <div class="f-group"><label>Day Glue (kg/bd)</label><input type="number" step="0.01" id="powDayGlue" placeholder="4.80"></div>
         <div class="f-group"><label>Night Glue (kg/bd)</label><input type="number" step="0.01" id="powNightGlue" placeholder="4.85"></div>
         <div class="f-group"><label>Day Presses</label><input type="number" id="powDayPress" placeholder="0"></div>
         <div class="f-group"><label>Night Presses</label><input type="number" id="powNightPress" placeholder="0"></div>
         <div class="f-group"><label>Power (kWh / m³)</label><input type="number" step="0.1" id="powPowerKwh" placeholder="164.3"></div>
       </div>
-      <button type="button" class="btn-success" onclick="savePowderRecord()">✔ Save / Update Consumption Record</button>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <button type="button" class="btn-success" onclick="savePowderRecord()">✔ Save / Update Consumption Record</button>
+        <select id="powShareShiftMode" style="width:auto; min-width:190px;">
+          <option value="auto">Shift: Auto (Day / Night / Both)</option>
+          <option value="day">Day Shift Report</option>
+          <option value="night">Night Shift Report</option>
+          <option value="both">Day &amp; Night Shift Report</option>
+        </select>
+        <button type="button" class="btn-primary" onclick="sharePowderReportWhatsApp()">📲 Share Powder Report (WhatsApp JPEG)</button>
+      </div>
     </div>
 
     <div class="card-3d">
@@ -3830,7 +3846,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       <div class="tbl-box">
         <table>
           <thead>
-            <tr><th>Date</th><th>Powder</th><th>Day P</th><th>Night P</th><th>Boards</th><th>Total Bags</th><th>Pow/Bd</th><th>Glue/Bd</th><th>Wood/Bd</th><th>Power kWh</th><th class="no-print">Edit / Del</th></tr>
+            <tr><th>Date</th><th>Powder</th><th>Day P</th><th>Night P</th><th>Boards</th><th>Total Bags</th><th>Pow/Bd</th><th>Glue/Bd</th><th>Wood/Bd</th><th>Power kWh</th><th class="no-print">Share / Edit / Del</th></tr>
           </thead>
           <tbody id="powLedgerBody"><tr><td colspan="11">No records yet.</td></tr></tbody>
         </table>
@@ -3842,6 +3858,33 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <!-- ========================================================= -->
   <section id="viewQcMech" class="view-pane">
     <div id="subStripQc1" class="sub-strip-host"></div>
+    <div class="kpi-grid-5" style="margin-bottom:14px;">
+      <div class="kpi-tile">
+        <div class="lbl">QC Mech Reports</div>
+        <div class="val" id="qc1KpiCount" style="color:var(--accent);">0</div>
+        <div class="sub" id="qc1KpiCountSub">Latest: -</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Avg Density</div>
+        <div class="val" id="qc1KpiDensity" style="color:var(--emerald);">0.0</div>
+        <div class="sub" id="qc1KpiDensitySub">kg/m³</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Avg Bending (BS)</div>
+        <div class="val" id="qc1KpiBs" style="color:var(--accent-2);">0.00</div>
+        <div class="sub" id="qc1KpiBsSub">N/mm²</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Avg Internal Bond (IB)</div>
+        <div class="val" id="qc1KpiIb" style="color:var(--amber);">0.000</div>
+        <div class="sub" id="qc1KpiIbSub">N/mm²</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Avg Board Moisture</div>
+        <div class="val" id="qc1KpiMoist" style="color:var(--accent);">0.00%</div>
+        <div class="sub" id="qc1KpiMoistSub">Lab Compliance</div>
+      </div>
+    </div>
     <div class="grid-2">
       <div class="card-3d">
         <div class="card-header">
@@ -3931,6 +3974,33 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <!-- ========================================================= -->
   <section id="viewQcPhys" class="view-pane">
     <div id="subStripQc2" class="sub-strip-host"></div>
+    <div class="kpi-grid-5" style="margin-bottom:14px;">
+      <div class="kpi-tile">
+        <div class="lbl">QC Physical Reports</div>
+        <div class="val" id="qc2KpiCount" style="color:var(--accent);">0</div>
+        <div class="sub" id="qc2KpiCountSub">0 Samples</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Avg Screw Face / Edge</div>
+        <div class="val" id="qc2KpiScrew" style="color:var(--accent-2); font-size:17px;">0 / 0 N</div>
+        <div class="sub" id="qc2KpiScrewSub">Withdrawal Strength</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Avg Surface Soundness</div>
+        <div class="val" id="qc2KpiSs" style="color:var(--emerald);">0.000</div>
+        <div class="sub" id="qc2KpiSsSub">N/mm²</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Avg Swellage (2h / 24h)</div>
+        <div class="val" id="qc2KpiSwell" style="color:var(--amber); font-size:16px;">0.0% / 0.0%</div>
+        <div class="sub" id="qc2KpiSwellSub">Thickness Swelling</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Avg Absorption (2h / 24h)</div>
+        <div class="val" id="qc2KpiAbsorb" style="color:var(--accent); font-size:16px;">0.0% / 0.0%</div>
+        <div class="sub" id="qc2KpiAbsorbSub">Water Absorption</div>
+      </div>
+    </div>
     <div class="card-3d">
       <div class="card-header">
         <h2>📈 QC Physical Properties Trend (Surface Soundness & Swellage %)</h2>
@@ -4018,6 +4088,33 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <!-- ========================================================= -->
   <section id="viewWoodMoist" class="view-pane">
     <div id="subStripQc3" class="sub-strip-host"></div>
+    <div class="kpi-grid-5" style="margin-bottom:14px;">
+      <div class="kpi-tile">
+        <div class="lbl">Wood Moisture Reports</div>
+        <div class="val" id="fwKpiCount" style="color:var(--accent);">0</div>
+        <div class="sub" id="fwKpiCountSub">Latest: -</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Total Wood Samples</div>
+        <div class="val" id="fwKpiSamples" style="color:var(--accent-2);">0</div>
+        <div class="sub" id="fwKpiSamplesSub">Fresh Wood Chips</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Overall Avg Moisture</div>
+        <div class="val" id="fwKpiAvg" style="color:var(--emerald);">0.00%</div>
+        <div class="sub" id="fwKpiAvgSub">Selected Period</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Min / Max Moisture</div>
+        <div class="val" id="fwKpiRange" style="color:var(--amber); font-size:17px;">0.0% – 0.0%</div>
+        <div class="sub" id="fwKpiRangeSub">Moisture Spread</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Primary Wood Species</div>
+        <div class="val" id="fwKpiSpecies" style="color:var(--accent); font-size:16px;">—</div>
+        <div class="sub" id="fwKpiSpeciesSub">Most Tested</div>
+      </div>
+    </div>
     <div class="card-3d">
       <div class="card-header">
         <h2>📈 Fresh Wood Moisture % Trend & Species Breakdown</h2>
@@ -4140,7 +4237,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <h2>👷 Add Labour Worker & Shift Filter</h2>
           <div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn-primary btn-xs" onclick="printShiftAttendance('labour','Shift A')">🖨 Shift A</button><button type="button" class="btn-primary btn-xs" onclick="printShiftAttendance('labour','Shift B')">🖨 Shift B</button><button type="button" class="btn-primary btn-xs" onclick="printShiftAttendance('labour','General')">🖨 Gen</button><button type="button" class="btn-success btn-xs" onclick="markAllVisiblePresent('labour')">✔ Mark All P</button></div>
         </div>
-        <div class="field-grid" style="margin-bottom:8px;">
+        <div class="field-grid ro-hide" style="margin-bottom:8px;">
           <div class="f-group"><label>Worker Name *</label><input type="text" id="attNewName" placeholder="Full Name"></div>
           <div class="f-group"><label>Employee Code *</label><input type="text" id="attNewCode" placeholder="#5010"></div>
           <div class="f-group"><label>Shift</label><select id="attNewShift"><option value="Shift A">Day Shift (7AM–7PM)</option><option value="Shift B">Night Shift (7PM–7AM)</option><option value="General">General Shift</option></select></div>
@@ -4222,7 +4319,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <h2>👔 Add Production Operating Staff / Operator</h2>
         <div style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn-primary btn-xs" onclick="printShiftAttendance('staff','Shift A')">🖨 Shift A</button><button type="button" class="btn-primary btn-xs" onclick="printShiftAttendance('staff','Shift B')">🖨 Shift B</button><button type="button" class="btn-primary btn-xs" onclick="printShiftAttendance('staff','General')">🖨 Gen</button><button type="button" class="btn-success btn-xs" onclick="markAllVisiblePresent('staff')">✔ Mark All P</button></div>
       </div>
-      <div class="field-grid">
+      <div class="field-grid ro-hide">
         <div class="f-group"><label>Operator Name *</label><input type="text" id="stfNewName" placeholder="Full Name"></div>
         <div class="f-group"><label>Employee Code *</label><input type="text" id="stfNewCode" placeholder="#2104"></div>
         <div class="f-group"><label>Shift</label><select id="stfNewShift"><option value="Shift A">Day Shift (7AM–7PM)</option><option value="Shift B">Night Shift (7PM–7AM)</option><option value="General">General Shift</option></select></div>
@@ -4402,6 +4499,33 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <!-- ========================================================= -->
   <section id="viewSanding" class="view-pane">
     <div id="subStripProd4" class="sub-strip-host"></div>
+    <div class="kpi-grid-5" style="margin-bottom:14px;">
+      <div class="kpi-tile">
+        <div class="lbl">Sanding Reports</div>
+        <div class="val" id="sndKpiReports" style="color:var(--accent);">0</div>
+        <div class="sub" id="sndKpiReportsSub">Latest: -</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Total Samples &amp; Boards</div>
+        <div class="val" id="sndKpiSamples" style="color:var(--accent-2);">0</div>
+        <div class="sub" id="sndKpiSamplesSub">0 Boards Tested</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Avg Thick (Unsand → Sand)</div>
+        <div class="val" id="sndKpiThick" style="color:var(--emerald); font-size:17px;">0.00 → 0.00</div>
+        <div class="sub" id="sndKpiThickSub">Removed: 0.00 mm</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Avg Patti / Dust Wt</div>
+        <div class="val" id="sndKpiPattiDust" style="color:var(--amber); font-size:17px;">0.00 / 0.00</div>
+        <div class="sub" id="sndKpiPattiDustSub">kg per sample</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="lbl">Avg Wastage / Sample</div>
+        <div class="val" id="sndKpiAvgWastage" style="color:var(--rose);">0.00 kg</div>
+        <div class="sub" id="sndKpiAvgWastageSub">Avg %: 0.00%</div>
+      </div>
+    </div>
     <div class="card-3d no-print">
       <div class="card-header">
         <h2>♻ 10. Sanding &amp; Cutting Sample Wastage Report (Sample Avg)</h2>
@@ -7872,8 +7996,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function resetPowderForm() {
     document.getElementById('editPowId').value = '';
     document.getElementById('powEditModeBadge').style.display = 'none';
-    ['powCakeWt', 'powDayBags', 'powNightBags', 'powDayWater', 'powNightWater', 'powDayGlue', 'powNightGlue', 'powDayPress', 'powNightPress', 'powPowerKwh'].forEach(function(id) {
-      document.getElementById(id).value = '';
+    ['powCakeWt', 'powDayBags', 'powNightBags', 'powDayWater', 'powNightWater', 'powDayScrewFreq', 'powNightScrewFreq', 'powDayPumpFreq', 'powNightPumpFreq', 'powDayGlue', 'powNightGlue', 'powDayPress', 'powNightPress', 'powPowerKwh'].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
     });
   }
 
@@ -7920,6 +8045,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       nightBags: parseFloat(document.getElementById('powNightBags').value) || 0,
       dayWater: parseFloat(document.getElementById('powDayWater').value) || 0,
       nightWater: parseFloat(document.getElementById('powNightWater').value) || 0,
+      dayScrewFreq: parseFloat(document.getElementById('powDayScrewFreq').value) || 0,
+      nightScrewFreq: parseFloat(document.getElementById('powNightScrewFreq').value) || 0,
+      dayPumpFreq: parseFloat(document.getElementById('powDayPumpFreq').value) || 0,
+      nightPumpFreq: parseFloat(document.getElementById('powNightPumpFreq').value) || 0,
       dayGlue: parseFloat(document.getElementById('powDayGlue').value) || 0,
       nightGlue: parseFloat(document.getElementById('powNightGlue').value) || 0,
       powerKwh: parseFloat(document.getElementById('powPowerKwh').value) || 0,
@@ -7955,6 +8084,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('powNightBags').value = r.nightBags || '';
     document.getElementById('powDayWater').value = r.dayWater || '';
     document.getElementById('powNightWater').value = r.nightWater || '';
+    if (document.getElementById('powDayScrewFreq')) document.getElementById('powDayScrewFreq').value = r.dayScrewFreq || '';
+    if (document.getElementById('powNightScrewFreq')) document.getElementById('powNightScrewFreq').value = r.nightScrewFreq || '';
+    if (document.getElementById('powDayPumpFreq')) document.getElementById('powDayPumpFreq').value = r.dayPumpFreq || '';
+    if (document.getElementById('powNightPumpFreq')) document.getElementById('powNightPumpFreq').value = r.nightPumpFreq || '';
     document.getElementById('powDayGlue').value = r.dayGlue || '';
     document.getElementById('powNightGlue').value = r.nightGlue || '';
     document.getElementById('powPowerKwh').value = r.powerKwh || '';
@@ -8026,7 +8159,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           if (glueKg > 0 && bds > 0) mGlueBds += bds;
           if (r.dayWater > 0) { wSum += Number(r.dayWater); wCnt++; }
           if (r.nightWater > 0) { wSum += Number(r.nightWater); wCnt++; }
-          return '<tr><td><strong>' + r.date + '</strong></td><td>' + escapeHtml(r.powderType) + '</td><td>' + dp + '</td><td>' + np + '</td><td><strong>' + bds + '</strong></td><td>' + bags + '</td><td>' + powBd.toFixed(2) + '</td><td>' + glueBd.toFixed(2) + '</td><td>' + woodBd.toFixed(2) + '</td><td>' + (r.powerKwh || '-') + '</td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editPowderRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deletePowderRecord(\'' + r.id + '\')">🗑</button></td></tr>';
+          return '<tr><td><strong>' + r.date + '</strong></td><td>' + escapeHtml(r.powderType) + '</td><td>' + dp + '</td><td>' + np + '</td><td><strong>' + bds + '</strong></td><td>' + bags + '</td><td>' + powBd.toFixed(2) + '</td><td>' + glueBd.toFixed(2) + '</td><td>' + woodBd.toFixed(2) + '</td><td>' + (r.powerKwh || '-') + '</td><td class="no-print"><button type="button" class="btn-success btn-xs" title="Share Powder Report JPEG on WhatsApp" onclick="sharePowderReportWhatsApp(\'' + r.id + '\')">📲</button>' + (typeof getModulePerm === 'function' && getModulePerm('viewPowder') === 'write' ? ' <button type="button" class="btn-primary btn-xs" onclick="editPowderRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deletePowderRecord(\'' + r.id + '\')">🗑</button>' : '') + '</td></tr>';
         }).join('')
       : '<tr><td colspan="11">No consumption records for selected month.</td></tr>';
 
@@ -8043,6 +8176,368 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('kpiWoodAvg').textContent = (mBds > 0 ? mWoodKg / mBds : 0).toFixed(2) + ' kg';
     document.getElementById('kpiWaterAvg').textContent = 'Water: ' + (wCnt > 0 ? wSum / wCnt : 0).toFixed(1) + ' L/min';
   }
+
+  function _fmtPowDateDMY(iso) {
+    const p = String(iso || '').split('-');
+    return p.length === 3 ? (p[2] + '-' + p[1] + '-' + p[0]) : (iso || '-');
+  }
+
+  function _fmtPowDosingVal(dVal, nVal, shiftMode, unit, pad2) {
+    const fmt = function(v) {
+      const n = Number(v || 0);
+      if (!n) return '0' + (pad2 ? '0' : '') + ' ' + unit;
+      const s = Number.isInteger(n) ? (pad2 && n < 10 ? '0' + n : String(n)) : n.toFixed(1);
+      return s + ' ' + unit;
+    };
+    if (shiftMode === 'day') return fmt(dVal);
+    if (shiftMode === 'night') return fmt(nVal);
+    if (dVal > 0 && nVal > 0 && dVal !== nVal) {
+      const s1 = Number.isInteger(dVal) ? (pad2 && dVal < 10 ? '0' + dVal : String(dVal)) : dVal.toFixed(1);
+      const s2 = Number.isInteger(nVal) ? (pad2 && nVal < 10 ? '0' + nVal : String(nVal)) : nVal.toFixed(1);
+      return s1 + ' / ' + s2 + ' ' + unit;
+    }
+    return fmt(dVal || nVal);
+  }
+
+  function getPowderReportPayload(recordId, explicitShiftMode) {
+    const bagWt = (powderState.config && Number(powderState.config.bagWt) && Number(powderState.config.bagWt) !== 25 ? Number(powderState.config.bagWt) : 50);
+    const bpp = (powderState.config && powderState.config.boardsPerPress) || 25;
+    let rec = null;
+
+    if (recordId) {
+      rec = (powderState.records || []).find(function(x) { return String(x.id) === String(recordId); }) || null;
+    } else {
+      const fDate = document.getElementById('powDate') ? document.getElementById('powDate').value : '';
+      const fDp = parseInt(document.getElementById('powDayPress') ? document.getElementById('powDayPress').value : '', 10) || 0;
+      const fNp = parseInt(document.getElementById('powNightPress') ? document.getElementById('powNightPress').value : '', 10) || 0;
+      const fDb = parseFloat(document.getElementById('powDayBags') ? document.getElementById('powDayBags').value : '') || 0;
+      const fNb = parseFloat(document.getElementById('powNightBags') ? document.getElementById('powNightBags').value : '') || 0;
+      const fDw = parseFloat(document.getElementById('powDayWater') ? document.getElementById('powDayWater').value : '') || 0;
+      const fNw = parseFloat(document.getElementById('powNightWater') ? document.getElementById('powNightWater').value : '') || 0;
+      const fDs = parseFloat(document.getElementById('powDayScrewFreq') ? document.getElementById('powDayScrewFreq').value : '') || 0;
+      const fNs = parseFloat(document.getElementById('powNightScrewFreq') ? document.getElementById('powNightScrewFreq').value : '') || 0;
+      const fDpf = parseFloat(document.getElementById('powDayPumpFreq') ? document.getElementById('powDayPumpFreq').value : '') || 0;
+      const fNpf = parseFloat(document.getElementById('powNightPumpFreq') ? document.getElementById('powNightPumpFreq').value : '') || 0;
+
+      if (fDp > 0 || fNp > 0 || fDb > 0 || fNb > 0) {
+        rec = {
+          date: fDate || todayStr,
+          powderType: document.getElementById('powType') ? document.getElementById('powType').value : 'Calcium Carbonate No 1',
+          dayBags: fDb, nightBags: fNb,
+          dayWater: fDw, nightWater: fNw,
+          dayScrewFreq: fDs, nightScrewFreq: fNs,
+          dayPumpFreq: fDpf, nightPumpFreq: fNpf,
+          dayItems: [{ mm: 16, presses: fDp }],
+          nightItems: [{ mm: 16, presses: fNp }]
+        };
+      } else if (powderState.records && powderState.records.length) {
+        rec = powderState.records[0];
+      }
+    }
+    if (!rec) return null;
+
+    let dp = (rec.dayItems || []).reduce(function(s, x) { return s + Number(x.presses != null ? x.presses : (x.press || 0)); }, 0);
+    let np = (rec.nightItems || []).reduce(function(s, x) { return s + Number(x.presses != null ? x.presses : (x.press || 0)); }, 0);
+    if (!dp && rec.dayPress) dp = Number(rec.dayPress || 0);
+    if (!np && rec.nightPress) np = Number(rec.nightPress || 0);
+    const dBags = Number(rec.dayBags || 0);
+    const nBags = Number(rec.nightBags || 0);
+    const dWater = Number(rec.dayWater || 0);
+    const nWater = Number(rec.nightWater || 0);
+    const dScrew = Number(rec.dayScrewFreq || 0);
+    const nScrew = Number(rec.nightScrewFreq || 0);
+    const dPump = Number(rec.dayPumpFreq || 0);
+    const nPump = Number(rec.nightPumpFreq || 0);
+
+    const selMode = explicitShiftMode || (document.getElementById('powShareShiftMode') ? document.getElementById('powShareShiftMode').value : 'auto');
+    let shiftMode = selMode;
+    if (shiftMode === 'auto' || !shiftMode) {
+      const hasDay = (dp > 0 || dBags > 0 || dWater > 0 || dScrew > 0 || dPump > 0);
+      const hasNight = (np > 0 || nBags > 0 || nWater > 0 || nScrew > 0 || nPump > 0);
+      if (hasDay && hasNight) shiftMode = 'both';
+      else if (hasNight) shiftMode = 'night';
+      else shiftMode = 'day';
+    }
+
+    const totalPress = shiftMode === 'day' ? dp : (shiftMode === 'night' ? np : (dp + np));
+    const totalBags = shiftMode === 'day' ? dBags : (shiftMode === 'night' ? nBags : (dBags + nBags));
+    const totalUsedKg = totalBags * bagWt;
+
+    let prodBoards = 0, prodM3 = 0;
+    const prodMatch = (typeof prodRecords !== 'undefined' ? prodRecords : []).find(function(pr) { return pr.date === rec.date; });
+    if (prodMatch) {
+      const shiftsToCheck = shiftMode === 'day' ? ['day'] : (shiftMode === 'night' ? ['night'] : ['day', 'night']);
+      shiftsToCheck.forEach(function(shKey) {
+        const shObj = prodMatch[shKey];
+        if (!shObj) return;
+        (shObj.thicks || []).forEach(function(t) {
+          const b = Number(t.boards || 0);
+          const mm = Number(t.thick || 16);
+          prodBoards += b;
+          prodM3 += (mm / 1000) * 2.44 * 1.22 * b;
+        });
+      });
+    }
+
+    const totalBoards = prodBoards > 0 ? prodBoards : (totalPress * bpp);
+    const totalM3 = prodM3 > 0 ? prodM3 : (totalBoards * (16 / 1000) * 2.44 * 1.22);
+    const kgPerSheet = totalBoards > 0 ? (totalUsedKg / totalBoards) : 0;
+    const kgPerM3 = totalM3 > 0 ? (totalUsedKg / totalM3) : 0;
+
+    const shiftBadge = shiftMode === 'day' ? 'DAY' : (shiftMode === 'night' ? 'NIGHT' : 'DAY & NIGHT');
+    const shiftReportLabel = shiftMode === 'day' ? 'DAY SHIFT REPORT' : (shiftMode === 'night' ? 'NIGHT SHIFT REPORT' : 'DAY & NIGHT SHIFT REPORT');
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    return {
+      date: rec.date || todayStr,
+      dateDMY: _fmtPowDateDMY(rec.date || todayStr),
+      timeStr: nowTime,
+      powderType: rec.powderType || 'Calcium Carbonate No 1',
+      shiftMode: shiftMode,
+      shiftBadge: shiftBadge,
+      shiftReportLabel: shiftReportLabel,
+      totalPress: totalPress,
+      totalBoards: totalBoards,
+      totalM3: totalM3,
+      totalBags: totalBags,
+      totalUsedKg: totalUsedKg,
+      kgPerSheet: kgPerSheet,
+      kgPerM3: kgPerM3,
+      screwFreqText: _fmtPowDosingVal(dScrew, nScrew, shiftMode, 'Hz', false),
+      pumpFreqText: _fmtPowDosingVal(dPump, nPump, shiftMode, 'Hz', false),
+      waterText: _fmtPowDosingVal(dWater, nWater, shiftMode, 'LTR', true)
+    };
+  }
+
+  async function buildPowderUsedReportCanvas(data) {
+    const W = 1000, H = 1140;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#eef3f9';
+    ctx.fillRect(0, 0, W, H);
+
+    _drawKmiRoundedRect(ctx, 26, 26, W - 52, H - 52, 22);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    _drawKmiRoundedRect(ctx, 26, 26, W - 52, H - 52, 22);
+    ctx.clip();
+
+    const hdrGrad = ctx.createLinearGradient(26, 26, W - 26, 178);
+    hdrGrad.addColorStop(0, '#092d5e');
+    hdrGrad.addColorStop(1, '#0d4488');
+    ctx.fillStyle = hdrGrad;
+    ctx.fillRect(26, 26, W - 52, 152);
+    ctx.restore();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'left';
+    ctx.font = '800 36px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('POWDER USED', 60, 82);
+    ctx.fillText('REPORT', 60, 122);
+    ctx.fillStyle = '#dbeafe';
+    ctx.font = '600 17px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('PRODUCTION & GLUE DEPARTMENT', 60, 154);
+
+    if (typeof drawKmiCanvasHeaderLogo === 'function') {
+      await drawKmiCanvasHeaderLogo(ctx, 594, 58, 168, 66);
+    }
+
+    _drawKmiRoundedRect(ctx, 778, 58, 168, 66, 12);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(147,197,253,0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#bfdbfe';
+    ctx.font = '700 13px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('SHIFT', 796, 82);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 ' + (data.shiftBadge.length > 6 ? '18px' : '24px') + ' "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText(data.shiftBadge, 796, 110);
+
+    _drawKmiRoundedRect(ctx, 58, 200, W - 116, 54, 12);
+    ctx.fillStyle = '#edf3fc';
+    ctx.fill();
+    ctx.strokeStyle = '#c8d9ee';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f294a';
+    ctx.font = '800 17px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('DATE:  ' + data.dateDMY, 82, 233);
+    ctx.textAlign = 'center';
+    ctx.fillText('TIME:  ' + data.timeStr, W / 2 - 20, 233);
+    ctx.textAlign = 'right';
+    ctx.fillText(data.shiftReportLabel, W - 82, 233);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0f294a';
+    ctx.font = '800 19px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('PRODUCTION & CONSUMPTION', 58, 294);
+
+    const tblX = 58, tblY = 312, tblW = W - 116, tblH = 380;
+    _drawKmiRoundedRect(ctx, tblX, tblY, tblW, tblH, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.save();
+    _drawKmiRoundedRect(ctx, tblX, tblY, tblW, tblH, 14);
+    ctx.clip();
+
+    ctx.fillStyle = '#0a3368';
+    ctx.fillRect(tblX, tblY, tblW, 60);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 19px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('METRIC', tblX + 26, tblY + 37);
+    ctx.textAlign = 'right';
+    ctx.fillText('VALUE', tblX + tblW - 26, tblY + 37);
+
+    const rows = [
+      ['Total Press', Number(data.totalPress).toLocaleString()],
+      ['Total Board', Number(data.totalBoards).toLocaleString()],
+      ['Total Volume', data.totalM3.toFixed(2) + ' m\u00B3'],
+      ['Total Bags Used', Number(data.totalBags).toLocaleString()],
+      ['Total Used', Number(data.totalUsedKg).toLocaleString() + ' kg']
+    ];
+    const rowH = 64;
+    rows.forEach(function(rw, idx) {
+      const ry = tblY + 60 + idx * rowH;
+      if (idx % 2 === 1) {
+        ctx.fillStyle = '#f3f7fd';
+        ctx.fillRect(tblX, ry, tblW, rowH);
+      }
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(tblX, ry + rowH);
+      ctx.lineTo(tblX + tblW, ry + rowH);
+      ctx.stroke();
+    });
+
+    try {
+      if (!_kmiWatermarkImgCache && typeof loadImgForCanvas === 'function') {
+        _kmiWatermarkImgCache = await loadImgForCanvas(KMI_LOGO_WATERMARK);
+      }
+      if (_kmiWatermarkImgCache) {
+        ctx.save();
+        ctx.globalAlpha = 0.08;
+        ctx.translate(tblX + tblW / 2, tblY + 60 + (tblH - 60) / 2);
+        ctx.rotate(-0.26);
+        const wmW = 420;
+        const wmH = wmW * (_kmiWatermarkImgCache.height / Math.max(1, _kmiWatermarkImgCache.width));
+        ctx.drawImage(_kmiWatermarkImgCache, -wmW / 2, -wmH / 2, wmW, wmH);
+        ctx.restore();
+      }
+    } catch (e) {}
+
+    rows.forEach(function(rw, idx) {
+      const ry = tblY + 60 + idx * rowH;
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '600 20px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(rw[0], tblX + 26, ry + 40);
+
+      ctx.fillStyle = '#092d5e';
+      ctx.font = '800 22px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(rw[1], tblX + tblW - 26, ry + 40);
+    });
+    ctx.restore();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0f294a';
+    ctx.font = '800 19px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('CONSUMPTION SUMMARY', 58, 734);
+
+    const sumW = (tblW - 22) / 2;
+    const sumY = 752, sumH = 112;
+    [
+      { lbl: 'KG PER SHEET', val: data.kgPerSheet.toFixed(2) + ' kg', x: tblX },
+      { lbl: 'KG PER M\u00B3', val: data.kgPerM3.toFixed(2) + ' kg', x: tblX + sumW + 22 }
+    ].forEach(function(card) {
+      _drawKmiRoundedRect(ctx, card.x, sumY, sumW, sumH, 14);
+      ctx.fillStyle = '#edf3fc';
+      ctx.fill();
+      ctx.strokeStyle = '#c8d9ee';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 15px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(card.lbl, card.x + 22, sumY + 36);
+
+      ctx.fillStyle = '#092d5e';
+      ctx.font = '800 32px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(card.val, card.x + 22, sumY + 84);
+    });
+
+    _drawKmiRoundedRect(ctx, tblX, 896, tblW, 44, 12);
+    ctx.fillStyle = '#0a3368';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 17px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('DOSING PARAMETERS', tblX + 22, 924);
+
+    const dosW = (tblW - 32) / 3;
+    const dosY = 958, dosH = 118;
+    [
+      { lbl: 'SCREW FREQUENCY', val: data.screwFreqText, x: tblX },
+      { lbl: 'FEEDING PUMP FRQ', val: data.pumpFreqText, x: tblX + dosW + 16 },
+      { lbl: 'WATER PER MINUTE', val: data.waterText, x: tblX + (dosW + 16) * 2 }
+    ].forEach(function(card) {
+      _drawKmiRoundedRect(ctx, card.x, dosY, dosW, dosH, 14);
+      ctx.fillStyle = '#edf3fc';
+      ctx.fill();
+      ctx.strokeStyle = '#c8d9ee';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 14px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(card.lbl, card.x + dosW / 2, dosY + 38);
+
+      ctx.fillStyle = '#092d5e';
+      ctx.font = '800 ' + (card.val.length > 10 ? '22px' : '28px') + ' "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(card.val, card.x + dosW / 2, dosY + 86);
+    });
+
+    return canvas;
+  }
+
+  async function sharePowderReportWhatsApp(recordId, explicitShiftMode) {
+    const data = getPowderReportPayload(recordId, explicitShiftMode);
+    if (!data) {
+      if (typeof KMIToast === 'function') KMIToast('Enter 1 or 2 shift data (or save a record) first.');
+      return;
+    }
+    if (typeof KMIToast === 'function') KMIToast('🖼 Generating Powder Used Report JPEG...');
+    const canvas = await buildPowderUsedReportCanvas(data);
+    const txt = '*KMI POWDER USED REPORT (' + data.shiftReportLabel + ')*\n' +
+      'Date: *' + data.dateDMY + '* | Time: *' + data.timeStr + '*\n' +
+      'Total Press: *' + data.totalPress + '* | Boards: *' + data.totalBoards.toLocaleString() + '* | Volume: *' + data.totalM3.toFixed(2) + ' m\u00B3*\n' +
+      'Bags Used: *' + data.totalBags + '* (' + data.totalUsedKg.toLocaleString() + ' kg)\n' +
+      'Kg/Sheet: *' + data.kgPerSheet.toFixed(2) + ' kg* | Kg/m\u00B3: *' + data.kgPerM3.toFixed(2) + ' kg*\n' +
+      'Screw: *' + data.screwFreqText + '* | Pump: *' + data.pumpFreqText + '* | Water: *' + data.waterText + '*';
+    const baseName = 'KMI_Powder_Used_' + data.shiftMode.toUpperCase() + '_' + data.date;
+    return shareOrDownloadJpegPages([canvas], baseName, 'Powder Used Report • ' + data.shiftReportLabel, txt);
+  }
+
   // =========================================================
   // MODULE 4 ENGINE: QC MECHANICAL & MOISTURE (WITH FULL EDIT)
   // =========================================================
@@ -8273,6 +8768,21 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const month = document.getElementById('reportMonth').value;
     const f1 = qc1Records.filter(function(r) { return !month || String(r.d || '').indexOf(month) === 0; });
     document.getElementById('qc1LedgerCount').textContent = f1.length + ' Reports';
+    let q1Den = 0, q1DenC = 0, q1Bs = 0, q1BsC = 0, q1Ib = 0, q1IbC = 0, q1Mo = 0, q1MoC = 0;
+    f1.forEach(function(r) {
+      const dn = parseFloat(r.den); if (!isNaN(dn) && dn > 0) { q1Den += dn; q1DenC++; }
+      const bs = parseFloat(r.bs); if (!isNaN(bs) && bs > 0) { q1Bs += bs; q1BsC++; }
+      const ib = parseFloat(r.ib); if (!isNaN(ib) && ib > 0) { q1Ib += ib; q1IbC++; }
+      const mo = parseFloat(String(r.mo || '').replace('%', '')); if (!isNaN(mo) && mo > 0) { q1Mo += mo; q1MoC++; }
+    });
+    if (document.getElementById('qc1KpiCount')) {
+      document.getElementById('qc1KpiCount').textContent = f1.length;
+      document.getElementById('qc1KpiCountSub').textContent = f1.length ? ('Latest: ' + (f1[0].d || '-') + ' (' + (f1[0].th || '-') + 'mm)') : 'No reports';
+      document.getElementById('qc1KpiDensity').textContent = q1DenC ? (q1Den / q1DenC).toFixed(1) : '0.0';
+      document.getElementById('qc1KpiBs').textContent = q1BsC ? (q1Bs / q1BsC).toFixed(2) : '0.00';
+      document.getElementById('qc1KpiIb').textContent = q1IbC ? (q1Ib / q1IbC).toFixed(3) : '0.000';
+      document.getElementById('qc1KpiMoist').textContent = (q1MoC ? (q1Mo / q1MoC).toFixed(2) : '0.00') + '%';
+    }
     document.getElementById('qcMechLedgerBody').innerHTML = f1.length
       ? f1.map(function(r) {
           const _tm1 = r.testMode && r.testMode !== 'Regular Production' ? ('<br><span class="badge b-amber">' + escapeHtml(r.testMode === 'Other Brand Board' && r.brandName ? r.brandName : r.testMode) + '</span>') : '';
@@ -8513,6 +9023,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return !month || String(dt).indexOf(month) === 0;
     });
     document.getElementById('qc2LedgerCount').textContent = f2.length + ' Reports';
+    let q2Spl = 0, q2Sf = 0, q2SfC = 0, q2Se = 0, q2SeC = 0, q2Ss = 0, q2SsC = 0, q2Ts2 = 0, q2Ts2C = 0, q2Ts24 = 0, q2Ts24C = 0, q2Wa2 = 0, q2Wa2C = 0, q2Wa24 = 0, q2Wa24C = 0;
+    f2.forEach(function(r) {
+      q2Spl += Number(r.sampleCount || (Array.isArray(r.samples) ? r.samples.length : 1));
+      const sf = parseFloat(r.sf || r.screwFace); if (!isNaN(sf) && sf > 0) { q2Sf += sf; q2SfC++; }
+      const se = parseFloat(r.se || r.screwEdge); if (!isNaN(se) && se > 0) { q2Se += se; q2SeC++; }
+      const ss = parseFloat(r.ss); if (!isNaN(ss) && ss > 0) { q2Ss += ss; q2SsC++; }
+      const t2 = parseFloat(String(r.ts2 || '').replace('%', '')); if (!isNaN(t2) && t2 > 0) { q2Ts2 += t2; q2Ts2C++; }
+      const t24 = parseFloat(String(r.ts24 || '').replace('%', '')); if (!isNaN(t24) && t24 > 0) { q2Ts24 += t24; q2Ts24C++; }
+      const w2 = parseFloat(String(r.wa2 || '').replace('%', '')); if (!isNaN(w2) && w2 > 0) { q2Wa2 += w2; q2Wa2C++; }
+      const w24 = parseFloat(String(r.wa24 || '').replace('%', '')); if (!isNaN(w24) && w24 > 0) { q2Wa24 += w24; q2Wa24C++; }
+    });
+    if (document.getElementById('qc2KpiCount')) {
+      document.getElementById('qc2KpiCount').textContent = f2.length;
+      document.getElementById('qc2KpiCountSub').textContent = q2Spl + ' Samples' + (f2.length ? (' • Latest: ' + (f2[0].d || f2[0].date || '-')) : '');
+      document.getElementById('qc2KpiScrew').textContent = (q2SfC ? Math.round(q2Sf / q2SfC) : 0) + ' / ' + (q2SeC ? Math.round(q2Se / q2SeC) : 0) + ' N';
+      document.getElementById('qc2KpiSs').textContent = q2SsC ? (q2Ss / q2SsC).toFixed(3) : '0.000';
+      document.getElementById('qc2KpiSwell').textContent = (q2Ts2C ? (q2Ts2 / q2Ts2C).toFixed(1) : '0.0') + '% / ' + (q2Ts24C ? (q2Ts24 / q2Ts24C).toFixed(1) : '0.0') + '%';
+      document.getElementById('qc2KpiAbsorb').textContent = (q2Wa2C ? (q2Wa2 / q2Wa2C).toFixed(1) : '0.0') + '% / ' + (q2Wa24C ? (q2Wa24 / q2Wa24C).toFixed(1) : '0.0') + '%';
+    }
     document.getElementById('qcPhysLedgerBody').innerHTML = f2.length
       ? f2.map(function(r) {
                    const dt = r.d || r.date || '-';
@@ -8702,6 +9231,33 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return !month || String(dt).indexOf(month) === 0;
     });
     document.getElementById('fwLedgerCount').textContent = filtered.length + ' Reports';
+    let fwSpl = 0, fwSum = 0, fwCnt = 0, fwMin = Infinity, fwMax = -Infinity;
+    const fwSpMap = {};
+    filtered.forEach(function(r) {
+      fwSpl += Number(r.totalSamples || (Array.isArray(r.samples) ? r.samples.length : 1));
+      const v = Number(r.overallAvg || r.avg || r.moist || 0);
+      if (v > 0) {
+        fwSum += v; fwCnt++;
+        if (v < fwMin) fwMin = v;
+        if (v > fwMax) fwMax = v;
+      }
+      if (Array.isArray(r.summary)) {
+        r.summary.forEach(function(s) {
+          const w = s.wood || 'Other';
+          fwSpMap[w] = (fwSpMap[w] || 0) + Number(s.count || 1);
+        });
+      }
+    });
+    const topSp = Object.keys(fwSpMap).sort(function(a, b) { return fwSpMap[b] - fwSpMap[a]; })[0] || '—';
+    if (document.getElementById('fwKpiCount')) {
+      document.getElementById('fwKpiCount').textContent = filtered.length;
+      document.getElementById('fwKpiCountSub').textContent = filtered.length ? ('Latest: ' + (filtered[0].date || filtered[0].d || '-')) : 'No reports';
+      document.getElementById('fwKpiSamples').textContent = fwSpl;
+      document.getElementById('fwKpiAvg').textContent = (fwCnt ? (fwSum / fwCnt).toFixed(2) : '0.00') + '%';
+      document.getElementById('fwKpiRange').textContent = fwCnt ? (fwMin.toFixed(1) + '% – ' + fwMax.toFixed(1) + '%') : '0.0% – 0.0%';
+      document.getElementById('fwKpiSpecies').textContent = topSp;
+      document.getElementById('fwKpiSpeciesSub').textContent = fwSpMap[topSp] ? (fwSpMap[topSp] + ' samples') : 'Most Tested';
+    }
     document.getElementById('fwLedgerBody').innerHTML = filtered.length
       ? filtered.map(function(r) {
           const dt = r.date || r.d || '-';
@@ -8748,6 +9304,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const DEFAULT_AVATAR = "data:image/png;base64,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qq7APtYCoJ7iMeyT27lYi1FzWWGIOZp6x1NU/cB9S4Rs+BwMk/LZQLUnMDxE1A10MNfHQROBBZRswSP7xyfuwo072hDjcyRoVHzsZ+1JrSxabpTVXy8Q07O2ZH7n5AblYo1pzGUTZXwaQojO8AgVdQCGg77hvc+HfCxNWV1bcKh1VX1cs8rjl0kry5x+pXkoNW9qVNo7EiFGMeS5ak1bqLVtZ9tv90kqHYw1pOGtHkGjYK2oihttvLM3AREVAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAF7U1wr6N3XSVs0R845C39i8UQF/t3FPiNaZRNQa0uLHDHepc7PwOc5HwKusfMJxcY/1jtWOec5xJTxkfd0qFor1VqLhst6YvuM56J9IpzN6B05DpexahtppadzjF9otbHOHUckZ22yrm/0nnNS9pY672XB7/wDwZv8AmteUW4pdpNfoUo06dzNRSwl1PZLuNNW7N6BcVZValrByk8tuKy34mf5PSV8z0v6S5WU/D8kj/wDZWDXHPPzB6/o4qC9X2gjhhlEjI6a2saOoAjJznOxKw+isuO0OuXdF0q1zOUXynJ48TLbaDotnWVWhbwjJcNRWV3fkTWXmH4wyOc4azmZ1dwyGMD6ezsrFc+IWuryXm6auuE3X74fVuwfplWdFqnUqS5bNooxXCPSeqqap5kqaiSRx7ukeST9680RWFwREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAf/Z";
 
   function openEmpProfile(empId, empType) {
+    if (getModulePerm(empType === 'staff' ? 'viewStaff' : 'viewLabour') !== 'write') return KMIToast('🔒 Read-Only Access: Cannot edit worker.');
     const dataStore = empType === 'staff' ? staffState : labourState;
     const emp = dataStore.employees.find(function(x) { return String(x.id) === String(empId); });
     if (!emp) return;
@@ -8988,6 +9545,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function saveEmpProfile() {
     const id = document.getElementById('profEmpId').value;
     const empType = document.getElementById('profEmpType').value;
+    if (getModulePerm(empType === 'staff' ? 'viewStaff' : 'viewLabour') !== 'write') return KMIToast('🔒 Read-Only Access: Cannot edit worker.');
     const dataStore = empType === 'staff' ? staffState : labourState;
     const emp = dataStore.employees.find(function(x) { return String(x.id) === String(id); });
     if (!emp) return;
@@ -9026,6 +9584,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function removeEmpFromProfile() {
     const id = document.getElementById('profEmpId').value;
     const empType = document.getElementById('profEmpType').value;
+    if (getModulePerm(empType === 'staff' ? 'viewStaff' : 'viewLabour') !== 'write') return KMIToast('🔒 Read-Only Access: Cannot delete worker.');
     const delId = String(id);
     if (empType === 'staff') {
       if (!staffState.deletedIds) staffState.deletedIds = {};
@@ -9111,6 +9670,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function addWorkerRecord(empType) {
+    if (getModulePerm(empType === 'staff' ? 'viewStaff' : 'viewLabour') !== 'write') return KMIToast('🔒 Read-Only Access: Cannot add worker.');
     if (empType === 'staff') {
       const name = document.getElementById('stfNewName').value.trim();
       const code = document.getElementById('stfNewCode').value.trim();
@@ -9192,6 +9752,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function markAllVisiblePresent(empType) {
+    if (getModulePerm(empType === 'staff' ? 'viewStaff' : 'viewLabour') !== 'write') return KMIToast('🔒 Read-Only Access');
     const dataStore = empType === 'staff' ? staffState : labourState;
     const d = document.getElementById(empType === 'staff' ? 'stfDate' : 'attDate').value || todayStr;
     if (!dataStore.logs[d]) dataStore.logs[d] = {};
@@ -9396,7 +9957,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '<td style="font-size:10.5px;">CNIC: ' + escapeHtml(w.cnic || '-') + '<br>Mob: ' + escapeHtml(w.mobile || '-') + '</td>' +
         '<td data-lbl="Mark">' + markCell + '</td>' +
         '<td data-lbl="OT Hrs">' + otCell + '</td>' +
-        '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="openEmpProfile(\'' + w.id + '\', \'labour\')">👤 Photo / Edit</button></td></tr>';
+        (canWriteLab ? '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="openEmpProfile(\'' + w.id + '\', \'labour\')">👤 Photo / Edit</button></td>' : '<td class="no-print"><span style="font-size:10px;color:var(--text-3);">Read-Only</span></td>') + '</tr>';
     }).join('');
     updateTelemetryStrength();
   }
@@ -9480,7 +10041,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '<td style="font-size:10.5px;">CNIC: ' + escapeHtml(w.cnic || '-') + '<br>Mob: ' + escapeHtml(w.mobile || '-') + '</td>' +
         '<td data-lbl="Mark">' + markCell + '</td>' +
         '<td data-lbl="OT Hrs">' + otCell + '</td>' +
-        '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="openEmpProfile(\'' + w.id + '\', \'staff\')">👤 Photo / Edit</button></td></tr>';
+        (canWriteStf ? '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="openEmpProfile(\'' + w.id + '\', \'staff\')">👤 Photo / Edit</button></td>' : '<td class="no-print"><span style="font-size:10px;color:var(--text-3);">Read-Only</span></td>') + '</tr>';
     }).join('');
     updateTelemetryStrength();
   }
@@ -9985,6 +10546,31 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editSandingRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteSandingRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
       : '<tr><td colspan="10">No sanding sample wastage reports found.</td></tr>';
+    let sSpl = 0, sBds = 0, sUth = 0, sSth = 0, sThCnt = 0, sPat = 0, sDst = 0, sWst = 0, sPct = 0, sPctCnt = 0;
+    filtered.forEach(function(r) {
+      const bCnt = r.bundleCount || (Array.isArray(r.bundles) ? r.bundles.length : 1);
+      const totBds = r.totalBoards || bCnt;
+      const avgBdl = r.avgBundleWastage != null ? Number(r.avgBundleWastage) : (bCnt > 0 ? Number(r.total || 0) / bCnt : 0);
+      const avgPat = r.avgPatti != null ? Number(r.avgPatti) : (bCnt > 0 ? Number(r.sticks || 0) / bCnt : 0);
+      const avgDst = r.avgDust != null ? Number(r.avgDust) : (bCnt > 0 ? Number(r.dust || 0) / bCnt : 0);
+      sSpl += bCnt; sBds += totBds; sPat += avgPat; sDst += avgDst; sWst += avgBdl;
+      if (r.avgUnsandTh || r.avgSandTh) { sUth += Number(r.avgUnsandTh || 0); sSth += Number(r.avgSandTh || 0); sThCnt++; }
+      if (r.avgShiftPct != null && r.avgShiftPct !== '') { sPct += Number(r.avgShiftPct); sPctCnt++; }
+    });
+    const fLen = filtered.length;
+    if (document.getElementById('sndKpiReports')) {
+      document.getElementById('sndKpiReports').textContent = fLen;
+      document.getElementById('sndKpiReportsSub').textContent = fLen ? ('Latest: ' + (filtered[0].date || '-') + ' (' + (filtered[0].shift || '-') + ')') : 'No reports';
+      document.getElementById('sndKpiSamples').textContent = sSpl + ' Spl';
+      document.getElementById('sndKpiSamplesSub').textContent = sBds.toLocaleString() + ' Boards Tested';
+      const uAvg = sThCnt ? (sUth / sThCnt) : 0, sAvg = sThCnt ? (sSth / sThCnt) : 0;
+      document.getElementById('sndKpiThick').textContent = uAvg.toFixed(2) + ' → ' + sAvg.toFixed(2);
+      document.getElementById('sndKpiThickSub').textContent = 'Removed: ' + Math.max(0, uAvg - sAvg).toFixed(2) + ' mm';
+      document.getElementById('sndKpiPattiDust').textContent = (fLen ? (sPat / fLen).toFixed(2) : '0.00') + ' / ' + (fLen ? (sDst / fLen).toFixed(2) : '0.00');
+      document.getElementById('sndKpiPattiDustSub').textContent = 'Avg Patti / Dust (kg/spl)';
+      document.getElementById('sndKpiAvgWastage').textContent = (fLen ? (sWst / fLen).toFixed(2) : '0.00') + ' kg';
+      document.getElementById('sndKpiAvgWastageSub').textContent = 'Avg %: ' + (sPctCnt ? (sPct / sPctCnt).toFixed(2) : '0.00') + '%';
+    }
     renderDashWastageBox();
   }
 
@@ -10937,25 +11523,40 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       document.getElementById('repActiveTitle').value = 'Mechanical Store Demands Follow-Up Report';
       document.getElementById('repGraphHeading').textContent = '⚙️ Mechanical Demands: Section-Wise Demand vs Received Qty';
       const fMech = typeof getFilteredRepMechDemands === 'function' ? getFilteredRepMechDemands() : [];
-      let totDem = 0, totRec = 0, totRem = 0, urgC = 0;
+      let totDem = 0, totRec = 0, totRem = 0, urgC = 0, remItemsC = 0, pendC = 0, partC = 0, recC = 0;
       const secMap = {};
       fMech.forEach(function(d) {
         totDem += Number(d.demandQty || 0);
         totRec += Number(d.receivedQty || 0);
         totRem += Number(d.remainingQty || 0);
-        if (d.priority === 'Urgent' && d.status !== 'RECEIVED') urgC++;
+        const stU = String(d.status || 'PENDING').toUpperCase();
+        if (Number(d.remainingQty || 0) > 0 && stU !== 'RECEIVED') remItemsC++;
+        if (stU === 'RECEIVED') recC++;
+        else if (stU === 'PARTIAL') partC++;
+        else pendC++;
+        if (d.priority === 'Urgent' && stU !== 'RECEIVED') urgC++;
         const s = d.section || 'General';
         if (!secMap[s]) secMap[s] = { dem: 0, rec: 0, rem: 0 };
         secMap[s].dem += Number(d.demandQty || 0);
         secMap[s].rec += Number(d.receivedQty || 0);
         secMap[s].rem += Number(d.remainingQty || 0);
       });
-      strip.innerHTML =
-        '<div><span>Filtered Items</span><strong>' + fMech.length + '</strong></div>' +
-        '<div><span>Total Demand Qty</span><strong>' + totDem + '</strong></div>' +
-        '<div><span>Received Qty</span><strong style="color:var(--emerald);">' + totRec + '</strong></div>' +
-        '<div><span>Remaining Qty</span><strong style="color:var(--rose);">' + totRem + '</strong></div>' +
-        '<div><span>Urgent Open</span><strong style="color:var(--rose);">' + urgC + '</strong></div>';
+      if (fMech.length === 1) {
+        const d0 = fMech[0];
+        strip.innerHTML =
+          '<div><span>Filtered Items</span><strong>1</strong></div>' +
+          '<div><span>Demand Qty</span><strong>' + escapeHtml(fmtMechQty(d0.demandQty, d0.unit)) + '</strong></div>' +
+          '<div><span>Received Qty</span><strong style="color:var(--emerald);">' + escapeHtml(fmtMechQty(d0.receivedQty || 0, d0.unit)) + '</strong></div>' +
+          '<div><span>Remaining Qty</span><strong style="color:var(--rose);">' + escapeHtml(fmtMechQty(d0.remainingQty, d0.unit)) + '</strong></div>' +
+          '<div><span>Urgent Open</span><strong style="color:var(--rose);">' + urgC + '</strong></div>';
+      } else {
+        strip.innerHTML =
+          '<div><span>Filtered Items</span><strong>' + fMech.length + '</strong></div>' +
+          '<div><span>Remaining Items</span><strong style="color:var(--rose);">' + remItemsC + '</strong></div>' +
+          '<div><span>Pending / Partial</span><strong style="color:var(--amber);">' + pendC + ' / ' + partC + '</strong></div>' +
+          '<div><span>Received Items</span><strong style="color:var(--emerald);">' + recC + '</strong></div>' +
+          '<div><span>Urgent Open</span><strong style="color:var(--rose);">' + urgC + '</strong></div>';
+      }
 
       thead.innerHTML = '<tr><th>Sr.</th><th>DM# &amp; Date</th><th>Section</th><th>Machine Name</th><th>Item Description</th><th>Dem</th><th>Rec</th><th>Rem</th><th>Priority</th><th>Status</th><th>Notes</th></tr>';
       tbody.innerHTML = fMech.length ? fMech.map(function(d, idx) {
@@ -10985,7 +11586,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         { label: 'Received Qty', data: secKeys.map(function(k) { return secMap[k].rec; }), backgroundColor: 'rgba(16,185,129,0.82)', borderRadius: 6 },
         { label: 'Remaining Qty', data: secKeys.map(function(k) { return secMap[k].rem; }), backgroundColor: 'rgba(244,63,94,0.8)', borderRadius: 6 }
       ];
-      lastReportShareText = '*⚙️ KMI MECHANICAL DEMANDS REPORT*\nItems: *' + fMech.length + '* | Demand Qty: *' + totDem + '* | Received: *' + totRec + '* | Remaining: *' + totRem + '* | Urgent: *' + urgC + '*';
+      lastReportShareText = fMech.length === 1
+        ? ('*⚙️ KMI MECHANICAL DEMANDS REPORT*\nItem: *1* | Demand: *' + fmtMechQty(fMech[0].demandQty, fMech[0].unit) + '* | Received: *' + fmtMechQty(fMech[0].receivedQty || 0, fMech[0].unit) + '* | Remaining: *' + fmtMechQty(fMech[0].remainingQty, fMech[0].unit) + '* | Urgent: *' + urgC + '*')
+        : ('*⚙️ KMI MECHANICAL DEMANDS REPORT*\nItems: *' + fMech.length + '* | Remaining Items: *' + remItemsC + '* | Pending/Partial: *' + pendC + '/' + partC + '* | Received: *' + recC + '* | Urgent: *' + urgC + '*');
     } else if (activeConsolidatedType === 'vibration') {
       document.getElementById('repActiveTitle').value = 'Vibration Analysis Condition Monitoring Report';
       document.getElementById('repGraphHeading').textContent = '📳 Vibration Analysis: Machine-Wise Peak Velocity (mm/s)';
@@ -13639,15 +14242,21 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
               '<div class="ai-kpi-foot"><div><div class="ai-kpi-lbl" style="font-size:11px;">Shift Logs:</div><div class="ai-kpi-val" style="text-align:left; font-size:13px;">' + fPow.length + ' entries</div></div>' + makeSparkSvg('#38bdf8') + '</div>' +
             '</div><div class="ai-col-cta"><span>Open Glue Input &amp; Ledger</span><span>↓</span></div>' +
           '</div>',
-          '<div class="ai-col-card" onmousemove="tilt3DCard(this, event)" onmouseleave="reset3DCard(this)" onclick="if(!event.target.closest(\'.sim3d-boost-btn\'))focusConsumptionStream(\'caco3\')">' +
-            '<div class="ai-col-head"><div class="ai-col-title">Calcium Carbonate (CaCO₃)</div><span class="ai-pill ai-pill-green">P1: ' + p1Bal + ' | P2: ' + p2Bal + ' BAGS</span></div>' +
-            buildLive3DStage('powder', 'Calcium Carbonate (CaCO3)', [{ l: 'Feed Rate', v: powAvgBd.toFixed(2) + ' kg/bd' }, { l: 'Stock', v: (p1Bal + p2Bal) + ' Bags' }]) +
-            '<div class="ai-kpi-block"><div class="ai-kpi-heading">Live KPIs</div>' +
-              '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Monthly Avg/Board:</span><span class="ai-kpi-val">' + powAvgBd.toFixed(2) + ' kg/bd</span></div>' +
-              '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Total Consumed:</span><span class="ai-kpi-val">' + (mPowKg / 1000).toFixed(2) + ' Tons</span></div>' +
-              '<div class="ai-kpi-foot"><div><div class="ai-kpi-lbl" style="font-size:11px;">Stock Balance:</div><div class="ai-kpi-val" style="text-align:left; font-size:13px;">' + (p1Bal + p2Bal) + ' Bags</div></div>' + makeSparkSvg('#10b981') + '</div>' +
-            '</div><div class="ai-col-cta"><span>Open CaCO₃ Input &amp; Stock</span><span>↓</span></div>' +
-          '</div>',
+          (function() {
+            const latestPow = fPow && fPow.length ? fPow[0] : (powderState.records && powderState.records.length ? powderState.records[0] : null);
+            const lScrew = latestPow ? (Number(latestPow.dayScrewFreq || latestPow.nightScrewFreq || 0) || 0) : 0;
+            const lPump = latestPow ? (Number(latestPow.dayPumpFreq || latestPow.nightPumpFreq || 0) || 0) : 0;
+            return '<div class="ai-col-card" onmousemove="tilt3DCard(this, event)" onmouseleave="reset3DCard(this)" onclick="if(!event.target.closest(\'.sim3d-boost-btn, button\'))focusConsumptionStream(\'caco3\')">' +
+              '<div class="ai-col-head"><div class="ai-col-title">Calcium Carbonate (CaCO₃)</div><span class="ai-pill ai-pill-green">P1: ' + p1Bal + ' | P2: ' + p2Bal + ' BAGS</span></div>' +
+              buildLive3DStage('powder', 'Calcium Carbonate (CaCO3)', [{ l: 'Feed Rate', v: powAvgBd.toFixed(2) + ' kg/bd' }, { l: 'Screw / Pump', v: lScrew + ' / ' + lPump + ' Hz' }]) +
+              '<div class="ai-kpi-block"><div class="ai-kpi-heading">Live KPIs &amp; Dosing</div>' +
+                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Monthly Avg/Board:</span><span class="ai-kpi-val">' + powAvgBd.toFixed(2) + ' kg/bd</span></div>' +
+                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Total Consumed:</span><span class="ai-kpi-val">' + (mPowKg / 1000).toFixed(2) + ' Tons</span></div>' +
+                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Screw / Pump Freq:</span><span class="ai-kpi-val">' + lScrew + ' Hz / ' + lPump + ' Hz</span></div>' +
+                '<div class="ai-kpi-foot"><div><div class="ai-kpi-lbl" style="font-size:11px;">Stock Balance:</div><div class="ai-kpi-val" style="text-align:left; font-size:13px;">' + (p1Bal + p2Bal) + ' Bags</div></div><button type="button" class="btn-success btn-xs" onclick="event.stopPropagation(); sharePowderReportWhatsApp();">📲 Share JPEG</button></div>' +
+              '</div><div class="ai-col-cta"><span>Open CaCO₃ Input &amp; Stock</span><span>↓</span></div>' +
+            '</div>';
+          })(),
           '<div class="ai-col-card" onmousemove="tilt3DCard(this, event)" onmouseleave="reset3DCard(this)" onclick="if(!event.target.closest(\'.sim3d-boost-btn\'))focusConsumptionStream(\'wood\')">' +
             '<div class="ai-col-head"><div class="ai-col-title">Wood Consumption</div><span class="ai-pill ai-pill-amber">' + (cmdHubWoodKg / 1000).toFixed(2) + ' TONS | ' + totBoards.toLocaleString() + ' BDS</span></div>' +
             buildLive3DStage('wood', 'Wood Consumption', [{ l: 'Throughput', v: (cmdHubWoodKg / 1000).toFixed(1) + ' T' }, { l: 'Rate', v: woodKgPerM3.toFixed(1) + ' kg/m³' }]) +
@@ -18108,19 +18717,31 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const tbody = document.getElementById('mechDemandsTableBody');
     const strip = document.getElementById('mechFilterSummaryStrip');
     if (strip) {
-      let totDem = 0, totRec = 0, totRem = 0, urgCnt = 0;
+      let urgCnt = 0, remItemsC = 0, pendC = 0, partC = 0, recC = 0;
       rows.forEach(function(d) {
-        totDem += Number(d.demandQty || 0);
-        totRec += Number(d.receivedQty || 0);
-        totRem += Number(d.remainingQty || 0);
-        if (d.priority === 'Urgent' && d.status !== 'RECEIVED') urgCnt++;
+        const stU = String(d.status || 'PENDING').toUpperCase();
+        if (Number(d.remainingQty || 0) > 0 && stU !== 'RECEIVED') remItemsC++;
+        if (stU === 'RECEIVED') recC++;
+        else if (stU === 'PARTIAL') partC++;
+        else pendC++;
+        if (d.priority === 'Urgent' && stU !== 'RECEIVED') urgCnt++;
       });
-      strip.innerHTML =
-        '<div><span>Filtered Items</span><strong>' + rows.length + '</strong></div>' +
-        '<div><span>Total Demand Qty</span><strong>' + totDem + '</strong></div>' +
-        '<div><span>Received Qty</span><strong style="color:var(--emerald);">' + totRec + '</strong></div>' +
-        '<div><span>Remaining Qty</span><strong style="color:var(--rose);">' + totRem + '</strong></div>' +
-        '<div><span>Urgent in View</span><strong style="color:var(--rose);">' + urgCnt + '</strong></div>';
+      if (rows.length === 1) {
+        const d0 = rows[0];
+        strip.innerHTML =
+          '<div><span>Filtered Items</span><strong>1</strong></div>' +
+          '<div><span>Demand Qty</span><strong>' + escapeHtml(fmtMechQty(d0.demandQty, d0.unit)) + '</strong></div>' +
+          '<div><span>Received Qty</span><strong style="color:var(--emerald);">' + escapeHtml(fmtMechQty(d0.receivedQty || 0, d0.unit)) + '</strong></div>' +
+          '<div><span>Remaining Qty</span><strong style="color:var(--rose);">' + escapeHtml(fmtMechQty(d0.remainingQty, d0.unit)) + '</strong></div>' +
+          '<div><span>Urgent in View</span><strong style="color:var(--rose);">' + urgCnt + '</strong></div>';
+      } else {
+        strip.innerHTML =
+          '<div><span>Filtered Items</span><strong>' + rows.length + '</strong></div>' +
+          '<div><span>Remaining Items</span><strong style="color:var(--rose);">' + remItemsC + '</strong></div>' +
+          '<div><span>Pending / Partial</span><strong style="color:var(--amber);">' + pendC + ' / ' + partC + '</strong></div>' +
+          '<div><span>Received Items</span><strong style="color:var(--emerald);">' + recC + '</strong></div>' +
+          '<div><span>Urgent in View</span><strong style="color:var(--rose);">' + urgCnt + '</strong></div>';
+      }
     }
     if (!tbody) return;
     if (!rows.length) {
@@ -18312,12 +18933,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         pos += rowsPerPageNext;
       }
     }
-    let totDem = 0, totRec = 0, totRem = 0, urgInReport = 0;
+    let urgInReport = 0, remItemsInReport = 0, pendInReport = 0, partInReport = 0, recInReport = 0;
     rows.forEach(function(d) {
-      totDem += Number(d.demandQty || 0);
-      totRec += Number(d.receivedQty || 0);
-      totRem += Number(d.remainingQty || 0);
-      if (d.priority === 'Urgent' && String(d.status || '').toUpperCase() !== 'RECEIVED') urgInReport++;
+      const stU = String(d.status || 'PENDING').toUpperCase();
+      if (Number(d.remainingQty || 0) > 0 && stU !== 'RECEIVED') remItemsInReport++;
+      if (stU === 'RECEIVED') recInReport++;
+      else if (stU === 'PARTIAL') partInReport++;
+      else pendInReport++;
+      if (d.priority === 'Urgent' && stU !== 'RECEIVED') urgInReport++;
     });
     const fltLbl = customLabel || getMechFilterLabel();
 
@@ -18343,13 +18966,21 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
       let curY = 108;
       if (pIdx === 0) {
-        const kpis = [
-          { l: 'FILTERED ITEMS', v: String(rows.length) },
-          { l: 'TOTAL DEMAND QTY', v: String(totDem) },
-          { l: 'RECEIVED QTY', v: String(totRec) },
-          { l: 'REMAINING QTY', v: String(totRem) },
-          { l: 'URGENT IN REPORT', v: String(urgInReport) }
-        ];
+        const kpis = rows.length === 1
+          ? [
+              { l: 'FILTERED ITEMS', v: '1' },
+              { l: 'TOTAL DEMAND QTY', v: fmtMechQty(rows[0].demandQty, rows[0].unit) },
+              { l: 'RECEIVED QTY', v: fmtMechQty(rows[0].receivedQty || 0, rows[0].unit) },
+              { l: 'REMAINING QTY', v: fmtMechQty(rows[0].remainingQty, rows[0].unit) },
+              { l: 'URGENT IN REPORT', v: String(urgInReport) }
+            ]
+          : [
+              { l: 'FILTERED ITEMS', v: String(rows.length) },
+              { l: 'REMAINING ITEMS', v: String(remItemsInReport) },
+              { l: 'PENDING / PARTIAL', v: pendInReport + ' / ' + partInReport },
+              { l: 'RECEIVED ITEMS', v: String(recInReport) },
+              { l: 'URGENT IN REPORT', v: String(urgInReport) }
+            ];
         const gap = 12, bw = (W - pad * 2 - gap * 4) / 5;
         kpis.forEach(function(k, i) {
           const x = pad + i * (bw + gap);
@@ -18600,17 +19231,22 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   async function shareMechWhatsApp(fmt, customRows, customLabel) {
     const rows = Array.isArray(customRows) ? customRows : getFilteredMechDemands();
-    let totDem = 0, totRec = 0, totRem = 0, urgOpen = 0;
+    let urgOpen = 0, remItemsC = 0, pendC = 0, partC = 0, recC = 0;
     rows.forEach(function(d) {
-      totDem += Number(d.demandQty || 0);
-      totRec += Number(d.receivedQty || 0);
-      totRem += Number(d.remainingQty || 0);
-      if (d.priority === 'Urgent' && String(d.status || '').toUpperCase() !== 'RECEIVED') urgOpen++;
+      const stU = String(d.status || 'PENDING').toUpperCase();
+      if (Number(d.remainingQty || 0) > 0 && stU !== 'RECEIVED') remItemsC++;
+      if (stU === 'RECEIVED') recC++;
+      else if (stU === 'PARTIAL') partC++;
+      else pendC++;
+      if (d.priority === 'Urgent' && stU !== 'RECEIVED') urgOpen++;
     });
+    const msgSummaryLine = rows.length === 1
+      ? ('• Item: *1* | Demand: *' + fmtMechQty(rows[0].demandQty, rows[0].unit) + '* | Received: *' + fmtMechQty(rows[0].receivedQty || 0, rows[0].unit) + '* | Remaining: *' + fmtMechQty(rows[0].remainingQty, rows[0].unit) + '* | Urgent Open: *' + urgOpen + '*')
+      : ('• Filtered Items: *' + rows.length + '* | Remaining Items: *' + remItemsC + '* | Pending/Partial: *' + pendC + '/' + partC + '* | Received: *' + recC + '* | Urgent Open: *' + urgOpen + '*');
     const msg = '*⚙️ KMI MDF-1 MECHANICAL DEMANDS REPORT*\n' +
       '📅 ' + todayStr + '\n' +
       '🔎 ' + (customLabel || getMechFilterLabel()) + '\n' +
-      '• Filtered Items: *' + rows.length + '* | Demand Qty: *' + totDem + '* | Received: *' + totRec + '* | Remaining: *' + totRem + '* | Urgent Open: *' + urgOpen + '*';
+      msgSummaryLine;
 
     const pages = await buildMechReportCanvases(rows, customLabel);
     if (fmt === 'pdf') {
@@ -18654,15 +19290,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return;
     }
 
-    let totDem = 0, totRec = 0, totRem = 0, urgOpen = 0;
+    let urgOpen = 0, remItemsC = 0;
     due.forEach(function(d) {
-      totDem += Number(d.demandQty || 0);
-      totRec += Number(d.receivedQty || 0);
-      totRem += Number(d.remainingQty || 0);
+      if (Number(d.remainingQty || 0) > 0 && String(d.status || '').toUpperCase() !== 'RECEIVED') remItemsC++;
       if (d.priority === 'Urgent' && String(d.status || '').toUpperCase() !== 'RECEIVED') urgOpen++;
     });
-    const msg = '*🔔 KMI MDF-1 MECHANICAL DEMAND REMINDERS (' + todayStr + ')*\n' +
-      '• Due Items: *' + due.length + '* | Demand Qty: *' + totDem + '* | Received: *' + totRec + '* | Remaining: *' + totRem + '* | Urgent: *' + urgOpen + '*';
+    const remSummaryLine = due.length === 1
+      ? ('• Due Item: *1* | Demand: *' + fmtMechQty(due[0].demandQty, due[0].unit) + '* | Received: *' + fmtMechQty(due[0].receivedQty || 0, due[0].unit) + '* | Remaining: *' + fmtMechQty(due[0].remainingQty, due[0].unit) + '* | Urgent: *' + urgOpen + '*')
+      : ('• Due Items: *' + due.length + '* | Remaining Items: *' + remItemsC + '* | Urgent: *' + urgOpen + '*');
+    const msg = '*🔔 KMI MDF-1 MECHANICAL DEMAND REMINDERS (' + todayStr + ')*\n' + remSummaryLine;
     const pages = await buildMechReportCanvases(due, 'Due Priority Reminders (' + due.length + ' items)');
     await shareOrDownloadJpegPages(pages, 'KMI_Mechanical_Reminders_' + todayStr, 'KMI Mechanical Demand Reminders', msg);
   }
