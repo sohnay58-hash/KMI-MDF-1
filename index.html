@@ -1005,6 +1005,24 @@
     gap: 8px;
     width: 100%;
   }
+  .sidebar-profile-quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+  }
+  .sidebar-profile-quick-row button {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    padding: 4px 7px;
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 8px;
+    min-height: 26px;
+    white-space: nowrap;
+  }
   .sidebar-profile-arrow-btn {
     width: 100%;
     display: flex;
@@ -1928,6 +1946,204 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   /* =========================================================
+     MOBILE SLEEK UX: COLLAPSIBLE HEADER, CARDS & REPORT PICKER
+     ========================================================= */
+  .mob-header-arrow-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 10px !important;
+    min-height: 30px !important;
+    font-size: 11px !important;
+    font-weight: 800;
+    background: var(--surface-2);
+    border: 1px solid var(--border-1);
+    color: var(--accent);
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .mob-header-arrow-btn .mob-arr {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+  .KMI-header.mob-tools-open .mob-header-arrow-btn .mob-arr {
+    transform: rotate(180deg);
+  }
+  .mob-card-collapse-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    min-height: 28px !important;
+    padding: 0 !important;
+    font-size: 12px !important;
+    font-weight: 800;
+    background: var(--surface-2);
+    border: 1px solid var(--border-1);
+    color: var(--text-2);
+    flex-shrink: 0;
+  }
+  .mob-card-collapse-btn .mob-arr {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+  .card-3d.mob-collapsed .mob-card-collapse-btn .mob-arr {
+    transform: rotate(-90deg);
+  }
+  .card-3d.mob-collapsed > :not(.card-header) {
+    display: none !important;
+  }
+  .card-3d.mob-collapsed > .card-header {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    border-bottom: none !important;
+  }
+  .mob-rep-picker-btn {
+    display: none;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px !important;
+    margin-bottom: 8px;
+    font-size: 12px !important;
+    font-weight: 800;
+    background: var(--surface-2);
+    border: 1px solid var(--border-accent);
+    color: var(--accent);
+    border-radius: 12px !important;
+  }
+  .mob-rep-picker-btn .mob-arr {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+  .mob-rep-picker-btn.open .mob-arr {
+    transform: rotate(180deg);
+  }
+
+  @media (max-width: 768px) {
+    .KMI-header {
+      margin: 6px 8px 0 !important;
+      padding: 7px 10px !important;
+      border-radius: 14px !important;
+    }
+    .header-row-1 {
+      gap: 6px !important;
+    }
+    .cmd-title-wrap {
+      width: 100%;
+      gap: 6px !important;
+      flex-wrap: nowrap !important;
+    }
+    .cmd-title-text {
+      font-size: 11.5px !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .status-chip, .shift-chip {
+      font-size: 9.5px !important;
+      padding: 3px 7px !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .clock-chip {
+      display: none !important;
+    }
+    .mob-header-arrow-btn {
+      display: inline-flex !important;
+    }
+    .header-controls {
+      display: none !important;
+      width: 100%;
+      padding-top: 8px;
+      margin-top: 4px;
+      border-top: 1px dashed var(--border-1);
+      flex-wrap: wrap;
+      gap: 6px !important;
+    }
+    .KMI-header.mob-tools-open .header-controls {
+      display: flex !important;
+    }
+    .header-controls > * {
+      flex: 1 1 calc(50% - 6px);
+      justify-content: center;
+    }
+    .workspace {
+      padding: 8px 8px 86px !important;
+      gap: 10px !important;
+    }
+    .card-3d {
+      padding: 11px 10px !important;
+      border-radius: 14px !important;
+    }
+    .card-header {
+      gap: 6px !important;
+      flex-wrap: wrap;
+    }
+    .card-header h2, .card-header h3 {
+      font-size: 13px !important;
+      line-height: 1.25;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .mob-card-collapse-btn {
+      display: inline-flex !important;
+    }
+    .f-group label {
+      font-size: 10px !important;
+    }
+    input, select, textarea {
+      min-height: 40px !important;
+      border-radius: 10px !important;
+      padding: 7px 10px !important;
+    }
+    .kpi-grid-5 {
+      gap: 7px !important;
+    }
+    .kpi-card, .kpi-tile {
+      padding: 9px 10px !important;
+      border-radius: 12px !important;
+    }
+    .table-wrap, .tbl-box {
+      border-radius: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    table th, table td {
+      padding: 6px 8px !important;
+      font-size: 11.5px !important;
+    }
+    .mob-rep-picker-btn {
+      display: flex !important;
+    }
+    #reportTypeButtons {
+      display: none !important;
+      gap: 6px !important;
+      margin-bottom: 10px !important;
+    }
+    #reportTypeButtons.mob-open {
+      display: flex !important;
+    }
+    #reportTypeButtons button {
+      flex: 1 1 calc(50% - 6px);
+      justify-content: flex-start;
+      padding: 7px 10px !important;
+      font-size: 11px !important;
+      min-height: 36px !important;
+    }
+    #KMIToastBox {
+      bottom: 74px !important;
+      left: 10px !important;
+      right: 10px !important;
+      text-align: center;
+    }
+  }
+
+  /* =========================================================
      SHIFT LEADERBOARD CARDS
      ========================================================= */
   .lb-podium-grid {
@@ -2813,6 +3029,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         </div>
       </div>
 
+      <div class="sidebar-profile-quick-row">
+        <button type="button" id="notifBellBtn" class="btn-xs" onclick="toggleNotifPanel()" title="Other Users Report Updates" style="flex:0 0 auto; padding:4px 8px;">🔔 <span id="notifTotalBadge" class="nav-badge" style="margin-left:2px;">0</span></button>
+        <button type="button" id="bioSetupBtn" class="btn-xs" onclick="toggleBiometricSetup()" title="Enable or Disable Fingerprint Login">👆 Fingerprint</button>
+        <button type="button" id="deviceStorageBtn" onclick="openDeviceStorageModal()" title="Device Storage &amp; 1-Click Offline Cache" style="display:inline-flex; align-items:center; justify-content:center; gap:4px; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.35); cursor:pointer;">💾 Storage</button>
+      </div>
+
       <button type="button" id="sidebarProfileControlsToggle" class="sidebar-profile-arrow-btn" onclick="toggleSidebarProfileControls()" aria-expanded="false" title="Show Display &amp; Backup Controls">
         <span>⚙️ Display &amp; Backup Controls</span>
         <span class="sidebar-profile-arrow">▾</span>
@@ -2828,9 +3050,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="sidebar-ctrl-lbl">Backup &amp; Export</div>
         <div class="sidebar-ctrl-grid">
           <button type="button" onclick="exportUnifiedCSV()" title="Export CSV">📄 CSV</button>
-          <button type="button" onclick="backupUnifiedJSON()" title="Download JSON Backup">💾 Backup</button>
+          <button type="button" id="sidebarBackupBtn" style="display:none;" onclick="backupUnifiedJSON()" title="Admin Only: Download JSON Backup">💾 Backup</button>
           <button type="button" id="autoBackupHeaderBtn" style="display:none;" onclick="openAutoBackupModal()" title="Admin Only: Auto Daily 12:00 AM JSON Backup (Local & Google Drive)">⏰ Auto Backup</button>
-          <button type="button" onclick="document.getElementById('restoreJsonInput').click()" title="Restore Complete ERP Data from JSON Backup">📂 Restore</button>
+          <button type="button" id="sidebarRestoreBtn" style="display:none;" onclick="document.getElementById('restoreJsonInput').click()" title="Admin Only: Restore Complete ERP Data from JSON Backup">📂 Restore</button>
         </div>
         <input type="file" id="restoreJsonInput" accept=".json,application/json" style="display:none;" onchange="restoreUnifiedJSON(event)">
       </div>
@@ -2941,6 +3163,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <span class="status-chip" id="topSystemChip" onclick="togglePlantMasterStatus()" style="cursor:pointer;" title="Click to toggle Plant Running / Stop">● SYSTEM: RUNNING</span>
           <span class="shift-chip" id="topShiftBadge">SHIFT A • LIVE</span>
           <span class="clock-chip" id="topLiveClock">--:--</span>
+          <button type="button" id="mobileHeaderToolsToggle" class="mob-header-arrow-btn" onclick="toggleMobileHeaderTools()" aria-expanded="false" title="Show/Hide Header Tools">Tools <span class="mob-arr">▾</span></button>
         </div>
 
         <div class="header-controls">
@@ -2951,13 +3174,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           </div>
 
           <span id="offlineSyncBadge" onclick="flushOfflineSyncQueue(true)" title="Offline Cache &amp; Auto-Sync Status" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; font-size:10.5px; font-weight:800; background:rgba(16,185,129,0.12); color:#10b981; border:1px solid rgba(16,185,129,0.35); cursor:pointer;">🟢 Online</span>
-          <button type="button" id="deviceStorageBtn" onclick="openDeviceStorageModal()" title="Device Storage &amp; 1-Click Offline Cache" style="display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:8px; font-size:10.5px; font-weight:800; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.35); cursor:pointer;">💾 Storage</button>
-          <button type="button" id="notifBellBtn" onclick="toggleNotifPanel()" title="Other Users Report Updates">🔔 <span id="notifTotalBadge" class="nav-badge" style="margin-left:2px;">0</span></button>
+
           <button type="button" class="btn-primary" onclick="printCurrentView()">🖨 Print</button>
           <button type="button" id="aiCopilotBtn" onclick="openAiCopilotDrawer()" title="AI Plant Diagnostics & Live Insights">✨ AI Copilot</button>
           <button type="button" class="btn-success" onclick="openWhatsAppSummaryModal()" title="One-Click WhatsApp Shift Management Summary">📲 Shift Summary</button>
           <button type="button" class="btn-xs" onclick="shareCurrentViewWhatsApp()" title="Quick Share Current View">📲 WhatsApp</button>
-          <button type="button" id="bioSetupBtn" class="btn-xs" onclick="toggleBiometricSetup()" title="Enable or Disable Fingerprint Login">👆 Fingerprint</button>
+
           <button type="button" id="headerUserPill" class="header-user-pill" onclick="openMyAccountModal()" title="My Profile: Change Username, Password & Photo">
             <span class="header-user-avatar">
               <img id="headerUserPhoto" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
@@ -4223,7 +4445,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     <div class="grid-2">
       <div class="card-3d">
-        <div class="card-header"><h2>📊 Shift-Wise Required, Available (ERP) &amp; Present Labour</h2></div>
+        <div class="card-header" style="flex-wrap:wrap; gap:8px;">
+          <h2>📊 Shift-Wise Required, Available (ERP) &amp; Present Labour</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;" class="no-print">
+            <select id="labQuickShareShift" style="width:auto; min-width:130px; padding:4px 8px; font-size:11.5px;">
+              <option value="ALL">All Shifts (Day + Night + Gen)</option>
+              <option value="Shift A">Day Shift Only</option>
+              <option value="Shift B">Night Shift Only</option>
+              <option value="General">General Shift Only</option>
+            </select>
+            <button type="button" class="btn-success btn-xs" onclick="shareQuickAttendanceWhatsApp('labour')">📲 Quick Share Report</button>
+          </div>
+        </div>
         <div class="field-grid no-print ro-hide" style="margin-bottom:10px; padding:8px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border-1);">
           <div class="f-group"><label>Select Shift</label><select id="labReqShiftSel" onchange="syncReqInput('labour')"><option value="Shift A">Day Shift (Shift A)</option><option value="Shift B">Night Shift (Shift B)</option><option value="General">General Shift</option></select></div>
           <div class="f-group"><label>Required Staff</label><input type="number" min="0" id="labReqValInput" placeholder="30"></div>
@@ -4305,7 +4538,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     </div>
 
     <div class="card-3d" style="margin-bottom:2px;">
-      <div class="card-header"><h2>📊 Shift-Wise Required, Available (ERP) &amp; Present Operating Staff</h2></div>
+      <div class="card-header" style="flex-wrap:wrap; gap:8px;">
+        <h2>📊 Shift-Wise Required, Available (ERP) &amp; Present Operating Staff</h2>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;" class="no-print">
+          <select id="stfQuickShareShift" style="width:auto; min-width:130px; padding:4px 8px; font-size:11.5px;">
+            <option value="ALL">All Shifts (Day + Night + Gen)</option>
+            <option value="Shift A">Day Shift Only</option>
+            <option value="Shift B">Night Shift Only</option>
+            <option value="General">General Shift Only</option>
+          </select>
+          <button type="button" class="btn-success btn-xs" onclick="shareQuickAttendanceWhatsApp('staff')">📲 Quick Share Report</button>
+        </div>
+      </div>
       <div class="field-grid no-print ro-hide" style="margin-bottom:10px; padding:8px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border-1);">
         <div class="f-group"><label>Select Shift</label><select id="stfReqShiftSel" onchange="syncReqInput('staff')"><option value="Shift A">Day Shift (Shift A)</option><option value="Shift B">Night Shift (Shift B)</option><option value="General">General Shift</option></select></div>
         <div class="f-group"><label>Required Staff</label><input type="number" min="0" id="stfReqValInput" placeholder="24"></div>
@@ -4783,6 +5027,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         </div>
       </div>
 
+      <!-- MOBILE COLLAPSIBLE REPORT PICKER -->
+      <button type="button" id="mobileReportPickerToggle" class="mob-rep-picker-btn no-print" onclick="toggleMobileReportPicker()" aria-expanded="false">
+        <span id="mobileReportPickerLabel">📊 Select Report: Stoppage Report</span>
+        <span class="mob-arr">▾</span>
+      </button>
+
       <!-- REPORT SELECTOR BUTTONS (EVERY BUTTON WORKING WITH GRAPH + EXPORT) -->
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;" class="no-print" id="reportTypeButtons">
         <button type="button" class="btn-primary" data-rep="stoppage" onclick="selectConsolidatedReport('stoppage', this)">⏱ Stoppage Report</button>
@@ -5096,9 +5346,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="card-header">
           <h2 id="mechFormTitle">➕ Input Mechanical Store Demand</h2>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <label class="btn-xs" style="cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Import Demands from Excel (.xlsx)">
-              📥 Import .xlsx
-              <input type="file" id="mechExcelImportInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importMechDemandsExcel(event)">
+            <label class="btn-xs" style="cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Import Demands from Excel (.xlsx/.xls/.csv), PDF, or JPEG/PNG">
+              📥 Import Excel / PDF / JPEG
+              <input type="file" id="mechExcelImportInput" accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp,image/*,application/pdf" style="display:none;" onchange="importMechDemandsExcel(event)">
             </label>
             <button type="button" class="btn-xs" onclick="resetMechDemandForm()">↺ Clear</button>
           </div>
@@ -6393,6 +6643,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       onlineBadge.style.display = isAdminUser() ? 'inline-flex' : 'none';
       onlineBadge.style.cursor = isAdminUser() ? 'pointer' : 'default';
     }
+    const sbBak = document.getElementById('sidebarBackupBtn');
+    if (sbBak) sbBak.style.display = isAdminUser() ? 'inline-flex' : 'none';
+    const sbRes = document.getElementById('sidebarRestoreBtn');
+    if (sbRes) sbRes.style.display = isAdminUser() ? 'inline-flex' : 'none';
     if (typeof applyPlantStatusUI === 'function') applyPlantStatusUI();
     if (typeof renderSectionHubs === 'function') renderSectionHubs();
     if (typeof renderNotifBadges === 'function') renderNotifBadges();
@@ -6462,6 +6716,50 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const btn = document.getElementById('themeToggleBtn');
     if (btn) btn.textContent = normalized === 'dark' ? '☀️ Light' : '🌙 Dark';
     if (typeof renderAllModules === 'function') renderAllModules();
+  }
+
+  function toggleMobileHeaderTools() {
+    const hdr = document.querySelector('.KMI-header');
+    const btn = document.getElementById('mobileHeaderToolsToggle');
+    if (!hdr) return;
+    const isOpen = hdr.classList.toggle('mob-tools-open');
+    if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  function toggleMobileReportPicker() {
+    const list = document.getElementById('reportTypeButtons');
+    const btn = document.getElementById('mobileReportPickerToggle');
+    if (!list) return;
+    const isOpen = list.classList.toggle('mob-open');
+    if (btn) {
+      btn.classList.toggle('open', isOpen);
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+  }
+
+  function initMobileCollapsibleCards() {
+    document.querySelectorAll('.view-pane .card-3d > .card-header').forEach(function(hdr) {
+      if (hdr.querySelector('.mob-card-collapse-btn')) return;
+      const card = hdr.parentElement;
+      if (!card || card.classList.contains('no-mob-collapse')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mob-card-collapse-btn no-print';
+      btn.title = 'Collapse / Expand Section';
+      btn.setAttribute('aria-expanded', 'true');
+      btn.innerHTML = '<span class="mob-arr">▾</span>';
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const collapsed = card.classList.toggle('mob-collapsed');
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
+      hdr.appendChild(btn);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMobileCollapsibleCards);
+  } else {
+    setTimeout(initMobileCollapsibleCards, 80);
   }
 
   function toggleSidebarProfileControls() {
@@ -6823,8 +7121,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function erpLogout() {
+    if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
+    if (typeof syncAllCloud === 'function') syncAllCloud(false);
     store.del(KEY_SAVED_AUTH);
     activeUserRole = '';
+    activeUserPerms = {};
+    const np = document.getElementById('notifPanel');
+    if (np) np.style.display = 'none';
+    if (typeof syncStateToServiceWorker === 'function') syncStateToServiceWorker();
+    if (typeof renderNotifBadges === 'function') renderNotifBadges();
     if (typeof updateAutoBackupHeaderBadge === 'function') updateAutoBackupHeaderBadge();
     if (typeof closeModal === 'function') closeModal('autoBackupModal');
     document.getElementById('authModal').style.display = 'flex';
@@ -7026,7 +7331,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function set3DSimMode(mode, btn) {
     twinSimMode = mode;
     document.querySelectorAll('[id^="simModeBtn_"]').forEach(function(b) { b.classList.remove('btn-primary'); });
-    if (btn) btn.classList.add('btn-primary');
+    const activeEl = btn || document.querySelector('#reportTypeButtons button[data-rep="' + repType + '"]');
+    if (activeEl) {
+      activeEl.classList.add('btn-primary');
+      const mLbl = document.getElementById('mobileReportPickerLabel');
+      if (mLbl) mLbl.textContent = '📊 Report: ' + activeEl.textContent.trim();
+      const rpList = document.getElementById('reportTypeButtons');
+      const rpBtn = document.getElementById('mobileReportPickerToggle');
+      if (rpList && rpList.classList.contains('mob-open')) {
+        rpList.classList.remove('mob-open');
+        if (rpBtn) { rpBtn.classList.remove('open'); rpBtn.setAttribute('aria-expanded', 'false'); }
+      }
+    }
 
     const titles = {
       speed: 'Production Line Speed Simulation',
@@ -9561,7 +9877,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     emp.updatedAt = Math.max(Date.now(), Number(emp.updatedAt || 0) + 1000);
 
     const src = document.getElementById('profAvatar').src;
-    if (src && src.indexOf('data:image/jpeg') === 0) {
+    if (src && src.indexOf('data:image/') === 0) {
       emp.hasPhoto = true;
       emp.photoVer = emp.updatedAt;
       delete emp.photo;
@@ -9680,7 +9996,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         shift: document.getElementById('stfNewShift').value,
         dept: document.getElementById('stfNewDept').value.trim() || 'Production',
         desig: document.getElementById('stfNewDesig').value.trim() || 'Operator',
-        joinDate: todayStr, cnic: '', mobile: '', photo: ''
+        joinDate: todayStr, cnic: '', mobile: '', photo: '', updatedAt: Date.now()
       });
       store.set(KEY_STAFF, JSON.stringify(staffState));
       document.getElementById('stfNewName').value = '';
@@ -9695,7 +10011,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         id: 'w_' + Date.now(), name: name, code: code,
         shift: document.getElementById('attNewShift').value,
         dept: document.getElementById('attNewDept').value.trim() || 'Production Hall',
-        desig: 'Helper', joinDate: todayStr, cnic: '', mobile: '', photo: ''
+        desig: 'Helper', joinDate: todayStr, cnic: '', mobile: '', photo: '', updatedAt: Date.now()
       });
       store.set(KEY_LABOUR, JSON.stringify(labourState));
       document.getElementById('attNewName').value = '';
@@ -9794,6 +10110,350 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     renderStaffAttendanceModule();
   }
 
+
+  async function buildQuickAttendanceCanvases(empType, shiftFilter) {
+    const isStaff = empType === 'staff';
+    const dataStore = isStaff ? staffState : labourState;
+    const d = (document.getElementById(isStaff ? 'stfDate' : 'attDate') ? document.getElementById(isStaff ? 'stfDate' : 'attDate').value : '') || todayStr;
+    const dayLog = (dataStore && dataStore.logs && dataStore.logs[d]) || {};
+    const reqs = getShiftReq(empType);
+    const emps = dedupeEmployeesList((dataStore && dataStore.employees) || []);
+
+    const shiftsOrder = shiftFilter === 'ALL' ? ['Shift A', 'Shift B', 'General'] : [shiftFilter];
+    const stats = {};
+    shiftsOrder.forEach(function(sh) {
+      stats[sh] = { req: Number(reqs[sh] || 0), avail: 0, p: 0, a: 0, l: 0, unm: 0 };
+    });
+
+    const filteredEmps = [];
+    emps.forEach(function(w) {
+      const sh = normShiftName(w.shift);
+      if (shiftFilter !== 'ALL' && sh !== shiftFilter) return;
+      const _raw = dayLog[w.id];
+      const rec = typeof _raw === 'string' ? { status: _raw, ot: 0 } : (_raw || { status: '', ot: 0 });
+      const st = String(rec.status || '').toUpperCase();
+      if (stats[sh]) {
+        stats[sh].avail++;
+        if (st === 'P') stats[sh].p++;
+        else if (st === 'A') stats[sh].a++;
+        else if (st === 'L') stats[sh].l++;
+        else stats[sh].unm++;
+      }
+      filteredEmps.push({
+        code: w.code || '-',
+        name: w.name || '-',
+        shift: sh,
+        dept: w.dept || '-',
+        desig: w.desig || (isStaff ? 'Operator' : 'Helper'),
+        status: st || 'UNMARKED',
+        ot: Number(rec.ot || 0)
+      });
+    });
+
+    let totReq = 0, totAvail = 0, totP = 0, totA = 0, totL = 0;
+    shiftsOrder.forEach(function(sh) {
+      totReq += stats[sh].req;
+      totAvail += stats[sh].avail;
+      totP += stats[sh].p;
+      totA += stats[sh].a;
+      totL += stats[sh].l;
+    });
+    const totAbsLeave = totA + totL;
+
+    const shiftLabelMap = {
+      'ALL': 'ALL SHIFTS (DAY + NIGHT + GEN)',
+      'Shift A': 'DAY SHIFT (7AM–7PM)',
+      'Shift B': 'NIGHT SHIFT (7PM–7AM)',
+      'General': 'GENERAL SHIFT'
+    };
+    const shiftBadgeMap = {
+      'ALL': 'ALL SHIFTS',
+      'Shift A': 'DAY SHIFT',
+      'Shift B': 'NIGHT SHIFT',
+      'General': 'GENERAL'
+    };
+    const shiftTitle = shiftLabelMap[shiftFilter] || shiftFilter;
+    const shiftBadge = shiftBadgeMap[shiftFilter] || shiftFilter;
+    const pParts = String(d).split('-');
+    const dateDMY = pParts.length === 3 ? (pParts[2] + '-' + pParts[1] + '-' + pParts[0]) : d;
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const W = 1040, H = 1320;
+    const rowsPerFirst = shiftFilter === 'ALL' ? 14 : 20;
+    const rowsPerNext = 28;
+    const chunks = [];
+    if (!filteredEmps.length) chunks.push([]);
+    else {
+      chunks.push(filteredEmps.slice(0, rowsPerFirst));
+      let pos = rowsPerFirst;
+      while (pos < filteredEmps.length) {
+        chunks.push(filteredEmps.slice(pos, pos + rowsPerNext));
+        pos += rowsPerNext;
+      }
+    }
+
+    const pages = [];
+    for (let pIdx = 0; pIdx < chunks.length; pIdx++) {
+      const chunk = chunks[pIdx];
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#eef3f9';
+      ctx.fillRect(0, 0, W, H);
+
+      _drawKmiRoundedRect(ctx, 24, 24, W - 48, H - 48, 20);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      _drawKmiRoundedRect(ctx, 24, 24, W - 48, H - 48, 20);
+      ctx.clip();
+      const hdrGrad = ctx.createLinearGradient(24, 24, W - 24, 170);
+      hdrGrad.addColorStop(0, '#092d5e');
+      hdrGrad.addColorStop(1, '#0d4488');
+      ctx.fillStyle = hdrGrad;
+      ctx.fillRect(24, 24, W - 48, 146);
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.font = '800 30px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(isStaff ? 'OPERATING STAFF' : 'LABOUR ATTENDANCE', 56, 76);
+      ctx.fillText('QUICK REPORT', 56, 114);
+      ctx.fillStyle = '#dbeafe';
+      ctx.font = '600 15px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText((isStaff ? 'PRODUCTION OPERATING STAFF' : 'PLANT LABOUR STRENGTH') + '  •  Page ' + (pIdx + 1) + '/' + chunks.length, 56, 146);
+
+      if (typeof drawKmiCanvasHeaderLogo === 'function') {
+        await drawKmiCanvasHeaderLogo(ctx, 626, 54, 162, 64);
+      }
+
+      _drawKmiRoundedRect(ctx, 804, 54, 180, 64, 12);
+      ctx.fillStyle = 'rgba(255,255,255,0.09)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(147,197,253,0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#bfdbfe';
+      ctx.font = '700 12px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText('SHIFT', 820, 77);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 ' + (shiftBadge.length > 9 ? '17px' : '21px') + ' "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(shiftBadge, 820, 104);
+
+      _drawKmiRoundedRect(ctx, 52, 190, W - 104, 50, 12);
+      ctx.fillStyle = '#edf3fc';
+      ctx.fill();
+      ctx.strokeStyle = '#c8d9ee';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#0f294a';
+      ctx.font = '800 15.5px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('DATE:  ' + dateDMY, 74, 221);
+      ctx.textAlign = 'center';
+      ctx.fillText('TIME:  ' + timeStr, W / 2 - 30, 221);
+      ctx.textAlign = 'right';
+      ctx.fillText(shiftTitle, W - 74, 221);
+
+      let curY = 260;
+      if (pIdx === 0) {
+        // 4 Summary KPI Cards
+        const kpiW = (W - 104 - 36) / 4;
+        const kpiH = 104;
+        const kpis = [
+          { lbl: isStaff ? 'REQUIRED STAFF' : 'REQUIRED LABOUR', val: String(totReq), sub: 'Target Strength', col: '#092d5e' },
+          { lbl: isStaff ? 'AVAILABLE STAFF' : 'AVAILABLE LABOUR', val: String(totAvail), sub: 'Vacant: ' + Math.max(0, totReq - totAvail), col: '#0369a1' },
+          { lbl: isStaff ? 'PRESENT STAFF' : 'PRESENT LABOUR', val: String(totP), sub: 'Attendance: ' + (totAvail > 0 ? Math.round((totP / totAvail) * 100) : 0) + '%', col: '#047857' },
+          { lbl: 'ABSENT + LEAVE', val: String(totAbsLeave), sub: 'Abs: ' + totA + '  |  Leave: ' + totL, col: '#be123c' }
+        ];
+        kpis.forEach(function(k, idx) {
+          const kx = 52 + idx * (kpiW + 12);
+          _drawKmiRoundedRect(ctx, kx, curY, kpiW, kpiH, 12);
+          ctx.fillStyle = '#edf3fc';
+          ctx.fill();
+          ctx.strokeStyle = '#c8d9ee';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#334155';
+          ctx.font = '700 12.5px "Plus Jakarta Sans", Arial, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(k.lbl, kx + 16, curY + 28);
+
+          ctx.fillStyle = k.col;
+          ctx.font = '800 32px "Plus Jakarta Sans", Arial, sans-serif';
+          ctx.fillText(k.val, kx + 16, curY + 68);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 12px "Plus Jakarta Sans", Arial, sans-serif';
+          ctx.fillText(k.sub, kx + 16, curY + 91);
+        });
+        curY += kpiH + 20;
+
+        if (shiftFilter === 'ALL') {
+          ctx.fillStyle = '#0f294a';
+          ctx.font = '800 16px "Plus Jakarta Sans", Arial, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('SHIFT-WISE SUMMARY', 52, curY + 14);
+          curY += 26;
+
+          const stW = W - 104, stH = 44 + shiftsOrder.length * 40;
+          _drawKmiRoundedRect(ctx, 52, curY, stW, stH, 12);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.stroke();
+
+          ctx.save();
+          _drawKmiRoundedRect(ctx, 52, curY, stW, stH, 12);
+          ctx.clip();
+          ctx.fillStyle = '#0a3368';
+          ctx.fillRect(52, curY, stW, 44);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 14px "Plus Jakarta Sans", Arial, sans-serif';
+          const sCols = [
+            { t: 'SHIFT', x: 72, a: 'left' },
+            { t: 'REQUIRED', x: 340, a: 'center' },
+            { t: 'AVAILABLE', x: 500, a: 'center' },
+            { t: 'PRESENT', x: 660, a: 'center' },
+            { t: 'ABSENT + LEAVE', x: 830, a: 'center' },
+            { t: 'SHORT', x: 960, a: 'right' }
+          ];
+          sCols.forEach(function(sc) { ctx.textAlign = sc.a; ctx.fillText(sc.t, sc.x, curY + 27); });
+
+          shiftsOrder.forEach(function(sh, idx) {
+            const ry = curY + 44 + idx * 40;
+            if (idx % 2 === 1) { ctx.fillStyle = '#f3f7fd'; ctx.fillRect(52, ry, stW, 40); }
+            const s = stats[sh];
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 15px "Plus Jakarta Sans", Arial, sans-serif';
+            ctx.textAlign = 'left'; ctx.fillText(sh, 72, ry + 26);
+            ctx.textAlign = 'center';
+            ctx.fillText(String(s.req), 340, ry + 26);
+            ctx.fillStyle = '#0369a1'; ctx.fillText(String(s.avail), 500, ry + 26);
+            ctx.fillStyle = '#047857'; ctx.fillText(String(s.p), 660, ry + 26);
+            ctx.fillStyle = '#be123c'; ctx.fillText((s.a + s.l) + ' (' + s.a + 'A/' + s.l + 'L)', 830, ry + 26);
+            ctx.fillStyle = '#475569'; ctx.textAlign = 'right'; ctx.fillText(String(Math.max(0, s.req - s.avail)), 960, ry + 26);
+          });
+          ctx.restore();
+          curY += stH + 22;
+        }
+      }
+
+      // Available Staff / Labour Roster Table
+      ctx.fillStyle = '#0f294a';
+      ctx.font = '800 16px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText((isStaff ? 'AVAILABLE STAFF DETAILS' : 'AVAILABLE LABOUR DETAILS') + ' (' + filteredEmps.length + ')', 52, curY + 14);
+      curY += 24;
+
+      const tblW = W - 104;
+      const rowH = 36;
+      const tblH = Math.max(120, 44 + chunk.length * rowH);
+      _drawKmiRoundedRect(ctx, 52, curY, tblW, tblH, 12);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.stroke();
+
+      ctx.save();
+      _drawKmiRoundedRect(ctx, 52, curY, tblW, tblH, 12);
+      ctx.clip();
+      ctx.fillStyle = '#0a3368';
+      ctx.fillRect(52, curY, tblW, 44);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 13.5px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('SR', 68, curY + 27);
+      ctx.fillText('CODE & NAME', 118, curY + 27);
+      ctx.fillText('SHIFT', 470, curY + 27);
+      ctx.fillText('SECTION / ROLE', 595, curY + 27);
+      ctx.textAlign = 'center';
+      ctx.fillText('STATUS', 855, curY + 27);
+      ctx.textAlign = 'right';
+      ctx.fillText('OT', 968, curY + 27);
+
+      if (!chunk.length) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 15px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No employees found for selected shift.', W / 2, curY + 90);
+      } else {
+        chunk.forEach(function(emp, idx) {
+          const ry = curY + 44 + idx * rowH;
+          if (idx % 2 === 1) { ctx.fillStyle = '#f3f7fd'; ctx.fillRect(52, ry, tblW, rowH); }
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(52, ry + rowH); ctx.lineTo(52 + tblW, ry + rowH); ctx.stroke();
+
+          const srNum = (pIdx === 0 ? 0 : rowsPerFirst + (pIdx - 1) * rowsPerNext) + idx + 1;
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 13.5px "Plus Jakarta Sans", Arial, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(String(srNum), 68, ry + 23);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '700 13.5px "Plus Jakarta Sans", Arial, sans-serif';
+          const nameTxt = String(emp.code + ' • ' + emp.name).slice(0, 32);
+          ctx.fillText(nameTxt, 118, ry + 23);
+
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 13px "Plus Jakarta Sans", Arial, sans-serif';
+          ctx.fillText(emp.shift, 470, ry + 23);
+          ctx.fillText(String(emp.dept + (isStaff && emp.desig ? ' (' + emp.desig + ')' : '')).slice(0, 24), 595, ry + 23);
+
+          ctx.textAlign = 'center';
+          ctx.font = '800 13px "Plus Jakarta Sans", Arial, sans-serif';
+          ctx.fillStyle = emp.status === 'P' ? '#047857' : (emp.status === 'A' ? '#be123c' : (emp.status === 'L' ? '#0369a1' : '#64748b'));
+          const stLbl = emp.status === 'P' ? 'PRESENT' : (emp.status === 'A' ? 'ABSENT' : (emp.status === 'L' ? 'LEAVE' : 'UNMARKED'));
+          ctx.fillText(stLbl, 855, ry + 23);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'right';
+          ctx.font = '700 13px "Plus Jakarta Sans", Arial, sans-serif';
+          ctx.fillText(emp.ot > 0 ? (emp.ot + 'h') : '-', 968, ry + 23);
+        });
+      }
+      ctx.restore();
+      pages.push(canvas);
+    }
+
+    return {
+      pages: pages,
+      date: d,
+      dateDMY: dateDMY,
+      shiftTitle: shiftTitle,
+      totReq: totReq,
+      totAvail: totAvail,
+      totP: totP,
+      totA: totA,
+      totL: totL,
+      totAbsLeave: totAbsLeave
+    };
+  }
+
+  async function shareQuickAttendanceWhatsApp(empType) {
+    const isStaff = empType === 'staff';
+    const sel = document.getElementById(isStaff ? 'stfQuickShareShift' : 'labQuickShareShift');
+    const shiftFilter = sel ? sel.value : 'ALL';
+    if (typeof KMIToast === 'function') KMIToast('🖼 Generating Quick Attendance Report JPEG...');
+    const res = await buildQuickAttendanceCanvases(empType, shiftFilter);
+    const kind = isStaff ? 'Operating Staff' : 'Labour';
+    const txt = '*📊 KMI ' + kind.toUpperCase() + ' QUICK REPORT*\n' +
+      '📅 Date: *' + res.dateDMY + '* | Shift: *' + res.shiftTitle + '*\n' +
+      '• Required ' + kind + ': *' + res.totReq + '*\n' +
+      '• Available ' + kind + ': *' + res.totAvail + '* (Vacant: ' + Math.max(0, res.totReq - res.totAvail) + ')\n' +
+      '• Present: *' + res.totP + '*\n' +
+      '• Absent + Leave: *' + res.totAbsLeave + '* (Absent: ' + res.totA + ' | Leave: ' + res.totL + ')';
+    const baseName = 'KMI_' + (isStaff ? 'Staff' : 'Labour') + '_Attendance_' + shiftFilter.replace(/\s+/g, '_') + '_' + res.date;
+    return shareOrDownloadJpegPages(res.pages, baseName, 'KMI ' + kind + ' Report • ' + res.shiftTitle, txt);
+  }
+
   function printShiftAttendance(empType, shiftName) {
     if (empType === 'labour') {
       document.getElementById('attShiftFilter').value = shiftName;
@@ -9857,21 +10517,34 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function dedupeEmployeesList(arr) {
     if (!Array.isArray(arr)) return [];
-    const byId = {};
     const byKey = {};
-    arr.forEach(function(emp) {
+    arr.forEach(function(emp, idx) {
       if (!emp || typeof emp !== 'object') return;
       const id = emp.id != null ? String(emp.id) : '';
+      const nm = String(emp.name || '').trim().toLowerCase();
       const code = String(emp.code || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
-      const nameShift = (String(emp.name || '').trim().toLowerCase() + '|' + String(emp.shift || '').trim().toLowerCase());
-      const score = (emp.photo ? 10 : 0) + (emp.cnic ? 4 : 0) + (emp.mobile ? 2 : 0) + (Number(emp.updatedAt || 0) > 0 ? 5 : 0) + (/^(w|s)[0-9]$/.test(id) ? 0 : 3);
-      const dedupeKey = code ? ('code:' + code) : ('ns:' + nameShift);
+      const nameShift = (nm + '|' + String(emp.shift || '').trim().toLowerCase());
+      const score = (emp.hasPhoto || emp.photo ? 10 : 0) + (emp.cnic ? 4 : 0) + (emp.mobile ? 2 : 0) + (Number(emp.updatedAt || 0) > 0 ? 5 : 0) + (/^(w|s)[0-9]$/.test(id) ? 0 : 3);
+      // Only merge records when both code AND name match, or when id matches, so two different staff never collide
+      const dedupeKey = (code && nm) ? ('cn:' + code + '|' + nm) : (id ? ('id:' + id) : ('ns:' + nameShift + ':' + idx));
       const prev = byKey[dedupeKey];
-      if (!prev || Number(emp.updatedAt || 0) > Number(prev.updatedAt || 0) || (Number(emp.updatedAt || 0) === Number(prev.updatedAt || 0) && score > prev._score)) {
-        emp._score = score;
-        byKey[dedupeKey] = emp;
+      if (!prev) {
+        const clone = Object.assign({}, emp);
+        clone._score = score;
+        byKey[dedupeKey] = clone;
+      } else {
+        const empNewer = Number(emp.updatedAt || 0) > Number(prev.updatedAt || 0) || (Number(emp.updatedAt || 0) === Number(prev.updatedAt || 0) && score > prev._score);
+        const winner = empNewer ? Object.assign({}, emp) : prev;
+        const loser = empNewer ? prev : emp;
+        if (!winner.photo && loser.photo) winner.photo = loser.photo;
+        if (!winner.hasPhoto && loser.hasPhoto) winner.hasPhoto = loser.hasPhoto;
+        if (!winner.photoVer && loser.photoVer) winner.photoVer = loser.photoVer;
+        if (!winner.cnic && loser.cnic) winner.cnic = loser.cnic;
+        if (!winner.mobile && loser.mobile) winner.mobile = loser.mobile;
+        if (!winner.desig && loser.desig) winner.desig = loser.desig;
+        winner._score = Math.max(score, prev._score || 0);
+        byKey[dedupeKey] = winner;
       }
-      if (id) byId[id] = byKey[dedupeKey];
     });
     return Object.values(byKey).map(function(e) { delete e._score; return e; });
   }
@@ -9927,7 +10600,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     const filtered = labourState.employees.filter(function(w) {
       const matchShift = shFilter === 'ALL' || w.shift === shFilter;
-      const matchQuery = !q || w.name.toLowerCase().indexOf(q) !== -1 || w.code.toLowerCase().indexOf(q) !== -1;
+      const matchQuery = !q || String(w.name || '').toLowerCase().indexOf(q) !== -1 || String(w.code || '').toLowerCase().indexOf(q) !== -1;
       return matchShift && matchQuery;
     });
 
@@ -10012,7 +10685,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const stfShFilter = document.getElementById('stfShiftFilter') ? document.getElementById('stfShiftFilter').value : 'ALL';
     const filteredStaff = staffState.employees.filter(function(w) {
       const matchShift = stfShFilter === 'ALL' || w.shift === stfShFilter;
-      const matchQuery = !stfQ || w.name.toLowerCase().indexOf(stfQ) !== -1 || w.code.toLowerCase().indexOf(stfQ) !== -1;
+      const matchQuery = !stfQ || String(w.name || '').toLowerCase().indexOf(stfQ) !== -1 || String(w.code || '').toLowerCase().indexOf(stfQ) !== -1;
       return matchShift && matchQuery;
     });
     const canWriteStf = getModulePerm('viewStaff') === 'write';
@@ -12451,7 +13124,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const it = lArr[i];
       if (!it || it.id == null) continue;
       const rem = rMap[String(it.id)];
-      if (!rem && Number(it.updatedAt || 0) > 0) return true;
+      if (!rem) return true;
       if (rem && Number(it.updatedAt || 0) > Number(rem.updatedAt || 0)) return true;
     }
     return false;
@@ -12655,14 +13328,22 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   async function resolvePeopleWithFallback(primaryRes, key, altUrls) {
     let parsed = extractPeopleState(primaryRes, key);
-    if (parsed) return parsed;
-    if (!Array.isArray(altUrls) || !altUrls.length) return null;
+    if (parsed && Array.isArray(parsed.employees) && parsed.employees.length > 4) return parsed;
+    if (!Array.isArray(altUrls) || !altUrls.length) return parsed;
     const altResults = await Promise.all(altUrls.map(function(u) { return fetchJsonWithTimeout(u, 5000); }));
     for (let i = 0; i < altResults.length; i++) {
-      parsed = extractPeopleState(altResults[i], key);
-      if (parsed) return parsed;
+      const altP = extractPeopleState(altResults[i], key);
+      if (altP && Array.isArray(altP.employees) && altP.employees.length) {
+        if (!parsed) {
+          parsed = altP;
+        } else {
+          parsed.employees = dedupeEmployeesList(mergeById(parsed.employees, altP.employees));
+          parsed.logs = mergePeopleLogs(altP.logs, parsed.logs, false);
+          parsed.deletedIds = mergeDeletedIds(parsed.deletedIds, altP.deletedIds);
+        }
+      }
     }
-    return null;
+    return parsed;
   }
 
   let _syncWatchdogTimer = null;
@@ -12953,6 +13634,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   // CSV EXPORT, COMPLETE JSON BACKUP, PRINT & WHATSAPP SHARE
   // =========================================================
   function exportUnifiedCSV() {
+    if (typeof canAccessModule === 'function' && !canAccessModule('viewProdEntry')) {
+      return KMIToast('🔒 Access Denied: Production module access required for CSV export.');
+    }
     const month = document.getElementById('reportMonth').value;
     const filtered = prodRecords.filter(function(r) { return !month || String(r.date).indexOf(month) === 0; });
     let csv = 'Date,Segment,Day_Press,Night_Press,Total_Press,Total_Boards,Glue_kg,Run_Mins,Stop_Mins,Efficiency_Pct\n';
@@ -12993,6 +13677,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function backupUnifiedJSON() {
+    if (typeof isAdminUser === 'function' && !isAdminUser()) {
+      return KMIToast('🔒 Admin Only: Full ERP backup is restricted to Admin.');
+    }
     const fullBackup = buildUnifiedBackupPayload();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(fullBackup, null, 2)], { type: 'application/json' }));
@@ -13001,6 +13688,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function restoreUnifiedJSON(evt) {
+    if (typeof isAdminUser === 'function' && !isAdminUser()) {
+      if (evt && evt.target) evt.target.value = '';
+      return KMIToast('🔒 Admin Only: Restoring ERP data is restricted to Admin.');
+    }
     const file = evt && evt.target && evt.target.files && evt.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -14792,8 +15483,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           if (_memStoreFallback[KEY_QC2] && (!qc2Records || !qc2Records.length)) qc2Records = JSON.parse(_memStoreFallback[KEY_QC2]);
           if (_memStoreFallback[KEY_SANDING] && (!sandingRecords || !sandingRecords.length)) sandingRecords = JSON.parse(_memStoreFallback[KEY_SANDING]);
           if (_memStoreFallback[KEY_MECH_DEMANDS] && (!mechDemands || !mechDemands.length)) mechDemands = JSON.parse(_memStoreFallback[KEY_MECH_DEMANDS]);
-          if (_memStoreFallback[KEY_LABOUR] && (!labourState || !Object.keys(labourState.logs || {}).length)) labourState = JSON.parse(_memStoreFallback[KEY_LABOUR]);
-          if (_memStoreFallback[KEY_STAFF] && (!staffState || !Object.keys(staffState.logs || {}).length)) staffState = JSON.parse(_memStoreFallback[KEY_STAFF]);
+          if (_memStoreFallback[KEY_LABOUR]) {
+            const idbLab = JSON.parse(_memStoreFallback[KEY_LABOUR]);
+            if (idbLab && typeof idbLab === 'object') {
+              labourState.deletedIds = mergeDeletedIds(idbLab.deletedIds, labourState.deletedIds);
+              labourState.employees = dedupeEmployeesList(filterDeletedEmps(mergeById(labourState.employees, idbLab.employees || []), labourState.deletedIds));
+              labourState.logs = mergePeopleLogs(idbLab.logs || {}, labourState.logs || {}, false);
+              if (stripPeoplePhotos(labourState)) store.set(KEY_LABOUR, JSON.stringify(labourState));
+            }
+          }
+          if (_memStoreFallback[KEY_STAFF]) {
+            const idbStf = JSON.parse(_memStoreFallback[KEY_STAFF]);
+            if (idbStf && typeof idbStf === 'object') {
+              staffState.deletedIds = mergeDeletedIds(idbStf.deletedIds, staffState.deletedIds);
+              staffState.employees = dedupeEmployeesList(filterDeletedEmps(mergeById(staffState.employees, idbStf.employees || []), staffState.deletedIds));
+              staffState.logs = mergePeopleLogs(idbStf.logs || {}, staffState.logs || {}, false);
+              if (stripPeoplePhotos(staffState)) store.set(KEY_STAFF, JSON.stringify(staffState));
+            }
+          }
           if (typeof scheduleRealtimeUiRefresh === 'function') scheduleRealtimeUiRefresh();
         } catch (e) {}
       }
@@ -14961,13 +15668,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function getUnreadOtherUpdates() {
+    if (!activeUserRole) return [];
     const me = activeUserName ? String(activeUserName).toLowerCase() : '';
+    const meBase = (typeof activeUserBaseName !== 'undefined' && activeUserBaseName) ? String(activeUserBaseName).toLowerCase() : '';
     const seen = getSeenActivityMap();
     return (activityFeed || []).filter(function(ev) {
       if (!ev || !ev.id) return false;
-      if (me && String(ev.author || '').toLowerCase() === me) return false;
+      const auth = String(ev.author || '').toLowerCase();
+      if ((me && auth === me) || (meBase && auth === meBase)) return false;
       if (seen[ev.id]) return false;
-      if (ev.module && typeof canAccessModule === 'function' && !canAccessModule(ev.module)) return false;
+      if (!ev.module || (typeof canAccessModule === 'function' && !canAccessModule(ev.module))) return false;
       return true;
     });
   }
@@ -15135,6 +15845,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function dispatchPlantNotification(title, body, opts) {
     if (!isNotifEnabled()) return;
     const o = opts || {};
+    if (!o.isTest) {
+      if (typeof activeUserRole !== 'undefined' && !activeUserRole) return;
+      if (o.module && typeof canAccessModule === 'function' && !canAccessModule(o.module)) return;
+    }
     const soundOn = isNotifSoundOn();
     if (soundOn) playPlantNotifSound(o.level || 'info');
     if (typeof KMIToast === 'function') KMIToast(body);
@@ -15195,12 +15909,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
       Notification.requestPermission().then(function() {
         syncNotifControlUI();
-        dispatchPlantNotification('KMI MDF-1 • Plant Alert', 'Test alert: Mobile status bar & sound check active.', { level: 'critical', tag: 'kmi-test-' + Date.now() });
+        dispatchPlantNotification('KMI MDF-1 • Plant Alert', 'Test alert: Mobile status bar & sound check active.', { level: 'critical', isTest: true, tag: 'kmi-test-' + Date.now() });
       }).catch(function() {});
       return;
     }
     syncNotifControlUI();
-    dispatchPlantNotification('KMI MDF-1 • Plant Alert', 'Test alert: Mobile status bar & sound check active.', { level: 'critical', tag: 'kmi-test-' + Date.now() });
+    dispatchPlantNotification('KMI MDF-1 • Plant Alert', 'Test alert: Mobile status bar & sound check active.', { level: 'critical', isTest: true, tag: 'kmi-test-' + Date.now() });
   }
 
   setTimeout(syncNotifControlUI, 120);
@@ -15291,16 +16005,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (!arr.length) return;
       activityFeed = mergeById(activityFeed, arr).sort(function(a, b) { return Number(b.ts || 0) - Number(a.ts || 0); }).slice(0, 120);
       store.set(KEY_ACTIVITY, JSON.stringify(activityFeed));
-      const unread = getUnreadOtherUpdates();
-      unread.forEach(function(ev) {
-        if (!_sessionPoppedNotifs[ev.id]) {
-          _sessionPoppedNotifs[ev.id] = true;
-          if (!silentInit) {
-            const msg = '🔔 ' + ev.author + ' ' + ev.action + ' ' + ev.moduleName + (ev.detail ? ' (' + ev.detail + ')' : '');
-            dispatchPlantNotification('KMI MDF-1 Update', msg, { level: 'info', tag: 'kmi-act-' + ev.id });
+      if (activeUserRole) {
+        const unread = getUnreadOtherUpdates();
+        unread.forEach(function(ev) {
+          if (!_sessionPoppedNotifs[ev.id]) {
+            _sessionPoppedNotifs[ev.id] = true;
+            if (!silentInit) {
+              const msg = '🔔 ' + ev.author + ' ' + ev.action + ' ' + ev.moduleName + (ev.detail ? ' (' + ev.detail + ')' : '');
+              dispatchPlantNotification('KMI MDF-1 Update', msg, { level: 'info', module: ev.module, tag: 'kmi-act-' + ev.id });
+            }
           }
-        }
-      });
+        });
+      }
       renderNotifBadges();
       if (typeof syncStateToServiceWorker === 'function') syncStateToServiceWorker();
       _actPollInFlight = false;
@@ -15312,12 +16028,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof pullPlantTargetCloud === 'function') pullPlantTargetCloud();
     if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
   }, 120);
-  setInterval(function() { if (!document.hidden) pollActivityFeed(false); }, 15000);
+  setInterval(function() { if (navigator.onLine !== false) pollActivityFeed(false); }, 15000);
   setInterval(function() {
-    if (!document.hidden && typeof syncAllCloud === "function") syncAllCloud(false);
+    if (navigator.onLine !== false && typeof syncAllCloud === "function") syncAllCloud(false);
   }, 20000);
   setInterval(function() {
-    if (!document.hidden && !_syncInFlight && typeof flushOfflineSyncQueue === "function" && typeof getOfflineQueue === "function" && getOfflineQueue().length > 0) {
+    if (navigator.onLine !== false && !_syncInFlight && typeof flushOfflineSyncQueue === "function" && typeof getOfflineQueue === "function" && getOfflineQueue().length > 0) {
       flushOfflineSyncQueue(false);
     }
   }, 25000);
@@ -15417,14 +16133,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (!arr.length) return;
       activityFeed = mergeById(activityFeed, arr).sort(function(a, b) { return Number(b.ts || 0) - Number(a.ts || 0); }).slice(0, 120);
       store.set(KEY_ACTIVITY, JSON.stringify(activityFeed));
-      const unread = getUnreadOtherUpdates();
-      unread.forEach(function(ev) {
-        if (!_sessionPoppedNotifs[ev.id]) {
-          _sessionPoppedNotifs[ev.id] = true;
-          const msg = '🔔 ' + ev.author + ' ' + ev.action + ' ' + ev.moduleName + (ev.detail ? ' (' + ev.detail + ')' : '');
-          if (typeof dispatchPlantNotification === 'function') dispatchPlantNotification('KMI-MDF-1 ERP Update', msg, { level: 'info', tag: 'kmi-act-' + ev.id });
-        }
-      });
+      if (activeUserRole) {
+        const unread = getUnreadOtherUpdates();
+        unread.forEach(function(ev) {
+          if (!_sessionPoppedNotifs[ev.id]) {
+            _sessionPoppedNotifs[ev.id] = true;
+            const msg = '🔔 ' + ev.author + ' ' + ev.action + ' ' + ev.moduleName + (ev.detail ? ' (' + ev.detail + ')' : '');
+            if (typeof dispatchPlantNotification === 'function') dispatchPlantNotification('KMI-MDF-1 ERP Update', msg, { level: 'info', module: ev.module, tag: 'kmi-act-' + ev.id });
+          }
+        });
+      }
       if (typeof renderNotifBadges === 'function') renderNotifBadges();
     }));
   }
@@ -16685,6 +17403,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('lockBioBtn').style.display = bioReady ? 'inline-flex' : 'none';
     document.getElementById('lockEnableBioWrap').style.display = bioReady ? 'none' : 'flex';
     document.getElementById('appLockModal').style.display = 'flex';
+    if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
+    if (typeof syncAllCloud === 'function') syncAllCloud(false);
     if (manual && typeof KMIToast === 'function') KMIToast('🔒 KMI-MDF-1 ERP Locked');
   }
 
@@ -16706,6 +17426,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       _isAppLocked = false;
       document.getElementById('appLockModal').style.display = 'none';
       resetIdleLockTimer();
+      if (typeof syncAllCloud === 'function') syncAllCloud(false);
+      if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
     } catch (e) {
       KMIToast('Fingerprint verification failed or cancelled.');
     }
@@ -16727,6 +17449,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('lockErr').style.display = 'none';
     _isAppLocked = false;
     document.getElementById('appLockModal').style.display = 'none';
+    if (typeof syncAllCloud === 'function') syncAllCloud(false);
+    if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
     const chk = document.getElementById('lockEnableBioChk');
     if (chk && chk.checked) {
       chk.checked = false;
@@ -16752,7 +17476,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     window.addEventListener('online', function() { scheduleResumeSync(true); });
     window.addEventListener('focus', function() { scheduleResumeSync(false); });
-    document.addEventListener('visibilitychange', function() { if (!document.hidden) scheduleResumeSync(false); });
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
+        if (typeof syncAllCloud === 'function') syncAllCloud(false);
+        try {
+          if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
+            navigator.serviceWorker.ready.then(function(reg) {
+              if ('sync' in reg) reg.sync.register('kmi-plant-alerts-sync').catch(function() {});
+            }).catch(function() {});
+          }
+        } catch (e) {}
+      } else {
+        scheduleResumeSync(false);
+      }
+    });
+    window.addEventListener('pagehide', function() {
+      if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
+      if (typeof syncAllCloud === 'function') syncAllCloud(false);
+    });
   })();
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
@@ -16952,13 +17694,211 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     ).filter(Boolean).join('\n');
     return txt;
   }
-  function loadExtScript(url) {
+  const _loadedExtUrls = new Set();
+  function loadExtScript(url, checkFn) {
     return new Promise((resolve, reject) => {
-      if (document.querySelector('script[src="' + url + '"]')) return resolve();
+      if (typeof checkFn === 'function' && checkFn()) return resolve();
+      if (_loadedExtUrls.has(url)) {
+        if (!checkFn || checkFn()) return resolve();
+      }
+      const existing = document.querySelector('script[src="' + url + '"]');
+      if (existing && _loadedExtUrls.has(url)) return resolve();
+      if (existing) existing.remove();
       const s = document.createElement('script');
-      s.src = url; s.onload = resolve; s.onerror = () => reject(new Error('Failed to load ' + url));
+      s.src = url;
+      s.crossOrigin = 'anonymous';
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        s.remove();
+        reject(new Error('Timeout loading ' + url));
+      }, 15000);
+      s.onload = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        _loadedExtUrls.add(url);
+        resolve();
+      };
+      s.onerror = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        s.remove();
+        reject(new Error('Failed to load ' + url));
+      };
       document.head.appendChild(s);
     });
+  }
+
+  async function loadExtScriptFallback(urls, checkFn) {
+    if (typeof checkFn === 'function' && checkFn()) return true;
+    let lastErr = null;
+    for (let i = 0; i < urls.length; i++) {
+      try {
+        await loadExtScript(urls[i], checkFn);
+        if (!checkFn || checkFn()) return true;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    if (typeof checkFn === 'function' && checkFn()) return true;
+    throw (lastErr || new Error('Could not load required library'));
+  }
+
+  async function loadXlsxLib() {
+    return loadExtScriptFallback([
+      'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+      'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
+    ], () => typeof window.XLSX !== 'undefined');
+  }
+
+  async function loadPdfJsLib() {
+    const pairs = [
+      ['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'],
+      ['https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js', 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js'],
+      ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js']
+    ];
+    if (typeof window.pdfjsLib !== 'undefined') return true;
+    let lastErr = null;
+    for (let i = 0; i < pairs.length; i++) {
+      try {
+        await loadExtScript(pairs[i][0], () => typeof window.pdfjsLib !== 'undefined');
+        if (window.pdfjsLib) {
+          try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = pairs[i][1]; } catch (e) {}
+          return true;
+        }
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw (lastErr || new Error('PDF.js library unavailable'));
+  }
+
+  async function loadTesseractLib() {
+    return loadExtScriptFallback([
+      'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+      'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js'
+    ], () => typeof window.Tesseract !== 'undefined');
+  }
+
+  async function openPdfDocument(buf) {
+    await loadPdfJsLib();
+    const u8 = new Uint8Array(buf);
+    try {
+      return await window.pdfjsLib.getDocument({ data: u8.slice(), verbosity: 0 }).promise;
+    } catch (workerErr) {
+      return await window.pdfjsLib.getDocument({ data: u8.slice(), disableWorker: true, verbosity: 0 }).promise;
+    }
+  }
+
+  function formatPdfItemsToLines(tc) {
+    const items = (tc && Array.isArray(tc.items)) ? tc.items : [];
+    if (!items.length) return '';
+    const rows = [];
+    items.forEach(it => {
+      const str = String(it.str || '');
+      if (!str.trim()) return;
+      const tr = it.transform || [1, 0, 0, 1, 0, 0];
+      const x = Number(tr[4] || 0);
+      const y = Number(tr[5] || 0);
+      let bucket = null;
+      for (let i = 0; i < rows.length; i++) {
+        if (Math.abs(rows[i].y - y) <= 3.5) { bucket = rows[i]; break; }
+      }
+      if (!bucket) { bucket = { y: y, cells: [] }; rows.push(bucket); }
+      bucket.cells.push({ x: x, str: str });
+    });
+    rows.sort((a, b) => b.y - a.y);
+    return rows.map(r => {
+      r.cells.sort((a, b) => a.x - b.x);
+      return r.cells.map(c => c.str.trim()).join(' ').replace(/\s+/g, ' ').trim();
+    }).filter(Boolean).join('\n');
+  }
+
+  async function extractRawPdfTextFallback(buf) {
+    try {
+      const bytes = new Uint8Array(buf);
+      const latin = new TextDecoder('latin1').decode(bytes);
+      const chunks = [];
+      const streamRe = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+      let sm;
+      const parseContentOps = (src) => {
+        const out = [];
+        const btRe = /BT([\s\S]*?)ET/g;
+        let bm;
+        while ((bm = btRe.exec(src)) !== null) {
+          const blk = bm[1];
+          const strRe = /\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj|\[([\s\S]*?)\]\s*TJ/g;
+          let tm;
+          const lineParts = [];
+          while ((tm = strRe.exec(blk)) !== null) {
+            if (tm[1] !== undefined) {
+              lineParts.push(tm[1].replace(/\\([()\\])/g, '$1').replace(/\\n/g, ' '));
+            } else if (tm[2] !== undefined) {
+              const inner = tm[2].match(/\(([^()\\]*(?:\\.[^()\\]*)*)\)/g) || [];
+              lineParts.push(inner.map(s => s.slice(1, -1).replace(/\\([()\\])/g, '$1')).join(''));
+            }
+          }
+          const joined = lineParts.join(' ').replace(/\s+/g, ' ').trim();
+          if (joined) out.push(joined);
+        }
+        return out.join('\n');
+      };
+      while ((sm = streamRe.exec(latin)) !== null) {
+        const rawStr = sm[1];
+        if (rawStr.indexOf('BT') !== -1 && rawStr.indexOf('Tj') !== -1) {
+          const t = parseContentOps(rawStr);
+          if (t) chunks.push(t);
+          continue;
+        }
+        if (typeof DecompressionStream !== 'undefined') {
+          const startIdx = sm.index + sm[0].indexOf(rawStr);
+          const slice = bytes.slice(startIdx, startIdx + rawStr.length);
+          for (const algo of ['deflate', 'deflate-raw']) {
+            try {
+              const ds = new DecompressionStream(algo);
+              const writer = ds.writable.getWriter();
+              writer.write(slice);
+              writer.close();
+              const decBuf = await new Response(ds.readable).arrayBuffer();
+              const decText = new TextDecoder('latin1').decode(decBuf);
+              const t = parseContentOps(decText);
+              if (t) { chunks.push(t); break; }
+            } catch (e) {}
+          }
+        }
+      }
+      return chunks.join('\n').trim();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  async function extractPdfTextResilient(file, statusEl, maxPages) {
+    const buf = await file.arrayBuffer();
+    const limit = maxPages || 6;
+    let out = '';
+    try {
+      const pdf = await openPdfDocument(buf);
+      const pages = Math.min(pdf.numPages || 1, limit);
+      for (let p = 1; p <= pages; p++) {
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+        const pageTxt = formatPdfItemsToLines(tc);
+        if (pageTxt) out += pageTxt + '\n';
+      }
+    } catch (e) {}
+    if (out.trim().length >= 25) return out.trim();
+    const rawFallback = await extractRawPdfTextFallback(buf);
+    if (rawFallback.trim().length >= 25) return rawFallback.trim();
+    // Scanned PDF fallback via OCR
+    if (statusEl) statusEl.textContent = '⏳ Running OCR on scanned PDF...';
+    const ocrTxt = await runLocalOcr({ mime: 'application/pdf', rawFile: file }, statusEl);
+    return (ocrTxt || out || rawFallback || '').trim();
   }
 
   async function extractFilePayload(file) {
@@ -16969,7 +17909,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
       try {
         if (typeof XLSX === 'undefined') {
-          await loadExtScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+          await loadXlsxLib();
         }
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: 'array' });
@@ -17000,19 +17940,21 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         return { kind: 'text', text: 'Word file: ' + file.name + ' (offline fallback: paste text or connect internet)' };
       }
     }
-    if (name.endsWith('.pdf')) {
+    if (name.endsWith('.pdf') || file.type === 'application/pdf') {
       try {
-        if (typeof pdfjsLib === 'undefined') {
-          await loadExtScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
-          if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-        }
         const buf = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
         let out = '';
-        for (let p = 1; p <= Math.min(pdf.numPages, 6); p++) {
-          const page = await pdf.getPage(p);
-          const tc = await page.getTextContent();
-          out += tc.items.map(i => i.str).join(' ') + '\n';
+        try {
+          const pdf = await openPdfDocument(buf);
+          for (let p = 1; p <= Math.min(pdf.numPages, 6); p++) {
+            const page = await pdf.getPage(p);
+            const tc = await page.getTextContent();
+            const pt = formatPdfItemsToLines(tc);
+            if (pt) out += pt + '\n';
+          }
+        } catch (e) {}
+        if (out.trim().length <= 15) {
+          out = await extractRawPdfTextFallback(buf);
         }
         if (out.trim().length > 15) return { kind: 'text', text: out.trim() };
       } catch (e) {}
@@ -17038,15 +17980,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   async function runLocalOcr(payload, statusEl) {
     if (!payload) return '';
     if (typeof Tesseract === 'undefined') {
-      await loadExtScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+      try {
+        await loadTesseractLib();
+      } catch (e) {
+        throw new Error('OCR engine could not load (check internet connection or use a text-based PDF/Excel)');
+      }
     }
     if (typeof Tesseract === 'undefined') throw new Error('OCR library unavailable');
     let target = payload.rawFile || ('data:' + payload.mime + ';base64,' + payload.base64);
-    if (payload.mime === 'application/pdf' && window.pdfjsLib && payload.rawFile) {
+    if (payload.mime === 'application/pdf' && payload.rawFile) {
       const buf = await payload.rawFile.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const pdf = await openPdfDocument(buf);
       let ocrAll = '';
-      for (let p = 1; p <= Math.min(pdf.numPages, 3); p++) {
+      for (let p = 1; p <= Math.min(pdf.numPages, 4); p++) {
         if (statusEl) statusEl.textContent = '⏳ Reading scanned PDF page ' + p + '...';
         const page = await pdf.getPage(p);
         const vp = page.getViewport({ scale: 2.0 });
@@ -17195,7 +18141,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const worker = await Tesseract.createWorker('eng');
         await worker.setParameters({
           tessedit_pageseg_mode: '6',
-          tessedit_char_whitelist: '0123456789.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-:%/ '
+          tessedit_char_whitelist: '0123456789.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-:%/,()#&+ '
         });
         const res = await worker.recognize(ocrInput);
         await worker.terminate();
@@ -18817,79 +19763,416 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return '';
   }
 
-  function importMechDemandsExcel(evt) {
+  function normalizeMechImportDate(rawVal) {
+    if (rawVal instanceof Date && !isNaN(rawVal.getTime())) return rawVal.toISOString().slice(0, 10);
+    if (typeof rawVal === 'number' && rawVal > 20000 && rawVal < 80000) {
+      const d = new Date(Math.round((rawVal - 25569) * 86400 * 1000));
+      if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+    }
+    const s = String(rawVal == null ? '' : rawVal).trim();
+    if (!s) return todayStr;
+    const iso = s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if (iso) return iso[1] + '-' + iso[2].padStart(2, '0') + '-' + iso[3].padStart(2, '0');
+    const dmy = s.match(/^(\d{1,2})[-\/\.](\d{1,2})[-\/\.](\d{2,4})/);
+    if (dmy) {
+      const yy = dmy[3].length === 2 ? ('20' + dmy[3]) : dmy[3];
+      return yy + '-' + dmy[2].padStart(2, '0') + '-' + dmy[1].padStart(2, '0');
+    }
+    const months = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+    const dmMon = s.match(/(\d{1,2})[\s\-\/]+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s\-\/]+(\d{2,4})/i);
+    if (dmMon) {
+      const yy = dmMon[3].length === 2 ? ('20' + dmMon[3]) : dmMon[3];
+      const mm = months[dmMon[2].slice(0, 3).toLowerCase()];
+      if (mm) return yy + '-' + mm + '-' + dmMon[1].padStart(2, '0');
+    }
+    return todayStr;
+  }
+
+  function parseMechDemandsFromText(rawText) {
+    const lines = String(rawText || '').replace(/\r/g, '\n').split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const items = [];
+    let curSec = 'General / Workshop';
+    const knownSecRe = /(Press\s*&?\s*Hydraulic|Forming|Defi\s*#?\s*1\s*,?\s*2?|Chipper|Dryer\s*#?\s*1\s*,?\s*2?|Boiler|Thermal\s*Oil|Sanding|Workshop|General\s*\/\s*Workshop|Cooling|Glue\s*Kitchen|Wood\s*Yard)/i;
+    const skipLineRe = /^(KMI\s+MDF|Mechanical\s+(?:Store\s+)?Demand|Store\s+Demand\s+Report|Sr\.?\s+DM|Page\s+\d+|Total\s|Grand\s+Total|Prepared\s+By|Approved\s+By|Date\s*:|Printed\s+On|Pending\s+Items|Remaining\s+Items)/i;
+    const months = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+    const unitTokenRe = /^(nos?|pcs?|pc|sets?|set|kg|kgs|ltr|ltrs|liters?|m|mtr|mtrs|meter|meters|ft|rft|mm|inch|in|pkt|pkts|box|boxes|roll|rolls|bag|bags|pair|pairs|unit|units|btl|tin|drum|sheet|sheets|ea|each)$/i;
+
+    lines.forEach(line => {
+      if (skipLineRe.test(line)) return;
+      // Section header line (no numbers at start/end, mentions Section or known area)
+      if (!/^\d+\s+/.test(line) && (knownSecRe.test(line) || /\bSection\b/i.test(line)) && line.length <= 60 && !/\b(PENDING|PARTIAL|RECEIVED)\b/i.test(line)) {
+        curSec = line.replace(/[:\-]+$/, '').trim();
+        return;
+      }
+
+      // Parse tabular / OCR demand line
+      // Example formats:
+      // 1  9967  2026-12-10  Hydraulic Seal Kit  4 Nos  1 Nos  3 Nos  Press #1
+      // 9967 | 12-12-2026 | Bearing 6205 | 4 | Nos | 0 | 4
+      let work = line.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
+      let dmNo = '', dmDate = todayStr, priority = 'Medium', machine = '';
+
+      // Extract status keyword if present
+      work = work.replace(/\b(PENDING|PARTIAL|RECEIVED)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+      const prM = work.match(/\b(High|Urgent|Medium|Low)\b/i);
+      if (prM) {
+        priority = prM[1].toLowerCase() === 'urgent' ? 'High' : (prM[1][0].toUpperCase() + prM[1].slice(1).toLowerCase());
+        work = work.replace(prM[0], ' ').replace(/\s+/g, ' ').trim();
+      }
+
+      // Extract date
+      const isoM = work.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+      const dmyM = work.match(/\b(\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{2,4})\b/);
+      const monM = work.match(/\b(\d{1,2})[\s\-\/](Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s\-\/](\d{2,4})\b/i);
+      if (isoM) { dmDate = isoM[1]; work = work.replace(isoM[0], ' ').trim(); }
+      else if (dmyM) { dmDate = normalizeMechImportDate(dmyM[1]); work = work.replace(dmyM[0], ' ').trim(); }
+      else if (monM) {
+        const yy = monM[3].length === 2 ? ('20' + monM[3]) : monM[3];
+        dmDate = yy + '-' + months[monM[2].slice(0, 3).toLowerCase()] + '-' + monM[1].padStart(2, '0');
+        work = work.replace(monM[0], ' ').trim();
+      }
+
+      // Strip leading Sr# (1..3 digits) and capture optional DM# (3..7 digits or DM-123)
+      work = work.replace(/^\d{1,3}[\.\)]\s+/, '').trim();
+      const leadNums = work.match(/^(?:(\d{1,3})\s+)?(?:DM[-\s#]*)?(\d{3,7})\b\s*(.*)$/i);
+      if (leadNums) {
+        dmNo = leadNums[2];
+        work = (leadNums[3] || '').trim();
+      } else {
+        const srOnly = work.match(/^(\d{1,3})\s+(.+)$/);
+        if (srOnly && srOnly[2].length > 3) work = srOnly[2].trim();
+      }
+
+      // Extract trailing quantities (up to 3 qty/unit pairs at the end, optionally followed by machine name)
+      const tokens = work.split(/\s+/).filter(Boolean);
+      if (tokens.length < 2) return;
+
+      const qtyPairs = [];
+      const tailWords = [];
+      let idx = tokens.length - 1;
+      // Collect trailing non-numeric machine/remark words if they follow numbers
+      while (idx >= 0 && isNaN(Number(tokens[idx].replace(/,/g, ''))) && !unitTokenRe.test(tokens[idx])) {
+        tailWords.unshift(tokens[idx]);
+        idx--;
+        if (tailWords.length > 4) break;
+      }
+      if (idx < 0) {
+        // No numbers found before tailWords -> reset
+        idx = tokens.length - 1;
+        tailWords.length = 0;
+      }
+
+      // Walk backwards collecting up to 3 [qty, optional unit] pairs
+      while (idx >= 0 && qtyPairs.length < 3) {
+        let u = '';
+        if (unitTokenRe.test(tokens[idx]) && idx > 0 && !isNaN(Number(tokens[idx - 1].replace(/,/g, '')))) {
+          u = tokens[idx];
+          idx--;
+        }
+        const nVal = Number(tokens[idx].replace(/,/g, ''));
+        if (!isNaN(nVal) && tokens[idx] !== '') {
+          qtyPairs.unshift({ qty: nVal, unit: u });
+          idx--;
+        } else {
+          break;
+        }
+      }
+
+      const desc = tokens.slice(0, idx + 1).join(' ').trim();
+      if (!desc || desc.length < 2 || !/[a-zA-Z]/.test(desc)) return;
+      if (!qtyPairs.length && !dmNo) return;
+
+      if (tailWords.length && qtyPairs.length) {
+        machine = tailWords.join(' ').trim();
+      }
+
+      const dq = qtyPairs[0] ? qtyPairs[0].qty : 1;
+      const rq = qtyPairs.length >= 2 ? qtyPairs[1].qty : 0;
+      const rem = qtyPairs.length >= 3 ? qtyPairs[2].qty : Math.max(0, dq - rq);
+      const unit = (qtyPairs[0] && qtyPairs[0].unit) || (qtyPairs[1] && qtyPairs[1].unit) || (qtyPairs[2] && qtyPairs[2].unit) || '';
+      const st = rem <= 0 && dq > 0 ? 'RECEIVED' : (rq > 0 && rem > 0 ? 'PARTIAL' : 'PENDING');
+
+      items.push({
+        dmNo: dmNo,
+        dmDate: dmDate,
+        section: curSec,
+        machine: machine,
+        desc: desc,
+        unit: unit,
+        demandQty: dq,
+        receivedQty: rq,
+        remainingQty: rem,
+        priority: priority,
+        status: st
+      });
+    });
+    return items;
+  }
+
+  function parseCsvFallbackRows(csvText) {
+    const rows = [];
+    let cur = [], val = '', inQ = false;
+    const s = String(csvText || '');
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (inQ) {
+        if (ch === '"' && s[i + 1] === '"') { val += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else val += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { cur.push(val); val = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && s[i + 1] === '\n') i++;
+          cur.push(val); rows.push(cur); cur = []; val = '';
+        } else val += ch;
+      }
+    }
+    if (val.length || cur.length) { cur.push(val); rows.push(cur); }
+    return rows;
+  }
+
+  async function importMechDemandsExcel(evt) {
+    if (typeof getModulePerm === 'function' && getModulePerm('viewMechDemands') !== 'write') {
+      if (evt && evt.target) evt.target.value = '';
+      return KMIToast('🔒 Read-Only Access: Cannot import demands.');
+    }
     const file = evt && evt.target && evt.target.files && evt.target.files[0];
-    if (!file || typeof XLSX === 'undefined') return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        const wb = XLSX.read(e.target.result, { type: 'array', cellDates: true, cellNF: true });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const ref = ws && ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']) : null;
-        if (!ref) { KMIToast('❌ Empty Excel sheet.'); return; }
-        let curSec = 'General / Workshop';
-        let added = 0;
-        let unitColIdx = -1;
-        const now = Date.now();
-        const getCell = function(r, c) {
-          return ws[XLSX.utils.encode_cell({ r: r, c: c })] || null;
-        };
-        const getVal = function(r, c) {
-          const cell = getCell(r, c);
-          return cell && cell.v !== undefined ? cell.v : null;
-        };
-        for (let r = ref.s.r; r <= ref.e.r; r++) {
-          const c0 = getVal(r, 0), c1 = getVal(r, 1), c2 = getVal(r, 2), c3 = getVal(r, 3);
-          const cell4 = getCell(r, 4), cell5 = getCell(r, 5), cell6 = getCell(r, 6);
-          const c4 = cell4 ? cell4.v : null, c5 = cell5 ? cell5.v : null, c6 = cell6 ? cell6.v : null, c7 = getVal(r, 7);
-          // Detect optional explicit Unit/UOM header column
-          if (c0 && /sr\.?/i.test(String(c0).trim()) && c3 && /desc/i.test(String(c3).trim())) {
-            for (let hc = 0; hc <= ref.e.c; hc++) {
-              const hv = String(getVal(r, hc) || '').trim();
-              if (/^(unit|uom)$/i.test(hv)) unitColIdx = hc;
-            }
-            continue;
-          }
-          if (c0 && typeof c0 === 'string' && c1 == null && c2 == null && c3 == null) {
-            const s = c0.trim();
-            if (!/KMI MDF|Mechanical Pending|Received|Date|Sr\./i.test(s)) curSec = s;
-            continue;
-          }
-          if (c0 != null && !isNaN(Number(c0)) && c3) {
-            const pDem = parseQtyAndUnitText(c4);
-            const pRec = parseQtyAndUnitText(c5);
-            const pRem = parseQtyAndUnitText(c6);
-            const dq = typeof c4 === 'number' ? c4 : pDem.qty;
-            const rq = typeof c5 === 'number' ? c5 : pRec.qty;
-            const rem = c6 != null ? (typeof c6 === 'number' ? c6 : pRem.qty) : Math.max(0, dq - rq);
-            const explicitUnit = unitColIdx >= 0 ? String(getVal(r, unitColIdx) || '').trim() : '';
-            const unit = explicitUnit || extractMechUnitFromCell(cell4) || extractMechUnitFromCell(cell5) || extractMechUnitFromCell(cell6) || pDem.unit || pRec.unit || pRem.unit || '';
-            const st = rem <= 0 && dq > 0 ? 'RECEIVED' : (rq > 0 && rem > 0 ? 'PARTIAL' : 'PENDING');
-            let dt = todayStr;
-            if (c2 instanceof Date && !isNaN(c2.getTime())) dt = c2.toISOString().slice(0, 10);
-            else if (c2) dt = String(c2).slice(0, 10);
-            const machName = c7 ? String(c7).trim() : '';
-            mechDemands.push({
-              id: 'md_imp_' + now + '_' + r,
-              dmNo: c1 != null ? String(c1) : '',
-              dmDate: dt, section: curSec, machine: machName,
-              desc: String(c3).trim(), unit: unit, demandQty: dq, receivedQty: rq, remainingQty: rem,
-              priority: 'Medium', status: st, remark: '',
-              recRemark: '', recDate: rq > 0 ? dt : '', image: '', reminderHrs: 168, updatedAt: now
-            });
-            added++;
-          }
+    if (!file) return;
+    const fname = String(file.name || '').toLowerCase();
+    const isPdf = fname.endsWith('.pdf') || file.type === 'application/pdf';
+    const isImg = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(fname);
+
+    try {
+      const now = Date.now();
+      let added = 0;
+
+      if (isPdf || isImg) {
+        KMIToast('⏳ Reading ' + file.name + '...');
+        let rawText = '';
+        if (isPdf) {
+          rawText = await extractPdfTextResilient(file, null, 8);
+        } else {
+          rawText = await runLocalOcr({ mime: file.type || 'image/jpeg', rawFile: file }, null);
+        }
+        const parsedItems = parseMechDemandsFromText(rawText);
+        parsedItems.forEach((it, idx) => {
+          mechDemands.push({
+            id: 'md_imp_' + now + '_' + idx,
+            dmNo: it.dmNo,
+            dmDate: it.dmDate || todayStr,
+            section: it.section || 'General / Workshop',
+            machine: it.machine || '',
+            desc: it.desc,
+            unit: it.unit || '',
+            demandQty: it.demandQty,
+            receivedQty: it.receivedQty,
+            remainingQty: it.remainingQty,
+            priority: it.priority || 'Medium',
+            status: it.status || 'PENDING',
+            remark: '',
+            recRemark: '',
+            recDate: it.receivedQty > 0 ? (it.dmDate || todayStr) : '',
+            image: '',
+            reminderHrs: 168,
+            updatedAt: now
+          });
+          added++;
+        });
+        if (!added) {
+          KMIToast('⚠️ No demand items detected in ' + file.name + '. Ensure DM#, Description & Qty are legible.');
+          return;
         }
         store.set(KEY_MECH_DEMANDS, JSON.stringify(mechDemands));
         pushMechDemandsCloud();
         renderAllModules();
-        KMIToast('📥 Imported ' + added + ' Mechanical Demands with Units!');
-      } catch (err) {
-        KMIToast('❌ Could not parse Excel file.');
+        KMIToast('📥 Imported ' + added + ' Mechanical Demands from ' + file.name + '!');
+        return;
       }
+
+      // Excel / CSV path
+      let wb = null;
+      try {
+        if (typeof XLSX === 'undefined') await loadXlsxLib();
+        const buf = await file.arrayBuffer();
+        wb = XLSX.read(buf, { type: 'array', cellDates: true, cellNF: true });
+      } catch (xlErr) {
+        if (fname.endsWith('.csv') || file.type === 'text/csv') {
+          const csvRows = parseCsvFallbackRows(await file.text());
+          wb = { SheetNames: ['CSV'], _csvRows: csvRows };
+        } else {
+          throw xlErr;
+        }
+      }
+
+      if (!wb || !wb.SheetNames || !wb.SheetNames.length) {
+        KMIToast('❌ Empty Excel file.');
+        return;
+      }
+
+      const detectHeaderMap = (rowVals) => {
+        const map = { sr: -1, dmNo: -1, dmDate: -1, section: -1, machine: -1, desc: -1, unit: -1, demandQty: -1, receivedQty: -1, remainingQty: -1, priority: -1, remark: -1 };
+        let hits = 0;
+        rowVals.forEach((raw, c) => {
+          const h = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+          if (!h) return;
+          if (/^(sr\.?|s\.?\s*no\.?|#)$/i.test(h)) { map.sr = c; hits++; }
+          else if (/^(dm\s*#?|d\.?m\.?\s*no\.?|demand\s*no\.?|indent\s*no\.?|req\.?\s*no\.?)$/i.test(h)) { map.dmNo = c; hits++; }
+          else if (/^(date|dm\s*date|demand\s*date|req\.?\s*date)$/i.test(h)) { map.dmDate = c; hits++; }
+          else if (/^(section|dept|department|area)$/i.test(h)) { map.section = c; hits++; }
+          else if (/^(machine|equipment|equip\.?|asset)$/i.test(h)) { map.machine = c; hits++; }
+          else if (/^(desc|description|item(\s*name)?|material|particulars|spare(\s*part)?)$/i.test(h)) { map.desc = c; hits++; }
+          else if (/^(unit|uom|u\.o\.m\.?)$/i.test(h)) { map.unit = c; hits++; }
+          else if (/^(demand\s*qty|dem\.?\s*qty|req\.?\s*qty|qty\s*demanded|quantity|qty)$/i.test(h)) { map.demandQty = c; hits++; }
+          else if (/^(received\s*qty|rec\.?\s*qty|received|rec\.?|issued(\s*qty)?)$/i.test(h)) { map.receivedQty = c; hits++; }
+          else if (/^(remaining\s*qty|rem\.?\s*qty|remaining|rem\.?|balance|bal\.?|pending(\s*qty)?)$/i.test(h)) { map.remainingQty = c; hits++; }
+          else if (/^(priority|urgency)$/i.test(h)) { map.priority = c; hits++; }
+          else if (/^(remark|remarks|notes?)$/i.test(h)) { map.remark = c; hits++; }
+        });
+        return (hits >= 2 && (map.desc >= 0 || map.dmNo >= 0 || map.demandQty >= 0)) ? map : null;
+      };
+
+      wb.SheetNames.forEach((sn, sIdx) => {
+        let curSec = 'General / Workshop';
+        let colMap = null;
+        if (wb._csvRows) {
+          const rows = wb._csvRows;
+          rows.forEach((row, r) => {
+            const hdr = detectHeaderMap(row);
+            if (hdr) { colMap = hdr; return; }
+            const nonEmpty = row.map(v => String(v || '').trim()).filter(Boolean);
+            if (!nonEmpty.length) return;
+            if (nonEmpty.length === 1 && !/KMI MDF|Mechanical Pending|Received|Date|Sr\./i.test(nonEmpty[0])) {
+              curSec = nonEmpty[0];
+              return;
+            }
+            const m = colMap || { sr: 0, dmNo: 1, dmDate: 2, section: -1, machine: 7, desc: 3, unit: -1, demandQty: 4, receivedQty: 5, remainingQty: 6, priority: -1, remark: -1 };
+            const desc = String((m.desc >= 0 ? row[m.desc] : '') || '').trim();
+            if (!desc || /^(total|grand total|description|item)/i.test(desc)) return;
+            const cDem = m.demandQty >= 0 ? row[m.demandQty] : '';
+            const cRec = m.receivedQty >= 0 ? row[m.receivedQty] : '';
+            const cRem = m.remainingQty >= 0 ? row[m.remainingQty] : '';
+            const pDem = parseQtyAndUnitText(cDem);
+            const pRec = parseQtyAndUnitText(cRec);
+            const pRem = parseQtyAndUnitText(cRem);
+            const dq = pDem.qty;
+            const rq = pRec.qty;
+            const rem = String(cRem || '').trim() !== '' ? pRem.qty : Math.max(0, dq - rq);
+            const unit = (m.unit >= 0 ? String(row[m.unit] || '').trim() : '') || pDem.unit || pRec.unit || pRem.unit || '';
+            const dmNo = m.dmNo >= 0 ? String(row[m.dmNo] || '').trim() : '';
+            const dt = normalizeMechImportDate(m.dmDate >= 0 ? row[m.dmDate] : '');
+            const secVal = (m.section >= 0 && String(row[m.section] || '').trim()) ? String(row[m.section]).trim() : curSec;
+            const machName = m.machine >= 0 ? String(row[m.machine] || '').trim() : '';
+            const st = rem <= 0 && dq > 0 ? 'RECEIVED' : (rq > 0 && rem > 0 ? 'PARTIAL' : 'PENDING');
+            mechDemands.push({
+              id: 'md_imp_' + now + '_' + sIdx + '_' + r,
+              dmNo: dmNo, dmDate: dt, section: secVal, machine: machName,
+              desc: desc, unit: unit, demandQty: dq, receivedQty: rq, remainingQty: rem,
+              priority: (m.priority >= 0 && String(row[m.priority] || '').trim()) ? String(row[m.priority]).trim() : 'Medium',
+              status: st,
+              remark: m.remark >= 0 ? String(row[m.remark] || '').trim() : '',
+              recRemark: '', recDate: rq > 0 ? dt : '', image: '', reminderHrs: 168, updatedAt: now
+            });
+            added++;
+          });
+          return;
+        }
+
+        const ws = wb.Sheets[sn];
+        const ref = ws && ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']) : null;
+        if (!ref) return;
+        const getCell = (r, c) => (c >= 0 ? (ws[XLSX.utils.encode_cell({ r: r, c: c })] || null) : null);
+        const getVal = (r, c) => {
+          const cell = getCell(r, c);
+          return cell && cell.v !== undefined ? cell.v : null;
+        };
+
+        for (let r = ref.s.r; r <= ref.e.r; r++) {
+          const rowVals = [];
+          for (let c = ref.s.c; c <= ref.e.c; c++) rowVals.push(getVal(r, c));
+          const hdr = detectHeaderMap(rowVals);
+          if (hdr) { colMap = hdr; continue; }
+
+          const nonEmptyVals = rowVals.filter(v => v !== null && String(v).trim() !== '');
+          if (!nonEmptyVals.length) continue;
+
+          // Section divider row
+          if (nonEmptyVals.length === 1 && typeof nonEmptyVals[0] === 'string') {
+            const s = nonEmptyVals[0].trim();
+            if (!/KMI MDF|Mechanical Pending|Store Demand|Received|Date|Sr\.|Total/i.test(s)) curSec = s;
+            continue;
+          }
+
+          const m = colMap || { sr: 0, dmNo: 1, dmDate: 2, section: -1, machine: 7, desc: 3, unit: -1, demandQty: 4, receivedQty: 5, remainingQty: 6, priority: -1, remark: -1 };
+          const rawDesc = getVal(r, m.desc);
+          const desc = rawDesc != null ? String(rawDesc).trim() : '';
+          if (!desc || /^(total|grand\s*total|prepared\s*by|approved\s*by|description|item\s*name)$/i.test(desc)) continue;
+
+          const srVal = getVal(r, m.sr);
+          const dmVal = getVal(r, m.dmNo);
+          const cellDem = getCell(r, m.demandQty);
+          const cellRec = getCell(r, m.receivedQty);
+          const cellRem = getCell(r, m.remainingQty);
+          const cDem = cellDem ? cellDem.v : null;
+          const cRec = cellRec ? cellRec.v : null;
+          const cRem = cellRem ? cellRem.v : null;
+
+          // When no header row was detected, require either numeric Sr or non-empty DM# or numeric Demand Qty
+          if (!colMap && (srVal == null || isNaN(Number(srVal))) && !dmVal && cDem == null) continue;
+
+          const pDem = parseQtyAndUnitText(cDem);
+          const pRec = parseQtyAndUnitText(cRec);
+          const pRem = parseQtyAndUnitText(cRem);
+          const dq = typeof cDem === 'number' ? cDem : pDem.qty;
+          const rq = typeof cRec === 'number' ? cRec : pRec.qty;
+          const rem = cRem != null && String(cRem).trim() !== '' ? (typeof cRem === 'number' ? cRem : pRem.qty) : Math.max(0, dq - rq);
+          const explicitUnit = m.unit >= 0 ? String(getVal(r, m.unit) || '').trim() : '';
+          const unit = explicitUnit || extractMechUnitFromCell(cellDem) || extractMechUnitFromCell(cellRec) || extractMechUnitFromCell(cellRem) || pDem.unit || pRec.unit || pRem.unit || '';
+          const st = rem <= 0 && dq > 0 ? 'RECEIVED' : (rq > 0 && rem > 0 ? 'PARTIAL' : 'PENDING');
+          const dt = normalizeMechImportDate(getVal(r, m.dmDate));
+          const secVal = (m.section >= 0 && getVal(r, m.section)) ? String(getVal(r, m.section)).trim() : curSec;
+          const machVal = getVal(r, m.machine);
+          const machName = machVal ? String(machVal).trim() : '';
+          const prioVal = m.priority >= 0 ? String(getVal(r, m.priority) || '').trim() : '';
+          const remVal = m.remark >= 0 ? String(getVal(r, m.remark) || '').trim() : '';
+
+          mechDemands.push({
+            id: 'md_imp_' + now + '_' + sIdx + '_' + r,
+            dmNo: dmVal != null ? String(dmVal).trim() : '',
+            dmDate: dt,
+            section: secVal,
+            machine: machName,
+            desc: desc,
+            unit: unit,
+            demandQty: dq,
+            receivedQty: rq,
+            remainingQty: rem,
+            priority: prioVal || 'Medium',
+            status: st,
+            remark: remVal,
+            recRemark: '',
+            recDate: rq > 0 ? dt : '',
+            image: '',
+            reminderHrs: 168,
+            updatedAt: now
+          });
+          added++;
+        }
+      });
+
+      if (!added) {
+        KMIToast('⚠️ No demand rows found in ' + file.name + '. Check column headers (DM#, Description, Demand Qty).');
+        return;
+      }
+      store.set(KEY_MECH_DEMANDS, JSON.stringify(mechDemands));
+      pushMechDemandsCloud();
+      renderAllModules();
+      KMIToast('📥 Imported ' + added + ' Mechanical Demands from ' + file.name + '!');
+    } catch (err) {
+      KMIToast('❌ Could not import ' + file.name + ': ' + (err && err.message ? err.message : 'parse error'));
+    } finally {
       if (evt && evt.target) evt.target.value = '';
-    };
-    reader.readAsArrayBuffer(file);
+    }
   }
 
   function getMechFilterLabel() {
@@ -20493,7 +21776,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             const aKey = 'alert_' + String(a.text || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 48);
             if (!_sessionAlertedKeys[aKey]) {
               _sessionAlertedKeys[aKey] = true;
-              dispatchPlantNotification('KMI MDF-1 • Plant Alert', a.text, { level: 'critical', tag: aKey });
+              dispatchPlantNotification('KMI MDF-1 • Plant Alert', a.text, { level: 'critical', module: a.view, tag: aKey });
             }
           });
         }
@@ -23136,52 +24419,52 @@ function parseVibrationReportText(raw) {
 }
 
 async function handleVibAiUpload(input) {
+  if (typeof getModulePerm === 'function' && getModulePerm('viewVibration') !== 'write') {
+    if (input) input.value = '';
+    return KMIToast('🔒 Read-Only Access: Cannot import vibration readings.');
+  }
   const file = input && input.files && input.files[0];
   if (!file) return;
   const st = document.getElementById('vibAiStatus');
   if (st) { st.style.display = 'inline'; st.textContent = '⏳ Reading ' + file.name + '...'; }
   try {
     let rawText = '';
-    if (file.name.toLowerCase().endsWith('.pdf')) {
-      if (typeof pdfjsLib === 'undefined') {
-        await loadExtScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
-        if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-      }
-      const buf = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-      for (let p = 1; p <= Math.min(pdf.numPages, 4); p++) {
-        const page = await pdf.getPage(p);
-        const tc = await page.getTextContent();
-        rawText += tc.items.map(function(i) { return i.str; }).join(' ') + '\n';
-      }
-      if (rawText.trim().length < 30 && typeof runLocalOcr === 'function') {
-        rawText = await runLocalOcr({ mime: 'application/pdf', rawFile: file }, st);
-      }
+    const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
+    if (isPdf) {
+      rawText = await extractPdfTextResilient(file, st, 5);
     } else {
       if (typeof runLocalOcr === 'function') {
         rawText = await runLocalOcr({ mime: file.type || 'image/jpeg', rawFile: file }, st);
       }
     }
 
+    if (!rawText || !rawText.trim()) {
+      throw new Error('No readable text found in ' + file.name);
+    }
+
     const parsed = parseVibrationReportText(rawText);
-    if (parsed.plant) document.getElementById('vibPlant').value = parsed.plant;
-    if (parsed.section) document.getElementById('vibSection').value = parsed.section;
-    if (parsed.location) document.getElementById('vibLocation').value = parsed.location;
-    if (parsed.machine) document.getElementById('vibMachine').value = parsed.machine;
-    if (parsed.rpm) document.getElementById('vibRpm').value = parsed.rpm;
-    if (parsed.operation) document.getElementById('vibOperation').value = parsed.operation;
-    if (parsed.date) document.getElementById('vibDate').value = parsed.date;
-    if (parsed.time) document.getElementById('vibTime').value = parsed.time;
-    if (parsed.analyst) document.getElementById('vibAnalyst').value = parsed.analyst;
+    if (parsed.plant && document.getElementById('vibPlant')) document.getElementById('vibPlant').value = parsed.plant;
+    if (parsed.section && document.getElementById('vibSection')) document.getElementById('vibSection').value = parsed.section;
+    if (parsed.location && document.getElementById('vibLocation')) document.getElementById('vibLocation').value = parsed.location;
+    if (parsed.machine && document.getElementById('vibMachine')) document.getElementById('vibMachine').value = parsed.machine;
+    if (parsed.rpm && document.getElementById('vibRpm')) document.getElementById('vibRpm').value = parsed.rpm;
+    if (parsed.operation && document.getElementById('vibOperation')) document.getElementById('vibOperation').value = parsed.operation;
+    if (parsed.date && document.getElementById('vibDate')) document.getElementById('vibDate').value = parsed.date;
+    if (parsed.time && document.getElementById('vibTime')) document.getElementById('vibTime').value = parsed.time;
+    if (parsed.analyst && document.getElementById('vibAnalyst')) document.getElementById('vibAnalyst').value = parsed.analyst;
+    if (parsed.remarks && document.getElementById('vibRemarks')) document.getElementById('vibRemarks').value = parsed.remarks;
     if (parsed.points && parsed.points.length) {
       _vibDraftPoints = parsed.points;
       renderVibEntryTable();
     }
-    if (st) st.textContent = '✅ Detected ' + (parsed.points ? parsed.points.length : 0) + ' readings!';
-    if (typeof KMIToast === 'function') KMIToast('🤖 AI detected ' + (parsed.points ? parsed.points.length : 0) + ' vibration readings from ' + file.name + '!');
+    const cnt = parsed.points ? parsed.points.length : 0;
+    if (st) st.textContent = '✅ Detected ' + cnt + ' readings!';
+    if (typeof KMIToast === 'function') KMIToast('🤖 AI detected ' + cnt + ' vibration readings from ' + file.name + '!');
   } catch (err) {
-    if (st) st.textContent = '⚠️ Could not parse file';
-    if (typeof KMIToast === 'function') KMIToast('⚠️ AI PDF/Image detection error: ' + (err.message || err));
+    if (st) st.textContent = '⚠️ ' + (err && err.message ? err.message : 'Could not parse file');
+    if (typeof KMIToast === 'function') KMIToast('⚠️ AI PDF/Image detection error: ' + (err && err.message ? err.message : err));
+  } finally {
+    if (input) input.value = '';
   }
 }
 </script>
