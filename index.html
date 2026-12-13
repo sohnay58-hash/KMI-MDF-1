@@ -10730,14 +10730,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       // Only merge records when both code AND name match, or when id matches, so two different staff never collide
       const dedupeKey = (code && nm) ? ('cn:' + code + '|' + nm) : (id ? ('id:' + id) : ('ns:' + nameShift + ':' + idx));
       const prev = byKey[dedupeKey];
+      const normEmp = Object.assign({}, emp);
+      if (!normEmp.cnic && normEmp.nationalId) normEmp.cnic = normEmp.nationalId;
+      if (!normEmp.joinDate && normEmp.joiningDate) normEmp.joinDate = normEmp.joiningDate;
+      if (!normEmp.dept && normEmp.section) normEmp.dept = normEmp.section;
       if (!prev) {
-        const clone = Object.assign({}, emp);
-        clone._score = score;
-        byKey[dedupeKey] = clone;
+        normEmp._score = score;
+        byKey[dedupeKey] = normEmp;
       } else {
-        const empNewer = Number(emp.updatedAt || 0) > Number(prev.updatedAt || 0) || (Number(emp.updatedAt || 0) === Number(prev.updatedAt || 0) && score > prev._score);
-        const winner = empNewer ? Object.assign({}, emp) : prev;
-        const loser = empNewer ? prev : emp;
+        const empNewer = Number(normEmp.updatedAt || 0) > Number(prev.updatedAt || 0) || (Number(normEmp.updatedAt || 0) === Number(prev.updatedAt || 0) && score > prev._score);
+        const winner = empNewer ? normEmp : prev;
+        const loser = empNewer ? prev : normEmp;
         if (!winner.photo && loser.photo) winner.photo = loser.photo;
         if (!winner.hasPhoto && loser.hasPhoto) winner.hasPhoto = loser.hasPhoto;
         if (!winner.photoVer && loser.photoVer) winner.photoVer = loser.photoVer;
@@ -13936,7 +13939,49 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (data.mechRemConfig && typeof data.mechRemConfig === 'object') { mechRemConfig = data.mechRemConfig; store.set(KEY_MECH_REM_CFG, JSON.stringify(mechRemConfig)); }
         if (Array.isArray(data.paramRecords)) { paramRecords = data.paramRecords; store.set(KEY_PARAM, JSON.stringify(paramRecords)); restoredCount += paramRecords.length; }
         if (data.labourState && typeof data.labourState === 'object') { labourState = data.labourState; labourState.employees = dedupeEmployeesList(labourState.employees || []); store.set(KEY_LABOUR, JSON.stringify(labourState)); restoredCount += labourState.employees.length; }
-        if (data.staffState && typeof data.staffState === 'object') { staffState = data.staffState; staffState.employees = dedupeEmployeesList(staffState.employees || []); store.set(KEY_STAFF, JSON.stringify(staffState)); restoredCount += staffState.employees.length; }
+        if (data.staffState && typeof data.staffState === 'object') {
+          if (data.mergeOnly) {
+            if (!staffState || typeof staffState !== 'object') staffState = { employees: [], logs: {}, deletedIds: {} };
+            if (!Array.isArray(staffState.employees)) staffState.employees = [];
+            if (!staffState.deletedIds || typeof staffState.deletedIds !== 'object') staffState.deletedIds = {};
+            const incEmps = Array.isArray(data.staffState.employees) ? data.staffState.employees : [];
+            incEmps.forEach(function(inc) {
+              if (!inc || typeof inc !== 'object') return;
+              const incId = inc.id != null ? String(inc.id) : '';
+              const incCode = String(inc.code || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+              if (incId && staffState.deletedIds[incId]) delete staffState.deletedIds[incId];
+              let match = staffState.employees.find(function(cur) {
+                if (!cur) return false;
+                if (incId && String(cur.id) === incId) return true;
+                const curCode = String(cur.code || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+                return incCode && curCode && incCode === curCode;
+              });
+              if (match) {
+                if (!match.photo && inc.photo) { match.photo = inc.photo; match.hasPhoto = true; }
+                if (!match.mobile && inc.mobile) match.mobile = inc.mobile;
+                if (!match.cnic && (inc.cnic || inc.nationalId)) match.cnic = inc.cnic || inc.nationalId;
+                if (!match.joinDate && (inc.joinDate || inc.joiningDate)) match.joinDate = inc.joinDate || inc.joiningDate;
+                if (!match.dept && (inc.dept || inc.section)) match.dept = inc.dept || inc.section;
+                match.updatedAt = Math.max(Number(match.updatedAt || 0), Number(inc.updatedAt || Date.now()));
+              } else {
+                const clone = Object.assign({}, inc);
+                clone.updatedAt = Number(clone.updatedAt || Date.now());
+                staffState.employees.push(clone);
+              }
+              restoredCount++;
+            });
+            if (data.staffState.logs && typeof data.staffState.logs === 'object' && Object.keys(data.staffState.logs).length) {
+              staffState.logs = mergePeopleLogs(staffState.logs || {}, data.staffState.logs, false);
+            }
+            staffState.employees = dedupeEmployeesList(staffState.employees);
+            store.set(KEY_STAFF, JSON.stringify(staffState));
+          } else {
+            staffState = data.staffState;
+            staffState.employees = dedupeEmployeesList(staffState.employees || []);
+            store.set(KEY_STAFF, JSON.stringify(staffState));
+            restoredCount += staffState.employees.length;
+          }
+        }
         if (Array.isArray(data.recipeSimulations)) { recipeSimulations = data.recipeSimulations; store.set(KEY_RECIPE_SIMS, JSON.stringify(recipeSimulations)); }
         if (Array.isArray(data.custom3DPresets)) { custom3DPresets = data.custom3DPresets; store.set(KEY_SIM_PRESETS, JSON.stringify(custom3DPresets)); }
         if (Array.isArray(data.shiftHandovers)) { shiftHandovers = data.shiftHandovers; store.set(KEY_HANDOVER, JSON.stringify(shiftHandovers)); restoredCount += shiftHandovers.length; }
