@@ -4478,7 +4478,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <div class="f-group"><label>Add</label><button type="button" class="btn-primary" onclick="addWorkerRecord('labour')">+ Add Worker</button></div>
         </div>
         <div class="field-grid">
-          <div class="f-group"><label>Search Name / Code</label><input type="text" id="attSearch" placeholder="Search..." oninput="renderAttendanceModule()"></div>
+          <div class="f-group"><label>Search Name / Code</label><input type="text" id="attSearch" autocomplete="off" placeholder="Search..." oninput="renderAttendanceModule()"></div>
           <div class="f-group"><label>Filter Shift</label><select id="attShiftFilter" onchange="renderAttendanceModule()"><option value="ALL">All Shifts</option><option value="Shift A">Day Shift (7AM–7PM)</option><option value="Shift B">Night Shift (7PM–7AM)</option><option value="General">General Shift</option></select></div>
         </div>
       </div>
@@ -4487,7 +4487,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div class="card-3d">
       <div class="card-header">
         <h2>📋 Labour Roster (Click Worker Name or Profile Button to Upload Photo / Edit CNIC & Mobile)</h2>
-        <span class="badge b-cyan" id="attRosterCount">0 Workers</span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;" class="no-print"><button type="button" class="btn-xs btn-primary" onclick="recoverPeopleFromAllSources('labour', true)" title="Scan cloud backups, logs & photos to recover missing labour">🔄 Recover Labour</button><span class="badge b-cyan" id="attRosterCount">0 Workers</span></div>
       </div>
       <div class="tbl-box">
         <table class="mob-cards-tbl">
@@ -4577,13 +4577,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       <div class="card-header">
         <h2>📋 Operating Staff Roster (Click Name or Profile Button to Upload Photo / Edit Details)</h2>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;" class="no-print">
-          <input type="text" id="stfSearch" placeholder="Search Name / Code..." style="width:150px;" oninput="renderStaffAttendanceModule()">
+          <input type="text" id="stfSearch" autocomplete="off" placeholder="Search Name / Code..." style="width:150px;" oninput="renderStaffAttendanceModule()">
           <select id="stfShiftFilter" style="width:130px;" onchange="renderStaffAttendanceModule()">
             <option value="ALL">All Shifts</option>
             <option value="Shift A">Shift A</option>
             <option value="Shift B">Shift B</option>
             <option value="General">General</option>
           </select>
+          <button type="button" class="btn-xs btn-primary" onclick="recoverPeopleFromAllSources('staff', true)" title="Scan cloud backups, logs & photos to recover missing staff">🔄 Recover Staff</button>
           <span class="badge b-green" id="stfRosterCount">0 Staff</span>
         </div>
       </div>
@@ -10515,6 +10516,207 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
 
+
+  async function recoverPeopleFromAllSources(empType, interactive) {
+    const isStaff = empType === 'staff';
+    const dataStore = isStaff ? staffState : labourState;
+    const knownKey = isStaff ? KEY_STAFF : KEY_LABOUR;
+    const primaryUrl = isStaff ? URL_STAFF : URL_LABOUR;
+    const altUrls = isStaff ? [URL_STAFF_ALT1, URL_STAFF_ALT2] : [URL_LABOUR_ALT1, URL_LABOUR_ALT2];
+    const otherStore = isStaff ? labourState : staffState;
+    const defaultPrefixRe = isStaff ? /^s[0-9]+$/ : /^w[0-9]+$/;
+
+    if (interactive && typeof KMIToast === 'function') {
+      KMIToast('⏳ Scanning cloud backups, IndexedDB, logs & photos...');
+    }
+
+    try {
+      // 1. Read local IndexedDB KV & Media caches
+      let idbState = null;
+      const localPhotoMap = {};
+      try {
+        const kvDb = await openKmiKvDB();
+        await new Promise(function(res) {
+          const r = kvDb.transaction('kv', 'readonly').objectStore('kv').get(knownKey);
+          r.onsuccess = function() {
+            if (r.result && r.result.v) idbState = safeJsonParse(r.result.v, null);
+            res();
+          };
+          r.onerror = function() { res(); };
+        });
+      } catch (e) {}
+
+      try {
+        const mDb = await openKmiMediaDB();
+        await new Promise(function(res) {
+          const r = mDb.transaction('media', 'readonly').objectStore('media').getAll();
+          r.onsuccess = function() {
+            (r.result || []).forEach(function(item) {
+              if (item && item.key && String(item.key).indexOf('emp_') === 0 && item.data) {
+                const eid = String(item.key).slice(4);
+                localPhotoMap[eid] = { data: item.data, ver: Number(item.ver || item.updatedAt || Date.now()) };
+                memMediaPutLru(item.key, item.ver, item.data);
+              }
+            });
+            res();
+          };
+          r.onerror = function() { res(); };
+        });
+      } catch (e) {}
+
+      // 2. Fetch primary, alt1, alt2, and shallow photo keys from Firebase (avoids large-payload timeouts)
+      const [primRaw, alt1Raw, alt2Raw, photoKeysRaw] = await Promise.all([
+        fetchJsonWithTimeout(primaryUrl, 8000),
+        fetchJsonWithTimeout(altUrls[0], 8000),
+        fetchJsonWithTimeout(altUrls[1], 8000),
+        fetchJsonWithTimeout(BASE_DB + 'kmi_emp_photos.json?shallow=true', 8000)
+      ]);
+
+      const remotePhotoMap = {};
+      if (photoKeysRaw && typeof photoKeysRaw === 'object') {
+        const photoKeys = Object.keys(photoKeysRaw);
+        await Promise.all(photoKeys.map(async function(rawKey) {
+          const eid = decodeURIComponent(String(rawKey));
+          if (localPhotoMap[eid]) {
+            remotePhotoMap[eid] = localPhotoMap[eid];
+            return;
+          }
+          try {
+            const v = await fetchJsonWithTimeout(URL_EMP_PHOTO_BASE + encodeURIComponent(eid) + '.json', 8000);
+            const dataUrl = typeof v === 'string' ? v : (v && v.data ? v.data : '');
+            if (dataUrl && dataUrl.indexOf('data:image') === 0) {
+              const ver = Number((v && v.ver) || Date.now());
+              remotePhotoMap[eid] = { data: dataUrl, ver: ver };
+              mediaCacheSet('emp_' + eid, ver, dataUrl);
+            }
+          } catch (e) {}
+        }));
+      }
+
+      const sources = [
+        extractPeopleState(primRaw, knownKey),
+        extractPeopleState(alt1Raw, knownKey),
+        extractPeopleState(alt2Raw, knownKey),
+        idbState && typeof idbState === 'object' ? idbState : null
+      ].filter(Boolean);
+
+      const beforeCount = (dataStore.employees || []).length;
+      const otherIds = new Set((otherStore.employees || []).map(function(e) { return String(e.id); }));
+      let recoveredPhotos = 0;
+
+      // Merge logs & candidate employees from all sources
+      let candidates = (dataStore.employees || []).slice();
+      sources.forEach(function(src) {
+        if (src.logs && typeof src.logs === 'object') {
+          dataStore.logs = mergePeopleLogs(src.logs, dataStore.logs, false);
+        }
+        if (Array.isArray(src.employees)) {
+          candidates = candidates.concat(src.employees);
+        }
+      });
+
+      // When user explicitly clicks Recover, un-delete any non-default employee IDs trapped in deletedIds
+      if (interactive && dataStore.deletedIds && typeof dataStore.deletedIds === 'object') {
+        Object.keys(dataStore.deletedIds).forEach(function(delId) {
+          if (!defaultPrefixRe.test(delId)) {
+            const foundInSrc = candidates.some(function(e) { return e && String(e.id) === delId; });
+            const hasLogOrPhoto = !!(remotePhotoMap[delId] || localPhotoMap[delId] || Object.keys(dataStore.logs || {}).some(function(dt) { return dataStore.logs[dt] && dataStore.logs[dt][delId]; }));
+            if (foundInSrc || hasLogOrPhoto) {
+              delete dataStore.deletedIds[delId];
+            }
+          }
+        });
+      }
+
+      candidates = filterDeletedEmps(candidates, dataStore.deletedIds);
+      let merged = dedupeEmployeesList(candidates);
+      const existingIds = new Set(merged.map(function(e) { return String(e.id); }));
+
+      // Re-attach photos to existing/recovered employees
+      merged.forEach(function(emp) {
+        const eid = String(emp.id);
+        const ph = remotePhotoMap[eid] || localPhotoMap[eid];
+        if (ph && !emp.hasPhoto) {
+          emp.hasPhoto = true;
+          emp.photoVer = ph.ver;
+          recoveredPhotos++;
+        }
+      });
+
+      // Check attendance logs and kmi_emp_photos for orphaned IDs that lost their employee metadata
+      const orphanIds = new Set();
+      Object.keys(dataStore.logs || {}).forEach(function(dt) {
+        const day = dataStore.logs[dt];
+        if (day && typeof day === 'object') {
+          Object.keys(day).forEach(function(eid) {
+            if (!existingIds.has(eid) && !otherIds.has(eid) && !defaultPrefixRe.test(eid)) {
+              orphanIds.add(eid);
+            }
+          });
+        }
+      });
+      const expectedPrefix = isStaff ? 's_' : 'w_';
+      const oppositePrefix = isStaff ? 'w_' : 's_';
+      [].concat(Object.keys(remotePhotoMap), Object.keys(localPhotoMap)).forEach(function(eid) {
+        if (!existingIds.has(eid) && !otherIds.has(eid) && !defaultPrefixRe.test(eid)) {
+          const inLogs = Object.keys(dataStore.logs || {}).some(function(dt) { return dataStore.logs[dt] && dataStore.logs[dt][eid]; });
+          const matchesType = eid.indexOf(expectedPrefix) === 0 || (isStaff && eid.indexOf(oppositePrefix) !== 0 && !/^w[0-9]+$/.test(eid));
+          if (inLogs || matchesType) {
+            orphanIds.add(eid);
+          }
+        }
+      });
+
+      let orphanRestored = 0;
+      orphanIds.forEach(function(eid) {
+        if (dataStore.deletedIds && dataStore.deletedIds[eid] && !interactive) return;
+        const ph = remotePhotoMap[eid] || localPhotoMap[eid];
+        merged.push({
+          id: eid,
+          code: '#' + String(eid).replace(/^(s_|w_)/, '').slice(-4),
+          name: (isStaff ? 'Recovered Staff (' : 'Recovered Worker (') + String(eid).slice(-4) + ')',
+          shift: 'Shift A',
+          dept: 'Production',
+          desig: isStaff ? 'Operator' : 'Helper',
+          joinDate: todayStr,
+          cnic: '',
+          mobile: '',
+          hasPhoto: !!ph,
+          photoVer: ph ? ph.ver : 0,
+          updatedAt: Date.now()
+        });
+        orphanRestored++;
+      });
+
+      dataStore.employees = dedupeEmployeesList(merged);
+      const afterCount = dataStore.employees.length;
+      const addedCount = Math.max(0, afterCount - beforeCount);
+
+      if (addedCount > 0 || recoveredPhotos > 0 || orphanRestored > 0) {
+        store.set(knownKey, JSON.stringify(dataStore));
+        if (isStaff) {
+          renderStaffAttendanceModule();
+          pushStaffCloud(true);
+        } else {
+          renderAttendanceModule();
+          pushLabourCloud(true);
+        }
+      }
+
+      if (interactive) {
+        if (addedCount > 0 || recoveredPhotos > 0) {
+          KMIToast('✅ Recovered ' + addedCount + ' records & ' + recoveredPhotos + ' photos! (Total: ' + afterCount + ')');
+        } else {
+          KMIToast('ℹ️ No extra records found in cloud/local backups (Total: ' + afterCount + '). If you have a .json backup file, use Sidebar → Restore JSON.');
+        }
+      }
+    } catch (err) {
+      if (interactive && typeof KMIToast === 'function') {
+        KMIToast('⚠️ Recovery check failed: ' + (err && err.message ? err.message : 'Network error'));
+      }
+    }
+  }
+
   function dedupeEmployeesList(arr) {
     if (!Array.isArray(arr)) return [];
     const byKey = {};
@@ -12916,7 +13118,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const req = (obj.req && typeof obj.req === 'object') ? obj.req : null;
       const reqUpdatedAt = Number(obj.reqUpdatedAt || 0);
       const deletedIds = (obj.deletedIds && typeof obj.deletedIds === 'object') ? obj.deletedIds : {};
-      const normList = normalizeArrayResponse(list);
+      let normList = [];
+      if (Array.isArray(list)) {
+        normList = list.filter(Boolean);
+      } else if (list && typeof list === 'object') {
+        normList = Object.keys(list).map(function(k) {
+          const v = list[k];
+          if (!v || typeof v !== 'object') return null;
+          if (v.id == null) return Object.assign({ id: k }, v);
+          return v;
+        }).filter(Boolean);
+      }
       if (normList.length || Object.keys(deletedIds).length) return { employees: normList, logs: logs, req: req, reqUpdatedAt: reqUpdatedAt, deletedIds: deletedIds };
     }
     return null;
@@ -13326,9 +13538,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
   }
 
-  async function resolvePeopleWithFallback(primaryRes, key, altUrls) {
+  async function resolvePeopleWithFallback(primaryRes, key, altUrls, alwaysCheckAlts) {
     let parsed = extractPeopleState(primaryRes, key);
-    if (parsed && Array.isArray(parsed.employees) && parsed.employees.length > 4) return parsed;
+    if (!alwaysCheckAlts && parsed && Array.isArray(parsed.employees) && parsed.employees.length > 4) return parsed;
     if (!Array.isArray(altUrls) || !altUrls.length) return parsed;
     const altResults = await Promise.all(altUrls.map(function(u) { return fetchJsonWithTimeout(u, 5000); }));
     for (let i = 0; i < altResults.length; i++) {
@@ -13385,8 +13597,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       setCloudIndicator('Syncing Data...', '#f59e0b');
     }
     const getJson = function(u) { return fetchJsonWithTimeout(u, (!_hasRenderedInitialSync || manual) ? 14000 : 8000); };
+    Promise.resolve(window._kmiKvHydratedPromise).catch(function() {}).then(function() {
     const dirtyBefore = getDirtyClouds();
-    Promise.all([
+    return Promise.all([
       getJson(URL_PROD_SORT), getJson(URL_POWDER), getJson(URL_QC1), getJson(URL_QC2),
       getJson(URL_WOOD), getJson(URL_SANDING), getJson(URL_PARAM), getJson(URL_USERS),
       getJson(URL_WO), getJson(URL_LABOUR), getJson(URL_STAFF), getJson(URL_MECH_DEMANDS), getJson(URL_VIBRATION)
@@ -13520,7 +13733,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (woDirty) needPush.push(function() { return pushWorkOrdersCloud(); });
       } else if (dirtyBefore.wo || dirtyAfterFetch.wo || (_pushInFlight['wo'] || 0) > 0) needPush.push(function() { return pushWorkOrdersCloud(); });
 
-      const labParsed = await resolvePeopleWithFallback(res[9], KEY_LABOUR, [URL_LABOUR_ALT1, URL_LABOUR_ALT2]);
+      const labParsed = await resolvePeopleWithFallback(res[9], KEY_LABOUR, [URL_LABOUR_ALT1, URL_LABOUR_ALT2], !_hasRenderedInitialSync);
       if (labParsed) {
         labourState.deletedIds = mergeDeletedIds(labParsed.deletedIds, labourState.deletedIds);
         const labHadDeleted = (labParsed.employees || []).some(function(e) { return e && Number((labourState.deletedIds || {})[String(e.id)] || 0) >= Number(e.updatedAt || 0); });
@@ -13535,7 +13748,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if ((dirtyBefore.labour || dirtyAfterFetch.labour || (_pushInFlight['labour'] || 0) > 0) || labHadNewer) needPush.push(function() { return pushLabourCloud(labHadDeleted); });
       } else if (dirtyBefore.labour || dirtyAfterFetch.labour || (_pushInFlight['labour'] || 0) > 0) { needPush.push(function() { return pushLabourCloud(); }); }
 
-      const stfParsed = await resolvePeopleWithFallback(res[10], KEY_STAFF, [URL_STAFF_ALT1, URL_STAFF_ALT2]);
+      const stfParsed = await resolvePeopleWithFallback(res[10], KEY_STAFF, [URL_STAFF_ALT1, URL_STAFF_ALT2], !_hasRenderedInitialSync);
       if (stfParsed) {
         staffState.deletedIds = mergeDeletedIds(stfParsed.deletedIds, staffState.deletedIds);
         const stfHadDeleted = (stfParsed.employees || []).some(function(e) { return e && Number((staffState.deletedIds || {})[String(e.id)] || 0) >= Number(e.updatedAt || 0); });
@@ -13618,6 +13831,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           _syncPendingManual = false;
           setTimeout(function() { syncAllCloud(true); }, 80);
         }
+        if (!window._autoPeopleRecoveredOnce) {
+          window._autoPeopleRecoveredOnce = true;
+          setTimeout(function() {
+            if (typeof recoverPeopleFromAllSources === 'function') {
+              recoverPeopleFromAllSources('staff', false);
+              recoverPeopleFromAllSources('labour', false);
+            }
+          }, 1200);
+        }
       });
     }).catch(function() {
       finishSyncState();
@@ -13626,6 +13848,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         _syncPendingManual = false;
         setTimeout(function() { syncAllCloud(true); }, 150);
       }
+    });
     });
   }
 
@@ -15464,48 +15687,57 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   setInterval(fetchOnlineUsers, 8000);
 
   // Hydrate large (>150KB) text datasets from IndexedDB into RAM on boot
-  openKmiKvDB().then(function(db) {
-    const tx = db.transaction('kv', 'readonly');
-    const req = tx.objectStore('kv').getAll();
-    req.onsuccess = function() {
-      let hydrated = false;
-      (req.result || []).forEach(function(row) {
-        if (row && row.k && row.v !== undefined && _memStoreFallback[row.k] === undefined) {
-          _memStoreFallback[row.k] = row.v;
-          hydrated = true;
-        }
-      });
-      if (hydrated) {
+  window._kmiKvHydratedPromise = Promise.race([
+    openKmiKvDB().then(function(db) {
+      return new Promise(function(resolveHydrate) {
         try {
-          if (_memStoreFallback[KEY_PROD] && (!prodRecords || !prodRecords.length)) prodRecords = JSON.parse(_memStoreFallback[KEY_PROD]);
-          if (_memStoreFallback[KEY_SORT] && (!sortRecords || !sortRecords.length)) sortRecords = JSON.parse(_memStoreFallback[KEY_SORT]);
-          if (_memStoreFallback[KEY_QC1] && (!qc1Records || !qc1Records.length)) qc1Records = JSON.parse(_memStoreFallback[KEY_QC1]);
-          if (_memStoreFallback[KEY_QC2] && (!qc2Records || !qc2Records.length)) qc2Records = JSON.parse(_memStoreFallback[KEY_QC2]);
-          if (_memStoreFallback[KEY_SANDING] && (!sandingRecords || !sandingRecords.length)) sandingRecords = JSON.parse(_memStoreFallback[KEY_SANDING]);
-          if (_memStoreFallback[KEY_MECH_DEMANDS] && (!mechDemands || !mechDemands.length)) mechDemands = JSON.parse(_memStoreFallback[KEY_MECH_DEMANDS]);
-          if (_memStoreFallback[KEY_LABOUR]) {
-            const idbLab = JSON.parse(_memStoreFallback[KEY_LABOUR]);
-            if (idbLab && typeof idbLab === 'object') {
-              labourState.deletedIds = mergeDeletedIds(idbLab.deletedIds, labourState.deletedIds);
-              labourState.employees = dedupeEmployeesList(filterDeletedEmps(mergeById(labourState.employees, idbLab.employees || []), labourState.deletedIds));
-              labourState.logs = mergePeopleLogs(idbLab.logs || {}, labourState.logs || {}, false);
-              if (stripPeoplePhotos(labourState)) store.set(KEY_LABOUR, JSON.stringify(labourState));
+          const tx = db.transaction('kv', 'readonly');
+          const req = tx.objectStore('kv').getAll();
+          req.onsuccess = function() {
+            let hydrated = false;
+            (req.result || []).forEach(function(row) {
+              if (row && row.k && row.v !== undefined && _memStoreFallback[row.k] === undefined) {
+                _memStoreFallback[row.k] = row.v;
+                hydrated = true;
+              }
+            });
+            if (hydrated) {
+              try {
+                if (_memStoreFallback[KEY_PROD] && (!prodRecords || !prodRecords.length)) prodRecords = JSON.parse(_memStoreFallback[KEY_PROD]);
+                if (_memStoreFallback[KEY_SORT] && (!sortRecords || !sortRecords.length)) sortRecords = JSON.parse(_memStoreFallback[KEY_SORT]);
+                if (_memStoreFallback[KEY_QC1] && (!qc1Records || !qc1Records.length)) qc1Records = JSON.parse(_memStoreFallback[KEY_QC1]);
+                if (_memStoreFallback[KEY_QC2] && (!qc2Records || !qc2Records.length)) qc2Records = JSON.parse(_memStoreFallback[KEY_QC2]);
+                if (_memStoreFallback[KEY_SANDING] && (!sandingRecords || !sandingRecords.length)) sandingRecords = JSON.parse(_memStoreFallback[KEY_SANDING]);
+                if (_memStoreFallback[KEY_MECH_DEMANDS] && (!mechDemands || !mechDemands.length)) mechDemands = JSON.parse(_memStoreFallback[KEY_MECH_DEMANDS]);
+                if (_memStoreFallback[KEY_LABOUR]) {
+                  const idbLab = JSON.parse(_memStoreFallback[KEY_LABOUR]);
+                  if (idbLab && typeof idbLab === 'object') {
+                    labourState.deletedIds = mergeDeletedIds(idbLab.deletedIds, labourState.deletedIds);
+                    labourState.employees = dedupeEmployeesList(filterDeletedEmps(mergeById(labourState.employees, idbLab.employees || []), labourState.deletedIds));
+                    labourState.logs = mergePeopleLogs(idbLab.logs || {}, labourState.logs || {}, false);
+                    if (stripPeoplePhotos(labourState)) store.set(KEY_LABOUR, JSON.stringify(labourState));
+                  }
+                }
+                if (_memStoreFallback[KEY_STAFF]) {
+                  const idbStf = JSON.parse(_memStoreFallback[KEY_STAFF]);
+                  if (idbStf && typeof idbStf === 'object') {
+                    staffState.deletedIds = mergeDeletedIds(idbStf.deletedIds, staffState.deletedIds);
+                    staffState.employees = dedupeEmployeesList(filterDeletedEmps(mergeById(staffState.employees, idbStf.employees || []), staffState.deletedIds));
+                    staffState.logs = mergePeopleLogs(idbStf.logs || {}, staffState.logs || {}, false);
+                    if (stripPeoplePhotos(staffState)) store.set(KEY_STAFF, JSON.stringify(staffState));
+                  }
+                }
+                if (typeof scheduleRealtimeUiRefresh === 'function') scheduleRealtimeUiRefresh();
+              } catch (e) {}
             }
-          }
-          if (_memStoreFallback[KEY_STAFF]) {
-            const idbStf = JSON.parse(_memStoreFallback[KEY_STAFF]);
-            if (idbStf && typeof idbStf === 'object') {
-              staffState.deletedIds = mergeDeletedIds(idbStf.deletedIds, staffState.deletedIds);
-              staffState.employees = dedupeEmployeesList(filterDeletedEmps(mergeById(staffState.employees, idbStf.employees || []), staffState.deletedIds));
-              staffState.logs = mergePeopleLogs(idbStf.logs || {}, staffState.logs || {}, false);
-              if (stripPeoplePhotos(staffState)) store.set(KEY_STAFF, JSON.stringify(staffState));
-            }
-          }
-          if (typeof scheduleRealtimeUiRefresh === 'function') scheduleRealtimeUiRefresh();
-        } catch (e) {}
-      }
-    };
-  }).catch(function() {});
+            resolveHydrate(true);
+          };
+          req.onerror = function() { resolveHydrate(false); };
+        } catch (e) { resolveHydrate(false); }
+      });
+    }).catch(function() { return false; }),
+    new Promise(function(resolveTimeout) { setTimeout(function() { resolveTimeout(false); }, 1500); })
+  ]);
 
   // Strip any legacy inline images out of localStorage into IndexedDB & split Firebase nodes
   setTimeout(function() {
