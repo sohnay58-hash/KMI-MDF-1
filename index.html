@@ -2867,7 +2867,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
 
   /* =========================================================
-     MOBILE-COMPACT & AUTO-COMPACTING MODULE CARDS
+     MOBILE-COMPACT & AUTO-COMPACTING MODULE CARDS (ZERO OVERLAP)
      ========================================================= */
   @media (max-width: 900px) {
     .ai-col-grid, .ai-col-grid-3 {
@@ -2880,9 +2880,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   @media (max-width: 768px) {
-    .kmi-main { padding: 8px 8px 66px !important; }
-    .KMI-header { padding: 6px 10px !important; }
-    .topbar { padding: 6px 10px !important; min-height: 44px !important; }
+    .kmi-main { padding: 8px 8px 66px !important; overflow-x: hidden !important; }
+    .KMI-header { padding: 6px 10px !important; overflow: hidden !important; }
+    .header-controls { display: flex !important; flex-wrap: wrap !important; gap: 4px !important; max-width: 100% !important; }
+    .header-controls button, .header-controls .btn-xs {
+      min-height: 28px !important;
+      padding: 4px 8px !important;
+      font-size: 10.5px !important;
+      white-space: nowrap !important;
+    }
+    .topbar { padding: 6px 10px !important; min-height: 44px !important; flex-wrap: wrap !important; gap: 4px !important; }
 
     /* Command Hub Compact Mobile Layout */
     #viewDashboard .alerts-ticker-bar {
@@ -2892,13 +2899,77 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       gap: 6px !important;
     }
     #viewDashboard .alerts-ticker-label { font-size: 9px !important; }
-    #viewDashboard .alert-chip-btn { font-size: 9.5px !important; padding: 2px 8px !important; min-height: 22px !important; }
+    #viewDashboard button.alert-chip-btn {
+      font-size: 9.5px !important;
+      padding: 2px 8px !important;
+      min-height: 22px !important;
+      height: auto !important;
+      line-height: 1.2 !important;
+    }
 
     #viewDashboard .twin-stage { gap: 8px !important; margin-bottom: 8px !important; }
-    #viewDashboard .webgl-wrap { height: 156px !important; border-radius: 14px !important; }
-    #viewDashboard .card-3d { padding: 9px 10px !important; border-radius: 14px !important; }
-    #viewDashboard .card-header { margin-bottom: 6px !important; padding-bottom: 4px !important; }
+    #viewDashboard .webgl-wrap { height: 162px !important; border-radius: 14px !important; }
+
+    /* Prevent hero stage top-left badge & top-right Admin Display pill from overlapping on mobile */
+    #dashStageAdminBar {
+      top: 6px !important;
+      right: 6px !important;
+      padding: 2px 5px !important;
+      gap: 3px !important;
+      max-width: calc(100% - 135px) !important;
+    }
+    #dashStageAdminBar > span { display: none !important; }
+    #dashStageModeSel {
+      min-height: 22px !important;
+      height: 22px !important;
+      padding: 1px 5px !important;
+      font-size: 9.5px !important;
+      max-width: 110px !important;
+    }
+    #dashStagePickBtn {
+      min-height: 22px !important;
+      height: 22px !important;
+      padding: 1px 6px !important;
+      font-size: 9.5px !important;
+    }
+    #dashSlideView > div > div:nth-child(3) {
+      top: 6px !important;
+      left: 6px !important;
+      padding: 3px 7px !important;
+      gap: 5px !important;
+      border-radius: 9px !important;
+    }
+    #dashSlideView > div > div:nth-child(3) svg { width: 20px !important; height: 20px !important; }
+    #dashSlideView > div > div:nth-child(4) {
+      bottom: 6px !important;
+      left: 6px !important;
+      padding: 2px 7px !important;
+      font-size: 8.5px !important;
+    }
+    .twin-hud-top, .twin-hud-bottom { padding: 4px 6px !important; gap: 3px !important; }
+    .twin-hud-top button, .twin-hud-bottom button {
+      min-height: 22px !important;
+      padding: 2px 6px !important;
+      font-size: 9px !important;
+    }
+
+    #viewDashboard .card-3d { padding: 9px 10px !important; border-radius: 14px !important; overflow: hidden !important; }
+    #viewDashboard .card-header {
+      margin-bottom: 6px !important;
+      padding-bottom: 4px !important;
+      flex-wrap: wrap !important;
+      gap: 5px !important;
+    }
     #viewDashboard .card-header h2 { font-size: 12px !important; }
+    #viewDashboard .card-header button.btn-xs,
+    #viewDashboard .card-header .pill-running,
+    #viewDashboard .card-header .badge {
+      min-height: 22px !important;
+      padding: 2px 8px !important;
+      font-size: 9.5px !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+    }
     #viewDashboard .field-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 6px !important;
@@ -2914,8 +2985,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       padding: 7px 8px !important;
       border-radius: 11px !important;
     }
-    #viewDashboard .summary-strip > div span { font-size: 8.5px !important; }
-    #viewDashboard .summary-strip > div strong { font-size: 11.5px !important; }
+    #viewDashboard .summary-strip > div { min-width: 0 !important; overflow: hidden !important; }
+    #viewDashboard .summary-strip > div span { font-size: 8px !important; display: block !important; }
+    #viewDashboard .summary-strip > div strong { font-size: 11px !important; word-break: break-word !important; }
 
     /* 6 Executive KPI Cards Compact Grid */
     #viewDashboard .kpi-grid-5 {
@@ -2939,12 +3011,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     #viewDashboard .gauge-box { padding: 7px 5px !important; border-radius: 11px !important; }
     #viewDashboard .gauge-box svg { width: 52px !important; height: 52px !important; }
     #viewDashboard .pipeline-track { gap: 4px !important; margin-top: 6px !important; padding-bottom: 2px !important; }
-    #viewDashboard .pipe-node { min-width: 56px !important; padding: 6px 4px !important; border-radius: 10px !important; }
-    #viewDashboard .pipe-arrow { font-size: 11px !important; }
+    #viewDashboard .pipe-node { min-width: 54px !important; padding: 6px 4px !important; border-radius: 10px !important; }
+    #viewDashboard .pipe-arrow { font-size: 10px !important; }
     #viewDashboard .quick-act-grid { gap: 6px !important; margin-top: 6px !important; }
-    #viewDashboard .quick-act-tile { padding: 7px 4px !important; font-size: 9.5px !important; border-radius: 10px !important; gap: 2px !important; min-height: 44px !important; }
+    #viewDashboard button.quick-act-tile {
+      padding: 7px 4px !important;
+      font-size: 9.5px !important;
+      border-radius: 10px !important;
+      gap: 2px !important;
+      min-height: 44px !important;
+      width: 100% !important;
+      overflow: hidden !important;
+    }
 
-    /* Auto-Compacting Module Cards */
+    /* Auto-Compacting Module Cards (Collision-Free HUD & Buttons) */
     .ai-col-grid, .ai-col-grid-3 {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 8px !important;
@@ -2956,33 +3036,69 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       padding: 9px 9px !important;
       gap: 6px !important;
       border-radius: 13px !important;
+      overflow: hidden !important;
     }
-    .ai-col-head { gap: 4px !important; }
-    .ai-col-title { font-size: 11px !important; line-height: 1.2 !important; letter-spacing: 0.2px !important; }
+    .ai-col-head, .dt-top-notch {
+      gap: 4px !important;
+      flex-wrap: wrap !important;
+      max-width: 100% !important;
+    }
+    .ai-col-title { font-size: 11px !important; line-height: 1.2 !important; letter-spacing: 0.2px !important; word-break: break-word !important; }
     .ai-pill, .dt-twin-tag {
       font-size: 8px !important;
       padding: 2px 6px !important;
       border-radius: 5px !important;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      max-width: 100% !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
     }
     .ai-iso-stage, .sim3d-card-canvas, .dt-stage-wrap .ai-iso-stage {
-      height: 94px !important;
-      min-height: 94px !important;
+      height: 104px !important;
+      min-height: 104px !important;
       border-radius: 10px !important;
     }
-    .sim3d-hud-top { top: 4px !important; left: 5px !important; right: 5px !important; }
-    .sim3d-hud-bottom { bottom: 4px !important; left: 5px !important; right: 5px !important; gap: 3px !important; }
-    .sim3d-run-pill, .sim3d-boost-btn, .sim3d-chip {
+    .sim3d-hud-top {
+      top: 4px !important;
+      left: 4px !important;
+      right: 4px !important;
+      gap: 4px !important;
+    }
+    .sim3d-hud-bottom {
+      bottom: 4px !important;
+      left: 4px !important;
+      right: 4px !important;
+      gap: 3px !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      scrollbar-width: none !important;
+    }
+    .sim3d-hud-bottom::-webkit-scrollbar { display: none !important; }
+    .sim3d-run-pill, button.sim3d-boost-btn, .sim3d-chip {
       font-size: 7.5px !important;
-      padding: 1.5px 5px !important;
-      min-height: 0 !important;
+      padding: 2px 5px !important;
+      min-height: 18px !important;
+      height: auto !important;
+      line-height: 1.1 !important;
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
     }
     .ai-kpi-block { padding: 6px 7px !important; gap: 2px !important; border-radius: 10px !important; }
     .ai-kpi-heading { font-size: 8.5px !important; margin-bottom: 2px !important; }
     .ai-kpi-row { font-size: 9.5px !important; padding: 2px 0 !important; gap: 4px !important; }
-    .ai-kpi-foot { padding-top: 4px !important; gap: 4px !important; }
+    .ai-kpi-foot {
+      padding-top: 4px !important;
+      gap: 6px !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+    }
+    .ai-col-card button.btn-xs {
+      min-height: 24px !important;
+      height: auto !important;
+      padding: 3px 8px !important;
+      font-size: 9.5px !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+    }
     .dt-stat-grid { gap: 4px !important; }
     .dt-stat-box { padding: 4px 6px !important; border-radius: 8px !important; }
     .dt-stat-lbl { font-size: 7.5px !important; }
@@ -3000,13 +3116,23 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 6px !important;
     }
-    #viewDashboard .webgl-wrap { height: 140px !important; }
+    #viewDashboard .webgl-wrap { height: 148px !important; }
     .ai-iso-stage, .sim3d-card-canvas, .dt-stage-wrap .ai-iso-stage {
-      height: 82px !important;
-      min-height: 82px !important;
+      height: 94px !important;
+      min-height: 94px !important;
     }
   }
+
+  @font-face {
+    font-family: 'Jameel Noori Nastaleeq';
+    src: local('Jameel Noori Nastaleeq'),
+         url('https://cdn.jsdelivr.net/gh/tariq-abdullah/urdu-web-font-CDN/JameelNooriNastaleeq.woff') format('woff');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+  }
 </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap">
 </head>
 <body>
 
@@ -12449,6 +12575,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const W = 1240, H = 1754, outerPad = 26, cardX = outerPad, cardY = outerPad, cardW = W - outerPad * 2, cardH = H - outerPad * 2;
       const innerPad = 28, bodyW = cardW - innerPad * 2;
       const URDU_FONT = '"Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", Tahoma, Arial, sans-serif';
+      if (document.fonts && document.fonts.load) {
+        try {
+          await Promise.race([
+            Promise.all([
+              document.fonts.load('400 31px "Jameel Noori Nastaleeq"'),
+              document.fonts.load('700 34px "Jameel Noori Nastaleeq"'),
+              document.fonts.load('600 31px "Noto Nastaliq Urdu"'),
+              document.fonts.load('700 34px "Noto Nastaliq Urdu"')
+            ]),
+            new Promise(function(res) { setTimeout(res, 3500); })
+          ]);
+          await document.fonts.ready;
+        } catch (_fontErr) {}
+      }
       const wmImg = typeof KMI_LOGO_WATERMARK !== 'undefined' && typeof loadImgForCanvas === 'function' ? await loadImgForCanvas(KMI_LOGO_WATERMARK) : null;
       const badgeImg = wmImg || (typeof KMI_LOGO_BADGE !== 'undefined' && typeof loadImgForCanvas === 'function' ? await loadImgForCanvas(KMI_LOGO_BADGE) : null);
 
@@ -12458,14 +12598,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const colWidths = [84, 200, 668, 180]; // sum = 1132 = bodyW
       const descColW = colWidths[2];
       const prepared = rows.map(function(w, idx) {
-        tmpCtx.font = '600 28px ' + URDU_FONT;
-        const descLines = wrapRtlText(tmpCtx, w.task || '', descColW - 28);
-        tmpCtx.font = 'bold 23px ' + URDU_FONT;
+        tmpCtx.font = '600 31px ' + URDU_FONT;
+        const descLines = wrapRtlText(tmpCtx, w.task || '', descColW - 30);
+        tmpCtx.font = 'bold 25px ' + URDU_FONT;
         const secUrdu = woSectionUrdu(w.location, w.machine);
         const secLines = wrapRtlText(tmpCtx, secUrdu, colWidths[1] - 20);
         const deptUrdu = woDeptUrdu(w.faultDept);
         const deptLines = wrapRtlText(tmpCtx, deptUrdu, colWidths[3] - 20);
-        const rowH = Math.max(68, Math.max(descLines.length * 40, secLines.length * 32, deptLines.length * 32) + 24);
+        const rowH = Math.max(76, Math.max(descLines.length * 48, secLines.length * 36, deptLines.length * 36) + 30);
         return { w: w, sr: idx + 1, descLines: descLines, secLines: secLines, deptLines: deptLines, rowH: rowH };
       });
 
@@ -12530,11 +12670,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         ctx.direction = 'rtl';
         ctx.textAlign = 'right';
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 37px ' + URDU_FONT;
-        ctx.fillText(bidiSafeRtlLine('کے ایم آئی ایم ڈی ایف-1 — فالٹس اور پینڈنگ ضروری کاموں کی لسٹ'), cardX + cardW - 28, cardY + 64);
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = 'bold 23px ' + URDU_FONT;
-        ctx.fillText(bidiSafeRtlLine('شعبۂ مینٹیننس و فالٹ مینجمنٹ'), cardX + cardW - 28, cardY + 110);
+        ctx.font = 'bold 34px ' + URDU_FONT;
+        ctx.fillText(bidiSafeRtlLine('کے ایم آئی ایم ڈی ایف-1 — فالٹس اور پینڈنگ ضروری کاموں کی لسٹ'), cardX + cardW - 28, cardY + 62, cardW - 400);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 25px ' + URDU_FONT;
+        ctx.fillText(bidiSafeRtlLine('شعبۂ مینٹیننس و فالٹ مینجمنٹ'), cardX + cardW - 28, cardY + 108, cardW - 400);
         ctx.restore();
 
         // Rounded Light-Blue Info / Filter Strip
@@ -12617,23 +12757,23 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           ctx.direction = 'rtl';
           ctx.textAlign = 'center';
           ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 23px ' + URDU_FONT;
-          const secStartY = y + (item.rowH - item.secLines.length * 32) / 2 + 24;
+          ctx.font = 'bold 25px ' + URDU_FONT;
+          const secStartY = y + (item.rowH - item.secLines.length * 36) / 2 + 26;
           item.secLines.forEach(function(ln, li) {
-            ctx.fillText(bidiSafeRtlLine(ln), cx - colWidths[1] / 2, secStartY + li * 32);
+            ctx.fillText(bidiSafeRtlLine(ln), cx - colWidths[1] / 2, secStartY + li * 36);
           });
           ctx.restore();
           cx -= colWidths[1];
 
-          // 3. Urdu Fault Description (25px Jameel Noori Nastaleeq, wrapped)
+          // 3. Urdu Fault Description (31px Jameel Noori Nastaleeq, prominent & readable)
           ctx.save();
           ctx.direction = 'rtl';
           ctx.textAlign = 'right';
           ctx.fillStyle = '#0f172a';
-          ctx.font = '600 28px ' + URDU_FONT;
-          const descStartY = y + (item.rowH - item.descLines.length * 40) / 2 + 29;
+          ctx.font = '600 31px ' + URDU_FONT;
+          const descStartY = y + (item.rowH - item.descLines.length * 48) / 2 + 34;
           item.descLines.forEach(function(ln, li) {
-            ctx.fillText(bidiSafeRtlLine(ln), cx - 14, descStartY + li * 40);
+            ctx.fillText(bidiSafeRtlLine(ln), cx - 14, descStartY + li * 48);
           });
           ctx.restore();
           cx -= colWidths[2];
@@ -12643,10 +12783,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           ctx.direction = 'rtl';
           ctx.textAlign = 'center';
           ctx.fillStyle = '#0b3b6f';
-          ctx.font = 'bold 23px ' + URDU_FONT;
-          const deptStartY = y + (item.rowH - item.deptLines.length * 32) / 2 + 24;
+          ctx.font = 'bold 25px ' + URDU_FONT;
+          const deptStartY = y + (item.rowH - item.deptLines.length * 36) / 2 + 26;
           item.deptLines.forEach(function(ln, li) {
-            ctx.fillText(bidiSafeRtlLine(ln), cx - colWidths[3] / 2, deptStartY + li * 32);
+            ctx.fillText(bidiSafeRtlLine(ln), cx - colWidths[3] / 2, deptStartY + li * 36);
           });
           ctx.restore();
 
