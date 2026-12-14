@@ -5674,17 +5674,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <input type="number" id="mechRemCustomHrs" min="1" value="24">
           </div>
           <div class="f-group">
-            <label>Attach Pic / Drawing</label>
-            <input type="file" id="mechItemImg" accept="image/*" onchange="handleMechImageUpload(event)">
+            <label>Attach Pic / PDF / Excel Report</label>
+            <input type="file" id="mechItemImg" accept="image/*,.pdf,application/pdf,.xlsx,.xls,.csv" onchange="handleMechImageUpload(event)">
           </div>
           <div class="f-group" style="grid-column:1 / -1;">
             <label>Remark / Note (Input Demand)</label>
             <input type="text" id="mechRemark" placeholder="Optional note, thread size, drawing ref, or urgency reason...">
           </div>
         </div>
-        <div id="mechImgPreviewWrap" style="display:none; align-items:center; gap:10px; margin-top:8px; padding:8px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border-1);">
-          <img id="mechImgPreview" src="" alt="Preview" style="width:56px; height:56px; object-fit:cover; border-radius:6px;">
-          <span style="font-size:11px; color:var(--text-2); flex:1;">Item Pic / Drawing attached</span>
+        <div id="mechImgPreviewWrap" style="display:none; align-items:center; gap:10px; margin-top:8px; padding:8px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border-1); flex-wrap:wrap;">
+          <img id="mechImgPreview" src="" alt="Preview" style="width:56px; height:56px; object-fit:cover; border-radius:6px; border:1px solid var(--border-1);">
+          <span id="mechImgPreviewLabel" style="font-size:11px; color:var(--text-2); flex:1; min-width:140px;">Attachment ready</span>
+          <button type="button" class="btn-primary btn-xs" onclick="detectFromMechAttachment()">🤖 Detect &amp; Import Report</button>
           <button type="button" class="btn-danger btn-xs" onclick="clearMechImage()">✕ Remove</button>
         </div>
         <div style="margin-top:10px; display:flex; gap:8px;">
@@ -18940,14 +18941,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const bytes = new Uint8Array(buf);
       const latin = new TextDecoder('latin1').decode(bytes);
       const chunks = [];
-      const streamRe = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+      const streamRe = /stream(\r?\n)/g;
       let sm;
       const parseContentOps = (src) => {
-        const out = [];
+        const tokens = [];
         const btRe = /BT([\s\S]*?)ET/g;
         let bm;
         while ((bm = btRe.exec(src)) !== null) {
           const blk = bm[1];
+          const tmMatch = blk.match(/[\d.\-]+\s+[\d.\-]+\s+[\d.\-]+\s+[\d.\-]+\s+([\d.\-]+)\s+([\d.\-]+)\s+Tm/);
+          const x = tmMatch ? parseFloat(tmMatch[1]) : 0;
+          const y = tmMatch ? parseFloat(tmMatch[2]) : 0;
           const strRe = /\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj|\[([\s\S]*?)\]\s*TJ/g;
           let tm;
           const lineParts = [];
@@ -18959,32 +18963,76 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
               lineParts.push(inner.map(s => s.slice(1, -1).replace(/\\([()\\])/g, '$1')).join(''));
             }
           }
-          const joined = lineParts.join(' ').replace(/\s+/g, ' ').trim();
-          if (joined) out.push(joined);
+          const text = lineParts.join('');
+          if (text && text.trim()) tokens.push({ x: x, y: y, text: text });
         }
-        return out.join('\n');
+        if (!tokens.length) return '';
+        const hasCoords = tokens.some(t => t.x !== 0 || t.y !== 0);
+        if (!hasCoords) {
+          return tokens.map(t => t.text.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+        }
+        tokens.sort((a, b) => (Math.abs(b.y - a.y) > 2.5) ? (b.y - a.y) : (a.x - b.x));
+        const lines = [];
+        let curY = tokens[0].y;
+        let curLine = [];
+        let prevX = tokens[0].x;
+        tokens.forEach(t => {
+          if (Math.abs(t.y - curY) > 2.5) {
+            lines.push(curLine.join(' ').replace(/\s+/g, ' ').trim());
+            curLine = [];
+            curY = t.y;
+            prevX = t.x;
+          }
+          if (curLine.length > 0) {
+            const prev = curLine[curLine.length - 1];
+            const xDiff = Math.abs(t.x - prevX);
+            if (xDiff < 24 && /^[\d.\-\/]+$/.test(prev) && /^\d+$/.test(t.text.trim()) && prev.indexOf('.') >= 0) {
+              curLine[curLine.length - 1] = prev + t.text.trim();
+              prevX = t.x;
+              return;
+            }
+          }
+          curLine.push(t.text);
+          prevX = t.x;
+        });
+        if (curLine.length) lines.push(curLine.join(' ').replace(/\s+/g, ' ').trim());
+        return lines.join('\n');
+      };
+      const safeDecompress = async (slice, algo) => {
+        try {
+          const ds = new DecompressionStream(algo);
+          const writer = ds.writable.getWriter();
+          const readPromise = new Response(ds.readable).arrayBuffer();
+          writer.write(slice).catch(() => {});
+          writer.close().catch(() => {});
+          const decBuf = await readPromise;
+          return new TextDecoder('latin1').decode(decBuf);
+        } catch (e) {
+          return '';
+        }
       };
       while ((sm = streamRe.exec(latin)) !== null) {
-        const rawStr = sm[1];
-        if (rawStr.indexOf('BT') !== -1 && rawStr.indexOf('Tj') !== -1) {
+        const startIdx = sm.index + sm[0].length;
+        const endIdx = latin.indexOf('endstream', startIdx);
+        if (endIdx < 0) continue;
+        let trimEnd = endIdx;
+        if (trimEnd > startIdx && latin[trimEnd - 1] === '\n') trimEnd--;
+        if (trimEnd > startIdx && latin[trimEnd - 1] === '\r') trimEnd--;
+        if (trimEnd <= startIdx) continue;
+        const rawStr = latin.slice(startIdx, trimEnd);
+        if (rawStr.indexOf('BT') !== -1 && (rawStr.indexOf('Tj') !== -1 || rawStr.indexOf('TJ') !== -1)) {
           const t = parseContentOps(rawStr);
           if (t) chunks.push(t);
           continue;
         }
         if (typeof DecompressionStream !== 'undefined') {
-          const startIdx = sm.index + sm[0].indexOf(rawStr);
-          const slice = bytes.slice(startIdx, startIdx + rawStr.length);
+          const slice = bytes.slice(startIdx, trimEnd);
           for (const algo of ['deflate', 'deflate-raw']) {
-            try {
-              const ds = new DecompressionStream(algo);
-              const writer = ds.writable.getWriter();
-              writer.write(slice);
-              writer.close();
-              const decBuf = await new Response(ds.readable).arrayBuffer();
-              const decText = new TextDecoder('latin1').decode(decBuf);
+            const decText = await safeDecompress(slice, algo);
+            if (decText && decText.indexOf('BT') !== -1) {
               const t = parseContentOps(decText);
               if (t) { chunks.push(t); break; }
-            } catch (e) {}
+            }
           }
         }
       }
@@ -19187,6 +19235,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
               if (rw > maxW) maxW = rw;
               totalH += r[0].ph;
             });
+            if (rowsOut.length >= 2 && totalH > 60 && maxW > 120 && totalH < 12000) {
             const sheet = document.createElement('canvas');
             sheet.width = maxW + 20;
             sheet.height = totalH;
@@ -19229,6 +19278,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             if (typeof target !== 'string') try { URL.revokeObjectURL(imgUrl); } catch (e) {}
             resolve(sheet);
             return;
+            }
           }
           // Non-table image fallback: upscale & boost contrast
           const scale = w0 < 1200 ? Math.min(2.2, 2400 / Math.max(1, w0)) : (w0 > 2400 ? 2400 / w0 : 1.35);
@@ -19272,8 +19322,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (txt) return txt;
       }
     } catch (e) {}
-    const resFallback = await Tesseract.recognize(ocrInput, 'eng');
-    return (resFallback?.data?.text || '').trim();
+    try {
+      const resFallback = await Tesseract.recognize(ocrInput, 'eng');
+      return (resFallback?.data?.text || '').trim();
+    } catch (e2) {
+      return '';
+    }
   }
 
   function parseBreakDuration(line) {
@@ -20304,15 +20358,78 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (cWrap && sel) cWrap.style.display = sel.value === 'custom' ? 'flex' : 'none';
   }
 
-  function handleMechImageUpload(evt) {
+  var _mechDraftFile = null;
+
+  function makeMechDocBadgeDataUrl(badgeTitle, subTitle, bgHex) {
+    const c = document.createElement('canvas');
+    c.width = 320; c.height = 200;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = bgHex || '#0f172a';
+    ctx.fillRect(0, 0, 320, 200);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(8, 8, 304, 184);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 24px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(badgeTitle, 160, 88);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '14px Arial, sans-serif';
+    const lbl = String(subTitle || '').slice(0, 34);
+    ctx.fillText(lbl, 160, 128);
+    return c.toDataURL('image/jpeg', 0.85);
+  }
+
+  async function handleMechImageUpload(evt) {
     const file = evt && evt.target && evt.target.files && evt.target.files[0];
     if (!file) return;
+    _mechDraftFile = file;
+    const fname = String(file.name || 'attachment');
+    const lower = fname.toLowerCase();
+    const isPdf = lower.endsWith('.pdf') || file.type === 'application/pdf';
+    const isExcel = /\.(xlsx|xls|csv)$/i.test(lower);
+    const wrap = document.getElementById('mechImgPreviewWrap');
+    const prev = document.getElementById('mechImgPreview');
+    const lbl = document.getElementById('mechImgPreviewLabel');
+
+    const applyPreview = function(dataUrl, labelTxt) {
+      _mechDraftImage = dataUrl;
+      if (prev) prev.src = dataUrl;
+      if (lbl) lbl.textContent = labelTxt || ('📎 Attached: ' + fname);
+      if (wrap) wrap.style.display = 'flex';
+      if (typeof KMIToast === 'function') KMIToast('📎 Attached: ' + fname);
+    };
+
+    if (isExcel) {
+      applyPreview(makeMechDocBadgeDataUrl('📊 EXCEL', fname, '#064e3b'), '📊 Excel attached: ' + fname + ' (Click Detect & Import to load rows)');
+      return;
+    }
+
+    if (isPdf) {
+      let thumb = '';
+      try {
+        const buf = await file.arrayBuffer();
+        const pdf = await openPdfDocument(buf);
+        const page = await pdf.getPage(1);
+        const vp = page.getViewport({ scale: 1.0 });
+        const sc = Math.min(1, 640 / Math.max(vp.width, vp.height));
+        const vp2 = page.getViewport({ scale: sc });
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(vp2.width));
+        c.height = Math.max(1, Math.round(vp2.height));
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp2 }).promise;
+        thumb = c.toDataURL('image/jpeg', 0.72);
+      } catch (e) {}
+      applyPreview(thumb || makeMechDocBadgeDataUrl('📄 PDF', fname, '#1e3a8a'), '📄 PDF attached: ' + fname);
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = function(e) {
       const img = new Image();
       img.onload = function() {
-        const maxDim = 640;
-        let w = img.width, h = img.height;
+        const maxDim = 800;
+        let w = img.width || 640, h = img.height || 480;
         if (w > maxDim || h > maxDim) {
           if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
           else { w = Math.round(w * maxDim / h); h = maxDim; }
@@ -20320,23 +20437,35 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const c = document.createElement('canvas');
         c.width = w; c.height = h;
         c.getContext('2d').drawImage(img, 0, 0, w, h);
-        _mechDraftImage = c.toDataURL('image/jpeg', 0.55);
-        const wrap = document.getElementById('mechImgPreviewWrap');
-        const prev = document.getElementById('mechImgPreview');
-        if (prev) prev.src = _mechDraftImage;
-        if (wrap) wrap.style.display = 'flex';
+        applyPreview(c.toDataURL('image/jpeg', 0.72), '🖼 Image attached: ' + fname);
+      };
+      img.onerror = function() {
+        applyPreview(makeMechDocBadgeDataUrl('📎 FILE', fname, '#1e293b'), '📎 Attached: ' + fname);
       };
       img.src = e.target.result;
+    };
+    reader.onerror = function() {
+      applyPreview(makeMechDocBadgeDataUrl('📎 FILE', fname, '#1e293b'), '📎 Attached: ' + fname);
     };
     reader.readAsDataURL(file);
   }
 
   function clearMechImage() {
     _mechDraftImage = '';
+    _mechDraftFile = null;
     const inp = document.getElementById('mechItemImg');
     if (inp) inp.value = '';
     const wrap = document.getElementById('mechImgPreviewWrap');
     if (wrap) wrap.style.display = 'none';
+  }
+
+  async function detectFromMechAttachment() {
+    if (!_mechDraftFile) {
+      const inp = document.getElementById('mechItemImg');
+      if (inp && inp.files && inp.files[0]) _mechDraftFile = inp.files[0];
+    }
+    if (!_mechDraftFile) return KMIToast('⚠️ Please select a JPEG, PDF, or Excel file first.');
+    await importMechDemandsExcel({ target: { files: [_mechDraftFile] } });
   }
 
   function openMechImgModal(src, title) {
@@ -20429,6 +20558,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         desc: desc, unit: unit, demandQty: demandQty, receivedQty: 0, remainingQty: demandQty,
         priority: priority, status: 'PENDING', remark: remark,
         recRemark: '', recDate: '', hasImg: !!_mechDraftImage,
+        image: (_mechDraftImage && _mechDraftImage.length <= 180000) ? _mechDraftImage : '',
         imgVer: _mechDraftImage ? now : 0,
         reminderHrs: reminderHrs, history: [], createdBy: activeUserName || 'admin',
         updatedAt: now
@@ -21067,9 +21197,21 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         KMIToast('⏳ Reading ' + file.name + '...');
         let rawText = '';
         if (isPdf) {
-          rawText = await extractPdfTextResilient(file, null, 8);
+          try {
+            rawText = await extractPdfTextResilient(file, null, 8);
+          } catch (pdfErr) {
+            try { rawText = await extractRawPdfTextFallback(await file.arrayBuffer()); } catch (e2) { rawText = ''; }
+          }
         } else {
-          rawText = await runLocalOcr({ mime: file.type || 'image/jpeg', rawFile: file }, null);
+          try {
+            rawText = await runLocalOcr({ mime: file.type || 'image/jpeg', rawFile: file }, null);
+          } catch (ocrErr) {
+            rawText = '';
+          }
+        }
+        if (!rawText || !rawText.trim()) {
+          KMIToast('📎 ' + file.name + ' could not be OCR-read offline. Attached or use text-based PDF / Excel (.xlsx/.csv).');
+          return;
         }
         const parsedItems = parseMechDemandsFromText(rawText);
         parsedItems.forEach((it, idx) => {
@@ -25523,7 +25665,12 @@ function triggerVibAiUpload() {
 }
 
 function parseVibrationReportText(raw) {
-  const txt = String(raw || '').replace(/\r/g, '\n');
+  let txt = String(raw || '').replace(/\r/g, '\n');
+  // Normalize common PDF split-character artifacts
+  txt = txt.replace(/P\s+LANT/gi, 'PLANT').replace(/v\s+alues/gi, 'values').replace(/va\s+lues/gi, 'values');
+  txt = txt.replace(/Dryer\s*#\s*(\d+)\s*Section/gi, 'Dryer #$1 Section');
+  txt = txt.replace(/NU23\s+4\s*EM/gi, 'NU234EM').replace(/22338\s*-\s*BE\s*-\s*XL\s*-\s*C3/gi, '22338-BE-XL-C3');
+  txt = txt.replace(/(\d+\.\d)\s+(\d)\b/g, '$1$2').replace(/\b(\d{2,3})\s+(\d\.\d{2})\b/g, '$1$2');
   const out = { plant: '', section: '', location: '', machine: '', rpm: '', operation: '', date: '', time: '', analyst: '', remarks: '', points: [] };
 
   const mPlant = txt.match(/KMI\s+GROUP[^\n]*PLANT/i);
@@ -25576,25 +25723,57 @@ function parseVibrationReportText(raw) {
   let body = txt;
   const dpIdx = txt.search(/Data\s*Points/i);
   if (dpIdx >= 0) body = txt.slice(dpIdx);
-  body = body.replace(/For\s+all\s+bearings[^\n]*?(?:3\s*mm\/s|1000\s*mg['’]?s)\.?/gi, ' ');
-  body = body.replace(/less\s+than\s+(?:be\s+)?\d+(?:\.\d+)?\s*(?:mm\/s|mg['’]?s)/gi, ' ');
+  // Strip individual boilerplate phrases without eating interleaved table cells
+  body = body.replace(/For\s+all\s+bearings,?/gi, ' ')
+             .replace(/(?:vibration|g['’]?s)\s+values(?:\s+should\s+be)?/gi, ' ')
+             .replace(/values\s+should\s+be/gi, ' ')
+             .replace(/should\s+be\s+less\s+than(?:\s+be)?/gi, ' ')
+             .replace(/less\s+than\s+(?:be\s+)?/gi, ' ')
+             .replace(/\b(?:3\s*mm\/s|1000\s*mg['’]?s)\.?/gi, ' ');
 
   const ptRegex = /\b(MNDE|MDE|FDE|FNDE|DE|NDE)\b([\s\S]*?)(?=\b(?:MNDE|MDE|FDE|FNDE|KMI\s+Group)\b|$)/gi;
+  const rawBlocks = [];
   let m;
   while ((m = ptRegex.exec(body)) !== null) {
     const ptName = m[1].toUpperCase();
-    const block = m[2];
+    let block = m[2];
     const bMatches = block.match(/(?:NU\d+[A-Z0-9\/\-]*|\d{4,5}(?:-[A-Z0-9]+){1,4})/gi) || [];
     let bearing = bMatches.join(' / ');
     if (/NU234EM/i.test(bearing) && /\b6234\b/.test(block) && bearing.indexOf('6234') === -1) {
       bearing += ' / 6234';
     }
-    const axisRegex = /\b([VHA])\b[\s\S]{0,160}?(\d+(?:\.\d+)?)[\s\S]{0,160}?(\d+(?:\.\d+)?)/g;
+    // Remove extracted bearing codes from block so numbers inside bearing IDs aren't matched as readings
+    let cleanBlock = block.replace(/(?:NU\d+[A-Z0-9\/\-]*|\d{4,5}(?:-[A-Z0-9]+){1,4})/gi, ' ').replace(/\b6234\b/g, ' ');
+    const axisRegex = /\b([VHA])\b[\s\S]{0,220}?(\d+(?:\.\d+)?)[\s\S]{0,220}?(\d+(?:\.\d+)?)/g;
+    const rows = [];
     let am;
-    while ((am = axisRegex.exec(block)) !== null) {
-      out.points.push({ point: ptName, bearing: bearing, axis: am[1].toUpperCase(), vel: am[2], gs: am[3] });
+    while ((am = axisRegex.exec(cleanBlock)) !== null) {
+      rows.push({ point: ptName, bearing: bearing, axis: am[1].toUpperCase(), vel: am[2], gs: am[3] });
+    }
+    rawBlocks.push({ point: ptName, bearing: bearing, rows: rows });
+  }
+
+  // Handle vertically-centered cell order where top row of next point (e.g. FDE's V) appears at end of previous point's block
+  for (let i = 0; i < rawBlocks.length - 1; i++) {
+    const cur = rawBlocks[i];
+    const nxt = rawBlocks[i + 1];
+    const seen = {};
+    let splitIdx = -1;
+    for (let j = 0; j < cur.rows.length; j++) {
+      const ax = cur.rows[j].axis;
+      if (seen[ax]) { splitIdx = j; break; }
+      seen[ax] = true;
+    }
+    if (splitIdx > 0) {
+      const moved = cur.rows.splice(splitIdx).map(function(r) {
+        return { point: nxt.point, bearing: nxt.bearing, axis: r.axis, vel: r.vel, gs: r.gs };
+      });
+      nxt.rows = moved.concat(nxt.rows);
     }
   }
+  rawBlocks.forEach(function(b) {
+    b.rows.forEach(function(r) { out.points.push(r); });
+  });
   return out;
 }
 
