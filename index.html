@@ -119,10 +119,12 @@
     color: #020617 !important;
     border-color: rgba(15, 23, 42, 0.22) !important;
   }
-  :root[data-theme="daylight"] .alerts-ticker-bar {
-    background: #fef3c7 !important;
-    border: 2px solid #b45309 !important;
-    color: #78350f !important;
+  :root[data-theme="daylight"] .alerts-ticker-bar,
+  :root[data-theme="light"] .alerts-ticker-bar {
+    background: linear-gradient(90deg, #fffbeb 0%, #fef9e7 100%) !important;
+    border: 1px solid rgba(217, 119, 6, 0.30) !important;
+    color: #92400e !important;
+    box-shadow: 0 2px 10px rgba(217, 119, 6, 0.08) !important;
   }
   :root[data-theme="daylight"] .pill-running { background: #d1fae5 !important; color: #065f46 !important; border-color: #047857 !important; }
   :root[data-theme="daylight"] .pill-hold { background: #fef3c7 !important; color: #92400e !important; border-color: #b45309 !important; }
@@ -2319,68 +2321,119 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     --shadow-3d: 0 10px 26px -8px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(2, 132, 199, 0.08);
   }
 
-  /* Colored Gradient KPI Cards (.kpi-grid-5 > .kpi-tile) */
+  /* Colored Gradient KPI Cards (.kpi-grid-5 > .kpi-tile) - Light & Dark UI Parity */
   .kpi-grid-5 > .kpi-tile {
     position: relative;
     overflow: hidden;
-    padding: 13px 14px !important;
+    padding: 14px 15px 10px !important;
     border-radius: 16px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
   .kpi-grid-5 > .kpi-tile:hover {
     transform: translateY(-2px);
   }
-  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(1) {
-    background: linear-gradient(135deg, rgba(2, 132, 199, 0.42), rgba(15, 23, 42, 0.92)) !important;
-    border: 1px solid rgba(56, 189, 248, 0.65) !important;
-    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.24) !important;
+  .kpi-grid-5 > .kpi-tile .lbl {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.55px;
+    text-transform: uppercase;
   }
-  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(2) {
-    background: linear-gradient(135deg, rgba(5, 150, 105, 0.42), rgba(15, 23, 42, 0.92)) !important;
-    border: 1px solid rgba(16, 185, 129, 0.65) !important;
-    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.22) !important;
+  .kpi-grid-5 > .kpi-tile .val {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 5px 0 3px;
+    line-height: 1.15;
   }
-  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(3) {
-    background: linear-gradient(135deg, rgba(180, 83, 9, 0.42), rgba(15, 23, 42, 0.92)) !important;
-    border: 1px solid rgba(245, 158, 11, 0.65) !important;
-    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.22) !important;
-  }
-  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(4) {
-    background: linear-gradient(135deg, rgba(109, 40, 217, 0.42), rgba(15, 23, 42, 0.92)) !important;
-    border: 1px solid rgba(167, 139, 250, 0.65) !important;
-    box-shadow: 0 8px 24px rgba(139, 92, 246, 0.22) !important;
-  }
-  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(5) {
-    background: linear-gradient(135deg, rgba(8, 145, 178, 0.42), rgba(15, 23, 42, 0.92)) !important;
-    border: 1px solid rgba(34, 211, 238, 0.65) !important;
-    box-shadow: 0 8px 24px rgba(6, 182, 212, 0.24) !important;
+  .kpi-grid-5 > .kpi-tile .sub {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.88;
   }
 
+  /* Dark UI 6 KPI Cards */
+  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(1) {
+    background: linear-gradient(160deg, rgba(14, 65, 138, 0.56) 0%, rgba(8, 22, 52, 0.94) 100%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.45) !important;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.20) !important;
+  }
+  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(1) .val { color: #38bdf8 !important; }
+  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(2) {
+    background: linear-gradient(160deg, rgba(6, 95, 70, 0.56) 0%, rgba(6, 28, 30, 0.94) 100%) !important;
+    border: 1px solid rgba(16, 185, 129, 0.45) !important;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.20) !important;
+  }
+  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(2) .val { color: #34d399 !important; }
+  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(3) {
+    background: linear-gradient(160deg, rgba(127, 29, 58, 0.56) 0%, rgba(36, 10, 24, 0.94) 100%) !important;
+    border: 1px solid rgba(244, 63, 94, 0.45) !important;
+    box-shadow: 0 8px 24px rgba(244, 63, 94, 0.20) !important;
+  }
+  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(3) .val { color: #fb7185 !important; }
+  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(4) {
+    background: linear-gradient(160deg, rgba(120, 53, 15, 0.56) 0%, rgba(34, 18, 10, 0.94) 100%) !important;
+    border: 1px solid rgba(245, 158, 11, 0.45) !important;
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.20) !important;
+  }
+  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(4) .val { color: #fbbf24 !important; }
+  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(5) {
+    background: linear-gradient(160deg, rgba(76, 29, 149, 0.56) 0%, rgba(22, 14, 48, 0.94) 100%) !important;
+    border: 1px solid rgba(167, 139, 250, 0.45) !important;
+    box-shadow: 0 8px 24px rgba(139, 92, 246, 0.20) !important;
+  }
+  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(5) .val { color: #a78bfa !important; }
+  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(6) {
+    background: linear-gradient(160deg, rgba(14, 116, 144, 0.56) 0%, rgba(6, 30, 44, 0.94) 100%) !important;
+    border: 1px solid rgba(34, 211, 238, 0.45) !important;
+    box-shadow: 0 8px 24px rgba(6, 182, 212, 0.20) !important;
+  }
+  :root[data-theme="dark"] .kpi-grid-5 > .kpi-tile:nth-child(6) .val { color: #22d3ee !important; }
+
+  /* Light / Daylight UI 6 KPI Cards */
   :root[data-theme="daylight"] .kpi-grid-5 > .kpi-tile:nth-child(1),
   :root[data-theme="light"] .kpi-grid-5 > .kpi-tile:nth-child(1) {
-    background: linear-gradient(135deg, #e0f2fe, #ffffff) !important;
-    border: 1.5px solid #0284c7 !important;
+    background: linear-gradient(160deg, #f0f7ff 0%, #dbeafe 100%) !important;
+    border: 1px solid rgba(59, 130, 246, 0.30) !important;
   }
+  :root[data-theme="daylight"] .kpi-grid-5 > .kpi-tile:nth-child(1) .val,
+  :root[data-theme="light"] .kpi-grid-5 > .kpi-tile:nth-child(1) .val { color: #1d4ed8 !important; }
   :root[data-theme="daylight"] .kpi-grid-5 > .kpi-tile:nth-child(2),
   :root[data-theme="light"] .kpi-grid-5 > .kpi-tile:nth-child(2) {
-    background: linear-gradient(135deg, #d1fae5, #ffffff) !important;
-    border: 1.5px solid #059669 !important;
+    background: linear-gradient(160deg, #f0fdf6 0%, #d1fae5 100%) !important;
+    border: 1px solid rgba(16, 185, 129, 0.30) !important;
   }
+  :root[data-theme="daylight"] .kpi-grid-5 > .kpi-tile:nth-child(2) .val,
+  :root[data-theme="light"] .kpi-grid-5 > .kpi-tile:nth-child(2) .val { color: #059669 !important; }
   :root[data-theme="daylight"] .kpi-grid-5 > .kpi-tile:nth-child(3),
   :root[data-theme="light"] .kpi-grid-5 > .kpi-tile:nth-child(3) {
-    background: linear-gradient(135deg, #fef3c7, #ffffff) !important;
-    border: 1.5px solid #d97706 !important;
+    background: linear-gradient(160deg, #fff5f6 0%, #ffe4e6 100%) !important;
+    border: 1px solid rgba(244, 63, 94, 0.30) !important;
   }
+  :root[data-theme="daylight"] .kpi-grid-5 > .kpi-tile:nth-child(3) .val,
+  :root[data-theme="light"] .kpi-grid-5 > .kpi-tile:nth-child(3) .val { color: #e11d48 !important; }
   :root[data-theme="daylight"] .kpi-grid-5 > .kpi-tile:nth-child(4),
   :root[data-theme="light"] .kpi-grid-5 > .kpi-tile:nth-child(4) {
-    background: linear-gradient(135deg, #ede9fe, #ffffff) !important;
-    border: 1.5px solid #6d28d9 !important;
+    background: linear-gradient(160deg, #fffbeb 0%, #fef3c7 100%) !important;
+    border: 1px solid rgba(245, 158, 11, 0.30) !important;
   }
+  :root[data-theme="daylight"] .kpi-grid-5 > .kpi-tile:nth-child(4) .val,
+  :root[data-theme="light"] .kpi-grid-5 > .kpi-tile:nth-child(4) .val { color: #d97706 !important; }
   :root[data-theme="daylight"] .kpi-grid-5 > .kpi-tile:nth-child(5),
   :root[data-theme="light"] .kpi-grid-5 > .kpi-tile:nth-child(5) {
-    background: linear-gradient(135deg, #cffafe, #ffffff) !important;
-    border: 1.5px solid #0891b2 !important;
+    background: linear-gradient(160deg, #f7f4ff 0%, #ede9fe 100%) !important;
+    border: 1px solid rgba(139, 92, 246, 0.30) !important;
   }
+  :root[data-theme="daylight"] .kpi-grid-5 > .kpi-tile:nth-child(5) .val,
+  :root[data-theme="light"] .kpi-grid-5 > .kpi-tile:nth-child(5) .val { color: #6d28d9 !important; }
+  :root[data-theme="daylight"] .kpi-grid-5 > .kpi-tile:nth-child(6),
+  :root[data-theme="light"] .kpi-grid-5 > .kpi-tile:nth-child(6) {
+    background: linear-gradient(160deg, #f0fdff 0%, #cffafe 100%) !important;
+    border: 1px solid rgba(6, 182, 212, 0.30) !important;
+  }
+  :root[data-theme="daylight"] .kpi-grid-5 > .kpi-tile:nth-child(6) .val,
+  :root[data-theme="light"] .kpi-grid-5 > .kpi-tile:nth-child(6) .val { color: #0891b2 !important; }
 
   /* Sidebar Plant Status Heartbeat Widget */
   .sidebar-plant-status {
@@ -2403,8 +2456,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   /* Shift Performance Gauges + Machine Live Status Pipeline + Quick Actions */
   .smart-cmd-row {
     display: grid;
-    grid-template-columns: 1.15fr 1.55fr 1fr;
-    gap: 12px;
+    grid-template-columns: 1.05fr 1.6fr 1fr;
+    gap: 14px;
     margin-bottom: 14px;
   }
   @media (max-width: 1120px) {
@@ -2420,11 +2473,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 10px 8px;
+    padding: 12px 8px;
     border-radius: 14px;
     background: var(--surface-2);
     border: 1px solid var(--border-1);
     text-align: center;
+  }
+  :root[data-theme="daylight"] .gauge-box,
+  :root[data-theme="light"] .gauge-box {
+    background: #f8fafc !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
   }
   .pipeline-track {
     display: flex;
@@ -2437,18 +2495,29 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
   .pipe-node {
     flex: 1;
-    min-width: 82px;
-    padding: 9px 6px;
+    min-width: 78px;
+    padding: 10px 6px;
     border-radius: 14px;
     background: var(--surface-2);
-    border: 1px solid rgba(16, 185, 129, 0.45);
+    border: 1px solid rgba(16, 185, 129, 0.35);
     text-align: center;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.12);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.10);
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .pipe-node:hover {
+    transform: translateY(-2px);
+    border-color: rgba(16, 185, 129, 0.72);
+  }
+  :root[data-theme="daylight"] .pipe-node,
+  :root[data-theme="light"] .pipe-node {
+    background: #f8fafc !important;
+    border: 1px solid rgba(15, 23, 42, 0.10) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
   }
   .pipe-arrow {
-    color: var(--emerald);
-    font-weight: 900;
-    font-size: 14px;
+    color: var(--text-3);
+    font-weight: 800;
+    font-size: 13px;
     flex-shrink: 0;
   }
   .quick-act-grid {
@@ -2462,19 +2531,41 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 10px 6px;
-    border-radius: 16px !important;
-    font-size: 10.5px;
+    gap: 5px;
+    padding: 11px 6px;
+    border-radius: 14px !important;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     border: 1px solid var(--border-1) !important;
     background: var(--surface-2) !important;
     color: var(--text-1) !important;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  :root[data-theme="daylight"] .quick-act-tile,
+  :root[data-theme="light"] .quick-act-tile {
+    background: #f8fafc !important;
+    border: 1px solid rgba(15, 23, 42, 0.10) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+    color: #0f172a !important;
   }
   .quick-act-tile:hover {
     border-color: var(--accent) !important;
     transform: translateY(-2px);
+  }
+
+  /* Alert Chips Light/Dark Parity */
+  :root[data-theme="daylight"] .alert-chip-btn,
+  :root[data-theme="light"] .alert-chip-btn {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    border: 1px solid rgba(15, 23, 42, 0.14) !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05) !important;
+  }
+  :root[data-theme="dark"] .alert-chip-btn {
+    background: rgba(15, 23, 42, 0.78) !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
   }
 
   /* =========================================================
@@ -2610,43 +2701,35 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     -webkit-backdrop-filter: none !important;
   }
 
-  /* Command Hub Coloring, Electric Cyan Highlights & Dim Vignette (5090b9d8.jpeg) */
-  html:not([data-theme="light"]) #viewDashboard .card-3d {
+  /* Command Hub Coloring - Dark UI & Light UI Parity */
+  html[data-theme="dark"] #viewDashboard .card-3d {
     background: linear-gradient(165deg, rgba(8, 22, 52, 0.94) 0%, rgba(4, 12, 30, 0.98) 100%) !important;
     border: 1px solid rgba(56, 189, 248, 0.28) !important;
     box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.18), inset 0 -24px 44px rgba(2, 6, 23, 0.55), 0 10px 28px rgba(2, 6, 23, 0.55), 0 0 18px rgba(14, 165, 233, 0.12) !important;
   }
-  html:not([data-theme="light"]) #viewDashboard .webgl-wrap {
+  html[data-theme="dark"] #viewDashboard .webgl-wrap {
     background: radial-gradient(circle at 50% 45%, rgba(14, 165, 233, 0.16), rgba(2, 8, 23, 0.96)) !important;
     border: 1px solid rgba(56, 189, 248, 0.36) !important;
     box-shadow: inset 0 0 36px rgba(2, 6, 23, 0.72), 0 0 24px rgba(14, 165, 233, 0.18) !important;
   }
-  html:not([data-theme="light"]) #viewDashboard .kpi-grid-5 .kpi-tile:nth-child(1) {
-    background: linear-gradient(135deg, rgba(14, 78, 166, 0.92), rgba(7, 36, 92, 0.96)) !important;
-    border-color: rgba(56, 189, 248, 0.45) !important;
+  html[data-theme="dark"] #viewDashboard .kpi-grid-5 .kpi-tile {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -18px 32px rgba(2,6,23,0.42), 0 8px 22px rgba(2,6,23,0.45) !important;
   }
-  html:not([data-theme="light"]) #viewDashboard .kpi-grid-5 .kpi-tile:nth-child(2) {
-    background: linear-gradient(135deg, rgba(6, 110, 82, 0.92), rgba(4, 54, 44, 0.96)) !important;
-    border-color: rgba(16, 185, 129, 0.45) !important;
+  html[data-theme="daylight"] #viewDashboard .card-3d,
+  html[data-theme="light"] #viewDashboard .card-3d {
+    background: #ffffff !important;
+    border: 1px solid rgba(15, 23, 42, 0.09) !important;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
   }
-  html:not([data-theme="light"]) #viewDashboard .kpi-grid-5 .kpi-tile:nth-child(3) {
-    background: linear-gradient(135deg, rgba(138, 34, 72, 0.92), rgba(68, 16, 42, 0.96)) !important;
-    border-color: rgba(244, 63, 94, 0.45) !important;
+  html[data-theme="daylight"] #viewDashboard .webgl-wrap,
+  html[data-theme="light"] #viewDashboard .webgl-wrap {
+    background: #0f172a !important;
+    border: 1px solid rgba(15, 23, 42, 0.12) !important;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.09) !important;
   }
-  html:not([data-theme="light"]) #viewDashboard .kpi-grid-5 .kpi-tile:nth-child(4) {
-    background: linear-gradient(135deg, rgba(146, 78, 12, 0.92), rgba(74, 38, 8, 0.96)) !important;
-    border-color: rgba(245, 158, 11, 0.45) !important;
-  }
-  html:not([data-theme="light"]) #viewDashboard .kpi-grid-5 .kpi-tile:nth-child(5) {
-    background: linear-gradient(135deg, rgba(76, 44, 148, 0.92), rgba(38, 20, 82, 0.96)) !important;
-    border-color: rgba(167, 139, 250, 0.45) !important;
-  }
-  html:not([data-theme="light"]) #viewDashboard .kpi-grid-5 .kpi-tile:nth-child(6) {
-    background: linear-gradient(135deg, rgba(8, 116, 132, 0.92), rgba(6, 56, 72, 0.96)) !important;
-    border-color: rgba(34, 211, 238, 0.45) !important;
-  }
-  html:not([data-theme="light"]) #viewDashboard .kpi-grid-5 .kpi-tile {
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -18px 32px rgba(2,6,23,0.48), 0 8px 22px rgba(2,6,23,0.5) !important;
+  html[data-theme="daylight"] #viewDashboard .kpi-grid-5 .kpi-tile,
+  html[data-theme="light"] #viewDashboard .kpi-grid-5 .kpi-tile {
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
   }
   button, a, input, select, textarea, .dock-tab, .nav-group-btn, .kpi-tile, .clickable-row, [onclick] {
     touch-action: manipulation;
@@ -2782,6 +2865,147 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     text-transform: uppercase;
   }
 
+
+  /* =========================================================
+     MOBILE-COMPACT & AUTO-COMPACTING MODULE CARDS
+     ========================================================= */
+  @media (max-width: 900px) {
+    .ai-col-grid, .ai-col-grid-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 9px !important;
+    }
+    #hubConsumptionGrid {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .kmi-main { padding: 8px 8px 66px !important; }
+    .KMI-header { padding: 6px 10px !important; }
+    .topbar { padding: 6px 10px !important; min-height: 44px !important; }
+
+    /* Command Hub Compact Mobile Layout */
+    #viewDashboard .alerts-ticker-bar {
+      padding: 5px 9px !important;
+      margin-bottom: 8px !important;
+      border-radius: 10px !important;
+      gap: 6px !important;
+    }
+    #viewDashboard .alerts-ticker-label { font-size: 9px !important; }
+    #viewDashboard .alert-chip-btn { font-size: 9.5px !important; padding: 2px 8px !important; min-height: 22px !important; }
+
+    #viewDashboard .twin-stage { gap: 8px !important; margin-bottom: 8px !important; }
+    #viewDashboard .webgl-wrap { height: 156px !important; border-radius: 14px !important; }
+    #viewDashboard .card-3d { padding: 9px 10px !important; border-radius: 14px !important; }
+    #viewDashboard .card-header { margin-bottom: 6px !important; padding-bottom: 4px !important; }
+    #viewDashboard .card-header h2 { font-size: 12px !important; }
+    #viewDashboard .field-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      margin-bottom: 8px !important;
+    }
+    #viewDashboard .f-group label { font-size: 8.5px !important; }
+    #viewDashboard .f-group input { min-height: 30px !important; padding: 4px 7px !important; font-size: 12px !important; }
+    #viewDashboard .summary-strip {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      flex-direction: row !important;
+      gap: 6px !important;
+      padding: 7px 8px !important;
+      border-radius: 11px !important;
+    }
+    #viewDashboard .summary-strip > div span { font-size: 8.5px !important; }
+    #viewDashboard .summary-strip > div strong { font-size: 11.5px !important; }
+
+    /* 6 Executive KPI Cards Compact Grid */
+    #viewDashboard .kpi-grid-5 {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+      margin-bottom: 8px !important;
+    }
+    #viewDashboard .kpi-grid-5 > .kpi-tile {
+      padding: 9px 9px 7px !important;
+      border-radius: 12px !important;
+    }
+    #viewDashboard .kpi-grid-5 > .kpi-tile .lbl { font-size: 8.5px !important; letter-spacing: 0.25px !important; }
+    #viewDashboard .kpi-grid-5 > .kpi-tile .val { font-size: 14px !important; margin: 2px 0 1px !important; }
+    #viewDashboard .kpi-grid-5 > .kpi-tile .sub { font-size: 9px !important; line-height: 1.2 !important; }
+    #viewDashboard .kpi-spark,
+    #viewDashboard .kpi-spark svg { height: 18px !important; margin-top: 3px !important; }
+
+    /* Smart Command Row (Gauges + Machine Live + Quick Actions) */
+    #viewDashboard .smart-cmd-row { gap: 8px !important; margin-bottom: 8px !important; }
+    #viewDashboard .gauge-pair { gap: 6px !important; margin-top: 4px !important; }
+    #viewDashboard .gauge-box { padding: 7px 5px !important; border-radius: 11px !important; }
+    #viewDashboard .gauge-box svg { width: 52px !important; height: 52px !important; }
+    #viewDashboard .pipeline-track { gap: 4px !important; margin-top: 6px !important; padding-bottom: 2px !important; }
+    #viewDashboard .pipe-node { min-width: 56px !important; padding: 6px 4px !important; border-radius: 10px !important; }
+    #viewDashboard .pipe-arrow { font-size: 11px !important; }
+    #viewDashboard .quick-act-grid { gap: 6px !important; margin-top: 6px !important; }
+    #viewDashboard .quick-act-tile { padding: 7px 4px !important; font-size: 9.5px !important; border-radius: 10px !important; gap: 2px !important; min-height: 44px !important; }
+
+    /* Auto-Compacting Module Cards */
+    .ai-col-grid, .ai-col-grid-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    #hubConsumptionGrid {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .ai-col-card, .ai-col-card.ai-col-dt {
+      padding: 9px 9px !important;
+      gap: 6px !important;
+      border-radius: 13px !important;
+    }
+    .ai-col-head { gap: 4px !important; }
+    .ai-col-title { font-size: 11px !important; line-height: 1.2 !important; letter-spacing: 0.2px !important; }
+    .ai-pill, .dt-twin-tag {
+      font-size: 8px !important;
+      padding: 2px 6px !important;
+      border-radius: 5px !important;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ai-iso-stage, .sim3d-card-canvas, .dt-stage-wrap .ai-iso-stage {
+      height: 94px !important;
+      min-height: 94px !important;
+      border-radius: 10px !important;
+    }
+    .sim3d-hud-top { top: 4px !important; left: 5px !important; right: 5px !important; }
+    .sim3d-hud-bottom { bottom: 4px !important; left: 5px !important; right: 5px !important; gap: 3px !important; }
+    .sim3d-run-pill, .sim3d-boost-btn, .sim3d-chip {
+      font-size: 7.5px !important;
+      padding: 1.5px 5px !important;
+      min-height: 0 !important;
+    }
+    .ai-kpi-block { padding: 6px 7px !important; gap: 2px !important; border-radius: 10px !important; }
+    .ai-kpi-heading { font-size: 8.5px !important; margin-bottom: 2px !important; }
+    .ai-kpi-row { font-size: 9.5px !important; padding: 2px 0 !important; gap: 4px !important; }
+    .ai-kpi-foot { padding-top: 4px !important; gap: 4px !important; }
+    .dt-stat-grid { gap: 4px !important; }
+    .dt-stat-box { padding: 4px 6px !important; border-radius: 8px !important; }
+    .dt-stat-lbl { font-size: 7.5px !important; }
+    .dt-stat-val { font-size: 10px !important; }
+    .ai-col-cta, .dt-cta-btn {
+      padding: 6px 8px !important;
+      font-size: 9.5px !important;
+      border-radius: 8px !important;
+      margin-top: 2px !important;
+    }
+  }
+
+  @media (max-width: 440px) {
+    #viewDashboard .kpi-grid-5 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+    }
+    #viewDashboard .webgl-wrap { height: 140px !important; }
+    .ai-iso-stage, .sim3d-card-canvas, .dt-stage-wrap .ai-iso-stage {
+      height: 82px !important;
+      min-height: 82px !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -4064,11 +4288,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <section id="viewPowder" class="view-pane">
     <div class="card-3d" style="margin-bottom:12px;">
       <div class="card-header" style="margin-bottom:0; padding-bottom:0; border-bottom:none;">
-        <h2>📈 3. CONSUMPTION — GLUE, CaCO₃, WOOD &amp; ELECTRICITY</h2>
-        <span class="ai-pill ai-pill-green">4 CONSUMPTION STREAMS LIVE</span>
+        <h2>📈 3. CONSUMPTION — POWDER, GLUE, WOOD &amp; ELECTRICITY</h2>
+        <span class="ai-pill ai-pill-green">UNIFIED CONSUMPTION HUB</span>
       </div>
     </div>
-    <div id="hubConsumptionGrid" class="ai-col-grid" style="margin-bottom:14px;"></div>
+    <div id="hubConsumptionGrid" class="ai-col-grid" style="grid-template-columns: minmax(0, 1fr); margin-bottom:14px;"></div>
     <div class="kpi-grid-5">
       <div class="kpi-tile">
         <div class="lbl">Calcium Carbonate No 1 Stock</div>
@@ -16108,53 +16332,51 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           '</div></div>';
       }
 
-      // 3. CONSUMPTION SECTION HUB (Glue, CaCO3, Wood as per Cmd Hub + Thickness-wise Boards, Electricity)
+      // 3. COMBINED CONSUMPTION COLUMN CARD (All Consumption Streams Driven by Powder Consumption Module)
       const gCons = document.getElementById('hubConsumptionGrid');
       if (gCons) {
-        gCons.innerHTML = [
-          '<div class="ai-col-card" onmousemove="tilt3DCard(this, event)" onmouseleave="reset3DCard(this)" onclick="if(!event.target.closest(\'.sim3d-boost-btn\'))focusConsumptionStream(\'glue\')">' +
-            '<div class="ai-col-head"><div class="ai-col-title">Glue Consumption</div><span class="ai-pill ai-pill-cyan">RESIN &amp; GLUE LIVE</span></div>' +
-            buildLive3DStage('glue', 'Glue Consumption', [{ l: 'Flow Rate', v: glueAvgBd.toFixed(2) + ' kg/bd' }, { l: 'Total', v: ((mGlueKg || prodGlueKg) / 1000).toFixed(2) + ' T' }]) +
-            '<div class="ai-kpi-block"><div class="ai-kpi-heading">Live KPIs</div>' +
-              '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Monthly Avg/Board:</span><span class="ai-kpi-val">' + glueAvgBd.toFixed(2) + ' kg/bd</span></div>' +
-              '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Total Consumed:</span><span class="ai-kpi-val">' + ((mGlueKg || prodGlueKg) / 1000).toFixed(2) + ' Tons</span></div>' +
-              '<div class="ai-kpi-foot"><div><div class="ai-kpi-lbl" style="font-size:11px;">Shift Logs:</div><div class="ai-kpi-val" style="text-align:left; font-size:13px;">' + fPow.length + ' entries</div></div>' + makeSparkSvg('#38bdf8') + '</div>' +
-            '</div><div class="ai-col-cta"><span>Open Glue Input &amp; Ledger</span><span>↓</span></div>' +
-          '</div>',
-          (function() {
-            const latestPow = fPow && fPow.length ? fPow[0] : (powderState.records && powderState.records.length ? powderState.records[0] : null);
-            const lScrew = latestPow ? (Number(latestPow.dayScrewFreq || latestPow.nightScrewFreq || 0) || 0) : 0;
-            const lPump = latestPow ? (Number(latestPow.dayPumpFreq || latestPow.nightPumpFreq || 0) || 0) : 0;
-            return '<div class="ai-col-card" onmousemove="tilt3DCard(this, event)" onmouseleave="reset3DCard(this)" onclick="if(!event.target.closest(\'.sim3d-boost-btn, button\'))focusConsumptionStream(\'caco3\')">' +
-              '<div class="ai-col-head"><div class="ai-col-title">Calcium Carbonate (CaCO₃)</div><span class="ai-pill ai-pill-green">P1: ' + p1Bal + ' | P2: ' + p2Bal + ' BAGS</span></div>' +
-              buildLive3DStage('powder', 'Calcium Carbonate (CaCO3)', [{ l: 'Feed Rate', v: powAvgBd.toFixed(2) + ' kg/bd' }, { l: 'Screw / Pump', v: lScrew + ' / ' + lPump + ' Hz' }]) +
-              '<div class="ai-kpi-block"><div class="ai-kpi-heading">Live KPIs &amp; Dosing</div>' +
-                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Monthly Avg/Board:</span><span class="ai-kpi-val">' + powAvgBd.toFixed(2) + ' kg/bd</span></div>' +
+        const latestPow = fPow && fPow.length ? fPow[0] : (powderState.records && powderState.records.length ? powderState.records[0] : null);
+        const lScrew = latestPow ? (Number(latestPow.dayScrewFreq || latestPow.nightScrewFreq || 0) || 0) : 0;
+        const lPump = latestPow ? (Number(latestPow.dayPumpFreq || latestPow.nightPumpFreq || 0) || 0) : 0;
+        const totalGlueTons = ((mGlueKg || prodGlueKg) / 1000).toFixed(2);
+        const kwhPerBd = mBds > 0 ? (mPowerKwh / mBds).toFixed(2) : '0.00';
+        gCons.innerHTML =
+          '<div class="ai-col-card" onmousemove="tilt3DCard(this, event)" onmouseleave="reset3DCard(this)" onclick="if(!event.target.closest(\'.sim3d-boost-btn, button\'))focusConsumptionStream(\'caco3\')">' +
+            '<div class="ai-col-head">' +
+              '<div class="ai-col-title">All Consumption Summary (Powder, Glue, Wood &amp; Electricity)</div>' +
+              '<span class="ai-pill ai-pill-green">P1: ' + p1Bal + ' | P2: ' + p2Bal + ' BAGS • ' + fPow.length + ' LOGS</span>' +
+            '</div>' +
+            buildLive3DStage('powder', 'Unified Consumption Hub', [
+              { l: 'CaCO₃', v: powAvgBd.toFixed(2) + ' kg/bd' },
+              { l: 'Glue', v: glueAvgBd.toFixed(2) + ' kg/bd' },
+              { l: 'Wood', v: (cmdHubWoodKg / 1000).toFixed(1) + ' T' },
+              { l: 'Power', v: mPowerKwh.toLocaleString() + ' kWh' }
+            ]) +
+            '<div class="ai-kpi-block" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">' +
+              '<div>' +
+                '<div class="ai-kpi-heading">⚪ CaCO₃ Powder &amp; Dosing</div>' +
+                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Avg / Board:</span><span class="ai-kpi-val">' + powAvgBd.toFixed(2) + ' kg/bd</span></div>' +
                 '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Total Consumed:</span><span class="ai-kpi-val">' + (mPowKg / 1000).toFixed(2) + ' Tons</span></div>' +
                 '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Screw / Pump Freq:</span><span class="ai-kpi-val">' + lScrew + ' Hz / ' + lPump + ' Hz</span></div>' +
-                '<div class="ai-kpi-foot"><div><div class="ai-kpi-lbl" style="font-size:11px;">Stock Balance:</div><div class="ai-kpi-val" style="text-align:left; font-size:13px;">' + (p1Bal + p2Bal) + ' Bags</div></div><button type="button" class="btn-success btn-xs" onclick="event.stopPropagation(); sharePowderReportWhatsApp();">📲 Share JPEG</button></div>' +
-              '</div><div class="ai-col-cta"><span>Open CaCO₃ Input &amp; Stock</span><span>↓</span></div>' +
-            '</div>';
-          })(),
-          '<div class="ai-col-card" onmousemove="tilt3DCard(this, event)" onmouseleave="reset3DCard(this)" onclick="if(!event.target.closest(\'.sim3d-boost-btn\'))focusConsumptionStream(\'wood\')">' +
-            '<div class="ai-col-head"><div class="ai-col-title">Wood Consumption</div><span class="ai-pill ai-pill-amber">' + (cmdHubWoodKg / 1000).toFixed(2) + ' TONS | ' + totBoards.toLocaleString() + ' BDS</span></div>' +
-            buildLive3DStage('wood', 'Wood Consumption', [{ l: 'Throughput', v: (cmdHubWoodKg / 1000).toFixed(1) + ' T' }, { l: 'Rate', v: woodKgPerM3.toFixed(1) + ' kg/m³' }]) +
-            '<div class="ai-kpi-block"><div class="ai-kpi-heading">Cmd Hub &amp; Thickness-Wise</div>' +
-              '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Total Wood (Cmd Hub):</span><span class="ai-kpi-val">' + cmdHubWoodKg.toFixed(1) + ' kg (' + woodKgPerM3.toFixed(1) + ' kg/m³)</span></div>' +
-              '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Produced Boards:</span><span class="ai-kpi-val">' + totBoards.toLocaleString() + ' pcs (' + totM3.toFixed(1) + ' m³)</span></div>' +
-              '<div class="ai-kpi-foot"><div><div class="ai-kpi-lbl" style="font-size:11px;">Thickness-Wise Boards:</div><div class="ai-kpi-val" style="text-align:left; font-size:11.5px;">' + escapeHtml(thickChipsTxt) + '</div></div>' + makeSparkSvg('#f59e0b') + '</div>' +
-            '</div><div class="ai-col-cta"><span>Open Wood Cake Input</span><span>↓</span></div>' +
-          '</div>',
-          '<div class="ai-col-card" onmousemove="tilt3DCard(this, event)" onmouseleave="reset3DCard(this)" onclick="if(!event.target.closest(\'.sim3d-boost-btn\'))focusConsumptionStream(\'electricity\')">' +
-            '<div class="ai-col-head"><div class="ai-col-title">Electricity Consumption</div><span class="ai-pill ai-pill-rose">POWER GRID kWh</span></div>' +
-            buildLive3DStage('electricity', 'Electricity Consumption', [{ l: 'Total Power', v: mPowerKwh.toLocaleString() + ' kWh' }, { l: 'kWh/Bd', v: (mBds > 0 ? (mPowerKwh / mBds).toFixed(2) : '0.00') }]) +
-            '<div class="ai-kpi-block"><div class="ai-kpi-heading">Live KPIs</div>' +
-              '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Total Power:</span><span class="ai-kpi-val">' + mPowerKwh.toLocaleString() + ' kWh</span></div>' +
-              '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Daily Avg kWh:</span><span class="ai-kpi-val">' + kwhAvgDay.toFixed(0) + ' kWh/day</span></div>' +
-              '<div class="ai-kpi-foot"><div><div class="ai-kpi-lbl" style="font-size:11px;">kWh / Board:</div><div class="ai-kpi-val" style="text-align:left; font-size:13px;">' + (mBds > 0 ? (mPowerKwh / mBds).toFixed(2) : '0.00') + ' kWh</div></div>' + makeSparkSvg('#fbbf24') + '</div>' +
-            '</div><div class="ai-col-cta"><span>Open Power kWh Input</span><span>↓</span></div>' +
-          '</div>'
-        ].join('');
+                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Stock Balance:</span><span class="ai-kpi-val">' + (p1Bal + p2Bal) + ' Bags</span></div>' +
+              '</div>' +
+              '<div>' +
+                '<div class="ai-kpi-heading">🧪 Glue, Wood &amp; Electricity</div>' +
+                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Glue Avg / Total:</span><span class="ai-kpi-val">' + glueAvgBd.toFixed(2) + ' kg/bd (' + totalGlueTons + ' T)</span></div>' +
+                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Wood Consumed:</span><span class="ai-kpi-val">' + cmdHubWoodKg.toFixed(1) + ' kg (' + woodKgPerM3.toFixed(1) + ' kg/m³)</span></div>' +
+                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Produced / Thick:</span><span class="ai-kpi-val">' + totBoards.toLocaleString() + ' pcs • ' + escapeHtml(thickChipsTxt) + '</span></div>' +
+                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Electricity Power:</span><span class="ai-kpi-val">' + mPowerKwh.toLocaleString() + ' kWh (' + kwhPerBd + ' /bd)</span></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="ai-kpi-foot" style="padding:0 14px 12px;">' +
+              '<div><div class="ai-kpi-lbl" style="font-size:11px;">Data Entry Source:</div><div class="ai-kpi-val" style="text-align:left; font-size:12.5px;">Powder Consumption Module (' + fPow.length + ' Shift Logs)</div></div>' +
+              '<div style="display:flex; align-items:center; gap:8px;">' +
+                '<button type="button" class="btn-success btn-xs" onclick="event.stopPropagation(); sharePowderReportWhatsApp();">📲 Share JPEG</button>' +
+                makeSparkSvg('#10b981') +
+              '</div>' +
+            '</div>' +
+            '<div class="ai-col-cta"><span>Open Powder Consumption Input &amp; Stock</span><span>↓</span></div>' +
+          '</div>';
       }
 
       // 4. QC LAB SECTION HUB
@@ -23145,17 +23367,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function buildSparklineSVG(vals, color) {
     const arr = (vals && vals.length) ? vals : [0, 0];
     if (arr.length === 1) arr.push(arr[0]);
-    const w = 140, h = 24, pad = 2;
+    const w = 140, h = 28, pad = 2;
     const min = Math.min.apply(null, arr), max = Math.max.apply(null, arr);
     const span = (max - min) || 1;
     const pts = arr.map(function(v, i) {
       const x = pad + (i / (arr.length - 1)) * (w - pad * 2);
-      const y = h - pad - ((v - min) / span) * (h - pad * 2);
+      const y = h - pad - 2 - ((v - min) / span) * (h - pad * 2 - 4);
       return x.toFixed(1) + ',' + y.toFixed(1);
     });
+    const first = pts[0].split(',');
     const last = pts[pts.length - 1].split(',');
-    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="width:100%; height:24px; display:block;">' +
-      '<polyline fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="' + pts.join(' ') + '"/>' +
+    const areaPts = first[0] + ',' + h + ' ' + pts.join(' ') + ' ' + last[0] + ',' + h;
+    const gid = 'spg_' + String(color).replace(/[^a-zA-Z0-9]/g, '') + '_' + Math.floor(Math.random() * 10000);
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="width:100%; height:28px; display:block;">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="' + color + '" stop-opacity="0.34"/>' +
+        '<stop offset="100%" stop-color="' + color + '" stop-opacity="0.02"/>' +
+      '</linearGradient></defs>' +
+      '<polygon fill="url(#' + gid + ')" points="' + areaPts + '"/>' +
+      '<polyline fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="' + pts.join(' ') + '"/>' +
       '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="2.6" fill="' + color + '"/>' +
     '</svg>';
   }
@@ -23177,8 +23407,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       ['sparkRunTime', runSeries, '#38bdf8'],
       ['sparkEff', effSeries, '#10b981'],
       ['sparkStopTime', stopSeries, '#f43f5e'],
-      ['sparkBoards', boardSeries, '#a78bfa'],
-      ['sparkVolume', volSeries, '#f59e0b'],
+      ['sparkBoards', boardSeries, '#f59e0b'],
+      ['sparkVolume', volSeries, '#a78bfa'],
       ['sparkSortAGrade', (sortRecords || []).slice(0, 7).reverse().map(function(sr) {
         let totP = 0, agP = 0;
         ['day', 'night'].forEach(function(sh) {
