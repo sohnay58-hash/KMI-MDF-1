@@ -12942,7 +12942,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function recalcSanding() {
     let sticks = 0, dust = 0, grand = 0, totalBoards = 0, totUnsandWt = 0, totSandWt = 0;
-    let cUnsandWt = 0, cSandWt = 0;
+    let boardsU = 0, boardsS = 0;
     let sumUnsandTh = 0, cUnsandTh = 0, sumSandTh = 0, cSandTh = 0, sumDiffTh = 0, cDiffTh = 0;
     const bundles = [];
 
@@ -12950,6 +12950,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       tr.children[0].innerHTML = '<strong>S-' + (idx + 1) + '</strong>';
       const timeVal = (tr.querySelector('.sn-time') || {}).value || '';
       const sheets = parseFloat(tr.querySelector('.sn-sheets').value) || 0;
+      const rowBds = sheets > 0 ? sheets : 1;
       const unsandTh = parseFloat(tr.querySelector('.sn-unsandth').value) || 0;
       const sandTh = parseFloat(tr.querySelector('.sn-sandth').value) || 0;
       const diffTh = (unsandTh > 0 && sandTh > 0) ? Math.max(0, unsandTh - sandTh) : 0;
@@ -12973,15 +12974,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       sticks += st;
       dust += du;
       grand += tot;
-      totalBoards += (sheets > 0 ? sheets : 1);
-      if (unsandWt > 0) { totUnsandWt += unsandWt; cUnsandWt++; }
-      if (sandWt > 0) { totSandWt += sandWt; cSandWt++; }
+      totalBoards += rowBds;
+      if (unsandWt > 0) { totUnsandWt += unsandWt; boardsU += rowBds; }
+      if (sandWt > 0) { totSandWt += sandWt; boardsS += rowBds; }
       if (unsandTh > 0) { sumUnsandTh += unsandTh; cUnsandTh++; }
       if (sandTh > 0) { sumSandTh += sandTh; cSandTh++; }
       if (unsandTh > 0 && sandTh > 0) { sumDiffTh += diffTh; cDiffTh++; }
 
       bundles.push({
-        time: timeVal, sheets: sheets, unsandTh: unsandTh, sandTh: sandTh, diffTh: Number(diffTh.toFixed(2)),
+        time: timeVal, sheets: rowBds, unsandTh: unsandTh, sandTh: sandTh, diffTh: Number(diffTh.toFixed(2)),
         unsand: unsandWt, sand: sandWt, sticks: st, dust: Number(du.toFixed(2)),
         tot: Number(tot.toFixed(2)), wpct: Number(wpct.toFixed(2))
       });
@@ -12989,10 +12990,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     const bCount = bundles.length;
     const avgBundleWastage = bCount > 0 ? grand / bCount : 0;
-    const avgPatti = bCount > 0 ? sticks / bCount : 0;
-    const avgDust = bCount > 0 ? dust / bCount : 0;
-    const avgUnsandWt = cUnsandWt > 0 ? totUnsandWt / cUnsandWt : 0;
-    const avgSandWt = cSandWt > 0 ? totSandWt / cSandWt : 0;
+    const avgPatti = totalBoards > 0 ? sticks / totalBoards : 0;
+    const avgDust = totalBoards > 0 ? dust / totalBoards : 0;
+    const avgUnsandWt = boardsU > 0 ? totUnsandWt / boardsU : 0;
+    const avgSandWt = boardsS > 0 ? totSandWt / boardsS : 0;
     const avgShiftPct = totUnsandWt > 0 ? (grand / totUnsandWt) * 100 : 0;
     const avgUnsandTh = cUnsandTh > 0 ? sumUnsandTh / cUnsandTh : 0;
     const avgSandTh = cSandTh > 0 ? sumSandTh / cSandTh : 0;
@@ -13000,8 +13001,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     document.getElementById('sndShiftBundleStats').textContent = bCount + ' Samples | ' + totalBoards + ' Boards';
     document.getElementById('sndAvgThickStats').textContent = avgUnsandTh.toFixed(2) + ' → ' + avgSandTh.toFixed(2) + ' mm (Margin: ' + avgMargin.toFixed(2) + ' mm)';
-    if (document.getElementById('sndAvgWtStats')) document.getElementById('sndAvgWtStats').textContent = avgUnsandWt.toFixed(2) + ' → ' + avgSandWt.toFixed(2) + ' kg';
-    document.getElementById('sndTotSticksDust').textContent = avgPatti.toFixed(2) + ' / ' + avgDust.toFixed(2) + ' kg';
+    if (document.getElementById('sndAvgWtStats')) document.getElementById('sndAvgWtStats').textContent = avgUnsandWt.toFixed(2) + ' → ' + avgSandWt.toFixed(2) + ' kg/bd';
+    document.getElementById('sndTotSticksDust').textContent = avgPatti.toFixed(3) + ' / ' + avgDust.toFixed(3) + ' kg/bd';
     const avgPerBoardLive = totalBoards > 0 ? (grand / totalBoards) : 0;
     const sndDateVal = (document.getElementById('sndDate') && document.getElementById('sndDate').value) || todayStr;
     const sndShiftVal = (document.getElementById('sndShift') && document.getElementById('sndShift').value) || 'Day Shift';
@@ -14808,7 +14809,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       KMIToast('⏳ Preparing formal Print / PDF report...');
       const pages = (activeConsolidatedType === 'qc' && typeof buildQcFullReportCanvases === 'function')
         ? await buildQcFullReportCanvases()
-        : await buildConsolidatedReportCanvases();
+        : (activeConsolidatedType === 'sanding' && typeof buildSandingFullYieldCanvas === 'function'
+            ? [await buildSandingFullYieldCanvas(getBoardWeightComparisonData(true))]
+            : await buildConsolidatedReportCanvases());
       if (pages && pages.length) {
         printCanvasesFormal(pages, 'KMI Consolidated Report — ' + String(activeConsolidatedType || '').toUpperCase());
         return;
@@ -24653,22 +24656,22 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
   async function downloadRepSandingPDF() {
   if (typeof getReportPerm === 'function' && getReportPerm('sanding') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
-    const state = getFilteredRepSanding();
-    const pages = await buildSandingReportCanvases(state);
-    const blob = buildPdfBlobFromCanvases(pages);
+    const data = getBoardWeightComparisonData(true);
+    const canvas = await buildSandingFullYieldCanvas(data);
+    const blob = buildPdfBlobFromCanvases([canvas]);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'KMI_Sanding_Wastage_' + state.viewMode + '_' + todayStr + '.pdf';
+    a.download = 'KMI_Sanding_Yield_Report_' + (data.date || todayStr) + '.pdf';
     a.click();
-    KMIToast('📄 Sanding Wastage PDF downloaded.');
+    KMIToast('📄 Full Sanding Yield Report PDF downloaded.');
   }
   async function downloadRepSandingJPEG() {
   if (typeof getReportPerm === 'function' && getReportPerm('sanding') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
-    const state = getFilteredRepSanding();
-    const pages = await buildSandingReportCanvases(state);
-    const items = await canvasesToJpegFiles(pages, 'KMI_Sanding_Wastage_' + state.viewMode + '_' + todayStr);
+    const data = getBoardWeightComparisonData(true);
+    const canvas = await buildSandingFullYieldCanvas(data);
+    const items = await canvasesToJpegFiles([canvas], 'KMI_Sanding_Yield_Report_' + (data.date || todayStr));
     await triggerSequentialDownloads(items);
-    KMIToast('🖼 Sanding Wastage JPEG downloaded.');
+    KMIToast('🖼 Full Sanding Yield Report JPEG downloaded.');
   }
   function exportRepSandingExcel() {
     const state = getFilteredRepSanding();
@@ -24688,11 +24691,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
   async function shareRepSandingWhatsApp(fmt) {
     const state = getFilteredRepSanding();
-    const pages = await buildSandingReportCanvases(state);
-    const txt = '*🪚 KMI SANDING WASTAGE (' + state.label + ' | ' + state.effShift + ')*\nReports: ' + state.records.length + ' | Samples: ' + state.samples.length;
+    const data = getBoardWeightComparisonData(true);
+    const pages = [await buildSandingFullYieldCanvas(data)];
+    const txt = '*🪚 KMI SANDING YIELD REPORT (' + state.label + ' | ' + state.effShift + ')*\nReports: ' + state.records.length + ' | Samples: ' + state.samples.length;
     if (fmt === 'pdf') {
       const blob = buildPdfBlobFromCanvases(pages);
-      const fname = 'KMI_Sanding_Wastage_' + todayStr + '.pdf';
+      const fname = 'KMI_Sanding_Yield_Report_' + todayStr + '.pdf';
       const file = new File([blob], fname, { type: 'application/pdf' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file], title: 'KMI Sanding Wastage Report', text: txt }); return; } catch (e) {}
@@ -24704,34 +24708,65 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return shareOrDownloadJpegPages(pages, 'KMI_Sanding_Wastage_' + todayStr, 'KMI Sanding Wastage Report', txt);
   }
 
-  async function buildBoardWeightComparisonCanvas(opts) {
+  function _parseSandingReportMetrics(opts) {
     const o = opts || {};
     const rows = Array.isArray(o.rows) ? o.rows : [];
     const dateVal = o.date || todayStr;
-    const shiftVal = String(o.shift || 'Day Shift').replace(/\s*shift.*/i, '').toUpperCase();
+    const shiftRaw = String(o.shift || 'Day Shift');
+    const shiftVal = shiftRaw.replace(/\s*shift.*/i, '').toUpperCase();
+    const shiftHours = shiftVal.indexOf('NIGHT') >= 0 ? 'NIGHT SHIFT (7PM–7AM)' : 'DAY SHIFT (7AM–7PM)';
     const timeVal = o.time || new Date().toTimeString().slice(0, 5);
     const avgUnsandTh = Number(o.avgUnsandTh || 0);
     const avgSandTh = Number(o.avgSandTh || 0);
+    const avgMarginVal = (avgUnsandTh > 0 && avgSandTh > 0) ? Math.max(0, avgUnsandTh - avgSandTh) : 0;
 
-    let sumU = 0, cU = 0, sumS = 0, cS = 0, sumD = 0, cD = 0;
+    let sumU = 0, boardsU = 0, sumS = 0, boardsS = 0, sumD = 0, totalBoards = 0;
+    let sumPatti = 0, sumDust = 0, hasMultiBoard = false;
+
     const cleanRows = rows.map(function(b, idx) {
+      const sh = Math.max(1, Number(b.sheets || 1));
+      if (sh > 1) hasMultiBoard = true;
       const u = Number(b.unsand || 0);
       const s = Number(b.sand || 0);
-      const d = (u > 0 && s > 0) ? Math.max(0, u - s) : (Number(b.sticks || 0) + Number(b.dust || 0));
-      if (u > 0) { sumU += u; cU++; }
-      if (s > 0) { sumS += s; cS++; }
-      if (u > 0 || s > 0 || d > 0) { sumD += d; cD++; }
-      return { no: idx + 1, u: u, s: s, d: d };
+      const st = Number(b.sticks || 0);
+      const du = (b.dust !== '' && b.dust != null && Number(b.dust) >= 0) ? Number(b.dust) : ((u > 0 && s > 0) ? Math.max(0, Math.max(0, u - s) - st) : 0);
+      const d = (u > 0 && s > 0) ? Math.max(0, u - s) : (st + du);
+      totalBoards += sh;
+      if (u > 0) { sumU += u; boardsU += sh; }
+      if (s > 0) { sumS += s; boardsS += sh; }
+      if (u > 0 || s > 0 || d > 0) sumD += d;
+      sumPatti += st;
+      sumDust += du;
+      return { no: idx + 1, sheets: sh, u: u, s: s, st: st, du: du, d: d };
     });
 
-    const avgU = cU > 0 ? (sumU / cU) : 0;
-    const avgS = cS > 0 ? (sumS / cS) : 0;
-    const avgD = cD > 0 ? (sumD / cD) : 0;
+    const avgU = boardsU > 0 ? (sumU / boardsU) : 0;
+    const avgS = boardsS > 0 ? (sumS / boardsS) : 0;
+    const avgD = totalBoards > 0 ? (sumD / totalBoards) : 0;
+    const avgPatti = totalBoards > 0 ? (sumPatti / totalBoards) : 0;
+    const avgDust = totalBoards > 0 ? (sumDust / totalBoards) : 0;
+    const yieldPct = avgU > 0 ? ((avgS / avgU) * 100) : 0;
+    const lossPct = avgU > 0 ? ((avgD / avgU) * 100) : 0;
+    const pattiPct = avgU > 0 ? ((avgPatti / avgU) * 100) : 0;
+    const dustPct = avgU > 0 ? ((avgDust / avgU) * 100) : 0;
+    const marginPct = avgUnsandTh > 0 ? ((avgMarginVal / avgUnsandTh) * 100) : 0;
+    const p = String(dateVal).split('-');
+    const fmtDate = p.length === 3 ? (p[2] + '-' + p[1] + '-' + p[0]) : dateVal;
 
+    return {
+      dateVal, fmtDate, shiftVal, shiftHours, timeVal, avgUnsandTh, avgSandTh, avgMarginVal, marginPct,
+      cleanRows, sumU, boardsU, sumS, boardsS, sumD, totalBoards, sumPatti, sumDust,
+      hasMultiBoard, avgU, avgS, avgD, avgPatti, avgDust, yieldPct, lossPct, pattiPct, dustPct
+    };
+  }
+
+  // 1ST TEMPLATE: QUICK SHARE REPORT (MDF BOARD WEIGHT QUICK REPORT)
+  async function buildBoardWeightComparisonCanvas(opts) {
+    const m = _parseSandingReportMetrics(opts);
     const W = 1080;
     const rowH = 44;
-    const tableH = 54 + Math.max(1, cleanRows.length) * rowH;
-    const H = Math.max(1220, 620 + tableH);
+    const bundleTableH = 54 + Math.max(1, m.cleanRows.length) * rowH;
+    const H = Math.max(1380, 1020 + bundleTableH);
     const c = document.createElement('canvas');
     const _dpi = 2; c.width = W * _dpi; c.height = H * _dpi;
     const ctx = c.getContext('2d'); ctx.scale(_dpi, _dpi);
@@ -24745,145 +24780,406 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       ctx.arcTo(x, y, x + w, y, r);
       ctx.closePath();
       if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.stroke(); }
     }
 
-    // Light outer frame
     ctx.fillStyle = '#eef4fa';
     ctx.fillRect(0, 0, W, H);
-    roundRect(36, 28, W - 72, H - 56, 20, '#ffffff', '#cbd5e1');
+    roundRect(30, 24, W - 60, H - 48, 18, '#ffffff', '#cbd5e1');
 
-    // Top dark navy header
-    ctx.save();
-    roundRect(36, 28, W - 72, 148, 20, '#0a3d6b', null);
-    ctx.fillStyle = '#0a3d6b';
-    ctx.fillRect(36, 130, W - 72, 46);
+    // Top Navy Header
+    const hGrad = ctx.createLinearGradient(30, 24, W - 30, 165);
+    hGrad.addColorStop(0, '#0a3560'); hGrad.addColorStop(1, '#0f4c81');
+    roundRect(30, 24, W - 60, 144, 18, hGrad, null);
+    ctx.fillStyle = '#0c4070';
+    ctx.fillRect(30, 128, W - 60, 40);
+
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 38px Arial';
-    ctx.fillText('MDF BOARD WEIGHT', 72, 82);
-    ctx.fillText('COMPARISON REPORT', 72, 126);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = 'bold 19px Arial';
-    ctx.fillText('QUALITY CONTROL DEPARTMENT', 72, 158);
-    if (typeof drawKmiCanvasHeaderLogo === 'function') await drawKmiCanvasHeaderLogo(ctx, W - 432, 50, 152, 58);
-
-    // Time cell on the top-right corner
-    roundRect(W - 260, 52, 190, 56, 10, 'rgba(255,255,255,0.14)', '#7dd3fc');
+    ctx.font = 'bold 34px Arial';
+    ctx.fillText('MDF BOARD WEIGHT', 62, 74);
+    ctx.fillText('QUICK REPORT', 62, 114);
     ctx.fillStyle = '#bae6fd';
-    ctx.font = 'bold 14px Arial';
-    ctx.fillText('TIME', W - 242, 74);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 24px Arial';
-    ctx.fillText(timeVal, W - 242, 99);
-    ctx.restore();
+    ctx.font = 'bold 16px Arial';
+    ctx.fillText('QUALITY CONTROL DEPARTMENT  •  ' + m.totalBoards + ' BOARDS', 62, 146);
 
-    // Date & Shift pill bar
-    const fmtDate = (function(dt) {
-      const p = String(dt).split('-');
-      return p.length === 3 ? (p[2] + '-' + p[1] + '-' + p[0]) : dt;
-    })(dateVal);
-    roundRect(64, 196, W - 128, 54, 12, '#e8f1fb', '#cbd5e1');
-    ctx.fillStyle = '#0a3d6b';
-    ctx.font = 'bold 21px Arial';
-    ctx.fillText('DATE:  ' + fmtDate, 90, 231);
-    ctx.fillText('SHIFT:  ' + shiftVal, 560, 231);
+    if (typeof drawKmiCanvasHeaderLogo === 'function') await drawKmiCanvasHeaderLogo(ctx, W - 432, 46, 152, 56);
 
-    // Individual Board Weight Title
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 24px Arial';
-    ctx.fillText('INDIVIDUAL BOARD WEIGHT', 64, 290);
+    roundRect(W - 262, 46, 200, 62, 10, 'rgba(255,255,255,0.12)', '#7dd3fc');
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 13px Arial';
+    ctx.fillText('SHIFT:', W - 246, 68);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px Arial';
+    ctx.fillText(m.shiftVal + ' SHIFT', W - 246, 95);
 
-    // Table Header (No Patti column)
-    let y = 308;
-    roundRect(64, y, W - 128, 54, 10, '#0a3d6b', null);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 18px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('BOARD', 148, y + 34);
-    ctx.fillText('UN-SANDED WEIGHT (kg)', 385, y + 34);
-    ctx.fillText('SANDING WEIGHT (kg)', 660, y + 34);
-    ctx.fillText('DIFFERENCE (kg)', 905, y + 34);
-    y += 54;
+    // Date / Time / Shift Bar
+    let y = 186;
+    roundRect(56, y, W - 112, 48, 12, '#f8fafc', '#cbd5e1');
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial';
+    ctx.fillText('DATE:  ' + m.fmtDate, 80, y + 30);
+    ctx.fillText('TIME:  ' + m.timeVal, 440, y + 30);
+    ctx.fillText(m.shiftHours, 770, y + 30);
 
-    if (!cleanRows.length) {
-      ctx.fillStyle = '#64748b';
-      ctx.font = '18px Arial';
-      ctx.fillText('No boards entered.', W / 2, y + 32);
+    // 4 KPI Cards
+    y += 66;
+    const gap = 14, kW = (W - 112 - gap * 3) / 4;
+    const kpis = [
+      ['UN-SANDED AVG / BD', m.avgU.toFixed(3) + ' kg', 'Total: ' + m.sumU.toFixed(2) + ' kg (' + m.boardsU + ' Bds)', '#0f172a'],
+      ['SANDED AVG / BD', m.avgS.toFixed(3) + ' kg', 'Total: ' + m.sumS.toFixed(2) + ' kg (' + m.yieldPct.toFixed(1) + '%)', '#0a4a82'],
+      ['TOTAL WASTAGE / BD', m.avgD.toFixed(3) + ' kg', 'Patti: ' + m.avgPatti.toFixed(3) + ' | Dust: ' + m.avgDust.toFixed(3) + ' kg', '#15803d'],
+      ['AVG SANDING MARGIN', m.avgMarginVal.toFixed(2) + ' mm', 'Press: ' + m.avgUnsandTh.toFixed(2) + ' | Sand: ' + m.avgSandTh.toFixed(2) + ' mm', '#c2410c']
+    ];
+    kpis.forEach(function(k, i) {
+      const kx = 56 + i * (kW + gap);
+      roundRect(kx, y, kW, 110, 12, '#f8fafc', '#cbd5e1');
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 12px Arial';
+      ctx.fillText(k[0], kx + 14, y + 26);
+      ctx.fillStyle = k[3]; ctx.font = 'bold 28px Arial';
+      ctx.fillText(k[1], kx + 14, y + 66);
+      ctx.fillStyle = '#64748b'; ctx.font = '12px Arial';
+      ctx.fillText(k[2], kx + 14, y + 92);
+    });
+
+    // BUNDLE & BOARD WEIGHT DETAILS
+    y += 136;
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px Arial';
+    ctx.fillText('BUNDLE & BOARD WEIGHT DETAILS (' + m.totalBoards + ' BOARDS)', 56, y);
+    y += 14;
+    roundRect(56, y, W - 112, 46, 10, '#0c2d52', null);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
+    const bCols = [92, 178, 326, 488, 636, 780, 930];
+    ['S#', 'BOARDS', 'UN-SANDED (kg)', 'SANDED (kg)', 'PATTI (kg)', 'DUST (kg)', 'DIFF (kg)'].forEach(function(h, idx) {
+      ctx.fillText(h, bCols[idx], y + 28);
+    });
+    y += 46;
+    if (!m.cleanRows.length) {
+      ctx.fillStyle = '#64748b'; ctx.font = '16px Arial';
+      ctx.fillText('No boards entered.', W / 2, y + 28);
       y += rowH;
     } else {
-      cleanRows.forEach(function(r, idx) {
-        ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#eef5fc';
-        ctx.fillRect(64, y, W - 128, rowH);
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(64, y + rowH); ctx.lineTo(W - 64, y + rowH); ctx.stroke();
-
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 20px Arial';
-        ctx.fillText(String(r.no), 148, y + 29);
-        ctx.font = '20px Arial';
-        ctx.fillText(r.u > 0 ? r.u.toFixed(2) : '-', 385, y + 29);
-        ctx.fillText(r.s > 0 ? r.s.toFixed(2) : '-', 660, y + 29);
-        ctx.font = 'bold 20px Arial';
-        ctx.fillStyle = '#0a3d6b';
-        ctx.fillText((r.u > 0 || r.s > 0 || r.d > 0) ? r.d.toFixed(2) : '-', 905, y + 29);
+      m.cleanRows.forEach(function(r, idx) {
+        ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f1f6fc';
+        ctx.fillRect(56, y, W - 112, rowH);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(56, y + rowH); ctx.lineTo(W - 56, y + rowH); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = '16px Arial';
+        ctx.fillText(String(r.no), bCols[0], y + 28);
+        ctx.fillText(String(r.sheets), bCols[1], y + 28);
+        ctx.fillText(r.u.toFixed(2), bCols[2], y + 28);
+        ctx.fillText(r.s.toFixed(2), bCols[3], y + 28);
+        ctx.fillText(r.st.toFixed(2), bCols[4], y + 28);
+        ctx.fillText(r.du.toFixed(2), bCols[5], y + 28);
+        ctx.font = 'bold 16px Arial';
+        ctx.fillText(r.d.toFixed(2), bCols[6], y + 28);
         y += rowH;
       });
     }
 
-    // Average Weight Summary
-    y += 38;
+    // PER-BOARD WEIGHT BREAKDOWN
+    y += 34;
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 24px Arial';
-    ctx.fillText('AVERAGE WEIGHT SUMMARY', 64, y);
-    y += 20;
-
-    const cardW = (W - 128 - 32) / 3;
-    const sumCards = [
-      ['UN-SANDED AVERAGE', avgU.toFixed(3) + ' kg'],
-      ['SANDING AVERAGE', avgS.toFixed(3) + ' kg'],
-      ['AVERAGE DIFFERENCE', avgD.toFixed(3) + ' kg']
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px Arial';
+    ctx.fillText('PER-BOARD WEIGHT BREAKDOWN', 56, y);
+    y += 14;
+    roundRect(56, y, W - 112, 46, 10, '#0c2d52', null);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px Arial';
+    ctx.fillText('PARAMETER', 80, y + 28);
+    ctx.fillText('PER-BOARD AVG', 450, y + 28);
+    ctx.fillText('TOTAL (' + m.totalBoards + ' BOARDS)', 760, y + 28);
+    y += 46;
+    const pbRows = [
+      ['Un-Sanded Board Weight', m.avgU.toFixed(3) + ' kg/bd', m.sumU.toFixed(2) + ' kg'],
+      ['Sanded Net Board Weight', m.avgS.toFixed(3) + ' kg/bd', m.sumS.toFixed(2) + ' kg'],
+      ['Stick (Patti) Weight', m.avgPatti.toFixed(3) + ' kg/bd', m.sumPatti.toFixed(2) + ' kg'],
+      ['Sanding Dust Weight', m.avgDust.toFixed(3) + ' kg/bd', m.sumDust.toFixed(2) + ' kg'],
+      ['Total Wastage (Diff)', m.avgD.toFixed(3) + ' kg/bd', m.sumD.toFixed(2) + ' kg']
     ];
-    sumCards.forEach(function(sc, i) {
-      const cx = 64 + i * (cardW + 16);
-      roundRect(cx, y, cardW, 118, 14, '#e8f1fb', '#cbd5e1');
-      ctx.fillStyle = '#1e293b';
-      ctx.font = 'bold 17px Arial';
-      ctx.fillText(sc[0], cx + 22, y + 40);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 34px Arial';
-      ctx.fillText(sc[1], cx + 22, y + 90);
-    });
-    y += 146;
-
-    // Thickness Information
-    roundRect(64, y, W - 128, 46, 10, '#0a3d6b', null);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 22px Arial';
-    ctx.fillText('THICKNESS INFORMATION', 84, y + 31);
-    y += 64;
-
-    const avgMarginVal = (avgUnsandTh > 0 && avgSandTh > 0) ? Math.max(0, avgUnsandTh - avgSandTh) : 0;
-    const thW = (W - 128 - 32) / 3;
-    const thCards = [
-      ['AFTER PRESS', 'AVERAGE THICKNESS', avgUnsandTh.toFixed(2) + ' mm'],
-      ['AFTER SANDING', 'AVERAGE THICKNESS', avgSandTh.toFixed(2) + ' mm'],
-      ['AVG SANDING', 'MARGIN (UNSAND - SAND)', avgMarginVal.toFixed(2) + ' mm']
-    ];
-    thCards.forEach(function(tc, i) {
-      const tx = 64 + i * (thW + 16);
-      roundRect(tx, y, thW, 134, 14, '#e8f1fb', '#cbd5e1');
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#1e293b';
+    pbRows.forEach(function(pr, idx) {
+      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+      ctx.fillRect(56, y, W - 112, 44);
+      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(56, y + 44); ctx.lineTo(W - 56, y + 44); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = '16px Arial';
+      ctx.fillText(pr[0], 80, y + 28);
       ctx.font = 'bold 16px Arial';
-      ctx.fillText(tc[0], tx + thW / 2, y + 34);
-      ctx.fillText(tc[1], tx + thW / 2, y + 56);
-      ctx.fillStyle = i === 2 ? '#0a3d6b' : '#0f172a';
-      ctx.font = 'bold 33px Arial';
-      ctx.fillText(tc[2], tx + thW / 2, y + 108);
+      ctx.fillText(pr[1], 450, y + 28);
+      ctx.font = '16px Arial';
+      ctx.fillText(pr[2], 760, y + 28);
+      y += 44;
     });
+
+    // THICKNESS DETAILS
+    y += 32;
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px Arial';
+    ctx.fillText('THICKNESS DETAILS', 56, y);
+    y += 14;
+    roundRect(56, y, W - 112, 46, 10, '#0c2d52', null);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px Arial';
+    ctx.fillText('PARAMETER', 80, y + 28);
+    ctx.fillText('MEASURED VALUE', 650, y + 28);
+    y += 46;
+    const thRows = [
+      ['After Press Average Thickness', m.avgUnsandTh.toFixed(2) + ' mm'],
+      ['After Sanding Average Thickness', m.avgSandTh.toFixed(2) + ' mm'],
+      ['Average Sanding Margin', m.avgMarginVal.toFixed(2) + ' mm']
+    ];
+    thRows.forEach(function(tr, idx) {
+      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+      ctx.fillRect(56, y, W - 112, 44);
+      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(56, y + 44); ctx.lineTo(W - 56, y + 44); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = '16px Arial';
+      ctx.fillText(tr[0], 80, y + 28);
+      ctx.font = 'bold 16px Arial';
+      ctx.fillText(tr[1], 650, y + 28);
+      y += 44;
+    });
+
+    if (typeof drawKmiCanvasWatermark === 'function') await drawKmiCanvasWatermark(ctx, W, H, false);
+    return c;
+  }
+
+  // 2ND TEMPLATE: FULL FINAL REPORT FOR DOWNLOAD, PRINT, PDF & REPORTS (SOP: KMI-QC-005)
+  async function buildSandingFullYieldCanvas(opts) {
+    const m = _parseSandingReportMetrics(opts);
+    const W = 1080;
+    const rowH = 40;
+    const tblExtra = Math.max(0, (m.cleanRows.length - 1) * rowH);
+    const H = 1480 + tblExtra;
+    const c = document.createElement('canvas');
+    const _dpi = 2; c.width = W * _dpi; c.height = H * _dpi;
+    const ctx = c.getContext('2d'); ctx.scale(_dpi, _dpi);
+
+    function roundRect(x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+    }
+
+    ctx.fillStyle = '#eef4fa';
+    ctx.fillRect(0, 0, W, H);
+    roundRect(28, 22, W - 56, H - 44, 18, '#ffffff', '#cbd5e1');
+
+    // Deep Navy Executive Header
+    const hGrad = ctx.createLinearGradient(28, 22, W - 28, 175);
+    hGrad.addColorStop(0, '#082544'); hGrad.addColorStop(1, '#0f4477');
+    roundRect(28, 22, W - 56, 152, 18, hGrad, null);
+    ctx.fillStyle = '#0c355d'; ctx.fillRect(28, 130, W - 56, 44);
+
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 33px Arial';
+    ctx.fillText('MDF BOARD WEIGHT &', 58, 70);
+    ctx.fillText('SANDING YIELD REPORT', 58, 109);
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 15px Arial';
+    ctx.fillText('QUALITY CONTROL DEPARTMENT  •  SOP: KMI-QC-005', 58, 136);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '12.5px Arial';
+    ctx.fillText('STANDARD OPERATING PROCEDURE  •  QUALITY ASSURANCE PROTOCOL', 58, 158);
+
+    if (typeof drawKmiCanvasHeaderLogo === 'function') await drawKmiCanvasHeaderLogo(ctx, W - 432, 48, 152, 56);
+
+    roundRect(W - 260, 48, 202, 58, 10, 'rgba(255,255,255,0.10)', '#7dd3fc');
+    ctx.strokeStyle = 'rgba(125,211,252,0.45)'; ctx.beginPath(); ctx.moveTo(W - 160, 56); ctx.lineTo(W - 160, 98); ctx.stroke();
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 12px Arial';
+    ctx.fillText('TIME:', W - 246, 68);
+    ctx.fillText('SHIFT:', W - 146, 68);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 19px Arial';
+    ctx.fillText(m.timeVal, W - 246, 93);
+    ctx.fillText(m.shiftVal, W - 146, 93);
+
+    // 4-Column Metadata Strip
+    let y = 192;
+    roundRect(54, y, W - 108, 60, 12, '#f8fafc', '#cbd5e1');
+    const mCols = [
+      ['DATE:', m.fmtDate, 74],
+      ['SHIFT:', m.shiftVal, 260],
+      ['BATCH SIZE:', m.totalBoards + ' BOARDS (' + m.cleanRows.length + ' BUNDLE' + (m.cleanRows.length > 1 ? 'S' : '') + ')', 420],
+      ['CALCULATION MODE:', (m.hasMultiBoard ? 'BUNDLE AUTO-CALC' : 'SINGLE BOARD') + ' (' + m.cleanRows.length + ' SPL)', 735]
+    ];
+    mCols.forEach(function(mc, idx) {
+      if (idx > 0) { ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(mc[2] - 18, y + 12); ctx.lineTo(mc[2] - 18, y + 48); ctx.stroke(); }
+      ctx.fillStyle = '#64748b'; ctx.font = '11.5px Arial'; ctx.fillText(mc[0], mc[2], y + 23);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial'; ctx.fillText(mc[1], mc[2], y + 44);
+    });
+
+    // BUNDLE & BOARD WEIGHT SUMMARY
+    y += 84;
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial';
+    ctx.fillText('BUNDLE & BOARD WEIGHT SUMMARY (' + m.totalBoards + ' BOARDS)', 54, y);
+    y += 12;
+    roundRect(54, y, W - 108, 42, 8, '#0c2d52', null);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
+    const fCols = [86, 152, 272, 412, 560, 725, 905];
+    ['S#', 'BOARDS', 'UN-SANDED WT (kg)', 'SANDED WT (kg)', 'PATTI / STICK (kg)', 'SANDING DUST (kg)', 'TOTAL DIFF / LOSS (kg)'].forEach(function(h, i) {
+      ctx.fillText(h, fCols[i], y + 26);
+    });
+    y += 42;
+    m.cleanRows.forEach(function(r, idx) {
+      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+      ctx.fillRect(54, y, W - 108, rowH);
+      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(54, y + rowH); ctx.lineTo(W - 54, y + rowH); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = '15px Arial';
+      ctx.fillText(String(r.no), fCols[0], y + 25);
+      ctx.fillText(String(r.sheets), fCols[1], y + 25);
+      ctx.fillText(r.u.toFixed(2), fCols[2], y + 25);
+      ctx.fillText(r.s.toFixed(2), fCols[3], y + 25);
+      ctx.fillText(r.st.toFixed(2), fCols[4], y + 25);
+      ctx.fillText(r.du.toFixed(2), fCols[5], y + 25);
+      ctx.font = 'bold 15px Arial';
+      ctx.fillText(r.d.toFixed(2), fCols[6], y + 25);
+      y += rowH;
+    });
+    // Batch Totals Strip
+    ctx.fillStyle = '#eef4fa'; ctx.fillRect(54, y, W - 108, 38);
+    ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(54, y, W - 108, 38);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13.5px Arial';
+    ctx.fillText('BATCH TOTALS: ' + m.totalBoards + ' Boards  |  Raw Input: ' + m.sumU.toFixed(2) + ' kg  |  Finished Yield: ' + m.sumS.toFixed(2) + ' kg  |  Total Solid & Dust Waste: ' + m.sumD.toFixed(2) + ' kg', 72, y + 24);
+    y += 66;
+
+    // PER-BOARD WEIGHT & YIELD BREAKDOWN (2 Cards)
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial';
+    ctx.fillText('PER-BOARD WEIGHT & YIELD BREAKDOWN', 54, y);
+    y += 14;
+    const cW2 = (W - 108 - 18) / 2, cH2 = 228;
+    // Left Card
+    roundRect(54, y, cW2, cH2, 12, '#f8fafc', '#cbd5e1');
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14.5px Arial'; ctx.fillText('PER-BOARD WEIGHT METRICS', 74, y + 28);
+    const leftMetrics = [
+      ['Un-Sanded Avg / Board', m.avgU.toFixed(3) + ' kg/bd', '100.0% Base Weight', null, null],
+      ['Sanded Net Avg / Board', m.avgS.toFixed(3) + ' kg/bd', m.yieldPct.toFixed(2) + '% Net Yield', m.yieldPct.toFixed(2) + '% YIELD', '#10b981'],
+      ['Total Wastage Avg / Board', m.avgD.toFixed(3) + ' kg/bd', m.lossPct.toFixed(2) + '% Total Loss', m.lossPct.toFixed(2) + '% LOSS', '#f59e0b']
+    ];
+    leftMetrics.forEach(function(lm, idx) {
+      const ly = y + 54 + idx * 58;
+      if (idx > 0) { ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(74, ly - 10); ctx.lineTo(54 + cW2 - 20, ly - 10); ctx.stroke(); }
+      ctx.fillStyle = '#475569'; ctx.font = '13px Arial'; ctx.fillText(lm[0], 74, ly + 8);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 21px Arial'; ctx.fillText(lm[1], 74, ly + 33);
+      ctx.fillStyle = '#475569'; ctx.font = '12.5px Arial'; ctx.fillText(lm[2], 265, ly + 31);
+      if (lm[3]) {
+        roundRect(54 + cW2 - 118, ly + 11, 102, 24, 12, lm[4], null);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11.5px Arial'; ctx.textAlign = 'center';
+        ctx.fillText(lm[3], 54 + cW2 - 67, ly + 27);
+        ctx.textAlign = 'left';
+      }
+    });
+
+    // Right Card
+    const rx2 = 54 + cW2 + 18;
+    roundRect(rx2, y, cW2, cH2, 12, '#f8fafc', '#cbd5e1');
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14.5px Arial'; ctx.fillText('WASTAGE & BY-PRODUCT BREAKDOWN', rx2 + 20, y + 28);
+    const rightMetrics = [
+      ['Stick (Patti) Avg / Board', m.avgPatti.toFixed(3) + ' kg/bd', m.pattiPct.toFixed(2) + '%  |  Total: ' + m.sumPatti.toFixed(2) + ' kg'],
+      ['Sanding Dust Avg / Board', m.avgDust.toFixed(3) + ' kg/bd', m.dustPct.toFixed(2) + '%  |  Total: ' + m.sumDust.toFixed(2) + ' kg'],
+      ['Verified Bundle Count', m.totalBoards + ' Boards', (m.hasMultiBoard ? 'Bundle Auto-Calc Mode' : 'Single Board Mode') + ' (' + m.cleanRows.length + ' Spl)']
+    ];
+    rightMetrics.forEach(function(rm, idx) {
+      const ly = y + 54 + idx * 58;
+      if (idx > 0) { ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(rx2 + 20, ly - 10); ctx.lineTo(rx2 + cW2 - 20, ly - 10); ctx.stroke(); }
+      ctx.fillStyle = '#475569'; ctx.font = '13px Arial'; ctx.fillText(rm[0], rx2 + 20, ly + 8);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 21px Arial'; ctx.fillText(rm[1], rx2 + 20, ly + 33);
+      ctx.fillStyle = '#475569'; ctx.font = '12.5px Arial'; ctx.fillText(rm[2], rx2 + 215, ly + 31);
+    });
+    y += cH2 + 30;
+
+    // THICKNESS & SANDING MARGIN ANALYSIS
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial';
+    ctx.fillText('THICKNESS & SANDING MARGIN ANALYSIS', 54, y);
+    y += 12;
+    roundRect(54, y, W - 108, 40, 8, '#0c2d52', null);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13.5px Arial';
+    ctx.fillText('PARAMETER', 74, y + 25);
+    ctx.fillText('MEASURED VALUE', 450, y + 25);
+    ctx.fillText('SPECIFICATION / TECHNICAL NOTES', 625, y + 25);
+    y += 40;
+    const tSpecRows = [
+      ['After Press Average Thickness', m.avgUnsandTh.toFixed(2) + ' mm', 'Raw Pressed Board Thickness'],
+      ['After Sanding Average Thickness', m.avgSandTh.toFixed(2) + ' mm', 'Finished Calibrated Thickness'],
+      ['Average Sanding Margin (Unsand - Sand)', m.avgMarginVal.toFixed(2) + ' mm', 'Stock Removal Allowance (' + m.marginPct.toFixed(2) + '% Reduction)']
+    ];
+    tSpecRows.forEach(function(tr, idx) {
+      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+      ctx.fillRect(54, y, W - 108, 40);
+      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(54, y + 40); ctx.lineTo(W - 54, y + 40); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = '14.5px Arial'; ctx.fillText(tr[0], 74, y + 25);
+      ctx.font = 'bold 15px Arial'; ctx.fillText(tr[1], 460, y + 25);
+      ctx.font = '14px Arial'; ctx.fillStyle = '#334155'; ctx.fillText(tr[2], 625, y + 25);
+      y += 40;
+    });
+    y += 30;
+
+    // VISUAL WEIGHT & THICKNESS BALANCE
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial';
+    ctx.fillText('VISUAL WEIGHT & THICKNESS BALANCE', 54, y);
+    y += 14;
+    const vW = (W - 108 - 18) / 2, vH = 225;
+    // Left Visual: Per-Board Mass Balance
+    roundRect(54, y, vW, vH, 12, '#f8fafc', '#cbd5e1');
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('Per-Board Mass Balance (' + m.avgU.toFixed(3) + ' kg)', 54 + vW / 2, y + 28);
+    const barX = 82, barY = y + 92, barW = vW - 56, barH = 38;
+    const totPct = Math.max(1, m.yieldPct + m.dustPct + m.pattiPct);
+    const w1 = (m.yieldPct / totPct) * barW;
+    const w2 = (m.dustPct / totPct) * barW;
+    const w3 = Math.max(4, barW - w1 - w2);
+    ctx.fillStyle = '#1e4e79'; ctx.fillRect(barX, barY, w1, barH);
+    ctx.fillStyle = '#0d9488'; ctx.fillRect(barX + w1 + 2, barY, Math.max(2, w2 - 2), barH);
+    ctx.fillStyle = '#f59e0b'; ctx.fillRect(barX + w1 + w2 + 2, barY, Math.max(2, w3 - 2), barH);
+
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Arial';
+    ctx.fillText(m.avgS.toFixed(3) + ' kg (' + m.yieldPct.toFixed(1) + '%)', barX + w1 / 2, barY - 12);
+    ctx.fillText(m.avgDust.toFixed(3) + ' kg (' + m.dustPct.toFixed(1) + '%)', barX + w1 + w2 / 2, barY - 12);
+    ctx.fillText(m.avgPatti.toFixed(3) + ' kg (' + m.pattiPct.toFixed(1) + '%)', barX + barW - 22, barY + barH + 22);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px Arial';
+    if (w1 > 55) ctx.fillText(m.yieldPct.toFixed(1) + '%', barX + w1 / 2, barY + 24);
+    if (w2 > 38) ctx.fillText(m.dustPct.toFixed(1) + '%', barX + w1 + w2 / 2, barY + 24);
+
+    // Legend
+    ctx.textAlign = 'left'; ctx.font = '12.5px Arial';
+    [[ '#1e4e79', 'Sanded Board', 100 ], [ '#0d9488', 'Sanding Dust', 228 ], [ '#f59e0b', 'Stick (Patti)', 352 ]].forEach(function(lg) {
+      ctx.fillStyle = lg[0]; ctx.fillRect(lg[2], y + vH - 34, 12, 12);
+      ctx.fillStyle = '#334155'; ctx.fillText(lg[1], lg[2] + 18, y + vH - 23);
+    });
+
+    // Right Visual: Thickness Calibration
+    const vx2 = 54 + vW + 18;
+    roundRect(vx2, y, vW, vH, 12, '#f8fafc', '#cbd5e1');
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('Thickness Calibration', vx2 + vW / 2, y + 28);
+    const maxTh = Math.max(20, m.avgUnsandTh * 1.15, m.avgSandTh * 1.15);
+    const baseLineY = y + vH - 42;
+    ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(vx2 + 40, baseLineY); ctx.lineTo(vx2 + vW - 40, baseLineY); ctx.stroke();
+    const hPress = m.avgUnsandTh > 0 ? Math.max(12, (m.avgUnsandTh / maxTh) * 115) : 12;
+    const hSand = m.avgSandTh > 0 ? Math.max(12, (m.avgSandTh / maxTh) * 115) : 12;
+    ctx.fillStyle = '#0c2d52'; ctx.fillRect(vx2 + 100, baseLineY - hPress, 96, hPress);
+    ctx.fillStyle = '#0d9488'; ctx.fillRect(vx2 + 235, baseLineY - hSand, 96, hSand);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Arial';
+    ctx.fillText(m.avgUnsandTh.toFixed(2) + ' mm', vx2 + 148, baseLineY - hPress - 10);
+    ctx.fillText(m.avgSandTh.toFixed(2) + ' mm', vx2 + 283, baseLineY - hSand - 10);
+    ctx.fillStyle = '#475569'; ctx.font = '12.5px Arial';
+    ctx.fillText('After Press', vx2 + 148, baseLineY + 18);
+    ctx.fillText('After Sanding', vx2 + 283, baseLineY + 18);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Arial';
+    ctx.fillText('-' + m.avgMarginVal.toFixed(2) + ' mm', vx2 + 348, baseLineY - hSand - 4);
+    ctx.font = '12px Arial'; ctx.fillStyle = '#475569';
+    ctx.fillText('Margin (' + m.marginPct.toFixed(2) + '%)', vx2 + 348, baseLineY - hSand + 13);
+
+    // Footer Sign-off
+    y += vH + 22;
+    roundRect(54, y, W - 108, 56, 12, '#f8fafc', '#cbd5e1');
+    ctx.textAlign = 'center';
+    [
+      ['PREPARED BY:', 'Quality Control Inspector', 54 + (W - 108) * 0.17],
+      ['VERIFIED BY:', 'Shift Supervisor', 54 + (W - 108) * 0.50],
+      ['APPROVED BY:', 'QC Manager', 54 + (W - 108) * 0.83]
+    ].forEach(function(sg, idx) {
+      if (idx > 0) { const sx = 54 + (W - 108) * (idx === 1 ? 0.34 : 0.67); ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(sx, y + 10); ctx.lineTo(sx, y + 46); ctx.stroke(); }
+      ctx.fillStyle = '#64748b'; ctx.font = '11.5px Arial'; ctx.fillText(sg[0], sg[2], y + 22);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14.5px Arial'; ctx.fillText(sg[1], sg[2], y + 42);
+    });
+    ctx.fillStyle = '#64748b'; ctx.font = '12px Arial';
+    ctx.fillText('KMI Group Quality Assurance  •  Executive Manufacturing & Sanding Yield Report  •  Document Ref: KMI-QC-MDF-005-REV01', W / 2, y + 76);
     ctx.textAlign = 'left';
+
     if (typeof drawKmiCanvasWatermark === 'function') await drawKmiCanvasWatermark(ctx, W, H, false);
     return c;
   }
@@ -24927,17 +25223,31 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   async function downloadSandingWeightComparison(fromReports) {
     const data = getBoardWeightComparisonData(fromReports);
     if (!data.rows.length) { KMIToast('Add at least one board first.'); return; }
-    const canvas = await buildBoardWeightComparisonCanvas(data);
-    const items = await canvasesToJpegFiles([canvas], 'MDF_Board_Weight_Comparison_' + data.date);
+    const canvas = await buildSandingFullYieldCanvas(data);
+    const items = await canvasesToJpegFiles([canvas], 'KMI_Sanding_Yield_Full_Report_' + data.date);
     await triggerSequentialDownloads(items);
-    KMIToast('🖼 Board Weight Comparison JPEG downloaded.');
+    KMIToast('🖼 Full Sanding Yield Report JPEG downloaded.');
   }
 
   async function shareSandingWeightComparison(fmt, fromReports) {
     const data = getBoardWeightComparisonData(fromReports);
     if (!data.rows.length) { KMIToast('Add at least one board first.'); return; }
     const canvas = await buildBoardWeightComparisonCanvas(data);
-    const txt = '*MDF BOARD WEIGHT COMPARISON REPORT*\nDate: ' + data.date + ' | Shift: ' + data.shift + ' | Time: ' + data.time + '\nBoards: ' + data.rows.length;
+    let _totB = 0, _sU = 0, _bU = 0, _sS = 0, _bS = 0, _sP = 0, _sDu = 0;
+    data.rows.forEach(function(r) {
+      const sh = Math.max(1, Number(r.sheets || 1)); _totB += sh;
+      const u = Number(r.unsand || 0), s = Number(r.sand || 0), st = Number(r.sticks || 0);
+      const du = (r.dust !== '' && r.dust != null && Number(r.dust) >= 0) ? Number(r.dust) : ((u > 0 && s > 0) ? Math.max(0, Math.max(0, u - s) - st) : 0);
+      if (u > 0) { _sU += u; _bU += sh; }
+      if (s > 0) { _sS += s; _bS += sh; }
+      _sP += st; _sDu += du;
+    });
+    const txt = '*MDF BOARD WEIGHT COMPARISON REPORT*\nDate: ' + data.date + ' | Shift: ' + data.shift + ' | Time: ' + data.time +
+      '\nBoards: *' + _totB + '* (' + data.rows.length + ' Samples)' +
+      '\n• Avg Unsanded: *' + (_bU ? (_sU / _bU).toFixed(3) : '0.000') + ' kg/bd*' +
+      '\n• Avg Sanded: *' + (_bS ? (_sS / _bS).toFixed(3) : '0.000') + ' kg/bd*' +
+      '\n• Avg Stick (Patti): *' + (_totB ? (_sP / _totB).toFixed(3) : '0.000') + ' kg/bd*' +
+      '\n• Avg Dust: *' + (_totB ? (_sDu / _totB).toFixed(3) : '0.000') + ' kg/bd*';
     return shareOrDownloadJpegPages([canvas], 'MDF_Board_Weight_Comparison_' + data.date, 'MDF Board Weight Comparison Report', txt);
   }
 
