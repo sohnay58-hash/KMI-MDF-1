@@ -448,6 +448,14 @@
 
   .f-group { display: flex; flex-direction: column; gap: 4px; }
   .f-group label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-2); }
+  .f-group.kmi-date-box {
+    padding: 8px 10px;
+    border-radius: var(--r-md, 12px);
+    background: var(--glass-bg, rgba(255,255,255,0.06));
+    border: 1px solid var(--border-1, rgba(148,163,184,0.28));
+  }
+  .kmi-date-stepper { display: flex; gap: 4px; margin-top: 2px; width: 100%; }
+  .kmi-date-stepper button { flex: 1; min-height: 28px; border-radius: 8px; font-weight: 700; }
 
   input, select, textarea {
     background: var(--surface-input);
@@ -11995,6 +12003,47 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
   }
 
+  function stepModuleDate(inputId, deltaDays) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    if (deltaDays === 0) {
+      el.value = todayStr;
+    } else {
+      const base = el.value || todayStr;
+      const dt = new Date(base + 'T12:00:00');
+      dt.setDate(dt.getDate() + deltaDays);
+      el.value = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+    }
+    try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+  }
+
+  function initModuleDateSteppers() {
+    const ids = [
+      'prodDate', 'sortDate', 'invDate', 'powDate', 'qcDate', 'qc2Date',
+      'fwDate', 'paramDate', 'sndDate', 'woDate', 'woDueDate', 'repRefDate',
+      'emDate', 'mechDmDate', 'mechRecDate', 'vibDate', 'hoDate', 'waSummaryDate'
+    ];
+    ids.forEach(function(id) {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.stepperInit) return;
+      el.dataset.stepperInit = '1';
+      el.addEventListener('click', function() {
+        try { if (this.showPicker) this.showPicker(); } catch (e) {}
+      });
+      const grp = el.closest('.f-group') || el.parentElement;
+      if (!grp || grp.querySelector('.kmi-date-stepper')) return;
+      if (grp.classList && grp.classList.contains('f-group')) grp.classList.add('kmi-date-box');
+      const bar = document.createElement('div');
+      bar.className = 'kmi-date-stepper';
+      bar.innerHTML =
+        '<button type="button" class="btn-xs" onclick="stepModuleDate(\'' + id + '\', -1)">◀</button>' +
+        '<button type="button" class="btn-xs btn-primary" onclick="stepModuleDate(\'' + id + '\', 0)">Today</button>' +
+        '<button type="button" class="btn-xs" onclick="stepModuleDate(\'' + id + '\', 1)">▶</button>';
+      el.insertAdjacentElement('afterend', bar);
+    });
+  }
+
   function stepAttDate(inputId, deltaDays) {
     const el = document.getElementById(inputId);
     if (!el) return;
@@ -19382,6 +19431,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   setTimeout(function() {
     resetProdForm();
     resetSortForm();
+    initModuleDateSteppers();
     initQc6Rows();
     if (!loadQc2InputMemory()) resetQcPhysForm(true);
     bindQc2Memory();
