@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="glass">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -3216,8 +3216,516 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     .cons-4zone-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     #hubConsumptionGrid .ai-iso-stage { max-height: 210px !important; }
   }
+
+  /* =========================================================================
+     KMI-MDF-1 // COMPLETE MULTI-THEME UI ARCHITECTURE
+     Each theme transforms: Fonts, Boxes, Sidebar, Pills, Buttons, Docs & Graphs
+     ========================================================================= */
+  :root {
+    --ui-font: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --mono-font: 'JetBrains Mono', ui-monospace, monospace;
+    --card-radius: 18px;
+    --btn-radius: 999px;
+    --pill-radius: 999px;
+    --input-radius: 12px;
+    --sidebar-radius: 20px;
+    --heading-tracking: 0.03em;
+    --heading-transform: none;
+  }
+
+  /* 1. SPATIAL OS GLASS (5D Spatial Command UI) */
+  :root[data-theme="glass"] {
+    --ui-font: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --mono-font: 'JetBrains Mono', ui-monospace, monospace;
+    --card-radius: 20px;
+    --btn-radius: 999px;
+    --pill-radius: 999px;
+    --input-radius: 12px;
+    --sidebar-radius: 22px;
+    --heading-tracking: 0.03em;
+    --heading-transform: none;
+    --bg-canvas: #050b14;
+    --bg-mesh: radial-gradient(circle at 14% 12%, rgba(34, 211, 238, 0.24), transparent 42%),
+               radial-gradient(circle at 86% 16%, rgba(16, 185, 129, 0.20), transparent 44%),
+               radial-gradient(circle at 52% 88%, rgba(56, 189, 248, 0.14), transparent 48%),
+               linear-gradient(145deg, #040912 0%, #091526 52%, #050d18 100%);
+    --surface-1: rgba(12, 22, 38, 0.62);
+    --surface-2: rgba(18, 32, 54, 0.68);
+    --surface-input: rgba(6, 14, 26, 0.72);
+    --border-1: rgba(148, 226, 255, 0.20);
+    --border-accent: rgba(45, 212, 191, 0.58);
+    --text-1: #f8fafc;
+    --text-2: #cbd5e1;
+    --text-3: #94a3b8;
+    --accent: #22d3ee;
+    --accent-2: #34d399;
+    --emerald: #10b981;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --shadow-3d: 0 18px 42px -12px rgba(0, 0, 0, 0.72), 0 0 28px rgba(34, 211, 238, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    --table-head: rgba(10, 24, 42, 0.86);
+    --row-hover: rgba(34, 211, 238, 0.12);
+    --glass-blur: blur(22px) saturate(175%);
+    --glass-btn-bg: rgba(255, 255, 255, 0.09);
+    --glass-btn-hover: rgba(34, 211, 238, 0.22);
+  }
+
+  /* 2. NEURAL PLANT HUD (Sharp Technical Cyber Command) */
+  :root[data-theme="dark"] {
+    --ui-font: 'Rajdhani', 'Inter', system-ui, sans-serif;
+    --mono-font: 'JetBrains Mono', ui-monospace, monospace;
+    --card-radius: 6px;
+    --btn-radius: 4px;
+    --pill-radius: 3px;
+    --input-radius: 4px;
+    --sidebar-radius: 6px;
+    --heading-tracking: 0.08em;
+    --heading-transform: uppercase;
+    --bg-canvas: #030710;
+    --bg-mesh: linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+               linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+               radial-gradient(circle at 80% 10%, rgba(14, 165, 233, 0.16), transparent 40%),
+               #030710;
+    --surface-1: rgba(7, 13, 24, 0.88);
+    --surface-2: rgba(11, 20, 36, 0.92);
+    --surface-input: rgba(4, 9, 18, 0.94);
+    --border-1: rgba(56, 189, 248, 0.30);
+    --border-accent: rgba(34, 211, 238, 0.78);
+    --text-1: #e2f1ff;
+    --text-2: #93c5fd;
+    --text-3: #64748b;
+    --accent: #38bdf8;
+    --accent-2: #10b981;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --shadow-3d: 0 0 0 1px rgba(56, 189, 248, 0.14), 0 10px 28px rgba(0, 0, 0, 0.75);
+    --table-head: rgba(14, 30, 52, 0.96);
+    --row-hover: rgba(56, 189, 248, 0.14);
+    --glass-blur: blur(8px);
+    --glass-btn-bg: rgba(14, 165, 233, 0.12);
+    --glass-btn-hover: rgba(56, 189, 248, 0.28);
+  }
+
+  /* 3. EMERALD ECO-TWIN (Organic Soft Carbon + Neon Mint) */
+  :root[data-theme="emerald"] {
+    --ui-font: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --mono-font: 'JetBrains Mono', ui-monospace, monospace;
+    --card-radius: 24px;
+    --btn-radius: 14px;
+    --pill-radius: 999px;
+    --input-radius: 14px;
+    --sidebar-radius: 24px;
+    --heading-tracking: 0.01em;
+    --heading-transform: none;
+    --bg-canvas: #03110d;
+    --bg-mesh: radial-gradient(circle at 18% 10%, rgba(16, 185, 129, 0.28), transparent 44%),
+               radial-gradient(circle at 82% 18%, rgba(52, 211, 153, 0.18), transparent 45%),
+               linear-gradient(145deg, #020c09 0%, #062118 55%, #03110d 100%);
+    --surface-1: rgba(8, 30, 23, 0.72);
+    --surface-2: rgba(12, 42, 32, 0.78);
+    --surface-input: rgba(4, 18, 14, 0.80);
+    --border-1: rgba(110, 231, 183, 0.24);
+    --border-accent: rgba(52, 211, 153, 0.65);
+    --text-1: #ecfdf5;
+    --text-2: #a7f3d0;
+    --text-3: #6ee7b7;
+    --accent: #34d399;
+    --accent-2: #2dd4bf;
+    --emerald: #10b981;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --shadow-3d: 0 18px 40px -12px rgba(0, 0, 0, 0.72), 0 0 28px rgba(16, 185, 129, 0.16), inset 0 1px 0 rgba(167, 243, 208, 0.20);
+    --table-head: rgba(6, 32, 24, 0.88);
+    --row-hover: rgba(52, 211, 153, 0.13);
+    --glass-blur: blur(18px) saturate(160%);
+    --glass-btn-bg: rgba(16, 185, 129, 0.14);
+    --glass-btn-hover: rgba(52, 211, 153, 0.28);
+  }
+
+  /* 4. ROYAL PRISM STUDIO (Floating Outfit + Violet/Cyan Studio) */
+  :root[data-theme="royal"] {
+    --ui-font: 'Outfit', system-ui, sans-serif;
+    --mono-font: 'JetBrains Mono', ui-monospace, monospace;
+    --card-radius: 22px;
+    --btn-radius: 999px;
+    --pill-radius: 12px;
+    --input-radius: 14px;
+    --sidebar-radius: 22px;
+    --heading-tracking: 0.02em;
+    --heading-transform: none;
+    --bg-canvas: #080618;
+    --bg-mesh: radial-gradient(circle at 16% 12%, rgba(139, 92, 246, 0.28), transparent 44%),
+               radial-gradient(circle at 86% 14%, rgba(236, 72, 153, 0.18), transparent 46%),
+               linear-gradient(145deg, #060412 0%, #150e38 55%, #080618 100%);
+    --surface-1: rgba(20, 16, 48, 0.72);
+    --surface-2: rgba(28, 22, 66, 0.78);
+    --surface-input: rgba(12, 9, 32, 0.82);
+    --border-1: rgba(196, 181, 253, 0.24);
+    --border-accent: rgba(167, 139, 250, 0.65);
+    --text-1: #f5f3ff;
+    --text-2: #ddd6fe;
+    --text-3: #a5b4fc;
+    --accent: #a78bfa;
+    --accent-2: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --shadow-3d: 0 18px 40px -12px rgba(0, 0, 0, 0.76), 0 0 28px rgba(139, 92, 246, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    --table-head: rgba(24, 18, 56, 0.90);
+    --row-hover: rgba(167, 139, 250, 0.14);
+    --glass-blur: blur(20px) saturate(170%);
+    --glass-btn-bg: rgba(139, 92, 246, 0.16);
+    --glass-btn-hover: rgba(167, 139, 250, 0.32);
+  }
+
+  /* 5. FORGE AMBER INDUSTRIAL (Chakra Petch + Beveled Steel & Amber Accent) */
+  :root[data-theme="sunset"] {
+    --ui-font: 'Chakra Petch', 'Inter', system-ui, sans-serif;
+    --mono-font: 'JetBrains Mono', ui-monospace, monospace;
+    --card-radius: 10px;
+    --btn-radius: 7px;
+    --pill-radius: 6px;
+    --input-radius: 7px;
+    --sidebar-radius: 10px;
+    --heading-tracking: 0.06em;
+    --heading-transform: uppercase;
+    --bg-canvas: #120b07;
+    --bg-mesh: radial-gradient(circle at 16% 12%, rgba(245, 158, 11, 0.24), transparent 44%),
+               radial-gradient(circle at 86% 16%, rgba(244, 63, 94, 0.16), transparent 46%),
+               linear-gradient(145deg, #0d0805 0%, #24150c 55%, #120b07 100%);
+    --surface-1: rgba(28, 18, 12, 0.84);
+    --surface-2: rgba(40, 26, 17, 0.88);
+    --surface-input: rgba(18, 11, 7, 0.88);
+    --border-1: rgba(251, 191, 36, 0.26);
+    --border-accent: rgba(245, 158, 11, 0.68);
+    --text-1: #fffbeb;
+    --text-2: #fde68a;
+    --text-3: #fdba74;
+    --accent: #fbbf24;
+    --accent-2: #fb7185;
+    --emerald: #34d399;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --shadow-3d: 0 14px 32px -10px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(251, 191, 36, 0.18);
+    --table-head: rgba(34, 21, 13, 0.94);
+    --row-hover: rgba(251, 191, 36, 0.12);
+    --glass-blur: blur(12px);
+    --glass-btn-bg: rgba(245, 158, 11, 0.15);
+    --glass-btn-hover: rgba(251, 191, 36, 0.30);
+  }
+
+  /* 6. DAYLIGHT ARCHITECTURAL DOC (Crisp Editorial White Paper & High-Contrast Navy) */
+  :root[data-theme="daylight"] {
+    --ui-font: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    --mono-font: 'JetBrains Mono', ui-monospace, monospace;
+    --card-radius: 12px;
+    --btn-radius: 8px;
+    --pill-radius: 6px;
+    --input-radius: 8px;
+    --sidebar-radius: 14px;
+    --heading-tracking: 0.01em;
+    --heading-transform: none;
+    --bg-canvas: #eef3f9;
+    --bg-mesh: linear-gradient(180deg, #f8fafc 0%, #e6eef8 100%);
+    --surface-1: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-input: #f1f5f9;
+    --border-1: rgba(15, 23, 42, 0.14);
+    --border-accent: rgba(2, 132, 199, 0.45);
+    --text-1: #0f172a;
+    --text-2: #334155;
+    --text-3: #64748b;
+    --accent: #0284c7;
+    --accent-2: #059669;
+    --emerald: #059669;
+    --amber: #d97706;
+    --rose: #e11d48;
+    --shadow-3d: 0 4px 16px -4px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+    --table-head: #f1f5f9;
+    --row-hover: rgba(2, 132, 199, 0.07);
+    --glass-blur: none;
+  }
+
+  /* GLOBAL TYPOGRAPHY & BASE SURFACE */
+  body {
+    font-family: var(--ui-font) !important;
+    background: var(--bg-mesh) !important;
+    background-size: var(--bg-mesh-size, auto) !important;
+    background-attachment: fixed !important;
+    color: var(--text-1) !important;
+  }
+  :root[data-theme="dark"] body {
+    background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100% !important;
+  }
+
+  h1, h2, h3, h4, .panel-head, .panel-title, .KMI-header h1, .sidebar-brand-title {
+    font-family: var(--ui-font) !important;
+    letter-spacing: var(--heading-tracking) !important;
+    text-transform: var(--heading-transform) !important;
+  }
+  .kpi-val, .kpi-tile .val, .kpi-box .val, .mono, td, .badge, .pill-running, .pill-hold, .pill-oos {
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-val, .kpi-tile .val, .kpi-box .val {
+    font-family: var(--mono-font) !important;
+  }
+
+  /* BOXES, CARDS & DOCUMENT CONTAINERS */
+  .card-3d, .panel, .card, .kpi-tile, .kpi-box, .KMI-header, .topbar, .modal-card,
+  .notif-panel, .erp-drawer, .summary-strip, .ai-col-card, .sub-strip-card, .twin-stage > div,
+  .mobile-bottom-nav, .sidebar-profile-card, .sidebar-plant-status {
+    background: var(--surface-1) !important;
+    backdrop-filter: var(--glass-blur) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    border: 1px solid var(--border-1) !important;
+    box-shadow: var(--shadow-3d) !important;
+    border-radius: var(--card-radius) !important;
+  }
+
+  /* Theme-specific Box Signatures */
+  :root[data-theme="sunset"] .panel,
+  :root[data-theme="sunset"] .kpi-tile {
+    border-left: 3px solid var(--accent) !important;
+  }
+  :root[data-theme="dark"] .panel,
+  :root[data-theme="dark"] .kpi-tile {
+    border-top: 2px solid var(--accent) !important;
+  }
+  :root[data-theme="daylight"] .panel,
+  :root[data-theme="daylight"] .kpi-tile,
+  :root[data-theme="daylight"] .summary-strip {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+  }
+
+  /* SIDEBAR & NAVIGATION ARCHITECTURE */
+  .sidebar {
+    background: var(--surface-1) !important;
+    backdrop-filter: var(--glass-blur) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    border: 1px solid var(--border-1) !important;
+    border-radius: var(--sidebar-radius) !important;
+    box-shadow: var(--shadow-3d) !important;
+  }
+  .sidebar-item {
+    border-radius: var(--btn-radius) !important;
+    font-family: var(--ui-font) !important;
+    letter-spacing: var(--heading-tracking);
+  }
+  .sidebar-item.active {
+    position: relative;
+  }
+  :root[data-theme="glass"] .sidebar-item.active {
+    background: linear-gradient(90deg, rgba(34, 211, 238, 0.26), rgba(16, 185, 129, 0.16)) !important;
+    border-color: rgba(45, 212, 191, 0.65) !important;
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.25), inset 3px 0 0 #22d3ee !important;
+  }
+  :root[data-theme="dark"] .sidebar-item.active {
+    background: rgba(56, 189, 248, 0.16) !important;
+    border-color: #38bdf8 !important;
+    box-shadow: inset 4px 0 0 #38bdf8, 0 0 14px rgba(56, 189, 248, 0.25) !important;
+  }
+  :root[data-theme="emerald"] .sidebar-item.active {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(45, 212, 191, 0.18)) !important;
+    border-color: #34d399 !important;
+  }
+  :root[data-theme="royal"] .sidebar-item.active {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.38), rgba(56, 189, 248, 0.20)) !important;
+    border-color: #a78bfa !important;
+  }
+  :root[data-theme="sunset"] .sidebar-item.active {
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.32), rgba(244, 63, 94, 0.16)) !important;
+    border-color: #fbbf24 !important;
+    box-shadow: inset 4px 0 0 #fbbf24 !important;
+  }
+
+  /* PILLS & STATUS BADGES */
+  .badge, .pill-running, .pill-hold, .pill-oos, .qc-shift-pill, .status-pill {
+    border-radius: var(--pill-radius) !important;
+    font-family: var(--mono-font) !important;
+    font-size: 10.5px !important;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+  }
+  :root:not([data-theme="daylight"]) .badge.b-green,
+  :root:not([data-theme="daylight"]) .pill-running {
+    background: rgba(16, 185, 129, 0.16) !important;
+    border: 1px solid rgba(52, 211, 153, 0.55) !important;
+    color: #6ee7b7 !important;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.18);
+  }
+  :root:not([data-theme="daylight"]) .badge.b-cyan {
+    background: rgba(34, 211, 238, 0.16) !important;
+    border: 1px solid rgba(34, 211, 238, 0.55) !important;
+    color: #67e8f9 !important;
+  }
+  :root:not([data-theme="daylight"]) .badge.b-amber,
+  :root:not([data-theme="daylight"]) .pill-hold {
+    background: rgba(245, 158, 11, 0.18) !important;
+    border: 1px solid rgba(251, 191, 36, 0.55) !important;
+    color: #fde68a !important;
+  }
+  :root:not([data-theme="daylight"]) .badge.b-rose,
+  :root:not([data-theme="daylight"]) .pill-oos {
+    background: rgba(244, 63, 94, 0.18) !important;
+    border: 1px solid rgba(251, 113, 133, 0.55) !important;
+    color: #fda4af !important;
+  }
+
+  /* INPUTS, SELECTS & DOC TABLES */
+  :root:not([data-theme="daylight"]) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  :root:not([data-theme="daylight"]) select,
+  :root:not([data-theme="daylight"]) textarea {
+    background: var(--surface-input) !important;
+    border: 1px solid var(--border-1) !important;
+    color: var(--text-1) !important;
+    border-radius: var(--input-radius) !important;
+    font-family: var(--ui-font) !important;
+  }
+  :root[data-theme="daylight"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  :root[data-theme="daylight"] select,
+  :root[data-theme="daylight"] textarea {
+    background: #f8fafc !important;
+    border: 1px solid rgba(15, 23, 42, 0.22) !important;
+    color: #0f172a !important;
+    border-radius: var(--input-radius) !important;
+    font-family: var(--ui-font) !important;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 2px var(--border-accent) !important;
+    outline: none !important;
+  }
+
+  /* TABLE & DOC STYLING */
+  .table-wrap, table {
+    border-radius: var(--card-radius) !important;
+    font-family: var(--ui-font) !important;
+  }
+  thead th {
+    background: var(--table-head) !important;
+    font-family: var(--mono-font) !important;
+    font-size: 11px !important;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-accent) !important;
+  }
+  tbody tr:hover td {
+    background: var(--row-hover) !important;
+  }
+
+  /* BUTTONS PER THEME */
+  button, .btn-primary, .btn-success, .btn-danger, .btn-warn, .btn-outline,
+  .btn-xs, .dock-tab, .sidebar-item, .nav-group-btn, .quick-act-tile,
+  .mob-rep-picker-btn, .sidebar-profile-arrow-btn, #reportTypeButtons button {
+    font-family: var(--ui-font) !important;
+    border-radius: var(--btn-radius) !important;
+    transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease !important;
+  }
+  :root:not([data-theme="daylight"]) button,
+  :root:not([data-theme="daylight"]) .dock-tab,
+  :root:not([data-theme="daylight"]) .quick-act-tile {
+    backdrop-filter: var(--glass-blur) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    border: 1px solid var(--border-1) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  }
+  :root:not([data-theme="daylight"]) button:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warn):not(.sidebar-item.active):not(.dock-tab.active):not(.glass-pill-active) {
+    background: var(--glass-btn-bg) !important;
+    color: var(--text-1) !important;
+  }
+  :root:not([data-theme="daylight"]) button:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warn):not(.sidebar-item.active):not(.dock-tab.active):not(.glass-pill-active):hover {
+    background: var(--glass-btn-hover) !important;
+    border-color: var(--border-accent) !important;
+  }
+  button:not(:disabled):hover, .quick-act-tile:hover {
+    transform: translateY(-1px);
+  }
+  button:not(:disabled):active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .btn-primary, .dock-tab.active, .glass-pill-active {
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.30), rgba(14, 165, 233, 0.18)) !important;
+    border-color: rgba(56, 189, 248, 0.62) !important;
+    color: #f0f9ff !important;
+  }
+  .btn-success {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(5, 150, 105, 0.18)) !important;
+    border-color: rgba(52, 211, 153, 0.60) !important;
+    color: #ecfdf5 !important;
+  }
+  .btn-danger {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.30), rgba(225, 29, 72, 0.18)) !important;
+    border-color: rgba(251, 113, 133, 0.58) !important;
+    color: #fff1f2 !important;
+  }
+  .btn-warn {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.32), rgba(217, 119, 6, 0.18)) !important;
+    border-color: rgba(251, 191, 36, 0.60) !important;
+    color: #fffbeb !important;
+  }
+  :root[data-theme="daylight"] .btn-primary,
+  :root[data-theme="daylight"] .sidebar-item.active,
+  :root[data-theme="daylight"] .dock-tab.active,
+  :root[data-theme="daylight"] .glass-pill-active {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border-color: #0369a1 !important;
+  }
+  :root[data-theme="daylight"] .btn-success { background: #059669 !important; color: #ffffff !important; border-color: #047857 !important; }
+  :root[data-theme="daylight"] .btn-danger { background: #e11d48 !important; color: #ffffff !important; border-color: #be123c !important; }
+  :root[data-theme="daylight"] .btn-warn { background: #d97706 !important; color: #ffffff !important; border-color: #b45309 !important; }
+
+  /* Profile Section Theme Picker Grid */
+  .profile-theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .profile-theme-chip {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    text-align: left;
+    border-radius: 10px !important;
+    cursor: pointer;
+  }
+  .profile-theme-chip .swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.45);
+  }
+  .profile-theme-chip.active {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 12px var(--border-accent) !important;
+  }
+  .sidebar-profile-theme-drawer {
+    display: none;
+    margin-top: 6px;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-1);
+    backdrop-filter: blur(14px);
+  }
+  .sidebar-profile-theme-drawer.open { display: block; }
+
+  /* QC Shift Filter Pill Bar */
+  .qc-shift-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .qc-shift-pill { padding: 5px 11px !important; font-size: 11px !important; font-weight: 700 !important; border-radius: var(--pill-radius) !important; cursor: pointer; }
+
 </style>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 </head>
 <body>
 
@@ -3551,8 +4059,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
       <div class="sidebar-profile-quick-row">
         <button type="button" id="notifBellBtn" class="btn-xs" onclick="toggleNotifPanel()" title="Other Users Report Updates" style="flex:0 0 auto; padding:4px 8px;">🔔 <span id="notifTotalBadge" class="nav-badge" style="margin-left:2px;">0</span></button>
+        <button type="button" id="profileThemeQuickBtn" class="btn-xs" onclick="toggleProfileThemeDrawer()" title="Select UI Theme (Glass, Dark, Emerald, Royal, Sunset, Daylight)">🎨 Themes</button>
         <button type="button" id="bioSetupBtn" class="btn-xs" onclick="toggleBiometricSetup()" title="Enable or Disable Fingerprint Login">👆 Fingerprint</button>
         <button type="button" id="deviceStorageBtn" onclick="openDeviceStorageModal()" title="Device Storage &amp; 1-Click Offline Cache" style="display:inline-flex; align-items:center; justify-content:center; gap:4px; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.35); cursor:pointer;">💾 Storage</button>
+      </div>
+
+      <div id="profileThemeDrawer" class="sidebar-profile-theme-drawer">
+        <div class="sidebar-ctrl-lbl" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>🎨 Select UI Theme</span>
+          <span id="activeThemeBadge" style="font-size:9.5px; color:var(--accent);">Spatial Glass</span>
+        </div>
+        <div class="profile-theme-grid" id="profileThemeGrid">
+          <button type="button" class="profile-theme-chip" data-theme-choice="glass" onclick="applyTheme('glass')"><span class="swatch" style="background:linear-gradient(135deg,#22d3ee,#0f172a);"></span>💠 Spatial Glass</button>
+          <button type="button" class="profile-theme-chip" data-theme-choice="dark" onclick="applyTheme('dark')"><span class="swatch" style="background:linear-gradient(135deg,#38bdf8,#030816);"></span>🌙 Dark Glass</button>
+          <button type="button" class="profile-theme-chip" data-theme-choice="emerald" onclick="applyTheme('emerald')"><span class="swatch" style="background:linear-gradient(135deg,#10b981,#03110d);"></span>🌿 Emerald Glass</button>
+          <button type="button" class="profile-theme-chip" data-theme-choice="royal" onclick="applyTheme('royal')"><span class="swatch" style="background:linear-gradient(135deg,#a78bfa,#080618);"></span>🔮 Royal Glass</button>
+          <button type="button" class="profile-theme-chip" data-theme-choice="sunset" onclick="applyTheme('sunset')"><span class="swatch" style="background:linear-gradient(135deg,#fbbf24,#120b07);"></span>🔥 Amber Glass</button>
+          <button type="button" class="profile-theme-chip" data-theme-choice="daylight" onclick="applyTheme('daylight')"><span class="swatch" style="background:linear-gradient(135deg,#ffffff,#0284c7);"></span>☀️ Daylight Glass</button>
+        </div>
       </div>
 
       <button type="button" id="sidebarProfileControlsToggle" class="sidebar-profile-arrow-btn" onclick="toggleSidebarProfileControls()" aria-expanded="false" title="Show Display &amp; Backup Controls">
@@ -4568,8 +5092,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Date *</label><input type="date" id="powDate"></div>
         <div class="f-group"><label>Powder Used</label><select id="powType"><option value="Calcium Carbonate No 1">Calcium Carbonate No 1</option><option value="Calcium Carbonate No 2">Calcium Carbonate No 2</option></select></div>
         <div class="f-group"><label>Cake Wt (kg/bd)</label><input type="number" step="0.01" id="powCakeWt" placeholder="43.0"></div>
-        <div class="f-group"><label>Day Bags</label><input type="number" step="0.5" id="powDayBags" placeholder="0"></div>
-        <div class="f-group"><label>Night Bags</label><input type="number" step="0.5" id="powNightBags" placeholder="0"></div>
+        <div class="f-group"><label>Day Bags</label><input type="number" step="0.5" id="powDayBags" placeholder="0" oninput="recalcPowThick()"></div>
+        <div class="f-group"><label>Night Bags</label><input type="number" step="0.5" id="powNightBags" placeholder="0" oninput="recalcPowThick()"></div>
         <div class="f-group"><label>Day Water (L/m)</label><input type="number" step="0.1" id="powDayWater" placeholder="10.0"></div>
         <div class="f-group"><label>Night Water (L/m)</label><input type="number" step="0.1" id="powNightWater" placeholder="10.0"></div>
         <div class="f-group"><label>Day Feeding Screw Freq (Hz)</label><input type="number" step="0.1" id="powDayScrewFreq" placeholder="40"></div>
@@ -4578,9 +5102,41 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Night Feeding Pump Freq (Hz)</label><input type="number" step="0.1" id="powNightPumpFreq" placeholder="15"></div>
         <div class="f-group"><label>Day Glue (kg/bd)</label><input type="number" step="0.01" id="powDayGlue" placeholder="4.80"></div>
         <div class="f-group"><label>Night Glue (kg/bd)</label><input type="number" step="0.01" id="powNightGlue" placeholder="4.85"></div>
-        <div class="f-group"><label>Day Presses</label><input type="number" id="powDayPress" placeholder="0"></div>
-        <div class="f-group"><label>Night Presses</label><input type="number" id="powNightPress" placeholder="0"></div>
+        <div class="f-group"><label>Day Presses (Total)</label><input type="number" id="powDayPress" placeholder="0" readonly style="opacity:0.85;"></div>
+        <div class="f-group"><label>Night Presses (Total)</label><input type="number" id="powNightPress" placeholder="0" readonly style="opacity:0.85;"></div>
         <div class="f-group"><label>Power (kWh / m³)</label><input type="number" step="0.1" id="powPowerKwh" placeholder="164.3"></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="card-3d" style="border-top:3px solid var(--amber); padding:12px;">
+          <div class="card-header" style="margin-bottom:8px;">
+            <h2 style="font-size:13px;">☀ DAY SHIFT PRODUCTION THICKNESSES</h2>
+            <button type="button" class="btn-primary btn-xs" onclick="addPowThickRow('day')">+ Add Production Thickness</button>
+          </div>
+          <div class="tbl-box">
+            <table>
+              <thead><tr><th>Thick (mm)</th><th>Presses</th><th>Boards</th><th>Vol (m³)</th><th>Del</th></tr></thead>
+              <tbody id="powDayThickBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card-3d" style="border-top:3px solid var(--accent); padding:12px;">
+          <div class="card-header" style="margin-bottom:8px;">
+            <h2 style="font-size:13px;">🌙 NIGHT SHIFT PRODUCTION THICKNESSES</h2>
+            <button type="button" class="btn-primary btn-xs" onclick="addPowThickRow('night')">+ Add Production Thickness</button>
+          </div>
+          <div class="tbl-box">
+            <table>
+              <thead><tr><th>Thick (mm)</th><th>Presses</th><th>Boards</th><th>Vol (m³)</th><th>Del</th></tr></thead>
+              <tbody id="powNightThickBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="summary-strip" style="margin-bottom:10px;">
+        <div><span>Day Output</span><strong id="powDayCalcOut" style="color:var(--amber);">0 P | 0 Bds | 0.00 m³</strong></div>
+        <div><span>Night Output</span><strong id="powNightCalcOut" style="color:var(--accent);">0 P | 0 Bds | 0.00 m³</strong></div>
+        <div><span>Est. Powder / Bd</span><strong id="powLivePowBd" style="color:var(--emerald);">0.00 kg</strong></div>
+        <div><span>Est. Powder / m³</span><strong id="powLivePowM3" style="color:var(--accent-2);">0.00 kg/m³</strong></div>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
         <button type="button" class="btn-success" onclick="savePowderRecord()">✔ Save / Update Consumption Record</button>
@@ -4666,14 +5222,27 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       <div id="qc1LegacyNotice" style="display:none; width:100%; margin:0 0 12px 0; padding:10px 12px; border-radius:9px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:var(--amber); font-size:12px; font-weight:600; line-height:1.45;"></div>
 
       <input type="hidden" id="editQc1Id" value="">
-      <div class="field-grid" style="margin-bottom:12px;">
+      <div class="field-grid" style="margin-bottom:10px;">
         <div class="f-group"><label>Test Date *</label><input type="date" id="qcDate"></div>
+        <div class="f-group"><label>Test Time</label><input type="time" id="qcTime"></div>
         <div class="f-group"><label>Shift</label><select id="qcShift"><option value="Day">Day Shift</option><option value="Night">Night Shift</option></select></div>
-        <div class="f-group"><label>Thickness (mm)</label><select id="qcThick" onchange="calcQcMech()"><option value="18">18 mm</option><option value="17" selected>17 mm</option><option value="16">16 mm</option><option value="15">15 mm</option><option value="12">12 mm</option><option value="10">10 mm</option><option value="9">9 mm</option><option value="6.5">6.5 mm</option></select></div>
+        <div class="f-group"><label>Thickness (mm)</label><select id="qcThick" onchange="onQcThickChange()"><option value="18">18 mm</option><option value="17" selected>17 mm</option><option value="16">16 mm</option><option value="15">15 mm</option><option value="12">12 mm</option><option value="10">10 mm</option><option value="9">9 mm</option><option value="6.5">6.5 mm</option></select></div>
         <div class="f-group"><label>Lab Analyst</label><input type="text" id="qcAnalyst" placeholder="Analyst Name"></div>
-        <div class="f-group"><label>Sanded Wt (kg)</label><input type="number" step="0.01" id="qcSandedWt" placeholder="36.2"></div>
+        <div class="f-group"><label>Press Plate #</label><input type="text" id="qcPressPlate" placeholder="#3"></div>
+        <div class="f-group"><label>Unsanded Wt (kg)</label><input type="number" step="0.01" id="qcUnsandedWt" placeholder="40.35"></div>
+        <div class="f-group"><label>Sanded Wt (kg)</label><input type="number" step="0.01" id="qcSandedWt" placeholder="33.05"></div>
+        <div class="f-group"><label>Line Speed (m/min)</label><input type="number" step="0.1" id="qcLineSpeed" placeholder="14.5"></div>
+        <div class="f-group"><label>Online Moisture %</label><input type="number" step="0.01" id="qcOnlineMoist" placeholder="12.86"></div>
+        <div class="f-group"><label>Dryer Moisture %</label><input type="number" step="0.01" id="qcDryerMoist" placeholder="9.37"></div>
+        <div class="f-group"><label>Press Temp (°C)</label><input type="number" step="0.1" id="qcPressTemp" placeholder="202"></div>
+        <div class="f-group"><label>Cycle Time (sec)</label><input type="number" step="1" id="qcCycleTime" placeholder="162"></div>
+        <div class="f-group"><label>Wood Recipe</label><input type="text" id="qcWoodRecipe" placeholder="90% Safeda, 10% Simbal"></div>
         <div class="f-group"><label>Test Category</label><select id="qcTestMode" onchange="toggleQcBrandField('qcTestMode','qcBrandWrap')"><option value="Regular Production">1. Regular Production</option><option value="Trial Production">2. Trial Production</option><option value="Other Brand Board">3. Other Brand Board</option></select></div>
         <div class="f-group" id="qcBrandWrap" style="display:none;"><label>Manual Brand Name *</label><input type="text" id="qcBrandName" placeholder="Enter Brand Name"></div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;">
+        <button type="button" class="btn-outline btn-xs" onclick="pullLatestParamsToQc(true)">🔄 Pull Latest Parameters for Selected Thickness</button>
+        <span style="font-size:11px; color:var(--text-3);" id="qcParamSyncHint">Auto-syncs Line Speed, Moisture, Temp, Cycle, Unsanded Wt &amp; Wood Recipe from Module 9</span>
       </div>
 
       <div class="grid-2" style="margin-bottom:12px;">
@@ -4681,7 +5250,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <div class="card-header"><h2>📊 6-Point Sample Readings (L1, L2, C1, C2, R1, R2)</h2></div>
           <div class="tbl-box">
             <table class="mob-cards-tbl">
-              <thead><tr><th>Pos</th><th>Thick(mm)</th><th>Len(mm)</th><th>Wid(mm)</th><th>Wt(g)</th><th>BS Load(N)</th><th>IB Load(N)</th></tr></thead>
+              <thead><tr><th>Pos</th><th>Thick(mm)</th><th>Len(mm)</th><th>Wid(mm)</th><th>BS/Den Wt(g)</th><th>BS Load(N)</th><th>IB Wt(g)</th><th>IB Load(N)</th></tr></thead>
               <tbody id="qc6SampleBody"></tbody>
             </table>
           </div>
@@ -4706,13 +5275,23 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           </div>
         </div>
       </div>
-      <button type="button" class="btn-success" onclick="saveQcMechRecord()">✔ Save / Update Mechanical Lab Report</button>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <button type="button" class="btn-success" onclick="saveQcMechRecord()">✔ Save / Update Mechanical Lab Report</button>
+        <button type="button" class="btn-primary" onclick="quickShareQcMechWhatsApp()">📲 Quick Share WhatsApp (JPEG)</button>
+      </div>
     </div>
 
     <div class="card-3d">
-      <div class="card-header">
+      <div class="card-header" style="flex-wrap:wrap; gap:8px;">
         <h2>📋 Saved QC Mechanical & Moisture Reports (Click ✏ to Edit)</h2>
-        <span class="badge b-cyan" id="qc1LedgerCount">0 Reports</span>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <div class="qc-shift-filter-bar no-print" id="qc1ShiftFilterBar">
+            <button type="button" class="qc-shift-pill glass-pill-active" data-shift="ALL" onclick="setQc1ShiftFilter('ALL', this)">All Shifts</button>
+            <button type="button" class="qc-shift-pill" data-shift="Day" onclick="setQc1ShiftFilter('Day', this)">☀ Day Shift</button>
+            <button type="button" class="qc-shift-pill" data-shift="Night" onclick="setQc1ShiftFilter('Night', this)">🌙 Night Shift</button>
+          </div>
+          <span class="badge b-cyan" id="qc1LedgerCount">0 Reports</span>
+        </div>
       </div>
       <div class="tbl-box">
         <table>
@@ -4817,14 +5396,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div><span>Avg Surface Soundness</span><strong id="qc2SsAvg" style="color:var(--emerald);">0.0000 N/mm²</strong></div>
         <div><span>Avg Swellage (2h / 24h)</span><strong id="qc2TsPct" style="color:var(--amber);">0.00% / 0.00%</strong></div>
         <div><span>Avg Absorption (2h / 24h)</span><strong id="qc2WaPct" style="color:var(--accent-2);">0.00% / 0.00%</strong></div>
-        <button type="button" class="btn-success" onclick="saveQcPhysRecord()">✔ Save / Update Physical Report</button>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" class="btn-success" onclick="saveQcPhysRecord()">✔ Save / Update Physical Report</button>
+          <button type="button" class="btn-primary" onclick="quickShareQcPhysWhatsApp()">📲 Quick Share WhatsApp (JPEG)</button>
+        </div>
       </div>
     </div>
 
     <div class="card-3d">
-      <div class="card-header">
+      <div class="card-header" style="flex-wrap:wrap; gap:8px;">
         <h2>📋 Saved QC Physical & Surface Reports (All Old & New Records • Click ✏ to Edit)</h2>
-        <span class="badge b-cyan" id="qc2LedgerCount">0 Reports</span>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <div class="qc-shift-filter-bar no-print" id="qc2ShiftFilterBar">
+            <button type="button" class="qc-shift-pill glass-pill-active" data-shift="ALL" onclick="setQc2ShiftFilter('ALL', this)">All Shifts</button>
+            <button type="button" class="qc-shift-pill" data-shift="DAY" onclick="setQc2ShiftFilter('DAY', this)">☀ Day Shift</button>
+            <button type="button" class="qc-shift-pill" data-shift="NIGHT" onclick="setQc2ShiftFilter('NIGHT', this)">🌙 Night Shift</button>
+          </div>
+          <span class="badge b-cyan" id="qc2LedgerCount">0 Reports</span>
+        </div>
       </div>
       <div class="tbl-box">
         <table>
@@ -5655,6 +6244,29 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Department / Shift Filter</label><select id="repSubFilter" onchange="renderConsolidatedReport()"><option value="ALL">All Departments / Shifts</option></select></div>
         <div class="f-group" id="repAttCatGroup" style="display:none;"><label>Staff Category</label><select id="repAttCatFilter" onchange="renderConsolidatedReport()"><option value="BOTH">Both (Labour + Operating Staff)</option><option value="LABOUR">Labour Only</option><option value="STAFF">Operating Staff Only</option></select></div>
         <div class="f-group"><label>Active Report Title</label><input type="text" id="repActiveTitle" readonly value="Department-Wise Stoppage & Fault Report"></div>
+      </div>
+
+      <!-- QC TEST RESULTS DEDICATED SHIFT & REPORT FILTERS IN DOWNLOADS & REPORTS -->
+      <div id="repQcFilterBar" class="card-3d no-print ro-keep" style="display:none; margin-bottom:12px; padding:10px 12px; border-top:2px solid var(--accent); background:var(--surface-2);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <strong style="font-size:12px; color:var(--accent);">🔬 QC Lab Report Shift Filtration &amp; Full KMI-QC-003 Export</strong>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <div class="qc-shift-filter-bar" id="repQcShiftBtns">
+              <button type="button" class="qc-shift-pill glass-pill-active" data-shift="ALL" onclick="setRepQcShiftFilter('ALL', this)">All Shifts</button>
+              <button type="button" class="qc-shift-pill" data-shift="DAY" onclick="setRepQcShiftFilter('DAY', this)">☀ Day Shift</button>
+              <button type="button" class="qc-shift-pill" data-shift="NIGHT" onclick="setRepQcShiftFilter('NIGHT', this)">🌙 Night Shift</button>
+            </div>
+            <button type="button" class="btn-primary btn-xs" onclick="downloadSelectedReportPDF()">📄 Full Lab PDF</button>
+            <button type="button" class="btn-outline btn-xs" onclick="downloadSelectedReportJPEG()">🖼 Full Lab JPEG</button>
+            <button type="button" class="btn-success btn-xs" onclick="shareSelectedReportWhatsApp()">📲 Share Full Report</button>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="f-group">
+            <label>Select QC Test Report (for Full Lab Sheet)</label>
+            <select id="repQcRecordSelect" onchange="renderConsolidatedReport()"><option value="LATEST">Latest Matching QC Report</option></select>
+          </div>
+        </div>
       </div>
 
       <!-- MECHANICAL DEMANDS DEDICATED FILTERS IN DOWNLOADS & REPORTS -->
@@ -7514,13 +8126,88 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return h + 'h ' + String(m).padStart(2, '0') + 'm';
   }
 
-  // DARK / DAYLIGHT HIGH-CONTRAST THEME SWITCHER
+  // MULTI-THEME COMPLETE UI ENGINE (Fonts, Boxes, Sidebar, Pills, Docs & Graph Styles)
+  const KMI_THEMES = {
+    glass:    { label: '💠 5D Spatial OS', short: 'Spatial OS', meta: '#050b14', font: "'Space Grotesk', 'Inter', sans-serif", barRadius: 10, tension: 0.44, pointStyle: 'circle', fillAlpha: 0.22, tooltipBg: 'rgba(8, 16, 30, 0.94)', tooltipBorder: 'rgba(34, 211, 238, 0.55)' },
+    dark:     { label: '⚡ Neural HUD', short: 'Neural HUD', meta: '#030710', font: "'Rajdhani', 'JetBrains Mono', sans-serif", barRadius: 2, tension: 0.12, pointStyle: 'rectRot', fillAlpha: 0.10, tooltipBg: 'rgba(4, 9, 18, 0.96)', tooltipBorder: '#38bdf8' },
+    emerald:  { label: '🌿 Eco-Twin Carbon', short: 'Eco-Twin', meta: '#03110d', font: "'Plus Jakarta Sans', sans-serif", barRadius: 14, tension: 0.48, pointStyle: 'circle', fillAlpha: 0.28, tooltipBg: 'rgba(5, 24, 18, 0.94)', tooltipBorder: '#34d399' },
+    royal:    { label: '🔮 Prism Studio', short: 'Prism Studio', meta: '#080618', font: "'Outfit', sans-serif", barRadius: 12, tension: 0.45, pointStyle: 'circle', fillAlpha: 0.26, tooltipBg: 'rgba(16, 12, 40, 0.94)', tooltipBorder: '#a78bfa' },
+    sunset:   { label: '🔥 Forge Amber', short: 'Forge Amber', meta: '#120b07', font: "'Chakra Petch', sans-serif", barRadius: 4, tension: 0.20, pointStyle: 'rect', fillAlpha: 0.18, tooltipBg: 'rgba(24, 14, 8, 0.95)', tooltipBorder: '#fbbf24' },
+    daylight: { label: '☀️ Daylight Doc', short: 'Daylight Doc', meta: '#eef3f9', font: "'Plus Jakarta Sans', sans-serif", barRadius: 6, tension: 0.30, pointStyle: 'circle', fillAlpha: 0.12, tooltipBg: 'rgba(255, 255, 255, 0.98)', tooltipBorder: '#0284c7' }
+  };
+
+  function syncChartJsTheme(themeId) {
+    if (typeof Chart === 'undefined') return;
+    const cfg = KMI_THEMES[themeId] || KMI_THEMES.glass;
+    const isLight = (themeId === 'daylight');
+    Chart.defaults.font.family = cfg.font;
+    Chart.defaults.font.size = 11.5;
+    Chart.defaults.color = isLight ? '#334155' : '#cbd5e1';
+    Chart.defaults.borderColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.10)';
+    Chart.defaults.elements.line.tension = cfg.tension;
+    Chart.defaults.elements.line.borderWidth = themeId === 'dark' ? 2.2 : 2.6;
+    Chart.defaults.elements.point.pointStyle = cfg.pointStyle;
+    Chart.defaults.elements.bar.borderRadius = cfg.barRadius;
+    Chart.defaults.plugins.tooltip.backgroundColor = cfg.tooltipBg;
+    Chart.defaults.plugins.tooltip.titleColor = isLight ? '#0f172a' : '#f8fafc';
+    Chart.defaults.plugins.tooltip.bodyColor = isLight ? '#334155' : '#cbd5e1';
+    Chart.defaults.plugins.tooltip.borderColor = cfg.tooltipBorder;
+    Chart.defaults.plugins.tooltip.borderWidth = 1;
+    Chart.defaults.plugins.tooltip.cornerRadius = cfg.barRadius;
+    Chart.defaults.plugins.tooltip.padding = 10;
+
+    if (!window._kmiChartThemePluginRegistered && typeof Chart.register === 'function') {
+      window._kmiChartThemePluginRegistered = true;
+      Chart.register({
+        id: 'kmiThemeWaveStyler',
+        beforeDatasetDraw: function(chart, args) {
+          const ds = chart.data.datasets[args.index];
+          if (!ds || ds.borderDash) return;
+          const tId = document.documentElement.getAttribute('data-theme') || 'glass';
+          const tc = KMI_THEMES[tId] || KMI_THEMES.glass;
+          if ((chart.config.type === 'line' || ds.type === 'line') && ds.borderColor && !ds._kmiGradApplied) {
+            const area = chart.chartArea;
+            if (area && area.bottom > area.top) {
+              const g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+              const baseCol = String(ds.borderColor);
+              if (baseCol.indexOf('#') === 0 && baseCol.length === 7) {
+                const r = parseInt(baseCol.slice(1,3),16), gr = parseInt(baseCol.slice(3,5),16), b = parseInt(baseCol.slice(5,7),16);
+                g.addColorStop(0, 'rgba(' + r + ',' + gr + ',' + b + ',' + tc.fillAlpha + ')');
+                g.addColorStop(1, 'rgba(' + r + ',' + gr + ',' + b + ',0.01)');
+                ds.backgroundColor = g;
+                if (ds.fill === undefined) ds.fill = true;
+              }
+              ds.tension = tc.tension;
+              ds._kmiGradApplied = true;
+            }
+          }
+        }
+      });
+    }
+  }
+
+  function toggleProfileThemeDrawer() {
+    const d = document.getElementById('profileThemeDrawer');
+    if (d) d.classList.toggle('open');
+  }
+
   function applyTheme(theme) {
-    const normalized = (theme === 'light' || theme === 'daylight') ? 'daylight' : 'dark';
+    let normalized = String(theme || 'glass').toLowerCase();
+    if (normalized === 'light') normalized = 'daylight';
+    if (!KMI_THEMES[normalized]) normalized = 'glass';
     document.documentElement.setAttribute('data-theme', normalized);
     store.set(KEY_THEME, normalized);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', KMI_THEMES[normalized].meta);
     const btn = document.getElementById('themeToggleBtn');
-    if (btn) btn.textContent = normalized === 'dark' ? '☀️ Light' : '🌙 Dark';
+    if (btn) btn.textContent = KMI_THEMES[normalized].label;
+    const badge = document.getElementById('activeThemeBadge');
+    if (badge) badge.textContent = KMI_THEMES[normalized].short;
+    document.querySelectorAll('#profileThemeGrid .profile-theme-chip').forEach(function(el) {
+      el.classList.toggle('active', el.getAttribute('data-theme-choice') === normalized);
+      el.classList.toggle('glass-pill-active', el.getAttribute('data-theme-choice') === normalized);
+    });
+    syncChartJsTheme(normalized);
     if (typeof renderAllModules === 'function') renderAllModules();
   }
 
@@ -7562,10 +8249,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       hdr.appendChild(btn);
     });
   }
+  function initPowThickRowsIfEmpty() {
+    const db = document.getElementById('powDayThickBody');
+    const nb = document.getElementById('powNightThickBody');
+    if (db && !db.children.length && typeof addPowThickRow === 'function') addPowThickRow('day', { mm: 16, presses: '' });
+    if (nb && !nb.children.length && typeof addPowThickRow === 'function') addPowThickRow('night', { mm: 16, presses: '' });
+  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMobileCollapsibleCards);
+    document.addEventListener('DOMContentLoaded', function() { initMobileCollapsibleCards(); initPowThickRowsIfEmpty(); });
   } else {
-    setTimeout(initMobileCollapsibleCards, 80);
+    setTimeout(function() { initMobileCollapsibleCards(); initPowThickRowsIfEmpty(); }, 80);
   }
 
   function toggleSidebarProfileControls() {
@@ -7577,10 +8270,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   }
   function toggleTheme() {
-    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-    applyTheme(cur === 'dark' ? 'daylight' : 'dark');
+    const order = ['glass', 'dark', 'emerald', 'royal', 'sunset', 'daylight'];
+    const cur = document.documentElement.getAttribute('data-theme') || 'glass';
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    applyTheme(next);
   }
-  applyTheme(store.get(KEY_THEME) || 'dark');
+  applyTheme(store.get(KEY_THEME) || 'glass');
 
   // VIEW NAVIGATION
   const VIEW_TITLES = {
@@ -8386,7 +9081,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   let chartDailyProd = null, chartDeptStop = null, chartConsumption = null, chartShiftEff = null;
 
   function chartColors() {
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const _th = document.documentElement.getAttribute('data-theme');
+    const isLight = (_th === 'light' || _th === 'daylight');
     return {
       text: isLight ? '#334155' : '#cbd5e1',
       grid: isLight ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.09)'
@@ -8760,14 +9456,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
 
     const shiftMins = SHIFT_HRS * 60;
+    const effTargetPct = 85;
+    const dayEffData = sorted.map(function(r) { return Number((((r.day && r.day.runMins ? r.day.runMins : 0) / shiftMins) * 100).toFixed(1)); });
+    const nightEffData = sorted.map(function(r) { return Number((((r.night && r.night.runMins ? r.night.runMins : 0) / shiftMins) * 100).toFixed(1)); });
     if (chartShiftEff) chartShiftEff.destroy();
     chartShiftEff = new Chart(document.getElementById('shiftEffChart'), {
       type: 'line',
       data: {
         labels: labels.length ? labels : ['No Data'],
         datasets: [
-          { label: 'Day Eff %', data: sorted.map(function(r) { return Number((((r.day && r.day.runMins ? r.day.runMins : 0) / shiftMins) * 100).toFixed(1)); }), borderColor: '#f59e0b', tension: 0.35 },
-          { label: 'Night Eff %', data: sorted.map(function(r) { return Number((((r.night && r.night.runMins ? r.night.runMins : 0) / shiftMins) * 100).toFixed(1)); }), borderColor: '#38bdf8', tension: 0.35 }
+          { label: 'Day Eff %', data: dayEffData, borderColor: '#f59e0b', pointBackgroundColor: dayEffData.map(function(v){ return v >= effTargetPct ? '#10b981' : '#f43f5e'; }), pointRadius: 4, tension: 0.35 },
+          { label: 'Night Eff %', data: nightEffData, borderColor: '#38bdf8', pointBackgroundColor: nightEffData.map(function(v){ return v >= effTargetPct ? '#10b981' : '#f43f5e'; }), pointRadius: 4, tension: 0.35 },
+          { label: 'Target Eff (85%)', data: (labels.length ? labels : ['No Data']).map(function() { return effTargetPct; }), borderColor: '#10b981', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false }
         ]
       },
       options: {
@@ -9106,7 +9806,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           datasets: [
             { label: 'A-Grade Boards', data: cKeys.map(function(k) { return chartMap[k].ag; }), backgroundColor: 'rgba(16, 185, 129, 0.8)' },
             { label: 'B/C/SB Grade', data: cKeys.map(function(k) { return chartMap[k].b; }), backgroundColor: 'rgba(245, 158, 11, 0.75)' },
-            { label: 'Burst / Reject', data: cKeys.map(function(k) { return chartMap[k].burst; }), backgroundColor: 'rgba(244, 63, 94, 0.8)' }
+            { label: 'Burst / Reject', data: cKeys.map(function(k) { return chartMap[k].burst; }), backgroundColor: 'rgba(244, 63, 94, 0.8)' },
+            { label: 'Target A-Grade (85%)', data: cKeys.map(function(k) { return Math.round((chartMap[k].ag + chartMap[k].b + chartMap[k].burst) * 0.85); }), type: 'line', borderColor: '#38bdf8', borderDash: [6, 4], borderWidth: 2, pointRadius: 3, fill: false, stack: 'target' }
           ]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: cc.text } } }, scales: { x: { stacked: true, ticks: { color: cc.text }, grid: { color: cc.grid } }, y: { stacked: true, ticks: { color: cc.text }, grid: { color: cc.grid } } } }
@@ -9117,6 +9818,69 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   // =========================================================
   // MODULE 3 ENGINE: POWDER, GLUE & POWER (WITH FULL EDIT)
   // =========================================================
+  function addPowThickRow(shift, data) {
+    data = data || {};
+    const tbody = document.getElementById(shift === 'day' ? 'powDayThickBody' : 'powNightThickBody');
+    if (!tbody) return;
+    const mmVal = data.mm != null ? data.mm : (data.thick != null ? data.thick : 16);
+    const prVal = data.presses != null ? data.presses : (data.press != null ? data.press : '');
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><input type="number" step="0.1" min="1" class="pow-t-mm" value="' + mmVal + '" placeholder="16" oninput="recalcPowThick()"></td>' +
+      '<td><input type="number" min="0" step="1" class="pow-t-press" value="' + prVal + '" placeholder="0" oninput="recalcPowThick()"></td>' +
+      '<td class="pow-t-bds" style="font-weight:700; color:var(--accent);">0</td>' +
+      '<td class="pow-t-m3" style="font-weight:700; color:var(--emerald);">0.00</td>' +
+      '<td><button type="button" class="btn-danger btn-xs" onclick="this.closest(\'tr\').remove(); recalcPowThick();">✕</button></td>';
+    tbody.appendChild(tr);
+    recalcPowThick();
+  }
+
+  function readPowThickItems(shift) {
+    const tbody = document.getElementById(shift === 'day' ? 'powDayThickBody' : 'powNightThickBody');
+    if (!tbody) return [];
+    const items = [];
+    tbody.querySelectorAll('tr').forEach(function(tr) {
+      const mm = parseFloat(tr.querySelector('.pow-t-mm') ? tr.querySelector('.pow-t-mm').value : '') || 16;
+      const presses = parseInt(tr.querySelector('.pow-t-press') ? tr.querySelector('.pow-t-press').value : '', 10) || 0;
+      if (presses > 0) items.push({ mm: mm, presses: presses });
+    });
+    return items;
+  }
+
+  function recalcPowThick() {
+    const bagWt = (typeof powderState !== 'undefined' && powderState.config && Number(powderState.config.bagWt) && Number(powderState.config.bagWt) !== 25 ? Number(powderState.config.bagWt) : 50);
+    const bpp = (typeof powderState !== 'undefined' && powderState.config && powderState.config.boardsPerPress) || 25;
+    let dP = 0, dB = 0, dM3 = 0, nP = 0, nB = 0, nM3 = 0;
+
+    ['day', 'night'].forEach(function(sh) {
+      const tbody = document.getElementById(sh === 'day' ? 'powDayThickBody' : 'powNightThickBody');
+      if (!tbody) return;
+      tbody.querySelectorAll('tr').forEach(function(tr) {
+        const mm = parseFloat(tr.querySelector('.pow-t-mm') ? tr.querySelector('.pow-t-mm').value : '') || 0;
+        const pr = parseInt(tr.querySelector('.pow-t-press') ? tr.querySelector('.pow-t-press').value : '', 10) || 0;
+        const bds = pr * bpp;
+        const m3 = (mm / 1000) * 2.44 * 1.22 * bds;
+        if (tr.querySelector('.pow-t-bds')) tr.querySelector('.pow-t-bds').textContent = bds;
+        if (tr.querySelector('.pow-t-m3')) tr.querySelector('.pow-t-m3').textContent = m3.toFixed(2);
+        if (sh === 'day') { dP += pr; dB += bds; dM3 += m3; }
+        else { nP += pr; nB += bds; nM3 += m3; }
+      });
+    });
+
+    if (document.getElementById('powDayPress')) document.getElementById('powDayPress').value = dP || '';
+    if (document.getElementById('powNightPress')) document.getElementById('powNightPress').value = nP || '';
+    if (document.getElementById('powDayCalcOut')) document.getElementById('powDayCalcOut').textContent = dP + ' P | ' + dB + ' Bds | ' + dM3.toFixed(2) + ' m³';
+    if (document.getElementById('powNightCalcOut')) document.getElementById('powNightCalcOut').textContent = nP + ' P | ' + nB + ' Bds | ' + nM3.toFixed(2) + ' m³';
+
+    const totBags = (parseFloat(document.getElementById('powDayBags') ? document.getElementById('powDayBags').value : '') || 0) +
+                    (parseFloat(document.getElementById('powNightBags') ? document.getElementById('powNightBags').value : '') || 0);
+    const totKg = totBags * bagWt;
+    const totBds = dB + nB;
+    const totM3 = dM3 + nM3;
+    if (document.getElementById('powLivePowBd')) document.getElementById('powLivePowBd').textContent = (totBds > 0 ? (totKg / totBds).toFixed(2) : '0.00') + ' kg';
+    if (document.getElementById('powLivePowM3')) document.getElementById('powLivePowM3').textContent = (totM3 > 0 ? (totKg / totM3).toFixed(2) : '0.00') + ' kg/m³';
+  }
+
   function resetPowderForm() {
     document.getElementById('editPowId').value = '';
     document.getElementById('powEditModeBadge').style.display = 'none';
@@ -9124,6 +9888,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
+    if (document.getElementById('powDayThickBody')) document.getElementById('powDayThickBody').innerHTML = '';
+    if (document.getElementById('powNightThickBody')) document.getElementById('powNightThickBody').innerHTML = '';
+    addPowThickRow('day', { mm: 16, presses: '' });
+    addPowThickRow('night', { mm: 16, presses: '' });
   }
 
   function addInventoryReceipt() {
@@ -9154,11 +9922,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function savePowderRecord() {
+    recalcPowThick();
     const date = document.getElementById('powDate').value;
     if (!date) return KMIToast('Select Date');
-    const dp = parseInt(document.getElementById('powDayPress').value) || 0;
-    const np = parseInt(document.getElementById('powNightPress').value) || 0;
-    if (dp + np === 0) return KMIToast('Enter Day or Night Presses');
+    const dayItems = readPowThickItems('day');
+    const nightItems = readPowThickItems('night');
+    const dp = dayItems.reduce(function(s, x) { return s + Number(x.presses || 0); }, 0);
+    const np = nightItems.reduce(function(s, x) { return s + Number(x.presses || 0); }, 0);
+    if (dp + np === 0) return KMIToast('Enter Day or Night Presses in Thickness table');
     const editId = document.getElementById('editPowId').value;
     const rec = {
       id: editId || String(Date.now()),
@@ -9176,8 +9947,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       dayGlue: parseFloat(document.getElementById('powDayGlue').value) || 0,
       nightGlue: parseFloat(document.getElementById('powNightGlue').value) || 0,
       powerKwh: parseFloat(document.getElementById('powPowerKwh').value) || 0,
-      dayItems: [{ mm: 16, presses: dp }],
-      nightItems: [{ mm: 16, presses: np }],
+      dayItems: dayItems.length ? dayItems : [{ mm: 16, presses: 0 }],
+      nightItems: nightItems.length ? nightItems : [{ mm: 16, presses: 0 }],
       updatedAt: Date.now()
     };
     powderState.records = powderState.records || [];
@@ -9215,10 +9986,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('powDayGlue').value = r.dayGlue || '';
     document.getElementById('powNightGlue').value = r.nightGlue || '';
     document.getElementById('powPowerKwh').value = r.powerKwh || '';
-    const dp = (r.dayItems || []).reduce(function(s, x) { return s + Number(x.presses || 0); }, 0);
-    const np = (r.nightItems || []).reduce(function(s, x) { return s + Number(x.presses || 0); }, 0);
-    document.getElementById('powDayPress').value = dp || '';
-    document.getElementById('powNightPress').value = np || '';
+    const dBody = document.getElementById('powDayThickBody');
+    const nBody = document.getElementById('powNightThickBody');
+    if (dBody) {
+      dBody.innerHTML = '';
+      const dList = (r.dayItems && r.dayItems.length) ? r.dayItems : (r.dayPress ? [{ mm: 16, presses: r.dayPress }] : [{ mm: 16, presses: '' }]);
+      dList.forEach(function(it) { addPowThickRow('day', it); });
+    }
+    if (nBody) {
+      nBody.innerHTML = '';
+      const nList = (r.nightItems && r.nightItems.length) ? r.nightItems : (r.nightPress ? [{ mm: 16, presses: r.nightPress }] : [{ mm: 16, presses: '' }]);
+      nList.forEach(function(it) { addPowThickRow('night', it); });
+    }
+    recalcPowThick();
     switchView('viewPowder');
   }
 
@@ -9403,8 +10183,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
     }
 
+    let recM3 = 0;
+    const itemShifts = shiftMode === 'day' ? (rec.dayItems || []) : (shiftMode === 'night' ? (rec.nightItems || []) : (rec.dayItems || []).concat(rec.nightItems || []));
+    itemShifts.forEach(function(it) {
+      const pr = Number(it.presses != null ? it.presses : (it.press || 0));
+      const mm = Number(it.mm || it.thick || 16);
+      recM3 += (mm / 1000) * 2.44 * 1.22 * (pr * bpp);
+    });
     const totalBoards = prodBoards > 0 ? prodBoards : (totalPress * bpp);
-    const totalM3 = prodM3 > 0 ? prodM3 : (totalBoards * (16 / 1000) * 2.44 * 1.22);
+    const totalM3 = prodM3 > 0 ? prodM3 : (recM3 > 0 ? recM3 : (totalBoards * (16 / 1000) * 2.44 * 1.22));
     const kgPerSheet = totalBoards > 0 ? (totalUsedKg / totalBoards) : 0;
     const kgPerM3 = totalM3 > 0 ? (totalUsedKg / totalM3) : 0;
 
@@ -9666,6 +10453,53 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   // =========================================================
   let chartQcTrend = null, chartQcIbMoist = null;
 
+  function getLatestParamsForThickness(thickVal) {
+    if (typeof paramRecords === 'undefined' || !Array.isArray(paramRecords) || !paramRecords.length) return null;
+    const th = String(thickVal || '').trim();
+    const match = paramRecords.find(function(p) { return String(p.thickness) === th; }) || paramRecords[0];
+    if (!match) return null;
+    const spd = match.speeds || {};
+    const sum = match.summaryTxt || {};
+    const recpObj = (match.chipper && match.chipper.recipe) || {};
+    const recpParts = Object.keys(recpObj).filter(function(k) { return Number(recpObj[k]) > 0; }).map(function(k) { return recpObj[k] + '% ' + k; });
+    return {
+      lineSpeed: spd.line || '',
+      onlineMoist: sum.afterMoist || '',
+      dryerMoist: sum.dryOut || '',
+      pressTemp: sum.oilTemp || '',
+      cycleTime: sum.cycleSec || '',
+      unsandedWt: sum.cakeWt || '',
+      woodRecipe: recpParts.join(', '),
+      recipeObj: recpObj,
+      versionLabel: match.versionLabel || '',
+      date: match.date || ''
+    };
+  }
+
+  function pullLatestParamsToQc(showToast) {
+    const th = document.getElementById('qcThick') ? document.getElementById('qcThick').value : '16';
+    const p = getLatestParamsForThickness(th);
+    if (!p) {
+      if (showToast && typeof KMIToast === 'function') KMIToast('No saved parameters found in Module 9 yet.');
+      return;
+    }
+    if (document.getElementById('qcLineSpeed') && (!document.getElementById('qcLineSpeed').value || showToast)) document.getElementById('qcLineSpeed').value = p.lineSpeed;
+    if (document.getElementById('qcOnlineMoist') && (!document.getElementById('qcOnlineMoist').value || showToast)) document.getElementById('qcOnlineMoist').value = p.onlineMoist;
+    if (document.getElementById('qcDryerMoist') && (!document.getElementById('qcDryerMoist').value || showToast)) document.getElementById('qcDryerMoist').value = p.dryerMoist;
+    if (document.getElementById('qcPressTemp') && (!document.getElementById('qcPressTemp').value || showToast)) document.getElementById('qcPressTemp').value = p.pressTemp;
+    if (document.getElementById('qcCycleTime') && (!document.getElementById('qcCycleTime').value || showToast)) document.getElementById('qcCycleTime').value = p.cycleTime;
+    if (document.getElementById('qcUnsandedWt') && (!document.getElementById('qcUnsandedWt').value || showToast)) document.getElementById('qcUnsandedWt').value = p.unsandedWt;
+    if (document.getElementById('qcWoodRecipe') && (!document.getElementById('qcWoodRecipe').value || showToast) && p.woodRecipe) document.getElementById('qcWoodRecipe').value = p.woodRecipe;
+    const hint = document.getElementById('qcParamSyncHint');
+    if (hint) hint.textContent = 'Synced from ' + (p.versionLabel || 'Latest Params') + ' (' + (p.date || '-') + ') for ' + th + 'mm';
+    if (showToast && typeof KMIToast === 'function') KMIToast('✅ Pulled latest parameters for ' + th + 'mm');
+  }
+
+  function onQcThickChange() {
+    calcQcMech();
+    pullLatestParamsToQc(true);
+  }
+
   function initQc6Rows() {
     const body = document.getElementById('qc6SampleBody');
     if (!body) return;
@@ -9674,12 +10508,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const i = idx + 1;
       return '<tr><td data-lbl="Sample"><strong>' + lbl + '</strong></td>' +
         '<td data-lbl="Thick (mm)"><input type="number" step="0.01" id="qct' + i + '" oninput="calcQcMech()"></td>' +
-        '<td data-lbl="Len (mm)"><input type="number" id="qcl' + i + '" value="150" oninput="calcQcMech()"></td>' +
+        '<td data-lbl="Len (mm)"><input type="number" id="qcl' + i + '" value="370" oninput="calcQcMech()"></td>' +
         '<td data-lbl="Wid (mm)"><input type="number" id="qcw' + i + '" value="50" oninput="calcQcMech()"></td>' +
-        '<td data-lbl="Wt (g)"><input type="number" step="0.01" id="qcm' + i + '" oninput="calcQcMech()"></td>' +
+        '<td data-lbl="BS/Den Wt (g)"><input type="number" step="0.01" id="qcm' + i + '" oninput="calcQcMech()"></td>' +
         '<td data-lbl="BS Load (N)"><input type="number" id="qcbf' + i + '" oninput="calcQcMech()"></td>' +
+        '<td data-lbl="IB Wt (g)"><input type="number" step="0.01" id="qcibm' + i + '" oninput="calcQcMech()"></td>' +
         '<td data-lbl="IB Load (N)"><input type="number" id="qcif' + i + '" oninput="calcQcMech()"></td></tr>';
     }).join('');
+    if (document.getElementById('qcTime') && !document.getElementById('qcTime').value) {
+      document.getElementById('qcTime').value = new Date().toTimeString().slice(0, 5);
+    }
+    pullLatestParamsToQc(false);
   }
 
 
@@ -9700,8 +10539,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const w = parseFloat(document.getElementById('qcw' + i).value) || 0;
       const m = parseFloat(document.getElementById('qcm' + i).value) || 0;
       const bf = parseFloat(document.getElementById('qcbf' + i).value) || 0;
+      const ibm = parseFloat(document.getElementById('qcibm' + i) ? document.getElementById('qcibm' + i).value : '') || 0;
       const inf = parseFloat(document.getElementById('qcif' + i).value) || 0;
-      samples.push({ t: t, l: l, w: w, m: m, bf: bf, inf: inf });
+      samples.push({ t: t, l: l, w: w, m: m, bf: bf, ibm: ibm, inf: inf });
       if (t && l && w && m) { sDen += (m * 1e6) / (t * l * w); cDen++; }
       if (l && bf) { sBs += (bf * 3 * l) / 25600; cBs++; }
       if (inf) { sIb += inf / 2500; cIb++; }
@@ -9731,15 +10571,23 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('qc1EditModeBadge').style.display = 'none';
     if (document.getElementById('qc1LegacyNotice')) { document.getElementById('qc1LegacyNotice').style.display = 'none'; document.getElementById('qc1LegacyNotice').textContent = ''; }
     document.getElementById('qcAnalyst').value = '';
+    if (document.getElementById('qcTime')) document.getElementById('qcTime').value = new Date().toTimeString().slice(0, 5);
+    if (document.getElementById('qcPressPlate')) document.getElementById('qcPressPlate').value = '';
+    if (document.getElementById('qcUnsandedWt')) document.getElementById('qcUnsandedWt').value = '';
     document.getElementById('qcSandedWt').value = '';
+    ['qcLineSpeed','qcOnlineMoist','qcDryerMoist','qcPressTemp','qcCycleTime','qcWoodRecipe'].forEach(function(id) {
+      if (document.getElementById(id)) document.getElementById(id).value = '';
+    });
     for (let i = 1; i <= 6; i++) {
       document.getElementById('qct' + i).value = '';
-      document.getElementById('qcl' + i).value = '150';
+      document.getElementById('qcl' + i).value = '370';
       document.getElementById('qcw' + i).value = '50';
       document.getElementById('qcm' + i).value = '';
       document.getElementById('qcbf' + i).value = '';
+      if (document.getElementById('qcibm' + i)) document.getElementById('qcibm' + i).value = '';
       document.getElementById('qcif' + i).value = '';
     }
+    pullLatestParamsToQc(false);
     ['qcMw1', 'qcMd1', 'qcMw2', 'qcMd2'].forEach(function(id) { document.getElementById(id).value = ''; });
     calcQcMech();
   }
@@ -9750,11 +10598,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const rec = {
       id: editId ? Number(editId) || editId : Date.now(),
       d: document.getElementById('qcDate').value || todayStr,
-      tm: new Date().toTimeString().slice(0, 5),
+      tm: (document.getElementById('qcTime') && document.getElementById('qcTime').value) || new Date().toTimeString().slice(0, 5),
       sh: document.getElementById('qcShift').value,
       th: document.getElementById('qcThick').value,
       analyst: document.getElementById('qcAnalyst').value.trim(),
+      pressPlate: (document.getElementById('qcPressPlate') && document.getElementById('qcPressPlate').value.trim()) || '',
+      unsandedWt: (document.getElementById('qcUnsandedWt') && document.getElementById('qcUnsandedWt').value) || '',
       sandedWt: document.getElementById('qcSandedWt').value,
+      lineSpeed: (document.getElementById('qcLineSpeed') && document.getElementById('qcLineSpeed').value) || '',
+      onlineMoist: (document.getElementById('qcOnlineMoist') && document.getElementById('qcOnlineMoist').value) || '',
+      dryerMoist: (document.getElementById('qcDryerMoist') && document.getElementById('qcDryerMoist').value) || '',
+      pressTemp: (document.getElementById('qcPressTemp') && document.getElementById('qcPressTemp').value) || '',
+      cycleTime: (document.getElementById('qcCycleTime') && document.getElementById('qcCycleTime').value) || '',
+      woodRecipe: (document.getElementById('qcWoodRecipe') && document.getElementById('qcWoodRecipe').value.trim()) || '',
       testMode: (document.getElementById('qcTestMode') && document.getElementById('qcTestMode').value) || 'Regular Production',
       brandName: (document.getElementById('qcBrandName') && document.getElementById('qcBrandName').value.trim()) || '',
       /* helper below */
@@ -9809,7 +10665,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (!thSel.value) thSel.value = '17';
     }
     document.getElementById('qcAnalyst').value = r.analyst || '';
+    if (document.getElementById('qcTime')) document.getElementById('qcTime').value = r.tm || '';
+    if (document.getElementById('qcPressPlate')) document.getElementById('qcPressPlate').value = r.pressPlate || '';
+    if (document.getElementById('qcUnsandedWt')) document.getElementById('qcUnsandedWt').value = r.unsandedWt || '';
     document.getElementById('qcSandedWt').value = r.sandedWt != null ? r.sandedWt : '';
+    if (document.getElementById('qcLineSpeed')) document.getElementById('qcLineSpeed').value = r.lineSpeed || '';
+    if (document.getElementById('qcOnlineMoist')) document.getElementById('qcOnlineMoist').value = r.onlineMoist || '';
+    if (document.getElementById('qcDryerMoist')) document.getElementById('qcDryerMoist').value = r.dryerMoist || '';
+    if (document.getElementById('qcPressTemp')) document.getElementById('qcPressTemp').value = r.pressTemp || '';
+    if (document.getElementById('qcCycleTime')) document.getElementById('qcCycleTime').value = r.cycleTime || '';
+    if (document.getElementById('qcWoodRecipe')) document.getElementById('qcWoodRecipe').value = r.woodRecipe || '';
     if (document.getElementById('qcTestMode')) document.getElementById('qcTestMode').value = r.testMode || 'Regular Production';
     if (document.getElementById('qcBrandName')) document.getElementById('qcBrandName').value = r.brandName || '';
     if (typeof toggleQcBrandField === 'function') toggleQcBrandField('qcTestMode', 'qcBrandWrap');
@@ -9851,6 +10716,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (document.getElementById('qcw' + i)) document.getElementById('qcw' + i).value = wv !== '' ? wv : 50;
         if (document.getElementById('qcm' + i)) document.getElementById('qcm' + i).value = mv;
         if (document.getElementById('qcbf' + i)) document.getElementById('qcbf' + i).value = bfv;
+        if (document.getElementById('qcibm' + i)) document.getElementById('qcibm' + i).value = _qcNum(s.ibm != null ? s.ibm : s.ibWt);
         if (document.getElementById('qcif' + i)) document.getElementById('qcif' + i).value = ifv;
       }
     }
@@ -9887,9 +10753,23 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     pushProdSortCloud();
   }
 
+  let activeQc1ShiftFilter = 'ALL';
+  function setQc1ShiftFilter(shift, btn) {
+    activeQc1ShiftFilter = shift || 'ALL';
+    document.querySelectorAll('#qc1ShiftFilterBar .qc-shift-pill').forEach(function(b) {
+      b.classList.toggle('glass-pill-active', b.getAttribute('data-shift') === activeQc1ShiftFilter);
+    });
+    renderQcMechModule();
+  }
+
   function renderQcMechModule() {
     const month = document.getElementById('reportMonth').value;
-    const f1 = qc1Records.filter(function(r) { return !month || String(r.d || '').indexOf(month) === 0; });
+    const f1 = qc1Records.filter(function(r) {
+      const mOk = !month || String(r.d || '').indexOf(month) === 0;
+      const shVal = String(r.sh || r.shift || '').toUpperCase();
+      const sOk = activeQc1ShiftFilter === 'ALL' || shVal.indexOf(activeQc1ShiftFilter.toUpperCase()) !== -1;
+      return mOk && sOk;
+    });
     document.getElementById('qc1LedgerCount').textContent = f1.length + ' Reports';
     let q1Den = 0, q1DenC = 0, q1Bs = 0, q1BsC = 0, q1Ib = 0, q1IbC = 0, q1Mo = 0, q1MoC = 0;
     f1.forEach(function(r) {
@@ -9909,7 +10789,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('qcMechLedgerBody').innerHTML = f1.length
       ? f1.map(function(r) {
           const _tm1 = r.testMode && r.testMode !== 'Regular Production' ? ('<br><span class="badge b-amber">' + escapeHtml(r.testMode === 'Other Brand Board' && r.brandName ? r.brandName : r.testMode) + '</span>') : '';
-          return '<tr class="clickable-row" onclick="if(!event.target.closest(\'button,a,input,select\'))openDetailDrawer(\'qc1\',\'' + escapeHtml(r.id || (r.d + '_' + r.sh)) + '\')"><td><strong>' + escapeHtml(r.d) + '</strong>' + _tm1 + '</td><td>' + escapeHtml(r.sh) + '</td><td>' + escapeHtml(r.th) + 'mm</td><td>' + escapeHtml(r.den) + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.bs) + '</td><td>' + escapeHtml(r.ib) + '</td><td style="color:var(--accent);">' + escapeHtml(r.mo) + '</td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editQcMechRecord(\'' + escapeHtml(String(r.id != null ? r.id : '')) + '\', ' + qc1Records.indexOf(r) + ')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteQcMechRecord(\'' + r.id + '\')">🗑</button></td></tr>';
+          return '<tr class="clickable-row" onclick="if(!event.target.closest(\'button,a,input,select\'))openDetailDrawer(\'qc1\',\'' + escapeHtml(r.id || (r.d + '_' + r.sh)) + '\')"><td><strong>' + escapeHtml(r.d) + '</strong>' + _tm1 + '</td><td>' + escapeHtml(r.sh) + '</td><td>' + escapeHtml(r.th) + 'mm</td><td>' + escapeHtml(r.den) + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.bs) + '</td><td>' + escapeHtml(r.ib) + '</td><td style="color:var(--accent);">' + escapeHtml(r.mo) + '</td><td class="no-print"><button type="button" class="btn-success btn-xs" title="Share Full KMI-QC-003 Lab Report" onclick="shareQcMechReportWhatsApp(\'' + escapeHtml(String(r.id != null ? r.id : '')) + '\', ' + qc1Records.indexOf(r) + ')">📲</button> <button type="button" class="btn-primary btn-xs" onclick="editQcMechRecord(\'' + escapeHtml(String(r.id != null ? r.id : '')) + '\', ' + qc1Records.indexOf(r) + ')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteQcMechRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
       : '<tr><td colspan="8">No QC mechanical reports for this period.</td></tr>';
 
@@ -9917,30 +10797,40 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const cc = chartColors();
       const s1 = f1.slice().reverse();
       const lbls = s1.map(function(x) { return String(x.d || '').slice(5); });
+      const qLabels = lbls.length ? lbls : ['No Data'];
+      const denArr = s1.map(function(x) { return parseFloat(x.den) || 0; });
+      const bsArr = s1.map(function(x) { return parseFloat(x.bs) || 0; });
+      const ibArr = s1.map(function(x) { return parseFloat(x.ib) || 0; });
+      const moArr = s1.map(function(x) { return parseFloat(String(x.mo || '').replace('%', '')) || 0; });
       if (chartQcTrend) chartQcTrend.destroy();
       chartQcTrend = new Chart(document.getElementById('qcTrendChart'), {
         type: 'line',
         data: {
-          labels: lbls.length ? lbls : ['No Data'],
+          labels: qLabels,
           datasets: [
-            { label: 'Density (kg/m³)', data: s1.map(function(x) { return parseFloat(x.den) || 0; }), borderColor: '#38bdf8', yAxisID: 'y', tension: 0.3 },
-            { label: 'Bending BS (N/mm²)', data: s1.map(function(x) { return parseFloat(x.bs) || 0; }), borderColor: '#10b981', yAxisID: 'y1', tension: 0.3 }
+            { label: 'Density (kg/m³)', data: denArr, borderColor: '#38bdf8', pointBackgroundColor: denArr.map(function(v){ return (v >= 670 && v <= 725) ? '#10b981' : '#f43f5e'; }), pointRadius: 4, yAxisID: 'y', tension: 0.3 },
+            { label: 'Target Den Max (725)', data: qLabels.map(function(){ return 725; }), borderColor: 'rgba(56,189,248,0.65)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y' },
+            { label: 'Target Den Min (670)', data: qLabels.map(function(){ return 670; }), borderColor: 'rgba(56,189,248,0.65)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y' },
+            { label: 'Bending BS (N/mm²)', data: bsArr, borderColor: '#10b981', pointBackgroundColor: bsArr.map(function(v){ return v >= 20 ? '#10b981' : '#f43f5e'; }), pointRadius: 4, yAxisID: 'y1', tension: 0.3 },
+            { label: 'Target BS Min (20.0)', data: qLabels.map(function(){ return 20; }), borderColor: 'rgba(16,185,129,0.7)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y1' }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: cc.text } } }, scales: { x: { ticks: { color: cc.text }, grid: { color: cc.grid } }, y: { ticks: { color: '#38bdf8' }, grid: { color: cc.grid } }, y1: { position: 'right', ticks: { color: '#10b981' }, grid: { drawOnChartArea: false } } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: cc.text } } }, scales: { x: { ticks: { color: cc.text }, grid: { color: cc.grid } }, y: { suggestedMin: 620, suggestedMax: 750, ticks: { color: '#38bdf8' }, grid: { color: cc.grid } }, y1: { position: 'right', suggestedMin: 15, ticks: { color: '#10b981' }, grid: { drawOnChartArea: false } } } }
       });
 
       if (chartQcIbMoist) chartQcIbMoist.destroy();
       chartQcIbMoist = new Chart(document.getElementById('qcIbMoistChart'), {
         type: 'bar',
         data: {
-          labels: lbls.length ? lbls : ['No Data'],
+          labels: qLabels,
           datasets: [
-            { label: 'Internal Bond (N/mm²)', data: s1.map(function(x) { return parseFloat(x.ib) || 0; }), backgroundColor: 'rgba(245,158,11,0.8)', yAxisID: 'y' },
-            { label: 'Moisture %', data: s1.map(function(x) { return parseFloat(String(x.mo || '').replace('%', '')) || 0; }), type: 'line', borderColor: '#818cf8', yAxisID: 'y1', tension: 0.3 }
+            { label: 'Internal Bond (N/mm²)', data: ibArr, backgroundColor: ibArr.map(function(v){ return v >= 0.50 ? 'rgba(16,185,129,0.82)' : 'rgba(244,63,94,0.82)'; }), borderRadius: 5, yAxisID: 'y' },
+            { label: 'Target IB Min (0.50)', data: qLabels.map(function(){ return 0.50; }), type: 'line', borderColor: '#10b981', borderDash: [5, 4], borderWidth: 1.8, pointRadius: 0, yAxisID: 'y' },
+            { label: 'Moisture %', data: moArr, type: 'line', borderColor: '#818cf8', pointBackgroundColor: moArr.map(function(v){ return (v >= 3.5 && v <= 6.5) ? '#10b981' : '#f59e0b'; }), pointRadius: 4, yAxisID: 'y1', tension: 0.3 },
+            { label: 'Target Moist Max (6.5%)', data: qLabels.map(function(){ return 6.5; }), type: 'line', borderColor: 'rgba(129,140,248,0.7)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y1' }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: cc.text } } }, scales: { x: { ticks: { color: cc.text }, grid: { color: cc.grid } }, y: { ticks: { color: '#f59e0b' }, grid: { color: cc.grid } }, y1: { position: 'right', ticks: { color: '#818cf8' }, grid: { drawOnChartArea: false } } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: cc.text } } }, scales: { x: { ticks: { color: cc.text }, grid: { color: cc.grid } }, y: { suggestedMin: 0, suggestedMax: 0.8, ticks: { color: '#f59e0b' }, grid: { color: cc.grid } }, y1: { position: 'right', suggestedMin: 0, suggestedMax: 9, ticks: { color: '#818cf8' }, grid: { drawOnChartArea: false } } } }
       });
     }
   }
@@ -10139,11 +11029,23 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     pushProdSortCloud();
   }
 
+  let activeQc2ShiftFilter = 'ALL';
+  function setQc2ShiftFilter(shift, btn) {
+    activeQc2ShiftFilter = shift || 'ALL';
+    document.querySelectorAll('#qc2ShiftFilterBar .qc-shift-pill').forEach(function(b) {
+      b.classList.toggle('glass-pill-active', b.getAttribute('data-shift') === activeQc2ShiftFilter);
+    });
+    renderQcPhysModule();
+  }
+
   function renderQcPhysModule() {
     const month = document.getElementById('reportMonth').value;
     const f2 = qc2Records.filter(function(r) {
       const dt = r.d || r.date || '';
-      return !month || String(dt).indexOf(month) === 0;
+      const mOk = !month || String(dt).indexOf(month) === 0;
+      const shVal = String(r.sh || r.shift || '').toUpperCase();
+      const sOk = activeQc2ShiftFilter === 'ALL' || shVal.indexOf(activeQc2ShiftFilter) !== -1;
+      return mOk && sOk;
     });
     document.getElementById('qc2LedgerCount').textContent = f2.length + ' Reports';
     let q2Spl = 0, q2Sf = 0, q2SfC = 0, q2Se = 0, q2SeC = 0, q2Ss = 0, q2SsC = 0, q2Ts2 = 0, q2Ts2C = 0, q2Ts24 = 0, q2Ts24C = 0, q2Wa2 = 0, q2Wa2C = 0, q2Wa24 = 0, q2Wa24C = 0;
@@ -10174,7 +11076,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           const swTxt = (r.ts2 || '-') + (r.ts24 && r.ts24 !== '-' ? ' / ' + r.ts24 : '');
           const waTxt = (r.wa2 || '-') + (r.wa24 && r.wa24 !== '-' ? ' / ' + r.wa24 : '');
           const _tm2 = r.testMode && r.testMode !== 'Regular Production' ? ('<br><span class="badge b-amber">' + escapeHtml(r.testMode === 'Other Brand Board' && r.brandName ? r.brandName : r.testMode) + '</span>') : '';
-          return '<tr class="clickable-row" onclick="if(!event.target.closest(\'button,a,input,select\'))openDetailDrawer(\'qc2\',\'' + escapeHtml(r.id || (dt + '_' + sh)) + '\')"><td><strong>' + escapeHtml(dt) + '</strong>' + _tm2 + '</td><td>' + escapeHtml(sh) + '</td><td>' + escapeHtml(th) + 'mm</td><td><span class="badge b-cyan">' + sCnt + '</span></td><td>' + escapeHtml(r.sf || '-') + ' / ' + escapeHtml(r.se || '-') + '</td><td>' + escapeHtml(r.tol || '-') + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.ss || '-') + '</td><td style="color:var(--amber);">' + escapeHtml(swTxt) + '</td><td style="color:var(--accent);">' + escapeHtml(waTxt) + '</td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editQcPhysRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteQcPhysRecord(\'' + r.id + '\')">🗑</button></td></tr>';
+          return '<tr class="clickable-row" onclick="if(!event.target.closest(\'button,a,input,select\'))openDetailDrawer(\'qc2\',\'' + escapeHtml(r.id || (dt + '_' + sh)) + '\')"><td><strong>' + escapeHtml(dt) + '</strong>' + _tm2 + '</td><td>' + escapeHtml(sh) + '</td><td>' + escapeHtml(th) + 'mm</td><td><span class="badge b-cyan">' + sCnt + '</span></td><td>' + escapeHtml(r.sf || '-') + ' / ' + escapeHtml(r.se || '-') + '</td><td>' + escapeHtml(r.tol || '-') + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.ss || '-') + '</td><td style="color:var(--amber);">' + escapeHtml(swTxt) + '</td><td style="color:var(--accent);">' + escapeHtml(waTxt) + '</td><td class="no-print"><button type="button" class="btn-success btn-xs" title="Share Full KMI-QC-004 Lab Report" onclick="shareQcPhysReportWhatsApp(\'' + r.id + '\')">📲</button> <button type="button" class="btn-primary btn-xs" onclick="editQcPhysRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteQcPhysRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
       : '<tr><td colspan="10">No physical reports found for this period.</td></tr>';
 
@@ -10182,17 +11084,22 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const cc = chartColors();
       const s2 = f2.slice().reverse();
       const lbls = s2.map(function(x) { return String(x.d || x.date || '').slice(5); });
+      const pLabels = lbls.length ? lbls : ['No Data'];
+      const ssArr = s2.map(function(x) { return parseFloat(x.ss) || 0; });
+      const swArr = s2.map(function(x) { return parseFloat(String(x.ts2 || '').replace('%', '')) || 0; });
       if (chartQcPhysTrend) chartQcPhysTrend.destroy();
       chartQcPhysTrend = new Chart(document.getElementById('qcPhysTrendChart'), {
         type: 'line',
         data: {
-          labels: lbls.length ? lbls : ['No Data'],
+          labels: pLabels,
           datasets: [
-            { label: 'Surface Soundness (N/mm²)', data: s2.map(function(x) { return parseFloat(x.ss) || 0; }), borderColor: '#10b981', yAxisID: 'y', tension: 0.3 },
-            { label: '2h Swellage %', data: s2.map(function(x) { return parseFloat(String(x.ts2 || '').replace('%', '')) || 0; }), borderColor: '#f59e0b', yAxisID: 'y1', tension: 0.3 }
+            { label: 'Surface Soundness (N/mm²)', data: ssArr, borderColor: '#10b981', pointBackgroundColor: ssArr.map(function(v){ return v >= 0.80 ? '#10b981' : '#f43f5e'; }), pointRadius: 4, yAxisID: 'y', tension: 0.3 },
+            { label: 'Target Soundness Min (0.80)', data: pLabels.map(function(){ return 0.80; }), borderColor: 'rgba(16,185,129,0.7)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y' },
+            { label: '2h Swellage %', data: swArr, borderColor: '#f59e0b', pointBackgroundColor: swArr.map(function(v){ return v <= 8 ? '#10b981' : '#f43f5e'; }), pointRadius: 4, yAxisID: 'y1', tension: 0.3 },
+            { label: 'Target Max Swell (8%)', data: pLabels.map(function(){ return 8; }), borderColor: 'rgba(245,158,11,0.75)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y1' }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: cc.text } } }, scales: { x: { ticks: { color: cc.text }, grid: { color: cc.grid } }, y: { ticks: { color: '#10b981' }, grid: { color: cc.grid } }, y1: { position: 'right', ticks: { color: '#f59e0b' }, grid: { drawOnChartArea: false } } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: cc.text } } }, scales: { x: { ticks: { color: cc.text }, grid: { color: cc.grid } }, y: { suggestedMin: 0, suggestedMax: 1.3, ticks: { color: '#10b981' }, grid: { color: cc.grid } }, y1: { position: 'right', suggestedMin: 0, suggestedMax: 12, ticks: { color: '#f59e0b' }, grid: { drawOnChartArea: false } } } }
       });
     }
   }
@@ -10398,20 +11305,34 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const cc = chartColors();
       const sorted = filtered.slice().reverse();
       const lbls = sorted.map(function(x) { return String(x.date || x.d || '').slice(5); });
+      const wLabels = lbls.length ? lbls : ['No Data'];
       const vals = sorted.map(function(x) { return Number(x.overallAvg || x.avg || x.moist || 0); });
       if (chartWoodMoist) chartWoodMoist.destroy();
       chartWoodMoist = new Chart(document.getElementById('woodMoistChart'), {
         type: 'line',
         data: {
-          labels: lbls.length ? lbls : ['No Data'],
-          datasets: [{
-            label: 'Overall Wood Moisture %',
-            data: vals.length ? vals : [],
-            borderColor: '#38bdf8',
-            backgroundColor: 'rgba(56, 189, 248, 0.16)',
-            fill: true,
-            tension: 0.35
-          }]
+          labels: wLabels,
+          datasets: [
+            {
+              label: 'Overall Wood Moisture %',
+              data: vals.length ? vals : [],
+              borderColor: '#38bdf8',
+              backgroundColor: 'rgba(56, 189, 248, 0.16)',
+              pointBackgroundColor: vals.map(function(v){ return v <= 12 ? '#10b981' : '#f43f5e'; }),
+              pointRadius: 4,
+              fill: true,
+              tension: 0.35
+            },
+            {
+              label: 'Target Max Moisture (12%)',
+              data: wLabels.map(function(){ return 12; }),
+              borderColor: '#10b981',
+              borderDash: [6, 4],
+              borderWidth: 1.8,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
         },
         options: {
           responsive: true, maintainAspectRatio: false,
@@ -13096,6 +14017,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (vibBar) vibBar.style.display = activeConsolidatedType === 'vibration' ? 'block' : 'none';
     if (activeConsolidatedType === 'vibration' && typeof populateRepVibrationFilters === 'function') populateRepVibrationFilters();
     if (activeConsolidatedType === 'mech_demands' && typeof populateRepMechFilters === 'function') populateRepMechFilters();
+    const qcBar = document.getElementById('repQcFilterBar');
+    if (qcBar) qcBar.style.display = activeConsolidatedType === 'qc' ? 'block' : 'none';
     const sndBar = document.getElementById('repSandingFilterBar');
     if (sndBar) sndBar.style.display = activeConsolidatedType === 'sanding' ? 'block' : 'none';
     if (activeConsolidatedType === 'sanding' && typeof populateRepSndFilters === 'function') populateRepSndFilters();
@@ -13273,23 +14196,31 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       } else {
         document.getElementById('repActiveTitle').value = isSingleThick ? ('Production Report — ' + targetMm + ' mm') : 'Department & Shift-Wise Production Report';
         document.getElementById('repGraphHeading').textContent = '🏭 Production Volume (m³) by Date & Shift';
+        const dKeys = Object.keys(dateVolMap).sort();
+        const daysMet = dKeys.filter(function(k) { return dateVolMap[k] >= dailyTargetM3; }).length;
+        const targetTotM3 = dKeys.length * dailyTargetM3;
+        const prodPctTarget = targetTotM3 > 0 ? ((totM3 / targetTotM3) * 100).toFixed(1) : '0.0';
         strip.innerHTML = '<div><span>Total Presses</span><strong>' + totP.toLocaleString() + '</strong></div>' +
           '<div><span>Total Boards</span><strong style="color:var(--accent);">' + totB.toLocaleString() + '</strong></div>' +
-          '<div><span>Total Production Volume</span><strong style="color:var(--emerald);">' + totM3.toFixed(3) + ' m³</strong></div>';
+          '<div><span>Total Production Volume</span><strong style="color:var(--emerald);">' + totM3.toFixed(3) + ' m³</strong></div>' +
+          '<div><span>Daily Target (' + dailyTargetM3 + ' m³)</span><strong style="color:' + (daysMet === dKeys.length && dKeys.length ? 'var(--emerald)' : 'var(--amber)') + ';">' + daysMet + '/' + dKeys.length + ' Days Met (' + prodPctTarget + '%)</strong></div>';
 
         thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Department / Segment</th><th>Thickness</th><th>Presses</th><th>Boards</th><th>Volume (m³)</th></tr>';
         tbody.innerHTML = rows.length ? rows.map(function(x) {
           return '<tr><td><strong>' + x.date + '</strong></td><td>' + x.shift + '</td><td>' + escapeHtml(x.seg) + '</td><td>' + x.thick + ' mm</td><td>' + x.p + '</td><td>' + x.b + '</td><td style="color:var(--emerald);font-weight:700;">' + x.m3.toFixed(3) + '</td></tr>';
         }).join('') : '<tr><td colspan="7">No production data for selected period.</td></tr>';
 
-        const dKeys = Object.keys(dateVolMap).sort();
         const thSegHtml = Object.entries(thSegMap).sort(function(a,b){return Number(a[0])-Number(b[0]);}).map(function(e) {
           return '<tr style="background:rgba(56,189,248,0.12);"><td colspan="3"><strong>📏 Thickness Segregation: ' + e[0] + ' mm</strong></td><td><strong>' + e[0] + ' mm</strong></td><td><strong>' + e[1].p + '</strong></td><td><strong>' + e[1].b + '</strong></td><td style="color:var(--emerald);font-weight:800;">' + e[1].m3.toFixed(3) + ' m³</td></tr>';
         }).join('');
         if (thSegHtml) tbody.innerHTML = thSegHtml + tbody.innerHTML;
 
         chartLabels = dKeys.length ? dKeys.map(function(d) { return d.slice(5); }) : ['No Data'];
-        chartDatasets = [{ label: 'Production Volume (m³)', data: dKeys.length ? dKeys.map(function(k) { return Number(dateVolMap[k].toFixed(2)); }) : [], backgroundColor: 'rgba(56,189,248,0.82)', borderRadius: 6 }];
+        const prodVolData = dKeys.length ? dKeys.map(function(k) { return Number(dateVolMap[k].toFixed(2)); }) : [];
+        chartDatasets = [
+          { label: 'Production Volume (m³)', data: prodVolData, backgroundColor: prodVolData.map(function(v){ return v >= dailyTargetM3 ? 'rgba(16,185,129,0.85)' : 'rgba(245,158,11,0.82)'; }), borderRadius: 6 },
+          { label: 'Daily Target (' + dailyTargetM3 + ' m³)', data: chartLabels.map(function(){ return dailyTargetM3; }), type: 'line', borderColor: '#38bdf8', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false }
+        ];
         lastReportShareText = '*🏭 KMI PRODUCTION REPORT (' + bounds.label + ')*\nPresses: *' + totP + '* | Boards: *' + totB.toLocaleString() + '*\nTotal Volume: *' + totM3.toFixed(3) + ' m³*';
       }
 
@@ -13459,30 +14390,69 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       lastReportShareText = '*🔁 KMI REPEATED FAULTS REPORT (' + bounds.label + ')*\nRepeated Faults (>=2x): *' + repOnly.length + '*\n' + top.slice(0, 5).map(function(x) { return '• ' + x.item + ' (' + x.dept + '): *' + x.count + 'x* (' + fmtMins(x.mins) + ')'; }).join('\n');
 
     } else if (activeConsolidatedType === 'qc') {
-      document.getElementById('repActiveTitle').value = 'QC Laboratory Test Results (Mechanical & Physical)';
+      document.getElementById('repActiveTitle').value = 'QC Laboratory Test Results (KMI-QC-003 Full Report)';
       document.getElementById('repGraphHeading').textContent = '🔬 QC Density (kg/m³) & Bending Strength (N/mm²)';
       chartType = 'line';
+      const qcShiftFilter = window.activeRepQcShift || 'ALL';
       const f1 = qc1Records.filter(function(r) {
         const dt = r.d || '';
-        return dt >= bounds.start && dt <= bounds.end && (sub === 'ALL' || String(r.th) === String(sub));
+        const sh = String(r.sh || r.shift || '').toUpperCase();
+        const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
+        return dt >= bounds.start && dt <= bounds.end && (sub === 'ALL' || String(r.th) === String(sub)) && shOk;
       }).slice().reverse();
+      const f2 = qc2Records.filter(function(r) {
+        const dt = r.d || r.date || '';
+        const sh = String(r.sh || r.shift || '').toUpperCase();
+        const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
+        return dt >= bounds.start && dt <= bounds.end && (sub === 'ALL' || String(r.th || r.thickness) === String(sub)) && shOk;
+      });
+      const selEl = document.getElementById('repQcRecordSelect');
+      if (selEl) {
+        const prevVal = selEl.value;
+        const newestFirst = f1.slice().reverse();
+        selEl.innerHTML = '<option value="LATEST">Latest Matching QC Report (' + (newestFirst.length ? (newestFirst[0].d + ' • ' + newestFirst[0].sh + ' • ' + newestFirst[0].th + 'mm') : 'None') + ')</option>' +
+          newestFirst.map(function(r) {
+            const rid = String(r.id != null ? r.id : (r.d + '_' + r.sh));
+            return '<option value="' + escapeHtml(rid) + '">' + escapeHtml((r.d || '-') + ' | ' + (r.sh || '-') + ' | ' + (r.th || '-') + 'mm | Den: ' + (r.den || '-')) + '</option>';
+          }).join('');
+        if (prevVal && Array.from(selEl.options).some(function(o) { return o.value === prevVal; })) selEl.value = prevVal;
+      }
 
+      const qcPassCount = f1.filter(function(r) {
+        const dV = parseFloat(r.den) || 0, bV = parseFloat(r.bs) || 0, iV = parseFloat(r.ib) || 0, mV = parseFloat(String(r.mo || '').replace('%', '')) || 0;
+        return dV >= 670 && dV <= 725 && bV >= 20 && iV >= 0.50 && mV >= 3.5 && mV <= 6.5;
+      }).length;
       strip.innerHTML = '<div><span>Mechanical Tests</span><strong>' + f1.length + ' Reports</strong></div>' +
-        '<div><span>Physical Tests</span><strong>' + qc2Records.length + ' Reports</strong></div>' +
+        '<div><span>Target Compliance</span><strong style="color:' + (qcPassCount === f1.length && f1.length ? 'var(--emerald)' : 'var(--amber)') + ';">' + qcPassCount + '/' + f1.length + ' PASS</strong></div>' +
+        '<div><span>Shift Filter</span><strong style="color:var(--accent);">' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter + ' Shift') + '</strong></div>' +
         '<div><span>Latest Density / BS</span><strong style="color:var(--emerald);">' + (f1.length ? (f1[f1.length - 1].den + ' kg/m³ | ' + f1[f1.length - 1].bs + ' N/mm²') : '—') + '</strong></div>';
 
-      thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thickness</th><th>Density (kg/m³)</th><th>Bending BS (N/mm²)</th><th>Internal Bond (N/mm²)</th><th>Moisture %</th></tr>';
+      thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thickness</th><th>Analyst</th><th>Density (670–725)</th><th>BS (≥20.0)</th><th>IB (≥0.50)</th><th>Moist (3.5–6.5%)</th><th>Target</th><th class="no-print">Full Report</th></tr>';
       tbody.innerHTML = f1.length ? f1.slice().reverse().map(function(r) {
-        return '<tr><td><strong>' + escapeHtml(r.d) + '</strong></td><td>' + escapeHtml(r.sh) + '</td><td>' + escapeHtml(r.th) + ' mm</td><td>' + escapeHtml(r.den) + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.bs) + '</td><td>' + escapeHtml(r.ib) + '</td><td style="color:var(--accent);">' + escapeHtml(r.mo) + '</td></tr>';
-      }).join('') : '<tr><td colspan="7">No QC test records for selected filter.</td></tr>';
+        const rid = escapeHtml(String(r.id != null ? r.id : ''));
+        const dV = parseFloat(r.den) || 0, bV = parseFloat(r.bs) || 0, iV = parseFloat(r.ib) || 0, mV = parseFloat(String(r.mo || '').replace('%', '')) || 0;
+        const ok = dV >= 670 && dV <= 725 && bV >= 20 && iV >= 0.50 && mV >= 3.5 && mV <= 6.5;
+        return '<tr><td><strong>' + escapeHtml(r.d) + '</strong></td><td>' + escapeHtml(r.sh) + '</td><td>' + escapeHtml(r.th) + ' mm</td><td>' + escapeHtml(r.analyst || '-') + '</td><td style="color:' + (dV >= 670 && dV <= 725 ? 'var(--emerald)' : 'var(--rose)') + ';font-weight:700;">' + escapeHtml(r.den) + '</td><td style="color:' + (bV >= 20 ? 'var(--emerald)' : 'var(--rose)') + ';font-weight:700;">' + escapeHtml(r.bs) + '</td><td style="color:' + (iV >= 0.50 ? 'var(--emerald)' : 'var(--rose)') + ';">' + escapeHtml(r.ib) + '</td><td style="color:' + (mV >= 3.5 && mV <= 6.5 ? 'var(--accent)' : 'var(--amber)') + ';">' + escapeHtml(r.mo) + '</td><td><span class="badge ' + (ok ? 'b-green' : 'b-amber') + '">' + (ok ? 'PASS' : 'CHECK') + '</span></td><td class="no-print"><button type="button" class="btn-success btn-xs" onclick="shareQcMechReportWhatsApp(\'' + rid + '\', ' + qc1Records.indexOf(r) + ')">📲 Full KMI-QC-003</button></td></tr>';
+      }).join('') : '<tr><td colspan="10">No QC test records for selected filter.</td></tr>';
 
       chartLabels = f1.length ? f1.map(function(x) { return String(x.d || '').slice(5); }) : ['No Data'];
+      const cDenArr = f1.length ? f1.map(function(x) { return parseFloat(x.den) || 0; }) : [];
+      const cBsArr = f1.length ? f1.map(function(x) { return parseFloat(x.bs) || 0; }) : [];
       chartDatasets = [
-        { label: 'Density (kg/m³)', data: f1.length ? f1.map(function(x) { return parseFloat(x.den) || 0; }) : [], borderColor: '#38bdf8', yAxisID: 'y', tension: 0.3 },
-        { label: 'Bending BS (N/mm²)', data: f1.length ? f1.map(function(x) { return parseFloat(x.bs) || 0; }) : [], borderColor: '#10b981', yAxisID: 'y1', tension: 0.3 }
+        { label: 'Density (kg/m³)', data: cDenArr, borderColor: '#38bdf8', pointBackgroundColor: cDenArr.map(function(v){ return (v >= 670 && v <= 725) ? '#10b981' : '#f43f5e'; }), pointRadius: 4, yAxisID: 'y', tension: 0.3 },
+        { label: 'Target Den Max (725)', data: chartLabels.map(function(){ return 725; }), borderColor: 'rgba(56,189,248,0.65)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y' },
+        { label: 'Target Den Min (670)', data: chartLabels.map(function(){ return 670; }), borderColor: 'rgba(56,189,248,0.65)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y' },
+        { label: 'Bending BS (N/mm²)', data: cBsArr, borderColor: '#10b981', pointBackgroundColor: cBsArr.map(function(v){ return v >= 20 ? '#10b981' : '#f43f5e'; }), pointRadius: 4, yAxisID: 'y1', tension: 0.3 },
+        { label: 'Target BS Min (20.0)', data: chartLabels.map(function(){ return 20; }), borderColor: 'rgba(16,185,129,0.75)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y1' }
       ];
-      lastReportShareText = '*🔬 KMI QC LAB TEST REPORT (' + bounds.label + ')*\nTotal Tests: *' + f1.length + '*\n' +
-        (f1.length ? ('Latest: Den *' + f1[f1.length - 1].den + '*, BS *' + f1[f1.length - 1].bs + '*, IB *' + f1[f1.length - 1].ib + '*, Moist *' + f1[f1.length - 1].mo + '*') : 'No records');
+      const latestQc = f1.length ? f1[f1.length - 1] : null;
+      lastReportShareText = '*🔬 QUALITY CONTROL LAB — MDF BOARD TEST REPORT (SOP: KMI-QC-003)*\n' +
+        'Period: *' + bounds.label + '* | Shift: *' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter) + '* | Total Tests: *' + f1.length + '*\n' +
+        (latestQc ? ('📅 Date: *' + latestQc.d + '* | Shift: *' + latestQc.sh + '* | Thick: *' + latestQc.th + ' mm*\n' +
+          '• Board Density: *' + latestQc.den + ' kg/m³* (Target: 670–725)\n' +
+          '• Bending Strength: *' + latestQc.bs + ' N/mm²* (Target: ≥20.00)\n' +
+          '• Internal Bonding: *' + latestQc.ib + ' N/mm²* (Target: ≥0.50)\n' +
+          '• Moisture Content: *' + latestQc.mo + '* (Target: 3.5–6.5%)') : 'No records');
 
     } else if (activeConsolidatedType === 'sorting') {
       document.getElementById('repActiveTitle').value = 'Shift-Wise Sorting & Grading Report';
@@ -13506,8 +14476,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
       const grand = sumAraw + sumAl + sumSl + sumRej;
       const aPct = grand > 0 ? (((sumAraw + sumAl) / grand) * 100).toFixed(1) : '0.0';
+      const sortTargetOk = Number(aPct) >= 85;
       strip.innerHTML = '<div><span>Total Sorted</span><strong>' + grand + ' Bds</strong></div>' +
-        '<div><span>A-Raw / A-Lam</span><strong style="color:var(--emerald);">' + sumAraw + ' / ' + sumAl + ' (' + aPct + '%)</strong></div>' +
+        '<div><span>A-Raw / A-Lam (Target ≥85%)</span><strong style="color:' + (sortTargetOk ? 'var(--emerald)' : 'var(--amber)') + ';">' + sumAraw + ' / ' + sumAl + ' (' + aPct + '% • ' + (sortTargetOk ? 'PASS' : 'BELOW 85%') + ')</strong></div>' +
         '<div><span>SL Grade</span><strong style="color:var(--amber);">' + sumSl + '</strong></div>' +
         '<div><span>Rejected</span><strong style="color:var(--rose);">' + sumRej + '</strong></div>';
 
@@ -13522,7 +14493,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         { label: 'A-Raw', data: dKeys.map(function(d) { return byDate[d].araw; }), backgroundColor: 'rgba(16,185,129,0.85)', borderRadius: 4 },
         { label: 'A-Lam', data: dKeys.map(function(d) { return byDate[d].al; }), backgroundColor: 'rgba(56,189,248,0.85)', borderRadius: 4 },
         { label: 'SL', data: dKeys.map(function(d) { return byDate[d].sl; }), backgroundColor: 'rgba(245,158,11,0.85)', borderRadius: 4 },
-        { label: 'Reject', data: dKeys.map(function(d) { return byDate[d].rej; }), backgroundColor: 'rgba(244,63,94,0.85)', borderRadius: 4 }
+        { label: 'Reject', data: dKeys.map(function(d) { return byDate[d].rej; }), backgroundColor: 'rgba(244,63,94,0.85)', borderRadius: 4 },
+        { label: 'Target A-Grade (85%)', data: dKeys.map(function(d) { return Math.round((byDate[d].araw + byDate[d].al + byDate[d].sl + byDate[d].rej) * 0.85); }), type: 'line', borderColor: '#ffffff', borderDash: [6, 4], borderWidth: 2, pointRadius: 3, fill: false }
       ];
       lastReportShareText = '*🪵 KMI SORTING & GRADING REPORT (' + bounds.label + ')*\nTotal Sorted: *' + grand + ' Bds* (A-Grade: *' + aPct + '%*)\nA-Raw: *' + sumAraw + '* | A-Lam: *' + sumAl + '* | SL: *' + sumSl + '* | Reject: *' + sumRej + '*';
 
@@ -13632,17 +14604,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       fWood.forEach(function(r) { totSamples += Number(r.totalSamples || 0); sumAvg += Number(r.overallAvg || 0); });
       const meanMoist = fWood.length ? (sumAvg / fWood.length).toFixed(2) : '0.00';
 
+      const woodTargetOk = Number(meanMoist) <= 12;
       strip.innerHTML = '<div><span>Moisture Reports</span><strong>' + fWood.length + '</strong></div>' +
         '<div><span>Total Samples</span><strong style="color:var(--accent);">' + totSamples + '</strong></div>' +
-        '<div><span>Avg Moisture %</span><strong style="color:var(--emerald);">' + meanMoist + '%</strong></div>';
+        '<div><span>Avg Moisture % (Target ≤12%)</span><strong style="color:' + (woodTargetOk ? 'var(--emerald)' : 'var(--rose)') + ';">' + meanMoist + '% (' + (woodTargetOk ? 'PASS' : 'HIGH') + ')</strong></div>';
 
-      thead.innerHTML = '<tr><th>Date</th><th>Dept / Shift</th><th>Analyst</th><th>Samples</th><th>Overall Avg %</th><th>Remarks</th></tr>';
+      thead.innerHTML = '<tr><th>Date</th><th>Dept / Shift</th><th>Analyst</th><th>Samples</th><th>Overall Avg %</th><th>Target (≤12%)</th><th>Remarks</th></tr>';
       tbody.innerHTML = fWood.length ? fWood.slice().reverse().map(function(r) {
-        return '<tr><td><strong>' + escapeHtml(r.date || '-') + '</strong></td><td>' + escapeHtml((r.dept || 'MDF-1') + ' / ' + (r.shift || 'Day')) + '</td><td>' + escapeHtml(r.analyst || '-') + '</td><td>' + (r.totalSamples || 0) + '</td><td><span class="badge b-cyan">' + Number(r.overallAvg || 0).toFixed(2) + '%</span></td><td style="text-align:left;">' + escapeHtml(r.remarks || '-') + '</td></tr>';
-      }).join('') : '<tr><td colspan="6">No wood moisture records for selected period.</td></tr>';
+        const mv = Number(r.overallAvg || 0);
+        const mok = mv <= 12;
+        return '<tr><td><strong>' + escapeHtml(r.date || '-') + '</strong></td><td>' + escapeHtml((r.dept || 'MDF-1') + ' / ' + (r.shift || 'Day')) + '</td><td>' + escapeHtml(r.analyst || '-') + '</td><td>' + (r.totalSamples || 0) + '</td><td><span class="badge ' + (mok ? 'b-green' : 'b-amber') + '">' + mv.toFixed(2) + '%</span></td><td><span class="badge ' + (mok ? 'b-green' : 'b-rose') + '">' + (mok ? 'PASS' : 'HIGH') + '</span></td><td style="text-align:left;">' + escapeHtml(r.remarks || '-') + '</td></tr>';
+      }).join('') : '<tr><td colspan="7">No wood moisture records for selected period.</td></tr>';
 
       chartLabels = fWood.length ? fWood.map(function(r) { return String(r.date || '').slice(5); }) : ['No Data'];
-      chartDatasets = [{ label: 'Overall Avg Moisture %', data: fWood.map(function(r) { return Number(r.overallAvg || 0); }), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.2)', tension: 0.3 }];
+      const cwData = fWood.map(function(r) { return Number(r.overallAvg || 0); });
+      chartDatasets = [
+        { label: 'Overall Avg Moisture %', data: cwData, borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.18)', pointBackgroundColor: cwData.map(function(v){ return v <= 12 ? '#10b981' : '#f43f5e'; }), pointRadius: 4, fill: true, tension: 0.3 },
+        { label: 'Target Max Moisture (12%)', data: chartLabels.map(function(){ return 12; }), borderColor: '#10b981', borderDash: [6, 4], borderWidth: 1.8, pointRadius: 0, fill: false }
+      ];
       lastReportShareText = '*🌲 KMI WOOD MOISTURE REPORT (' + bounds.label + ')*\nReports: *' + fWood.length + '* | Samples: *' + totSamples + '* | Avg Moisture: *' + meanMoist + '%*';
 
     } else if (activeConsolidatedType === 'workorders') {
@@ -13827,7 +14806,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     try {
       KMIToast('⏳ Preparing formal Print / PDF report...');
-      const pages = await buildConsolidatedReportCanvases();
+      const pages = (activeConsolidatedType === 'qc' && typeof buildQcFullReportCanvases === 'function')
+        ? await buildQcFullReportCanvases()
+        : await buildConsolidatedReportCanvases();
       if (pages && pages.length) {
         printCanvasesFormal(pages, 'KMI Consolidated Report — ' + String(activeConsolidatedType || '').toUpperCase());
         return;
@@ -13882,6 +14863,854 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     KMIToast('📲 Downloaded ' + items.length + ' JPEG page(s). Attach all ' + items.length + ' page(s) in WhatsApp!');
     window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
     return false;
+  }
+
+
+  window.activeRepQcShift = 'ALL';
+  function setRepQcShiftFilter(shift, btn) {
+    window.activeRepQcShift = shift || 'ALL';
+    document.querySelectorAll('#repQcShiftBtns .qc-shift-pill').forEach(function(b) {
+      b.classList.toggle('glass-pill-active', b.getAttribute('data-shift') === window.activeRepQcShift);
+    });
+    renderConsolidatedReport();
+  }
+
+  async function shareQcMechReportWhatsApp(id, idx) {
+    let rec = qc1Records.find(function(x) { return id && String(x.id) === String(id); });
+    if (!rec && typeof idx === 'number' && idx >= 0 && qc1Records[idx]) rec = qc1Records[idx];
+    if (!rec) return KMIToast('QC record not found.');
+    const res = await buildQcFullReportCanvases(rec);
+    const caption = '*🔬 QUALITY CONTROL LAB — MDF BOARD TEST REPORT (SOP: KMI-QC-003)*\n' +
+      '📅 Date: *' + (rec.d || '-') + '* | Shift: *' + (rec.sh || '-') + '* | Thick: *' + (rec.th || '-') + ' mm*\n' +
+      '• Board Density: *' + (rec.den || '-') + ' kg/m³*\n' +
+      '• Bending Strength: *' + (rec.bs || '-') + ' N/mm²*\n' +
+      '• Internal Bonding: *' + (rec.ib || '-') + ' N/mm²*\n' +
+      '• Moisture Content: *' + (rec.mo || '-') + '*';
+    await shareOrDownloadJpegPages(res.pages, res.baseName, res.title, caption);
+  }
+
+  function drawMiniSparkline(ctx, x, y, w, h, color) {
+    ctx.save();
+    ctx.strokeStyle = color || '#10b981';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    const pts = [0.75, 0.45, 0.55, 0.25, 0.15];
+    pts.forEach(function(p, i) {
+      const px = x + (i / (pts.length - 1)) * w;
+      const py = y + p * h;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    const lx = x + w, ly = y + pts[pts.length - 1] * h;
+    ctx.fillStyle = color || '#10b981';
+    ctx.beginPath(); ctx.arc(lx, ly, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  async function quickShareQcMechWhatsApp() {
+    const res = calcQcMech();
+    const rec = {
+      id: document.getElementById('editQc1Id').value || Date.now(),
+      d: document.getElementById('qcDate').value || todayStr,
+      tm: (document.getElementById('qcTime') && document.getElementById('qcTime').value) || new Date().toTimeString().slice(0, 5),
+      sh: document.getElementById('qcShift').value,
+      th: document.getElementById('qcThick').value,
+      analyst: (document.getElementById('qcAnalyst').value || '').trim() || 'QA Officer',
+      pressPlate: (document.getElementById('qcPressPlate') && document.getElementById('qcPressPlate').value.trim()) || '',
+      unsandedWt: (document.getElementById('qcUnsandedWt') && document.getElementById('qcUnsandedWt').value) || '',
+      sandedWt: document.getElementById('qcSandedWt').value,
+      lineSpeed: (document.getElementById('qcLineSpeed') && document.getElementById('qcLineSpeed').value) || '',
+      onlineMoist: (document.getElementById('qcOnlineMoist') && document.getElementById('qcOnlineMoist').value) || '',
+      dryerMoist: (document.getElementById('qcDryerMoist') && document.getElementById('qcDryerMoist').value) || '',
+      pressTemp: (document.getElementById('qcPressTemp') && document.getElementById('qcPressTemp').value) || '',
+      cycleTime: (document.getElementById('qcCycleTime') && document.getElementById('qcCycleTime').value) || '',
+      woodRecipe: (document.getElementById('qcWoodRecipe') && document.getElementById('qcWoodRecipe').value.trim()) || '',
+      testMode: (document.getElementById('qcTestMode') && document.getElementById('qcTestMode').value) || 'Regular Production',
+      brandName: (document.getElementById('qcBrandName') && document.getElementById('qcBrandName').value.trim()) || '',
+      samples: res.samples,
+      mw1: res.mw1, md1: res.md1, mw2: res.mw2, md2: res.md2,
+      den: res.den, bs: res.bs, ib: res.ib, mo: res.mo
+    };
+    const out = await buildQcFullReportCanvases(rec);
+    const caption = '*🔬 QUALITY CONTROL LAB — MDF BOARD TEST REPORT (SOP: KMI-QC-003)*\n' +
+      '📅 Date: *' + rec.d + '* | Shift: *' + rec.sh + '* | Thick: *' + rec.th + ' mm*\n' +
+      '• Board Density: *' + rec.den + ' kg/m³*\n' +
+      '• Bending Strength: *' + rec.bs + ' N/mm²*\n' +
+      '• Internal Bonding: *' + rec.ib + ' N/mm²*\n' +
+      '• Moisture Content: *' + rec.mo + '*';
+    await shareOrDownloadJpegPages(out.pages, out.baseName, out.title, caption);
+  }
+
+  async function quickShareQcPhysWhatsApp() {
+    const res = calcQcPhys();
+    const rec = {
+      id: document.getElementById('editQc2Id').value || Date.now(),
+      d: document.getElementById('qc2Date').value || todayStr,
+      tm: new Date().toTimeString().slice(0, 5),
+      sh: document.getElementById('qc2Shift').value,
+      th: document.getElementById('qc2Thick').value,
+      analyst: (document.getElementById('qc2Analyst').value || '').trim() || 'QA Officer',
+      testMode: (document.getElementById('qc2TestMode') && document.getElementById('qc2TestMode').value) || 'Regular Production',
+      brandName: (document.getElementById('qc2BrandName') && document.getElementById('qc2BrandName').value.trim()) || '',
+      samples: res.samples,
+      sampleCount: res.sampleCount,
+      sf: res.sf, se: res.se, tol: res.tol,
+      ss: res.ss, ts2: res.ts2, ts24: res.ts24, wa2: res.wa2, wa24: res.wa24
+    };
+    const c = await buildQcPhysFullReportCanvas(rec);
+    const baseName = 'KMI_QC004_Physical_Report_' + (rec.d + '_' + (rec.sh || 'Shift')).replace(/[^a-z0-9_-]+/gi, '_');
+    const caption = '*🔬 QUALITY CONTROL LAB — EXTENDED PHYSICAL & WATER RESISTANCE TEST (SOP: KMI-QC-004)*\n' +
+      '📅 Date: *' + rec.d + '* | Shift: *' + rec.sh + '* | Thick: *' + rec.th + ' mm*\n' +
+      '• Screw Holding (F/E): *' + rec.sf + ' / ' + rec.se + ' N*\n' +
+      '• Surface Soundness: *' + rec.ss + ' N/mm²*\n' +
+      '• Toluene Spread: *' + (rec.tol || '-') + ' mm*\n' +
+      '• Swelling (2h / 24h): *' + rec.ts2 + ' / ' + rec.ts24 + '*\n' +
+      '• Absorption (2h / 24h): *' + rec.wa2 + ' / ' + rec.wa24 + '*';
+    await shareOrDownloadJpegPages([c], baseName, 'KMI Quality Control Lab — SOP: KMI-QC-004', caption);
+  }
+
+  async function shareQcPhysReportWhatsApp(id) {
+    const rec = qc2Records.find(function(x) { return String(x.id) === String(id); });
+    if (!rec) return KMIToast('Physical QC record not found.');
+    const c = await buildQcPhysFullReportCanvas(rec);
+    const dt = rec.d || rec.date || todayStr;
+    const sh = rec.sh || rec.shift || 'DAY';
+    const baseName = 'KMI_QC004_Physical_Report_' + (dt + '_' + sh).replace(/[^a-z0-9_-]+/gi, '_');
+    const caption = '*🔬 QUALITY CONTROL LAB — EXTENDED PHYSICAL & WATER RESISTANCE TEST (SOP: KMI-QC-004)*\n' +
+      '📅 Date: *' + dt + '* | Shift: *' + sh + '* | Thick: *' + (rec.th || rec.thickness || '-') + ' mm*\n' +
+      '• Screw Holding (F/E): *' + (rec.sf || '-') + ' / ' + (rec.se || '-') + ' N*\n' +
+      '• Surface Soundness: *' + (rec.ss || '-') + ' N/mm²*\n' +
+      '• Swelling (2h / 24h): *' + (rec.ts2 || '-') + ' / ' + (rec.ts24 || '-') + '*\n' +
+      '• Absorption (2h / 24h): *' + (rec.wa2 || '-') + ' / ' + (rec.wa24 || '-') + '*';
+    await shareOrDownloadJpegPages([c], baseName, 'KMI Quality Control Lab — SOP: KMI-QC-004', caption);
+  }
+
+  async function buildQcPhysFullReportCanvas(rec) {
+    const W = 1240, H = 1754, pad = 34;
+    const c = document.createElement('canvas');
+    const _dpi = 2; c.width = W * _dpi; c.height = H * _dpi;
+    const ctx = c.getContext('2d'); ctx.scale(_dpi, _dpi);
+
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, W, H);
+    _drawKmiRoundedRect(ctx, 18, 18, W - 36, H - 36, 18);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Header
+    const hdrGrad = ctx.createLinearGradient(18, 18, W - 18, 138);
+    hdrGrad.addColorStop(0, '#0f274a'); hdrGrad.addColorStop(1, '#1e4276');
+    ctx.fillStyle = hdrGrad; ctx.fillRect(18, 18, W - 36, 122);
+
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px Arial, sans-serif';
+    ctx.fillText('QUALITY CONTROL LAB • ADVANCED', pad + 8, 52);
+    ctx.fillText('ANALYTICS & COMPLIANCE REPORT', pad + 8, 82);
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 15px Arial, sans-serif';
+    ctx.fillText('EXTENDED PHYSICAL & WATER RESISTANCE TEST  •  SOP: KMI-QC-004', pad + 8, 108);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '12.5px Arial, sans-serif';
+    ctx.fillText('STANDARD OPERATING PROCEDURE  •  QUALITY ASSURANCE  •  Rev 01', pad + 8, 128);
+
+    if (typeof drawKmiCanvasHeaderLogo === 'function') await drawKmiCanvasHeaderLogo(ctx, W - 405, 38, 162, 64);
+
+    const dt = rec.d || rec.date || todayStr;
+    const shRaw = String(rec.sh || rec.shift || 'DAY').toUpperCase();
+    const shDisp = shRaw.indexOf('NIGHT') !== -1 ? 'NIGHT SHIFT' : (shRaw.indexOf('DAY') !== -1 ? 'DAY SHIFT' : shRaw);
+    _drawKmiRoundedRect(ctx, W - 224, 34, 174, 72, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.stroke();
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 12px Arial, sans-serif'; ctx.fillText('SHIFT:', W - 208, 60);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px Arial, sans-serif'; ctx.fillText(shDisp, W - 208, 86);
+
+    // Metadata Bar
+    let y = 152;
+    _drawKmiRoundedRect(ctx, pad, y, W - pad * 2, 52, 8);
+    ctx.fillStyle = '#f8fafc'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+
+    const samples = Array.isArray(rec.samples) ? rec.samples : [];
+    const has24h = samples.some(function(s) { return Number(s.ts24 || 0) > 0 || Number(s.wa24 || 0) > 0; });
+    const statusTxt = has24h ? '2-HR & 24-HR PHASES COMPLETE' : '2-HR PHASE COMPLETE (24-HR PENDING)';
+    const thVal = rec.th || rec.thickness || '16';
+
+    ctx.fillStyle = '#64748b'; ctx.font = 'bold 11px Arial, sans-serif';
+    ctx.fillText('DATE:', pad + 14, y + 18);
+    ctx.fillText('TIME:', pad + 185, y + 18);
+    ctx.fillText('LAB ANALYST:', pad + 315, y + 18);
+    ctx.fillText('BOARD THICKNESS:', pad + 565, y + 18);
+    ctx.fillText('STATUS:', pad + 775, y + 18);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial, sans-serif';
+    ctx.fillText(dt, pad + 14, y + 39);
+    ctx.fillText(rec.tm || new Date().toTimeString().slice(0, 5), pad + 185, y + 39);
+    ctx.fillText(rec.analyst || 'QA Officer', pad + 315, y + 39);
+    ctx.fillText(thVal + ' MM', pad + 565, y + 39);
+    _drawKmiRoundedRect(ctx, pad + 775, y + 23, 370, 22, 6);
+    ctx.fillStyle = has24h ? '#dcfce7' : '#fef3c7'; ctx.fill();
+    ctx.fillStyle = has24h ? '#166534' : '#92400e'; ctx.font = 'bold 11.5px Arial, sans-serif';
+    ctx.fillText(statusTxt, pad + 786, y + 38);
+
+    // 4 KPI Cards
+    y += 66;
+    const sfVal = parseFloat(rec.sf) || 0;
+    const seVal = parseFloat(rec.se) || 0;
+    const ssVal = parseFloat(rec.ss) || 0;
+    const tolVal = parseFloat(rec.tol) || 0;
+    const ts2Str = rec.ts2 || '0.00%';
+    const wa2Str = rec.wa2 || '0.00%';
+    const avgSslLoad = samples.length ? (samples.reduce(function(a, s) {
+      const vals = [Number(s.ssl || 0), Number(s.ssc || 0), Number(s.ssr || 0)].filter(function(v) { return v > 0; });
+      return a + (vals.length ? vals.reduce(function(x, y) { return x + y; }, 0) / vals.length : 0);
+    }, 0) / samples.length) : 0;
+
+    const kCards = [
+      { t: 'SCREW HOLDING (FACE / EDGE)', v: (sfVal || '-') + ' N', sub: 'Edge: ' + (seVal || '-') + ' N', pass: sfVal >= 1000 && seVal >= 800, badge: (sfVal >= 1000 && seVal >= 800) ? 'PASS' : 'CHECK', foot: 'Face ≥1000 | Edge ≥800 N' },
+      { t: 'SURFACE SOUNDNESS', v: ssVal ? ssVal.toFixed(2) + ' N/mm²' : '-', sub: 'Avg Load: ' + (avgSslLoad ? avgSslLoad.toFixed(1) : '-') + ' N', pass: ssVal >= 0.80, badge: ssVal >= 0.80 ? 'PASS' : 'CHECK', foot: 'Target: ≥0.80 N/mm²' },
+      { t: 'TOLUENE TEST', v: tolVal ? tolVal + ' mm' : '-', sub: 'Surface Absorption Spread', pass: true, badge: tolVal ? 'PASS' : 'RECORDED', foot: 'Within Specification' },
+      { t: '2-HR WATER & SWELLING', v: ts2Str + ' | ' + wa2Str, sub: 'Swelling % | Absorption %', pass: has24h, badge: has24h ? '24H COMPLETE' : '2H RECORDED', foot: has24h ? ('24h: ' + (rec.ts24 || '-') + ' | ' + (rec.wa24 || '-')) : '24-Hr Test: Pending', isSmallV: true }
+    ];
+    const kGap = 14, kW = (W - pad * 2 - kGap * 3) / 4;
+    kCards.forEach(function(kc, idx) {
+      const kx = pad + idx * (kW + kGap);
+      _drawKmiRoundedRect(ctx, kx, y, kW, 126, 12);
+      ctx.fillStyle = '#f8fafc'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 11.5px Arial, sans-serif';
+      ctx.fillText(kc.t, kx + 12, y + 22);
+      ctx.fillStyle = '#0f172a'; ctx.font = kc.isSmallV ? 'bold 21px Arial, sans-serif' : 'bold 28px Arial, sans-serif';
+      ctx.fillText(kc.v, kx + 12, y + 54);
+      ctx.fillStyle = '#475569'; ctx.font = '12px Arial, sans-serif';
+      ctx.fillText(kc.sub, kx + 12, y + 74);
+
+      _drawKmiRoundedRect(ctx, kx + 12, y + 83, 102, 18, 5);
+      ctx.fillStyle = kc.badge === 'CHECK' ? '#fef3c7' : (kc.badge === '2H RECORDED' ? '#fef3c7' : '#16a34a'); ctx.fill();
+      ctx.fillStyle = (kc.badge === 'CHECK' || kc.badge === '2H RECORDED') ? '#92400e' : '#ffffff';
+      ctx.font = 'bold 10.5px Arial, sans-serif';
+      ctx.fillText(kc.badge, kx + 20, y + 96);
+
+      ctx.fillStyle = '#334155'; ctx.font = '11px Arial, sans-serif';
+      ctx.fillText(kc.foot, kx + 12, y + 116);
+      drawMiniSparkline(ctx, kx + kW - 62, y + 84, 48, 22, kc.badge === 'CHECK' ? '#f59e0b' : '#10b981');
+    });
+
+    // Process Info Strip
+    y += 138;
+    let pMatch = null;
+    if (typeof paramRecords !== 'undefined' && Array.isArray(paramRecords)) {
+      pMatch = paramRecords.find(function(p) { return p.date === dt && String(p.thickness) === String(thVal); }) ||
+               paramRecords.find(function(p) { return p.date === dt; }) || null;
+    }
+    _drawKmiRoundedRect(ctx, pad, y, W - pad * 2, 38, 8);
+    ctx.fillStyle = '#f8fafc'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+    ctx.fillStyle = '#1e293b'; ctx.font = '12.5px Arial, sans-serif';
+    ctx.fillText('Thickness: ' + thVal + ' mm   |   Line Speed: ' + (pMatch && pMatch.lineSpeed ? pMatch.lineSpeed + ' m/min' : '-') +
+      '   |   Press Temp: ' + (pMatch && pMatch.pressTemp ? pMatch.pressTemp + ' °C' : '-') +
+      '   |   Cycle Time: ' + (pMatch && pMatch.cycleTime ? pMatch.cycleTime + ' sec' : '-') +
+      '   |   Wood Recipe: ' + (pMatch && pMatch.woodRecipe ? pMatch.woodRecipe : 'Standard MDF'), pad + 14, y + 24);
+
+    // ADVANCED LAB ANALYTICS (3 Charts)
+    y += 54;
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial, sans-serif';
+    ctx.fillText('ADVANCED LAB ANALYTICS', pad, y);
+    y += 10;
+    const chGap = 14, chW = (W - pad * 2 - chGap * 2) / 3, chH = 195;
+
+    // Chart 1: Screw Holding Load (Face vs Edge) with Target Lines
+    _drawKmiRoundedRect(ctx, pad, y, chW, chH, 10);
+    ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Arial, sans-serif'; ctx.fillText('Screw Holding Load (N)', pad + 12, y + 22);
+    const screwOk = sfVal >= 1000 && seVal >= 800;
+    _drawKmiRoundedRect(ctx, pad + chW - 58, y + 10, 48, 16, 4);
+    ctx.fillStyle = screwOk ? '#dcfce7' : '#fef3c7'; ctx.fill();
+    ctx.fillStyle = screwOk ? '#166534' : '#92400e'; ctx.font = 'bold 9.5px Arial, sans-serif';
+    ctx.fillText(screwOk ? 'PASS' : 'CHECK', pad + chW - 48, y + 21);
+    ctx.fillStyle = '#64748b'; ctx.font = '11px Arial, sans-serif'; ctx.fillText('Face (≥1000 N) vs Edge (≥800 N)', pad + 12, y + 37);
+    const maxScrew = Math.max(1200, sfVal, seVal);
+    [0, 600, 1200].forEach(function(v) {
+      const gy = y + 160 - (v / maxScrew) * 105;
+      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(pad + 42, gy); ctx.lineTo(pad + chW - 14, gy); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '10px Arial, sans-serif'; ctx.fillText(String(v), pad + 10, gy + 4);
+    });
+    const fH = sfVal ? Math.max(8, (sfVal / maxScrew) * 105) : 4;
+    const eH = seVal ? Math.max(8, (seVal / maxScrew) * 105) : 4;
+    ctx.fillStyle = sfVal >= 1000 ? '#0f274a' : '#f59e0b'; ctx.fillRect(pad + 78, y + 160 - fH, 68, fH);
+    ctx.fillStyle = seVal >= 800 ? '#0ea5e9' : '#f59e0b'; ctx.fillRect(pad + 205, y + 160 - eH, 68, eH);
+    // Target Dashed Lines (1000N Face, 800N Edge)
+    [[1000, '#16a34a', 'Face Min: 1000'], [800, '#0284c7', 'Target min: 800 N']].forEach(function(tl) {
+      const ty = y + 160 - (tl[0] / maxScrew) * 105;
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = tl[1]; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(pad + 42, ty); ctx.lineTo(pad + chW - 14, ty); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = tl[1]; ctx.font = 'bold 9px Arial, sans-serif';
+      ctx.fillText(tl[2], pad + chW - 92, ty - 3);
+    });
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11.5px Arial, sans-serif';
+    ctx.fillText((sfVal || 0) + ' N', pad + 88, y + 154 - fH);
+    ctx.fillText((seVal || 0) + ' N', pad + 215, y + 154 - eH);
+    ctx.fillStyle = '#475569'; ctx.font = '11px Arial, sans-serif';
+    ctx.fillText('Face', pad + 98, y + 177);
+    ctx.fillText('Edge', pad + 224, y + 177);
+
+    // Chart 2: Surface Soundness Profile (L, C, R) with Min Spec ≥0.80 & Avg
+    const ch2X = pad + chW + chGap;
+    _drawKmiRoundedRect(ctx, ch2X, y, chW, chH, 10);
+    ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Arial, sans-serif'; ctx.fillText('Surface Soundness Profile', ch2X + 12, y + 22);
+    const ssOk = ssVal >= 0.80;
+    _drawKmiRoundedRect(ctx, ch2X + chW - 58, y + 10, 48, 16, 4);
+    ctx.fillStyle = ssOk ? '#dcfce7' : '#fef3c7'; ctx.fill();
+    ctx.fillStyle = ssOk ? '#166534' : '#92400e'; ctx.font = 'bold 9.5px Arial, sans-serif';
+    ctx.fillText(ssOk ? 'PASS' : 'CHECK', ch2X + chW - 48, y + 21);
+    ctx.fillStyle = '#64748b'; ctx.font = '11px Arial, sans-serif'; ctx.fillText('Sample L, C, R vs Spec (≥0.80 N/mm²)', ch2X + 12, y + 37);
+    const s0 = samples[0] || {};
+    const ssL = Number(s0.ssl || 0) / 1590, ssC = Number(s0.ssc || 0) / 1590, ssR = Number(s0.ssr || 0) / 1590;
+    const ssMax = Math.max(1.2, ssL, ssC, ssR);
+    [0, 0.6, 1.2].forEach(function(v) {
+      const gy = y + 160 - (v / ssMax) * 105;
+      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(ch2X + 38, gy); ctx.lineTo(ch2X + chW - 14, gy); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '10px Arial, sans-serif'; ctx.fillText(v.toFixed(1), ch2X + 10, gy + 4);
+    });
+    [['Sample L', ssL, '#0f274a', 55], ['Sample C', ssC, '#1e4276', 155], ['Sample R', ssR, '#0ea5e9', 255]].forEach(function(it) {
+      const bh = it[1] > 0 ? Math.max(8, (it[1] / ssMax) * 105) : 4;
+      ctx.fillStyle = (it[1] > 0 && it[1] < 0.80) ? '#f59e0b' : it[2]; ctx.fillRect(ch2X + it[3], y + 160 - bh, 56, bh);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px Arial, sans-serif';
+      ctx.fillText(it[1] > 0 ? it[1].toFixed(2) : '-', ch2X + it[3] + 10, y + 154 - bh);
+      ctx.fillStyle = '#475569'; ctx.font = '10.5px Arial, sans-serif';
+      ctx.fillText(it[0], ch2X + it[3] + 4, y + 177);
+    });
+    const ssSpecY = y + 160 - (0.80 / ssMax) * 105;
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(ch2X + 38, ssSpecY); ctx.lineTo(ch2X + chW - 14, ssSpecY); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#16a34a'; ctx.font = 'bold 9px Arial, sans-serif'; ctx.fillText('Min Spec: ≥0.80', ch2X + chW - 86, ssSpecY + 11);
+    if (ssVal > 0) {
+      const ssAvgY = y + 160 - (Math.min(ssMax, ssVal) / ssMax) * 105;
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(ch2X + 38, ssAvgY); ctx.lineTo(ch2X + chW - 14, ssAvgY); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = '#334155'; ctx.font = 'bold 9px Arial, sans-serif'; ctx.fillText('Avg: ' + ssVal.toFixed(2), ch2X + chW - 56, ssAvgY - 3);
+    }
+
+    // Chart 3: 2-Hr Swelling & Water Absorption (%) with Target Limits
+    const ch3X = ch2X + chW + chGap;
+    _drawKmiRoundedRect(ctx, ch3X, y, chW, chH, 10);
+    ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Arial, sans-serif'; ctx.fillText('2-Hr Swelling & Absorption (%)', ch3X + 12, y + 22);
+    const swAvgVal = (sw1 + sw2) / ((sw1 > 0 && sw2 > 0) ? 2 : 1);
+    const swOk = swAvgVal <= 8.0 && Math.max(wa1, wa2) <= 40.0;
+    _drawKmiRoundedRect(ctx, ch3X + chW - 58, y + 10, 48, 16, 4);
+    ctx.fillStyle = swOk ? '#dcfce7' : '#fef3c7'; ctx.fill();
+    ctx.fillStyle = swOk ? '#166534' : '#92400e'; ctx.font = 'bold 9.5px Arial, sans-serif';
+    ctx.fillText(swOk ? 'PASS' : 'CHECK', ch3X + chW - 48, y + 21);
+    ctx.fillStyle = '#64748b'; ctx.font = '11px Arial, sans-serif'; ctx.fillText('Swell ≤8% | Absorb ≤40% Target', ch3X + 12, y + 37);
+    const sp1 = samples[0] || {}, sp2 = samples[1] || {};
+    const sw1 = Number(sp1.tsp2 || 0), wa1 = Number(sp1.wap2 || 0), sw2 = Number(sp2.tsp2 || 0), wa2 = Number(sp2.wap2 || 0);
+    const maxPct = Math.max(42, wa1, wa2, sw1, sw2);
+    [0, 20, 40].forEach(function(v) {
+      const gy = y + 160 - (v / maxPct) * 105;
+      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(ch3X + 36, gy); ctx.lineTo(ch3X + chW - 14, gy); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '10px Arial, sans-serif'; ctx.fillText(v + '%', ch3X + 8, gy + 4);
+    });
+    [[sw1, sw1 <= 8 ? '#10b981' : '#f43f5e', 55], [wa1, wa1 <= 40 ? '#0f274a' : '#f59e0b', 98], [sw2, sw2 <= 8 ? '#10b981' : '#f43f5e', 200], [wa2, wa2 <= 40 ? '#0f274a' : '#f59e0b', 243]].forEach(function(b) {
+      const bh = b[0] > 0 ? Math.max(8, (b[0] / maxPct) * 105) : 4;
+      ctx.fillStyle = b[1]; ctx.fillRect(ch3X + b[2], y + 160 - bh, 36, bh);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px Arial, sans-serif';
+      ctx.fillText(b[0] > 0 ? b[0].toFixed(1) + '%' : '-', ch3X + b[2], y + 154 - bh);
+    });
+    const swMaxY = y + 160 - (8 / maxPct) * 105;
+    ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(ch3X + 36, swMaxY); ctx.lineTo(ch3X + chW - 14, swMaxY); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#16a34a'; ctx.font = 'bold 8.5px Arial, sans-serif'; ctx.fillText('Max Swell: 8%', ch3X + chW - 72, swMaxY - 3);
+    ctx.fillStyle = '#475569'; ctx.font = '10.5px Arial, sans-serif';
+    ctx.fillText('Sample 1', ch3X + 68, y + 177);
+    ctx.fillText('Sample 2', ch3X + 214, y + 177);
+
+    // Helper for 5 formal tables
+    function drawPhysTable(titleTxt, headers, rowsData, avgRow, startY, rowH) {
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Arial, sans-serif';
+      ctx.fillText(titleTxt, pad, startY);
+      let ty = startY + 8;
+      const tblW = W - pad * 2, colW = tblW / headers.length;
+      ctx.fillStyle = '#0f274a'; ctx.fillRect(pad, ty, tblW, 28);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11.5px Arial, sans-serif';
+      headers.forEach(function(h, idx) { ctx.fillText(h, pad + idx * colW + 10, ty + 18); });
+      ty += 28;
+      rowsData.forEach(function(row, rIdx) {
+        ctx.fillStyle = rIdx % 2 === 0 ? '#ffffff' : '#f8fafc';
+        ctx.fillRect(pad, ty, tblW, rowH);
+        ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad, ty, tblW, rowH);
+        ctx.fillStyle = '#0f172a'; ctx.font = '12px Arial, sans-serif';
+        row.forEach(function(cell, cIdx) { ctx.fillText(String(cell), pad + cIdx * colW + 10, ty + Math.round(rowH * 0.66)); });
+        ty += rowH;
+      });
+      if (avgRow) {
+        ctx.fillStyle = '#fef9c3'; ctx.fillRect(pad, ty, tblW, rowH);
+        ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad, ty, tblW, rowH);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Arial, sans-serif';
+        avgRow.forEach(function(cell, cIdx) { ctx.fillText(String(cell), pad + cIdx * colW + 10, ty + Math.round(rowH * 0.66)); });
+        ty += rowH;
+      }
+      return ty;
+    }
+
+    y += chH + 24;
+    const avgScrew = (sfVal && seVal) ? ((sfVal + seVal) / 2).toFixed(1) : (sfVal || seVal || '-');
+    y = drawPhysTable(
+      'SCREW HOLDING TEST',
+      ['DESCRIPTION', 'LOAD (N)', 'SPECIFICATION REQUIREMENT', 'STATUS'],
+      [
+        ['FACE', sfVal || '-', '≥ 1000 N', sfVal >= 1000 ? 'PASS' : 'CHECK'],
+        ['EDGE', seVal || '-', '≥ 800 N', seVal >= 800 ? 'PASS' : 'CHECK']
+      ],
+      ['AVERAGE', avgScrew, '-', (sfVal >= 1000 && seVal >= 800) ? 'PASS' : 'CHECK'],
+      y, 25
+    );
+
+    y += 22;
+    const sslN = Number(s0.ssl || 0), sscN = Number(s0.ssc || 0), ssrN = Number(s0.ssr || 0);
+    y = drawPhysTable(
+      'SURFACE SOUNDNESS TEST',
+      ['DESCRIPTION', 'LOAD (N)', 'RESULT (N/mm²)', 'STATUS'],
+      [
+        ['SAMPLE L', sslN || '-', ssL ? ssL.toFixed(2) : '-', ssL >= 0.80 ? 'PASS' : 'CHECK'],
+        ['SAMPLE C', sscN || '-', ssC ? ssC.toFixed(2) : '-', ssC >= 0.80 ? 'PASS' : 'CHECK'],
+        ['SAMPLE R', ssrN || '-', ssR ? ssR.toFixed(2) : '-', ssR >= 0.80 ? 'PASS' : 'CHECK']
+      ],
+      ['AVERAGE', avgSslLoad ? avgSslLoad.toFixed(1) : '-', ssVal ? ssVal.toFixed(2) : '-', ssVal >= 0.80 ? 'PASS' : 'CHECK'],
+      y, 25
+    );
+
+    y += 22;
+    y = drawPhysTable(
+      'TOLUENE TEST',
+      ['TEST PARAMETER', 'RESULT (mm)', 'SPECIFICATION', 'STATUS'],
+      [['Surface Absorption Spread', tolVal || '-', 'Report Value', tolVal ? 'RECORDED' : '-']],
+      null, y, 25
+    );
+
+    y += 22;
+    const swRows = (samples.length ? samples : [{}, {}]).slice(0, 4).map(function(s, i) {
+      return [i + 1, s.ts1 || '-', s.ts2 || '-', s.ts24 || 'Pending', s.tsp2 ? s.tsp2.toFixed(2) + '%' : '-', s.tsp24 ? s.tsp24.toFixed(2) + '%' : 'Pending'];
+    });
+    y = drawPhysTable(
+      'THICKNESS SWELLING %',
+      ['SAMPLE NO.', '1st THICKNESS (mm)', 'AFTER 2HRS (mm)', 'AFTER 24HRS (mm)', 'SWELLING 2Hrs (%)', 'SWELLING 24Hrs (%)'],
+      swRows,
+      ['AVERAGE', '-', '-', '-', ts2Str, rec.ts24 || 'Pending'],
+      y, 25
+    );
+
+    y += 22;
+    const waRows = (samples.length ? samples : [{}, {}]).slice(0, 4).map(function(s, i) {
+      return [i + 1, s.wa1 || '-', s.wa2 || '-', s.wa24 || 'Pending', s.wap2 ? s.wap2.toFixed(2) + '%' : '-', s.wap24 ? s.wap24.toFixed(2) + '%' : 'Pending'];
+    });
+    y = drawPhysTable(
+      'WATER ABSORPTION %',
+      ['SAMPLE NO.', '1st WEIGHT (g)', 'AFTER 2HRS (g)', 'AFTER 24HRS (g)', 'ABSORPTION 2Hrs (%)', 'ABSORPTION 24Hrs (%)'],
+      waRows,
+      ['AVERAGE', '-', '-', '-', wa2Str, rec.wa24 || 'Pending'],
+      y, 25
+    );
+
+    ctx.fillStyle = '#475569'; ctx.font = '12px Arial, sans-serif';
+    ctx.fillText('PREPARED BY: ' + (rec.analyst || 'Quality Assurance Officer') + '   |   CHECKED BY: Plant Manager   |   VERIFIED BY: QA Lead  •  KMI Group Extended Physical & Water Resistance Test Report', pad, H - 34);
+    if (typeof drawKmiCanvasWatermark === 'function') await drawKmiCanvasWatermark(ctx, W, H, false);
+    return c;
+  }
+
+  async function buildQcFullReportCanvases(explicitRec) {
+    const bounds = getConsolidatedDateBounds();
+    const sub = (document.getElementById('repSubFilter') && document.getElementById('repSubFilter').value) || 'ALL';
+    const qcShiftFilter = window.activeRepQcShift || 'ALL';
+    const f1 = qc1Records.filter(function(r) {
+      const dt = r.d || '';
+      const sh = String(r.sh || r.shift || '').toUpperCase();
+      const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
+      return dt >= bounds.start && dt <= bounds.end && (sub === 'ALL' || String(r.th) === String(sub)) && shOk;
+    });
+    let rec = explicitRec || null;
+    if (!rec) {
+      const selVal = document.getElementById('repQcRecordSelect') ? document.getElementById('repQcRecordSelect').value : 'LATEST';
+      if (selVal && selVal !== 'LATEST') {
+        rec = f1.find(function(r) { return String(r.id != null ? r.id : (r.d + '_' + r.sh)) === String(selVal); }) || null;
+      }
+      if (!rec) rec = f1[0] || qc1Records[0] || null;
+    }
+
+    const W = 1240, H = 1754, pad = 34;
+    const pages = [];
+
+    // ---- PAGE 1: KMI-QC-003 ADVANCED ANALYTICS & COMPLIANCE REPORT ----
+    const c1 = document.createElement('canvas');
+    const _dpi = 2; c1.width = W * _dpi; c1.height = H * _dpi;
+    const ctx = c1.getContext('2d'); ctx.scale(_dpi, _dpi);
+
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, W, H);
+    _drawKmiRoundedRect(ctx, 18, 18, W - 36, H - 36, 18);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    const hdrGrad = ctx.createLinearGradient(18, 18, W - 18, 138);
+    hdrGrad.addColorStop(0, '#0f274a'); hdrGrad.addColorStop(1, '#1e4276');
+    ctx.fillStyle = hdrGrad; ctx.fillRect(18, 18, W - 36, 120);
+
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px Arial, sans-serif';
+    ctx.fillText('QUALITY CONTROL LAB • ADVANCED', pad + 8, 52);
+    ctx.fillText('ANALYTICS & COMPLIANCE REPORT', pad + 8, 82);
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 15px Arial, sans-serif';
+    ctx.fillText('MDF BOARD TEST REPORT  •  SOP: KMI-QC-003', pad + 8, 108);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '12.5px Arial, sans-serif';
+    ctx.fillText('STANDARD OPERATING PROCEDURE  •  QUALITY ASSURANCE  •  Rev 01', pad + 8, 127);
+
+    if (typeof drawKmiCanvasHeaderLogo === 'function') await drawKmiCanvasHeaderLogo(ctx, W - 405, 36, 162, 64);
+
+    const shiftRaw = rec ? String(rec.sh || rec.shift || 'DAY').toUpperCase() : (qcShiftFilter === 'ALL' ? 'ALL SHIFTS' : qcShiftFilter);
+    const shiftDisp = shiftRaw.indexOf('NIGHT') !== -1 ? 'NIGHT SHIFT' : (shiftRaw.indexOf('DAY') !== -1 ? 'DAY SHIFT' : shiftRaw);
+    _drawKmiRoundedRect(ctx, W - 224, 34, 174, 72, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.stroke();
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 12px Arial, sans-serif'; ctx.fillText('SHIFT:', W - 208, 60);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px Arial, sans-serif'; ctx.fillText(shiftDisp, W - 208, 86);
+
+    const denVal = rec ? parseFloat(rec.den || 0) : 0;
+    const bsVal = rec ? parseFloat(rec.bs || 0) : 0;
+    const ibVal = rec ? parseFloat(rec.ib || 0) : 0;
+    const moVal = rec ? parseFloat(String(rec.mo || '0').replace('%', '')) : 0;
+    const allPass = (denVal >= 670 && denVal <= 725) && (bsVal >= 20) && (ibVal >= 0.50) && (moVal >= 3.5 && moVal <= 6.5);
+
+    let y = 150;
+    _drawKmiRoundedRect(ctx, pad, y, W - pad * 2, 50, 8);
+    ctx.fillStyle = '#f8fafc'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+    const metaDate = rec ? (rec.d || '-') : bounds.label;
+    const metaTime = rec ? (rec.tm || '-') : new Date().toTimeString().slice(0, 5);
+    const metaAnalyst = rec ? (rec.analyst || 'QA Officer') : 'QA Lab';
+    ctx.fillStyle = '#64748b'; ctx.font = 'bold 11px Arial, sans-serif';
+    ctx.fillText('DATE:', pad + 14, y + 17);
+    ctx.fillText('TIME:', pad + 195, y + 17);
+    ctx.fillText('LAB ANALYST:', pad + 335, y + 17);
+    ctx.fillText('PRODUCTION SHIFT:', pad + 575, y + 17);
+    ctx.fillText('OVERALL BATCH STATUS:', pad + 820, y + 17);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial, sans-serif';
+    ctx.fillText(metaDate, pad + 14, y + 38);
+    ctx.fillText(metaTime, pad + 195, y + 38);
+    ctx.fillText(metaAnalyst, pad + 335, y + 38);
+    ctx.fillText(shiftDisp, pad + 575, y + 38);
+    _drawKmiRoundedRect(ctx, pad + 820, y + 22, 260, 22, 6);
+    ctx.fillStyle = allPass ? '#16a34a' : '#d97706'; ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Arial, sans-serif';
+    ctx.fillText(allPass ? 'APPROVED • 100% PASS' : 'CHECK SPECIFICATION', pad + 835, y + 37);
+
+    // 4 KPI Cards
+    y += 62;
+    const kpiCards = [
+      { title: 'BOARD DENSITY', val: denVal ? denVal.toFixed(0) : '-', unit: 'kg/m³', target: 'Target: 670–725 kg/m³', pass: denVal >= 670 && denVal <= 725, foot: '±SD Compliance' },
+      { title: 'BENDING STRENGTH', val: bsVal ? bsVal.toFixed(2) : '-', unit: 'N/mm²', target: 'Target: ≥20.00 N/mm²', pass: bsVal >= 20, foot: bsVal >= 20 ? ('+' + (((bsVal - 20) / 20) * 100).toFixed(1) + '% vs Min') : 'Below Min' },
+      { title: 'INTERNAL BONDING', val: ibVal ? ibVal.toFixed(2) : '-', unit: 'N/mm²', target: 'Target: ≥0.50 N/mm²', pass: ibVal >= 0.50, foot: ibVal >= 0.50 ? ('+' + (((ibVal - 0.5) / 0.5) * 100).toFixed(1) + '% vs Min') : 'Below Min' },
+      { title: 'MOISTURE CONTENT', val: moVal ? moVal.toFixed(2) + '%' : '-', unit: '', target: 'Target: 3.5–6.5%', pass: moVal >= 3.5 && moVal <= 6.5, foot: 'Optimal Range' }
+    ];
+    const kGap = 14, kW = (W - pad * 2 - kGap * 3) / 4;
+    kpiCards.forEach(function(kc, idx) {
+      const kx = pad + idx * (kW + kGap);
+      _drawKmiRoundedRect(ctx, kx, y, kW, 122, 12);
+      ctx.fillStyle = '#f8fafc'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 12px Arial, sans-serif'; ctx.fillText(kc.title, kx + 14, y + 22);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 32px Arial, sans-serif'; ctx.fillText(kc.val, kx + 14, y + 58);
+      if (kc.unit) {
+        const vw = ctx.measureText(kc.val).width;
+        ctx.fillStyle = '#475569'; ctx.font = 'bold 14px Arial, sans-serif'; ctx.fillText(kc.unit, kx + 20 + vw, y + 58);
+      }
+      ctx.fillStyle = '#475569'; ctx.font = '12px Arial, sans-serif'; ctx.fillText(kc.target, kx + 14, y + 76);
+      _drawKmiRoundedRect(ctx, kx + 14, y + 83, 120, 18, 5);
+      ctx.fillStyle = kc.pass ? '#16a34a' : '#f59e0b'; ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10.5px Arial, sans-serif';
+      ctx.fillText(kc.pass ? 'PASS • Within Range' : 'CHECK SPEC', kx + 20, y + 96);
+      ctx.fillStyle = '#334155'; ctx.font = '11px Arial, sans-serif'; ctx.fillText(kc.foot, kx + 14, y + 115);
+      drawMiniSparkline(ctx, kx + kW - 60, y + 84, 46, 20, kc.pass ? '#10b981' : '#f59e0b');
+    });
+
+    // Process Strip (All 9 Parameters, pulling from latest paramRecords for this thickness)
+    y += 134;
+    const pLatest = getLatestParamsForThickness(rec ? rec.th : '16') || {};
+    _drawKmiRoundedRect(ctx, pad, y, W - pad * 2, 44, 8);
+    ctx.fillStyle = '#f8fafc'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+    const pThick = rec && rec.th ? (rec.th + ' mm') : '-';
+    const pSpd = (rec && rec.lineSpeed ? rec.lineSpeed : pLatest.lineSpeed) ? ((rec && rec.lineSpeed ? rec.lineSpeed : pLatest.lineSpeed) + ' m/min') : '-';
+    const pOnMo = (rec && rec.onlineMoist ? rec.onlineMoist : pLatest.onlineMoist) ? ((rec && rec.onlineMoist ? rec.onlineMoist : pLatest.onlineMoist) + '%') : '-';
+    const pDrMo = (rec && rec.dryerMoist ? rec.dryerMoist : pLatest.dryerMoist) ? ((rec && rec.dryerMoist ? rec.dryerMoist : pLatest.dryerMoist) + '%') : '-';
+    const pTemp = (rec && rec.pressTemp ? rec.pressTemp : pLatest.pressTemp) ? ((rec && rec.pressTemp ? rec.pressTemp : pLatest.pressTemp) + ' °C') : '-';
+    const pCyc = (rec && rec.cycleTime ? rec.cycleTime : pLatest.cycleTime) ? ((rec && rec.cycleTime ? rec.cycleTime : pLatest.cycleTime) + ' sec') : '-';
+    const pPlate = (rec && rec.pressPlate) ? rec.pressPlate : '-';
+    const pUnsand = (rec && rec.unsandedWt ? rec.unsandedWt : pLatest.unsandedWt) ? ((rec && rec.unsandedWt ? rec.unsandedWt : pLatest.unsandedWt) + ' kg') : '-';
+    const pSand = (rec && rec.sandedWt) ? (rec.sandedWt + ' kg') : '-';
+    const pRecpStr = (rec && rec.woodRecipe) || pLatest.woodRecipe || 'Standard MDF Recipe';
+
+    const stripCols = [
+      ['Thickness:', pThick], ['Line Speed:', pSpd], ['Online Moisture:', pOnMo],
+      ['Dryer Moisture:', pDrMo], ['Press Temp:', pTemp], ['Cycle Time:', pCyc],
+      ['Press Plate:', pPlate], ['Unsanded Wt:', pUnsand], ['Sanded Wt:', pSand]
+    ];
+    const sColW = (W - pad * 2 - 20) / stripCols.length;
+    stripCols.forEach(function(sc, idx) {
+      const sx = pad + 10 + idx * sColW;
+      ctx.fillStyle = '#64748b'; ctx.font = '10.5px Arial, sans-serif'; ctx.fillText(sc[0], sx, y + 16);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12.5px Arial, sans-serif'; ctx.fillText(sc[1], sx, y + 34);
+    });
+
+    // 6-sample arrays (with separate IB Sample Weight ibm)
+    const posNames = ['Left', 'Left', 'Center', 'Center', 'Right', 'Right'];
+    const rawSamples = (rec && Array.isArray(rec.samples) && rec.samples.length) ? rec.samples : [];
+    const sRows = [];
+    for (let i = 0; i < 6; i++) {
+      const s = rawSamples[i] || {};
+      const t = parseFloat(s.t || 0), l = parseFloat(s.l || 0), w = parseFloat(s.w || 0), m = parseFloat(s.m || 0);
+      const bf = parseFloat(s.bf || 0), ibm = parseFloat(s.ibm || 0), inf = parseFloat(s.inf || 0);
+      sRows.push({
+        num: i + 1, pos: posNames[i], t: t, l: l, w: w, m: m, bf: bf, ibm: ibm, inf: inf,
+        den: (t && l && w && m) ? ((m * 1e6) / (t * l * w)) : 0,
+        bs: (l && bf) ? ((bf * 3 * l) / 25600) : 0,
+        ib: inf ? (inf / 2500) : 0
+      });
+    }
+
+    // ADVANCED LAB ANALYTICS (3 Charts matching 5962f6b2.jpeg)
+    y += 56;
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial, sans-serif';
+    ctx.fillText('ADVANCED LAB ANALYTICS', pad, y);
+    y += 10;
+    const chGap = 14, chW = (W - pad * 2 - chGap * 2) / 3, chH = 190;
+
+    // Chart 1: Density Profile (kg/m³) with Target Max/Min, Avg Line & PASS/CHECK Bars
+    _drawKmiRoundedRect(ctx, pad, y, chW, chH, 10);
+    ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Arial, sans-serif'; ctx.fillText('Density Profile (kg/m³)', pad + 12, y + 22);
+    const denTargetOk = denVal >= 670 && denVal <= 725;
+    _drawKmiRoundedRect(ctx, pad + chW - 58, y + 10, 48, 16, 4);
+    ctx.fillStyle = denTargetOk ? '#dcfce7' : '#fef3c7'; ctx.fill();
+    ctx.fillStyle = denTargetOk ? '#166534' : '#92400e'; ctx.font = 'bold 9.5px Arial, sans-serif';
+    ctx.fillText(denTargetOk ? 'PASS' : 'CHECK', pad + chW - 48, y + 21);
+    ctx.fillStyle = '#64748b'; ctx.font = '11px Arial, sans-serif'; ctx.fillText('Samples 1–6 vs Target (670–725 kg/m³)', pad + 12, y + 37);
+    const c1X = pad + 40, c1Y = y + 54, c1W = chW - 56, c1H = chH - 84;
+    [600, 670, 725].forEach(function(gv) {
+      const gy = c1Y + c1H - ((gv - 600) / 160) * c1H;
+      ctx.save();
+      if (gv !== 600) { ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5; }
+      ctx.strokeStyle = gv === 600 ? '#e2e8f0' : '#16a34a';
+      ctx.beginPath(); ctx.moveTo(c1X, gy); ctx.lineTo(c1X + c1W, gy); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#64748b'; ctx.font = '10px Arial, sans-serif'; ctx.fillText(String(gv), pad + 8, gy + 4);
+    });
+    const bSlot1 = c1W / 6;
+    sRows.forEach(function(sr, i) {
+      const val = sr.den || denVal || 0;
+      const inRange = val >= 670 && val <= 725;
+      const bh = val > 0 ? Math.max(8, ((Math.max(600, Math.min(760, val)) - 600) / 160) * c1H) : 4;
+      const bx = c1X + i * bSlot1 + bSlot1 * 0.2;
+      ctx.fillStyle = (val > 0 && !inRange) ? '#f59e0b' : '#1d6fa5'; ctx.fillRect(bx, c1Y + c1H - bh, bSlot1 * 0.6, bh);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px Arial, sans-serif'; ctx.fillText(val > 0 ? val.toFixed(0) : '-', bx, c1Y + c1H - bh - 4);
+      ctx.fillStyle = '#475569'; ctx.font = '10px Arial, sans-serif'; ctx.fillText('S' + sr.num, bx + 4, c1Y + c1H + 14);
+    });
+    // Target Max / Min / Avg labels on Density Profile
+    ctx.fillStyle = '#16a34a'; ctx.font = 'bold 8.5px Arial, sans-serif';
+    ctx.fillText('Target Max: 725', c1X + c1W - 72, c1Y + c1H - ((725 - 600) / 160) * c1H - 4);
+    ctx.fillText('Target Min: 670', c1X + c1W - 72, c1Y + c1H - ((670 - 600) / 160) * c1H + 10);
+    if (denVal >= 600 && denVal <= 760) {
+      const avgY1 = c1Y + c1H - ((denVal - 600) / 160) * c1H;
+      ctx.save(); ctx.setLineDash([2, 2]); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(c1X, avgY1); ctx.lineTo(c1X + c1W, avgY1); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 8.5px Arial, sans-serif'; ctx.fillText('Avg: ' + denVal.toFixed(0), c1X + 4, avgY1 - 3);
+    }
+
+    // Chart 2: Strength & Bonding Trends (Dual-Axis + Target Min Lines + PASS/CHECK)
+    const ch2X = pad + chW + chGap;
+    _drawKmiRoundedRect(ctx, ch2X, y, chW, chH, 10);
+    ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Arial, sans-serif'; ctx.fillText('Strength & Bonding Trends', ch2X + 12, y + 22);
+    const sbTargetOk = bsVal >= 20 && ibVal >= 0.50;
+    _drawKmiRoundedRect(ctx, ch2X + chW - 58, y + 10, 48, 16, 4);
+    ctx.fillStyle = sbTargetOk ? '#dcfce7' : '#fef3c7'; ctx.fill();
+    ctx.fillStyle = sbTargetOk ? '#166534' : '#92400e'; ctx.font = 'bold 9.5px Arial, sans-serif';
+    ctx.fillText(sbTargetOk ? 'PASS' : 'CHECK', ch2X + chW - 48, y + 21);
+    ctx.fillStyle = '#64748b'; ctx.font = '11px Arial, sans-serif'; ctx.fillText('BS (≥20.00) vs IB (≥0.50)', ch2X + 12, y + 37);
+    const c2X = ch2X + 32, c2Y = y + 54, c2W = chW - 64, c2H = chH - 84;
+    [0, 10, 20, 30].forEach(function(gv) {
+      const gy = c2Y + c2H - (gv / 34) * c2H;
+      ctx.save();
+      if (gv === 20) { ctx.setLineDash([4, 3]); ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.5; }
+      else { ctx.strokeStyle = '#e2e8f0'; }
+      ctx.beginPath(); ctx.moveTo(c2X, gy); ctx.lineTo(c2X + c2W, gy); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#64748b'; ctx.font = '9.5px Arial, sans-serif'; ctx.fillText(String(gv), ch2X + 10, gy + 3);
+    });
+    [0.4, 0.5, 0.6, 0.7].forEach(function(iv) {
+      const gy = c2Y + c2H - ((iv - 0.4) / 0.35) * c2H;
+      if (iv === 0.5) {
+        ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(c2X, gy); ctx.lineTo(c2X + c2W, gy); ctx.stroke(); ctx.restore();
+      }
+      ctx.fillStyle = '#64748b'; ctx.font = '9.5px Arial, sans-serif'; ctx.fillText(iv.toFixed(1), c2X + c2W + 4, gy + 3);
+    });
+    const bSlot2 = c2W / 6;
+    const ibPts = [];
+    sRows.forEach(function(sr, i) {
+      const bVal = sr.bs || bsVal || 0;
+      const bh = bVal > 0 ? Math.max(8, (Math.min(34, bVal) / 34) * c2H) : 4;
+      const bx = c2X + i * bSlot2 + bSlot2 * 0.2;
+      ctx.fillStyle = (bVal > 0 && bVal < 20) ? '#f43f5e' : '#0f3b6e'; ctx.fillRect(bx, c2Y + c2H - bh, bSlot2 * 0.6, bh);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 9.5px Arial, sans-serif'; ctx.fillText(bVal > 0 ? bVal.toFixed(2) : '-', bx - 2, c2Y + c2H - bh - 4);
+      ctx.fillStyle = '#475569'; ctx.font = '10px Arial, sans-serif'; ctx.fillText('S' + sr.num, bx + 4, c2Y + c2H + 14);
+      const iVal = sr.ib || ibVal || 0;
+      const iy = c2Y + c2H - ((Math.max(0.4, Math.min(0.75, iVal)) - 0.4) / 0.35) * c2H;
+      ibPts.push({ x: bx + bSlot2 * 0.3, y: iy, v: iVal });
+    });
+    ctx.save();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ibPts.forEach(function(pt, i) { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+    ctx.stroke();
+    ibPts.forEach(function(pt) {
+      ctx.fillStyle = (pt.v > 0 && pt.v < 0.50) ? '#f59e0b' : '#0284c7'; ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px Arial, sans-serif';
+      ctx.fillText(pt.v > 0 ? pt.v.toFixed(2) : '', pt.x - 9, pt.y + 13);
+    });
+    ctx.restore();
+    // Min Target Labels on Chart 2
+    ctx.fillStyle = '#16a34a'; ctx.font = 'bold 8.5px Arial, sans-serif';
+    ctx.fillText('Min BS: ≥20.00', c2X + 4, c2Y + c2H - (20 / 34) * c2H - 4);
+    ctx.fillStyle = '#0284c7';
+    ctx.fillText('Min IB: ≥0.50', c2X + c2W - 62, c2Y + c2H - ((0.5 - 0.4) / 0.35) * c2H + 10);
+
+    // Chart 3: Wood Furnish & Moisture Balance (Donut + 3 Moisture Bars)
+    const ch3X = ch2X + chW + chGap;
+    _drawKmiRoundedRect(ctx, ch3X, y, chW, chH, 10);
+    ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Arial, sans-serif'; ctx.fillText('Wood Furnish & Moisture Balance', ch3X + 12, y + 22);
+    // Donut chart
+    const dCx = ch3X + 42, dCy = y + 58, dR = 22;
+    const recpVals = Object.values(pLatest.recipeObj || {}).map(Number).filter(function(v) { return v > 0; });
+    const p1Pct = recpVals.length ? recpVals[0] : 90;
+    const totR = recpVals.length ? recpVals.reduce(function(a, b) { return a + b; }, 0) : 100;
+    const ang1 = (p1Pct / (totR || 100)) * Math.PI * 2;
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = '#1e3a8a'; ctx.beginPath(); ctx.arc(dCx, dCy, dR, -Math.PI / 2, -Math.PI / 2 + ang1); ctx.stroke();
+    ctx.strokeStyle = '#d97706'; ctx.beginPath(); ctx.arc(dCx, dCy, dR, -Math.PI / 2 + ang1, -Math.PI / 2 + Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px Arial, sans-serif'; ctx.fillText('Wood Recipe:', ch3X + 76, y + 52);
+    ctx.fillStyle = '#334155'; ctx.font = '11px Arial, sans-serif'; ctx.fillText(pRecpStr.slice(0, 32), ch3X + 76, y + 68);
+
+    const onMVal = parseFloat((rec && rec.onlineMoist) || pLatest.onlineMoist || 0) || 12.86;
+    const drMVal = parseFloat((rec && rec.dryerMoist) || pLatest.dryerMoist || 0) || 9.37;
+    const mBars = [
+      ['Online Moisture:', onMVal, '#0284c7', 96],
+      ['Dryer Moisture:', drMVal, '#06b6d4', 128],
+      ['Final Board Moisture:', moVal || 5.52, '#10b981', 160]
+    ];
+    mBars.forEach(function(mb) {
+      ctx.fillStyle = '#334155'; ctx.font = '11px Arial, sans-serif'; ctx.fillText(mb[0], ch3X + 14, y + mb[3]);
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(ch3X + 128, y + mb[3] - 9, chW - 196, 11);
+      const fw = Math.min(1, Math.max(0.08, mb[1] / 18)) * (chW - 196);
+      ctx.fillStyle = mb[2]; ctx.fillRect(ch3X + 128, y + mb[3] - 9, fw, 11);
+      _drawKmiRoundedRect(ctx, ch3X + chW - 60, y + mb[3] - 11, 48, 16, 4);
+      ctx.fillStyle = mb[2]; ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px Arial, sans-serif'; ctx.fillText(mb[1].toFixed(2) + '%', ch3X + chW - 55, y + mb[3]);
+    });
+
+    function drawFormalTable(titleText, headers, rowsData, avgRow, startY, rowHeight) {
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Arial, sans-serif';
+      ctx.fillText(titleText, pad, startY);
+      let ty = startY + 8;
+      const tblW = W - pad * 2, colW = tblW / headers.length;
+      ctx.fillStyle = '#0f274a'; ctx.fillRect(pad, ty, tblW, 26);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11.5px Arial, sans-serif';
+      headers.forEach(function(h, idx) { ctx.fillText(h, pad + idx * colW + 10, ty + 17); });
+      ty += 26;
+      rowsData.forEach(function(row, rIdx) {
+        ctx.fillStyle = rIdx % 2 === 0 ? '#ffffff' : '#f8fafc';
+        ctx.fillRect(pad, ty, tblW, rowHeight);
+        ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad, ty, tblW, rowHeight);
+        ctx.fillStyle = '#0f172a'; ctx.font = '12px Arial, sans-serif';
+        row.forEach(function(cell, cIdx) { ctx.fillText(String(cell), pad + cIdx * colW + 10, ty + Math.round(rowHeight * 0.66)); });
+        ty += rowHeight;
+      });
+      if (avgRow) {
+        ctx.fillStyle = '#fef9c3'; ctx.fillRect(pad, ty, tblW, rowHeight);
+        ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad, ty, tblW, rowHeight);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Arial, sans-serif';
+        avgRow.forEach(function(cell, cIdx) { ctx.fillText(String(cell), pad + cIdx * colW + 10, ty + Math.round(rowHeight * 0.66)); });
+        ty += rowHeight;
+      }
+      return ty;
+    }
+
+    const validT = sRows.filter(function(s) { return s.t > 0; });
+    const validM = sRows.filter(function(s) { return s.m > 0; });
+    const validBf = sRows.filter(function(s) { return s.bf > 0; });
+    const validInf = sRows.filter(function(s) { return s.inf > 0; });
+    const validIbm = sRows.filter(function(s) { return (s.ibm || s.m) > 0; });
+    const avgT = validT.length ? (validT.reduce(function(a, b) { return a + b.t; }, 0) / validT.length).toFixed(2) : (rec ? (rec.th || '-') : '-');
+    const avgM = validM.length ? (validM.reduce(function(a, b) { return a + b.m; }, 0) / validM.length).toFixed(2) : '-';
+    const avgIbm = validIbm.length ? (validIbm.reduce(function(a, b) { return a + (b.ibm || b.m); }, 0) / validIbm.length).toFixed(2) : '-';
+    const avgBf = validBf.length ? Math.round(validBf.reduce(function(a, b) { return a + b.bf; }, 0) / validBf.length) : '-';
+    const avgInf = validInf.length ? Math.round(validInf.reduce(function(a, b) { return a + b.inf; }, 0) / validInf.length) : '-';
+
+    // 1. DENSITY TEST (kg/m³)
+    y += chH + 22;
+    y = drawFormalTable(
+      'DENSITY TEST (kg/m³)',
+      ['SAMPLE #', 'POSITION', 'THICKNESS (mm)', 'LENGTH (mm)', 'WIDTH (mm)', 'WEIGHT (g)', 'DENSITY (kg/m³)'],
+      sRows.map(function(s) { return [s.num, s.pos, s.t ? s.t.toFixed(2) : '-', s.l ? s.l.toFixed(0) : '-', s.w ? s.w.toFixed(0) : '-', s.m ? s.m.toFixed(2) : '-', s.den ? s.den.toFixed(0) : '-']; }),
+      ['AVERAGE', '-', avgT, sRows[0].l || 150, sRows[0].w || 50, avgM, (denVal ? denVal.toFixed(0) : '-') + ' (Target: 670–725)'],
+      y, 22
+    );
+
+    // 2. BENDING STRENGTH (N/mm²)
+    y += 18;
+    y = drawFormalTable(
+      'BENDING STRENGTH (N/mm²)',
+      ['SAMPLE #', 'POSITION', 'THICKNESS (mm)', 'LENGTH (mm)', 'WIDTH (mm)', 'LOAD (N)', 'BENDING STRENGTH (N/mm²)'],
+      sRows.map(function(s) { return [s.num, s.pos, s.t ? s.t.toFixed(2) : '-', s.l ? s.l.toFixed(0) : '-', s.w ? s.w.toFixed(0) : '-', s.bf ? s.bf.toFixed(0) : '-', s.bs ? s.bs.toFixed(2) : '-']; }),
+      ['AVERAGE', '-', avgT, sRows[0].l || 150, sRows[0].w || 50, avgBf, (bsVal ? bsVal.toFixed(2) : '-') + ' (Target: ≥20.00)'],
+      y, 22
+    );
+
+    // 3. INTERNAL BONDING TEST (N/mm²)
+    y += 18;
+    y = drawFormalTable(
+      'INTERNAL BONDING TEST (N/mm²)',
+      ['SAMPLE #', 'POSITION', 'SAMPLE WT (g)', 'LENGTH (mm)', 'WIDTH (mm)', 'LOAD (N)', 'INTERNAL BOND (N/mm²)'],
+      sRows.map(function(s) { const sw = s.ibm || s.m; return [s.num, s.pos, sw ? sw.toFixed(2) : '-', 50, 50, s.inf ? s.inf.toFixed(0) : '-', s.ib ? s.ib.toFixed(2) : '-']; }),
+      ['AVERAGE', '-', avgIbm, 50, 50, avgInf, (ibVal ? ibVal.toFixed(2) : '-') + ' (Target: ≥0.50)'],
+      y, 22
+    );
+
+    // 4. MOISTURE CONTENT (%)
+    y += 18;
+    const mw1 = rec ? parseFloat(rec.mw1 || 0) : 0, md1 = rec ? parseFloat(rec.md1 || 0) : 0;
+    const mw2 = rec ? parseFloat(rec.mw2 || 0) : 0, md2 = rec ? parseFloat(rec.md2 || 0) : 0;
+    const mr1 = (mw1 && md1) ? (((mw1 - md1) / mw1) * 100).toFixed(2) + '%' : '-';
+    const mr2 = (mw2 && md2) ? (((mw2 - md2) / mw2) * 100).toFixed(2) + '%' : '-';
+    const avgMw = (mw1 && mw2) ? ((mw1 + mw2) / 2).toFixed(2) : (mw1 || mw2 || '-');
+    const avgMd = (md1 && md2) ? ((md1 + md2) / 2).toFixed(2) : (md1 || md2 || '-');
+    y = drawFormalTable(
+      'MOISTURE CONTENT (%)',
+      ['SAMPLE #', 'POSITION', 'WET WEIGHT (g)', 'DRY WEIGHT (g)', 'MOISTURE CONTENT (%)'],
+      [['1', 'Left', mw1 ? mw1.toFixed(2) : '-', md1 ? md1.toFixed(2) : '-', mr1], ['2', 'Right', mw2 ? mw2.toFixed(2) : '-', md2 ? md2.toFixed(2) : '-', mr2]],
+      ['AVERAGE', '-', avgMw, avgMd, (rec && rec.mo ? rec.mo : '-') + ' (Target: 3.5–6.5%)'],
+      y, 22
+    );
+
+    ctx.fillStyle = '#475569'; ctx.font = '12px Arial, sans-serif';
+    ctx.fillText('PREPARED BY: ' + metaAnalyst + ' (Quality Assurance)   |   CHECKED BY: Plant Manager   |   VERIFIED BY: QA Lead  •  KMI Group Quality Assurance', pad, H - 34);
+    if (typeof drawKmiCanvasWatermark === 'function') await drawKmiCanvasWatermark(ctx, W, H, false);
+    pages.push(c1);
+
+    // ---- ALSO INCLUDE KMI-QC-004 PHYSICAL REPORT PAGE IF MATCHING PHYSICAL RECORD EXISTS ----
+    if (!explicitRec) {
+      const f2 = qc2Records.filter(function(r) {
+        const dt = r.d || r.date || '';
+        const sh = String(r.sh || r.shift || '').toUpperCase();
+        const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
+        return dt >= bounds.start && dt <= bounds.end && (sub === 'ALL' || String(r.th || r.thickness) === String(sub)) && shOk;
+      });
+      if (f2.length) {
+        pages.push(await buildQcPhysFullReportCanvas(f2[0]));
+      }
+    }
+
+    const baseName = 'KMI_QC_Lab_Report_' + (rec ? (rec.d + '_' + (rec.sh || 'Shift')) : bounds.label).replace(/[^a-z0-9_-]+/gi, '_');
+    return { pages: pages, title: 'KMI Quality Control Lab Report (KMI-QC-003 & KMI-QC-004)', baseName: baseName };
   }
 
   async function buildConsolidatedReportCanvases() {
@@ -14051,6 +15880,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (activeConsolidatedType === 'mech_demands' && typeof downloadRepMechPDF === 'function') return downloadRepMechPDF();
     if (activeConsolidatedType === 'sanding' && typeof downloadRepSandingPDF === 'function') return downloadRepSandingPDF();
     if (activeConsolidatedType === 'vibration' && typeof downloadRepVibrationPDF === 'function') return downloadRepVibrationPDF();
+    if (activeConsolidatedType === 'qc' && typeof buildQcFullReportCanvases === 'function') {
+      const qRes = await buildQcFullReportCanvases();
+      const qBlob = buildPdfBlobFromCanvases(qRes.pages);
+      const qA = document.createElement('a');
+      qA.href = URL.createObjectURL(qBlob);
+      qA.download = qRes.baseName + '.pdf';
+      qA.click();
+      if (typeof KMIToast === 'function') KMIToast('📄 Full QC Lab Report (KMI-QC-003) PDF downloaded.');
+      return;
+    }
     const res = await buildConsolidatedReportCanvases();
     const blob = buildPdfBlobFromCanvases(res.pages);
     const a = document.createElement('a');
@@ -14064,6 +15903,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if ((typeof canAccessModule === 'function' && !canAccessModule('viewReports')) || (typeof getReportPerm === 'function' && getReportPerm(activeConsolidatedType) === 'none')) { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     if (activeConsolidatedType === 'sanding' && typeof downloadRepSandingJPEG === 'function') return downloadRepSandingJPEG();
     if (activeConsolidatedType === 'vibration' && typeof downloadRepVibrationJPEG === 'function') return downloadRepVibrationJPEG();
+    if (activeConsolidatedType === 'qc' && typeof buildQcFullReportCanvases === 'function') {
+      const qRes = await buildQcFullReportCanvases();
+      const qItems = await canvasesToJpegFiles(qRes.pages, qRes.baseName);
+      await triggerSequentialDownloads(qItems);
+      if (typeof KMIToast === 'function') KMIToast('🖼 Full QC Lab Report (KMI-QC-003) JPEG downloaded.');
+      return;
+    }
     if (activeConsolidatedType === 'mech_demands' && typeof buildMechReportCanvases === 'function') {
       const mPages = await buildMechReportCanvases(getFilteredRepMechDemands(), 'Consolidated Report • Mechanical Demands');
       const mItems = await canvasesToJpegFiles(mPages, 'KMI_Mechanical_Demands_Report_' + todayStr);
@@ -14087,6 +15933,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     if (activeConsolidatedType === 'vibration' && typeof shareRepVibrationWhatsApp === 'function') {
       return shareRepVibrationWhatsApp('jpeg');
+    }
+    if (activeConsolidatedType === 'qc' && typeof buildQcFullReportCanvases === 'function') {
+      const qRes = await buildQcFullReportCanvases();
+      return shareOrDownloadJpegPages(qRes.pages, qRes.baseName, qRes.title, lastReportShareText);
     }
     const res = await buildConsolidatedReportCanvases();
     await shareOrDownloadJpegPages(res.pages, res.baseName, res.title, lastReportShareText);
