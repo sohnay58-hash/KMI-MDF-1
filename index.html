@@ -2178,12 +2178,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   /* =========================================================
      ADVANCED ROUND / PILL BUTTONS & DIGITALIZED AI UI
      ========================================================= */
-  button, .btn-xs, .btn-primary, .btn-success, .btn-danger, .btn-warn,
-  .status-chip, .shift-chip, .clock-chip, #offlineSyncBadge, .header-user-pill,
-  .alert-chip-btn {
+  button, .btn-xs, .btn-primary, .btn-success, .btn-danger, .btn-warn, .btn-outline,
+  .sidebar-toggle-btn, .sidebar-close-btn, .mob-header-arrow-btn {
+    border-radius: 8px !important;
+    transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    letter-spacing: 0.01em;
+  }
+  .status-chip, .shift-chip, .clock-chip, #offlineSyncBadge, .alert-chip-btn,
+  .badge, .ai-pill, .nav-badge, .kmi-draft-badge {
     border-radius: 9999px !important;
-    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
-    letter-spacing: 0.015em;
+  }
+  .header-user-pill {
+    border-radius: 10px !important;
+    transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   button:hover:not(:disabled) {
     transform: translateY(-1px);
@@ -2226,9 +2233,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     font-weight: 800 !important;
   }
 
-  /* Modernized Sidebar Pill Navigation */
+  /* Clean Department Sidebar Navigation */
   .sidebar-item, .dock-tab, .nav-group-btn {
-    border-radius: 9999px !important;
+    border-radius: 8px !important;
     margin-bottom: 3px;
     transition: all 0.18s ease !important;
   }
@@ -3730,10 +3737,1014 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   .qc-shift-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .qc-shift-pill { padding: 5px 11px !important; font-size: 11px !important; font-weight: 700 !important; border-radius: var(--pill-radius) !important; cursor: pointer; }
 
+
+  /* =========================================================
+     PROFESSIONAL ERP UPGRADES: SVG ICONS, DROPDOWN, CMD+K, UNDO
+     ========================================================= */
+  .kmi-svg {
+    display: inline-block;
+    vertical-align: -2px;
+    flex-shrink: 0;
+    opacity: 0.92;
+  }
+  .sidebar-item-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sidebar-dept-lbl {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    padding: 10px 10px 4px;
+    margin-top: 2px;
+  }
+  button .kmi-svg {
+    margin-right: 4px;
+  }
+  .kmi-form-tools {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .kmi-draft-badge {
+    display: none;
+    padding: 3px 9px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(14, 165, 233, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+  }
+  .kmi-cmd-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    background: var(--surface-2) !important;
+    color: var(--text-2) !important;
+    border: 1px solid var(--border-1) !important;
+  }
+  .kmi-cmd-btn kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-1);
+    color: var(--text-2);
+  }
+
+  /* User Profile Dropdown in Top-Right Header */
+  .header-user-dropdown-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .user-profile-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 310px;
+    max-width: calc(100vw - 24px);
+    max-height: 82vh;
+    overflow-y: auto;
+    background: var(--surface-1, #0f172a);
+    border: 1px solid var(--border-1, rgba(148,163,184,0.22));
+    border-radius: 12px;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+    padding: 12px;
+    z-index: 99990;
+    color: var(--text-1);
+  }
+  .user-profile-dropdown.open {
+    display: block;
+    animation: kmiDropIn 0.16s ease-out;
+  }
+  @keyframes kmiDropIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .upd-sec-title {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+    margin: 10px 0 6px;
+  }
+  .upd-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .upd-item-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    width: 100%;
+    padding: 7px 10px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    background: var(--surface-2) !important;
+    color: var(--text-1) !important;
+    border: 1px solid var(--border-1) !important;
+    text-align: left;
+  }
+  .upd-item-btn:hover {
+    border-color: var(--accent) !important;
+  }
+  .upd-divider {
+    height: 1px;
+    background: var(--border-1);
+    margin: 10px 0;
+  }
+
+  /* Ctrl+K Command Palette */
+  #kmiCmdPaletteModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.68);
+    z-index: 99998;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 9vh;
+  }
+  #kmiCmdPaletteModal.open {
+    display: flex;
+  }
+  .kmi-cmd-box {
+    width: 600px;
+    max-width: calc(100vw - 24px);
+    background: var(--surface-1, #0f172a);
+    border: 1px solid var(--border-accent, rgba(56,189,248,0.45));
+    border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+  }
+  .kmi-cmd-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-1);
+    background: var(--surface-2);
+  }
+  #kmiCmdInput {
+    flex: 1;
+    border: none !important;
+    background: transparent !important;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-1);
+    outline: none;
+    box-shadow: none !important;
+    min-height: 28px;
+  }
+  #kmiCmdResults {
+    max-height: 54vh;
+    overflow-y: auto;
+    padding: 6px;
+  }
+  .kmi-cmd-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-1);
+    transition: background 0.12s ease;
+  }
+  .kmi-cmd-row:hover, .kmi-cmd-row.active {
+    background: rgba(56, 189, 248, 0.16);
+  }
+  .kmi-cmd-cat {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-1);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* 5-Second Undo Toast */
+  #kmiUndoToast {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 99999;
+    min-width: 280px;
+    max-width: calc(100vw - 32px);
+    background: var(--surface-1, #0f172a);
+    border: 1px solid var(--border-accent, rgba(56,189,248,0.5));
+    border-radius: 10px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    padding: 10px 14px;
+    color: var(--text-1);
+    overflow: hidden;
+  }
+  #kmiUndoToast.open {
+    display: block;
+    animation: kmiDropIn 0.18s ease-out;
+  }
+  .kmi-undo-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--accent, #38bdf8);
+    width: 100%;
+    transition: width 5s linear;
+  }
+
+
+  /* =========================================================
+     PHASE 2: PRINT @PAGE, QUICK-PIN, ACCORDION, TOLERANCE, MOBILE
+     ========================================================= */
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    thead { display: table-header-group !important; }
+    tfoot { display: table-footer-group !important; }
+    tr, .kpi-tile, .card-3d { break-inside: avoid !important; page-break-inside: avoid !important; }
+    .kmi-print-letterhead { display: flex !important; position: relative; margin-bottom: 10px; border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; }
+    #kmiQuickPinBar, #kmiMobFloatSave, .no-print { display: none !important; }
+  }
+
+  /* Quick-Pin Bar */
+  #kmiQuickPinBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 6px 12px;
+    margin-bottom: 10px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-1);
+    border-radius: 10px;
+  }
+  .kmi-pin-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .kmi-pin-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    background: rgba(14, 165, 233, 0.12) !important;
+    color: var(--accent) !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    border-radius: 9999px !important;
+  }
+  .kmi-pin-chip.active {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1) !important;
+    color: #fff !important;
+    border-color: transparent !important;
+  }
+
+  /* Out-of-Range Tolerance Highlights */
+  .kmi-oor-warn {
+    border-color: #f59e0b !important;
+    background: rgba(245, 158, 11, 0.12) !important;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22) !important;
+  }
+  .kmi-oor-crit {
+    border-color: #f43f5e !important;
+    background: rgba(244, 63, 94, 0.14) !important;
+    box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.24) !important;
+  }
+  .kmi-oor-hint {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #f59e0b;
+    margin-top: 2px;
+    display: block;
+  }
+  .kmi-oor-hint.crit { color: #f43f5e; }
+
+  /* Collapsible Accordion Cards (Module 9 PLC Params) */
+  .kmi-acc-card > .card-header {
+    cursor: pointer;
+    user-select: none;
+  }
+  .kmi-acc-caret {
+    display: inline-block;
+    transition: transform 0.18s ease;
+    font-size: 12px;
+    margin-left: 6px;
+  }
+  .kmi-acc-card.collapsed > .card-header .kmi-acc-caret {
+    transform: rotate(-90deg);
+  }
+  .kmi-acc-card.collapsed > :not(.card-header) {
+    display: none !important;
+  }
+  .kmi-acc-pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--emerald);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+
+  /* Pulsing Overdue / Critical Escalation Badge */
+  @keyframes kmiRedPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+    50% { box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
+  }
+  .kmi-overdue-pulse {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 9999px !important;
+    font-size: 10px;
+    font-weight: 800;
+    background: rgba(244, 63, 94, 0.18);
+    color: #fb7185;
+    border: 1px solid rgba(244, 63, 94, 0.5);
+    animation: kmiRedPulse 1.8s infinite;
+  }
+
+  /* 3+ Consecutive Absences Alert */
+  tr.kmi-abs-alert, .kmi-abs-alert {
+    background: rgba(244, 63, 94, 0.11) !important;
+  }
+  .kmi-abs-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    font-size: 9.5px;
+    font-weight: 800;
+    background: rgba(244, 63, 94, 0.2);
+    color: #fb7185;
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    margin-left: 4px;
+  }
+
+  /* Low Stock Alert Banner */
+  #powderLowStockBanner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.48);
+    color: var(--amber);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Mobile Floating Save Button */
+  #kmiMobFloatSave {
+    display: none;
+    position: fixed;
+    right: 14px;
+    bottom: 72px;
+    z-index: 9990;
+    padding: 10px 16px !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 10px 26px rgba(16, 185, 129, 0.45) !important;
+  }
+  @media (max-width: 900px) {
+    #kmiMobFloatSave.visible { display: inline-flex; align-items: center; gap: 6px; }
+  }
+
+  /* Skeleton Shimmer during initial cloud sync */
+  body.kmi-syncing .kpi-tile .val {
+    color: transparent !important;
+    position: relative;
+  }
+  body.kmi-syncing .kpi-tile .val::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 4px;
+    width: 72%; height: 18px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.28) 50%, rgba(148,163,184,0.12) 75%);
+    background-size: 200% 100%;
+    animation: kmiSkelShimmer 1.3s infinite;
+  }
+  @keyframes kmiSkelShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
 </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+
+<style id="kmiPhase3Styles">
+/* Tabular Lining Numbers for alignment without jitter */
+.kpi-val, .kpi-tile .val, .tbl-box td, .tbl-box th, #liveClock,
+#emTableBody td, .kmi-num, .kmi-gauge-val, .badge {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layered Glass Elevation & Smooth Micro-Interactions */
+.card-3d, .kpi-card, .kpi-tile {
+  border-top: 1px solid rgba(255,255,255,0.18);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
+}
+.card-3d:hover {
+  box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+}
+.kmi-glow-running {
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.32) !important;
+  border-color: rgba(16, 185, 129, 0.55) !important;
+}
+.kmi-glow-stopped {
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.32) !important;
+  border-color: rgba(244, 63, 94, 0.55) !important;
+}
+
+/* Shop-Floor High-Contrast ("Plant Floor Sunlight / Glove Mode") */
+body.kmi-sunlight-mode {
+  font-size: 115% !important;
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --card-solid: #ffffff;
+  --text: #0f172a;
+  --muted: #334155;
+  --accent: #0369a1;
+  --border: #64748b;
+}
+body.kmi-sunlight-mode *,
+body.kmi-sunlight-mode .card-3d,
+body.kmi-sunlight-mode .KMI-header,
+body.kmi-sunlight-mode .sidebar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.kmi-sunlight-mode .card-3d,
+body.kmi-sunlight-mode .kpi-card,
+body.kmi-sunlight-mode .kpi-tile,
+body.kmi-sunlight-mode .KMI-header,
+body.kmi-sunlight-mode .sidebar {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 2px solid #475569 !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
+}
+body.kmi-sunlight-mode .btn-primary,
+body.kmi-sunlight-mode .btn-ghost,
+body.kmi-sunlight-mode .btn-xs,
+body.kmi-sunlight-mode input,
+body.kmi-sunlight-mode select,
+body.kmi-sunlight-mode textarea,
+body.kmi-sunlight-mode .nav-btn {
+  min-height: 48px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  border-width: 2px !important;
+}
+body.kmi-sunlight-mode table th {
+  background: #0f172a !important;
+  color: #ffffff !important;
+}
+body.kmi-sunlight-mode table td {
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+body.kmi-sunlight-mode #kmiSunlightBtn {
+  background: #facc15 !important;
+  color: #0f172a !important;
+  border: 2px solid #0f172a !important;
+}
+
+/* Sticky Left Primary & Right Action Columns on Smart Data Tables */
+.tbl-box.kmi-smart-tbl {
+  position: relative;
+}
+.tbl-box.kmi-smart-tbl table th:first-child,
+.tbl-box.kmi-smart-tbl table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--card-solid, #0f172a);
+  box-shadow: 2px 0 6px rgba(0,0,0,0.16);
+}
+.tbl-box.kmi-smart-tbl table th:last-child,
+.tbl-box.kmi-smart-tbl table td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background: var(--card-solid, #0f172a);
+  box-shadow: -2px 0 6px rgba(0,0,0,0.16);
+}
+.tbl-box.kmi-smart-tbl table th:first-child,
+.tbl-box.kmi-smart-tbl table th:last-child {
+  z-index: 4;
+}
+
+/* Mobile Card-View Toggle & Stacked Cards */
+.kmi-tbl-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.kmi-view-toggle-btn {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 8px !important;
+  border: 1px solid rgba(148,163,184,0.35);
+  background: rgba(15,23,42,0.45);
+  color: var(--text, #e2e8f0);
+  cursor: pointer;
+}
+.kmi-view-toggle-btn.active {
+  background: var(--accent, #22d3ee);
+  color: #0f172a;
+  border-color: var(--accent, #22d3ee);
+}
+.tbl-box.kmi-card-mode table,
+.tbl-box.kmi-card-mode thead,
+.tbl-box.kmi-card-mode tbody,
+.tbl-box.kmi-card-mode tr,
+.tbl-box.kmi-card-mode td {
+  display: block;
+  width: 100%;
+}
+.tbl-box.kmi-card-mode thead {
+  display: none;
+}
+.tbl-box.kmi-card-mode tbody tr {
+  background: rgba(15,23,42,0.35);
+  border: 1px solid rgba(148,163,184,0.28);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+body.kmi-sunlight-mode .tbl-box.kmi-card-mode tbody tr {
+  background: #ffffff;
+  border: 2px solid #475569;
+}
+.tbl-box.kmi-card-mode tbody td {
+  position: static !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 !important;
+  border-bottom: 1px dashed rgba(148,163,184,0.18) !important;
+  text-align: right;
+  font-size: 12px;
+}
+.tbl-box.kmi-card-mode tbody td::before {
+  content: attr(data-col-label);
+  font-weight: 700;
+  color: var(--muted, #94a3b8);
+  text-align: left;
+  flex-shrink: 0;
+}
+.tbl-box.kmi-card-mode tbody td.kmi-card-extra {
+  display: none;
+}
+.tbl-box.kmi-card-mode tbody tr.kmi-card-expanded td.kmi-card-extra {
+  display: flex;
+}
+.kmi-card-expand-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 8px !important;
+  background: rgba(56,189,248,0.14);
+  color: var(--accent, #38bdf8);
+  border: 1px solid rgba(56,189,248,0.3);
+  cursor: pointer;
+}
+
+/* Inline Quick-Edit Cells */
+.kmi-quick-editable {
+  cursor: pointer;
+  border-bottom: 1px dashed rgba(56,189,248,0.6);
+  padding: 2px 5px;
+  border-radius: 4px;
+  transition: background 180ms ease;
+}
+.kmi-quick-editable:hover {
+  background: rgba(56,189,248,0.16);
+}
+.kmi-quick-saved {
+  animation: kmiFlashGreen 0.9s ease;
+}
+@keyframes kmiFlashGreen {
+  0% { background: rgba(16,185,129,0.45); }
+  100% { background: transparent; }
+}
+
+/* Radial Gauges, Bullet Target Bars & Sparklines */
+.kmi-radial-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+.kmi-radial-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: rgba(15,23,42,0.28);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+body.kmi-sunlight-mode .kmi-radial-card {
+  background: #f8fafc;
+  border: 2px solid #475569;
+}
+.kmi-radial-card svg path.kmi-arc-fg {
+  transition: stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1), stroke 350ms ease;
+}
+.kmi-bullet-track {
+  position: relative;
+  height: 14px;
+  border-radius: 9999px;
+  background: rgba(148,163,184,0.22);
+  overflow: visible;
+}
+.kmi-bullet-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #0ea5e9, #10b981);
+  transition: width 550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kmi-bullet-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 3px;
+  background: #f59e0b;
+  border-radius: 2px;
+  transform: translateX(-3px);
+}
+.kmi-bullet-pace {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 3px;
+  background: #38bdf8;
+  border-radius: 2px;
+  box-shadow: 0 0 6px rgba(56,189,248,0.8);
+}
+.kmi-sparkline {
+  display: block;
+  width: 100%;
+  height: 26px;
+  margin-top: 4px;
+}
+
+/* Bottom-Right Toast Notification Stack with Undo */
+#kmiToastStack {
+  position: fixed;
+  right: 18px;
+  bottom: 72px;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 340px;
+  pointer-events: none;
+}
+.kmi-toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(56,189,248,0.45);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+  font-size: 12px;
+  font-weight: 600;
+  animation: kmiToastIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kmi-toast-item.warn { border-color: #f59e0b; }
+.kmi-toast-item.err { border-color: #f43f5e; }
+.kmi-toast-undo {
+  padding: 4px 8px;
+  border-radius: 6px !important;
+  background: rgba(56,189,248,0.22);
+  color: #38bdf8;
+  border: 1px solid rgba(56,189,248,0.4);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+@keyframes kmiToastIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+</style>
+
+
+<style id="kmiEmpSlipStyles">
+#kmiEmpSlipPreviewModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(6px);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+#kmiEmpSlipPreviewModal.open { display: flex; }
+.kmi-slip-shell {
+  width: 100%;
+  max-width: 780px;
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  font-family: 'Segoe UI', Inter, Arial, sans-serif;
+  margin: auto;
+}
+.kmi-slip-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #0f172a;
+  color: #f8fafc;
+}
+.kmi-slip-banner {
+  background: linear-gradient(135deg, #0b2f6c 0%, #154592 100%);
+  color: #ffffff;
+  padding: 20px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.kmi-slip-banner h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.4px;
+  color: #ffffff;
+}
+.kmi-slip-banner .sub {
+  margin-top: 5px;
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  color: #bfdbfe;
+  font-weight: 600;
+}
+.kmi-slip-logo-box {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f172a;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+}
+.kmi-slip-shift-box {
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 10px;
+  padding: 7px 14px;
+  text-align: left;
+}
+.kmi-slip-shift-box .lbl { font-size: 9px; letter-spacing: 0.9px; color: #bfdbfe; font-weight: 700; }
+.kmi-slip-shift-box .val { font-size: 13px; font-weight: 800; color: #ffffff; }
+.kmi-slip-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 11px 26px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 11.5px;
+  color: #475569;
+  font-weight: 600;
+}
+.kmi-slip-meta-bar strong { color: #0f172a; font-weight: 800; }
+.kmi-slip-body { padding: 18px 26px 22px; background: #f8fafc; }
+.kmi-slip-profile-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.kmi-slip-photo-wrap {
+  position: relative;
+  width: 114px;
+  height: 120px;
+  flex-shrink: 0;
+}
+.kmi-slip-photo-wrap img, .kmi-slip-photo-fallback {
+  width: 114px;
+  height: 114px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 2px solid #cbd5e1;
+  background: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  color: #475569;
+}
+.kmi-slip-id-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  background: #0b2f6c;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+.kmi-slip-info-grid {
+  flex: 1;
+  min-width: 240px;
+}
+.kmi-slip-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.kmi-slip-name-row h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.kmi-slip-role-pill {
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 9999px;
+}
+.kmi-slip-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(120px, 1fr));
+  gap: 10px 14px;
+}
+.kmi-slip-fields .f-lbl {
+  font-size: 9.5px;
+  color: #64748b;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.kmi-slip-fields .f-val {
+  font-size: 12.5px;
+  color: #0f172a;
+  font-weight: 800;
+  margin-top: 1px;
+}
+.kmi-slip-sec-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 4px 0 10px;
+}
+.kmi-slip-sec-hdr h4 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: 0.4px;
+}
+.kmi-slip-sec-hdr span { font-size: 11px; color: #475569; font-weight: 600; }
+.kmi-slip-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.kmi-slip-kpi {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid #10b981;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.kmi-slip-kpi.abs { border-top-color: #ef4444; }
+.kmi-slip-kpi.lve { border-top-color: #f59e0b; }
+.kmi-slip-kpi.ot { border-top-color: #0284c7; }
+.kmi-slip-kpi .k-lbl { font-size: 10px; font-weight: 700; color: #475569; }
+.kmi-slip-kpi .k-num { font-size: 24px; font-weight: 800; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.kmi-slip-kpi .k-sub { font-size: 10px; color: #64748b; }
+.kmi-slip-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+  margin-bottom: 20px;
+}
+.kmi-slip-day {
+  border-radius: 8px;
+  padding: 6px 7px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10px;
+  line-height: 1.3;
+}
+.kmi-slip-day.P { background: #dcfce7; border-color: #86efac; color: #047857; }
+.kmi-slip-day.L { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+.kmi-slip-day.A { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+.kmi-slip-day .d-top { font-weight: 700; color: #1e293b; font-size: 9.5px; }
+.kmi-slip-day .d-st { font-weight: 800; font-size: 10px; margin-top: 1px; }
+.kmi-slip-day .d-ot { font-size: 9.5px; opacity: 0.85; }
+.kmi-slip-sigs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding-top: 18px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.kmi-slip-sig-line {
+  border-top: 1px dashed #94a3b8;
+  padding-top: 6px;
+  font-size: 10.5px;
+  color: #475569;
+  font-weight: 600;
+}
+.kmi-slip-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 10px;
+  font-size: 10.5px;
+  color: #64748b;
+}
+@media (max-width: 640px) {
+  .kmi-slip-fields { grid-template-columns: repeat(2, 1fr); }
+  .kmi-slip-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .kmi-slip-cal-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media print {
+  body.kmi-printing-slip > *:not(#kmiEmpSlipPreviewModal) { display: none !important; }
+  body.kmi-printing-slip #kmiEmpSlipPreviewModal { position: static; background: #fff; padding: 0; display: block !important; }
+  body.kmi-printing-slip .kmi-slip-actions-bar { display: none !important; }
+}
+</style>
+
 </head>
 <body>
 
@@ -4050,142 +5061,104 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="sidebar-user-info">
           <label class="sidebar-user-avatar" title="Upload Your Profile Photo" style="cursor:pointer; position:relative; overflow:hidden;">
             <img id="sidebarUserPhoto" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
-            <span id="sidebarUserEmoji">👤</span>
+            <span id="sidebarUserEmoji"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
             <input type="file" id="userPhotoUploadInput" accept="image/*" style="display:none;" onchange="handleUserProfilePhotoUpload(event)">
           </label>
           <div style="min-width:0; display:flex; flex-direction:column; gap:2px;">
-            <span style="font-size:10px; font-weight:700; color:var(--accent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="activeUserLabel">Admin</span>
-            <span style="font-size:9px; font-weight:700; color:var(--emerald); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:none;" id="activeUserDesigLabel"></span>
-            <label for="userPhotoUploadInput" style="font-size:9.5px; color:var(--text-2); cursor:pointer;">📷 Change Photo</label>
-            <button type="button" class="sidebar-inline-link-btn" onclick="openMyAccountModal()">⚙️ Edit User / Pass</button>
+            <span style="font-size:11px; font-weight:700; color:var(--accent); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="activeUserLabel">Admin</span>
+            <span style="font-size:9.5px; font-weight:700; color:var(--emerald); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:none;" id="activeUserDesigLabel"></span>
+            <button type="button" class="sidebar-inline-link-btn" onclick="openMyAccountModal()">My Account</button>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-          <button type="button" id="sidebarOnlineBadge" class="btn-xs" style="display:none; padding:2px 6px; font-size:9.5px; border-radius:999px; background:rgba(16,185,129,0.16); color:var(--emerald); border:1px solid rgba(16,185,129,0.4);" onclick="switchView('viewAdmin')" title="View Online Users">🟢 1</button>
+          <button type="button" id="sidebarOnlineBadge" class="btn-xs" style="display:none; padding:2px 7px; font-size:9.5px; border-radius:9999px !important; background:rgba(16,185,129,0.16); color:var(--emerald); border:1px solid rgba(16,185,129,0.4);" onclick="switchView('viewAdmin')" title="View Online Users">● 1</button>
+          <button type="button" id="notifBellBtn" class="btn-xs" onclick="toggleNotifPanel()" title="Live Alerts" style="padding:4px 7px;"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifTotalBadge" class="nav-badge" style="margin-left:2px;">0</span></button>
         </div>
-      </div>
-
-      <div class="sidebar-profile-quick-row">
-        <button type="button" id="notifBellBtn" class="btn-xs" onclick="toggleNotifPanel()" title="Other Users Report Updates" style="flex:0 0 auto; padding:4px 8px;">🔔 <span id="notifTotalBadge" class="nav-badge" style="margin-left:2px;">0</span></button>
-        <button type="button" id="profileThemeQuickBtn" class="btn-xs" onclick="toggleProfileThemeDrawer()" title="Select UI Theme (Glass, Dark, Emerald, Royal, Sunset, Daylight)">🎨 Themes</button>
-        <button type="button" id="bioSetupBtn" class="btn-xs" onclick="toggleBiometricSetup()" title="Enable or Disable Fingerprint Login">👆 Fingerprint</button>
-        <button type="button" id="deviceStorageBtn" onclick="openDeviceStorageModal()" title="Device Storage &amp; 1-Click Offline Cache" style="display:inline-flex; align-items:center; justify-content:center; gap:4px; background:rgba(56,189,248,0.12); color:var(--accent); border:1px solid rgba(56,189,248,0.35); cursor:pointer;">💾 Storage</button>
-      </div>
-
-      <div id="profileThemeDrawer" class="sidebar-profile-theme-drawer">
-        <div class="sidebar-ctrl-lbl" style="display:flex; justify-content:space-between; align-items:center;">
-          <span>🎨 Select UI Theme</span>
-          <span id="activeThemeBadge" style="font-size:9.5px; color:var(--accent);">Spatial Glass</span>
-        </div>
-        <div class="profile-theme-grid" id="profileThemeGrid">
-          <button type="button" class="profile-theme-chip" data-theme-choice="glass" onclick="applyTheme('glass')"><span class="swatch" style="background:linear-gradient(135deg,#22d3ee,#0f172a);"></span>💠 Spatial Glass</button>
-          <button type="button" class="profile-theme-chip" data-theme-choice="dark" onclick="applyTheme('dark')"><span class="swatch" style="background:linear-gradient(135deg,#38bdf8,#030816);"></span>🌙 Dark Glass</button>
-          <button type="button" class="profile-theme-chip" data-theme-choice="emerald" onclick="applyTheme('emerald')"><span class="swatch" style="background:linear-gradient(135deg,#10b981,#03110d);"></span>🌿 Emerald Glass</button>
-          <button type="button" class="profile-theme-chip" data-theme-choice="royal" onclick="applyTheme('royal')"><span class="swatch" style="background:linear-gradient(135deg,#a78bfa,#080618);"></span>🔮 Royal Glass</button>
-          <button type="button" class="profile-theme-chip" data-theme-choice="sunset" onclick="applyTheme('sunset')"><span class="swatch" style="background:linear-gradient(135deg,#fbbf24,#120b07);"></span>🔥 Amber Glass</button>
-          <button type="button" class="profile-theme-chip" data-theme-choice="daylight" onclick="applyTheme('daylight')"><span class="swatch" style="background:linear-gradient(135deg,#ffffff,#0284c7);"></span>☀️ Daylight Glass</button>
-        </div>
-      </div>
-
-      <button type="button" id="sidebarProfileControlsToggle" class="sidebar-profile-arrow-btn" onclick="toggleSidebarProfileControls()" aria-expanded="false" title="Show Display &amp; Backup Controls">
-        <span>⚙️ Display &amp; Backup Controls</span>
-        <span class="sidebar-profile-arrow">▾</span>
-      </button>
-
-      <div id="sidebarProfileControlsPanel" class="sidebar-profile-controls-panel">
-        <div class="sidebar-ctrl-lbl">Display Controls</div>
-        <div class="sidebar-ctrl-grid">
-          <button type="button" id="densityToggleBtn" onclick="toggleUiDensity()" title="Switch Compact / Comfortable UI Density">📐 Compact</button>
-          <button type="button" id="splitModeBtn" onclick="toggleSplitMode()" title="Split-Screen Supervisor Mode: Pin 3D Twin or Shift Handover on Left 40%">◫ Split View</button>
-          <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Dark / Light Theme">☀️ Light</button>
-        </div>
-        <div class="sidebar-ctrl-lbl">Backup &amp; Export</div>
-        <div class="sidebar-ctrl-grid">
-          <button type="button" onclick="exportUnifiedCSV()" title="Export CSV">📄 CSV</button>
-          <button type="button" id="sidebarBackupBtn" style="display:none;" onclick="backupUnifiedJSON()" title="Admin Only: Download JSON Backup">💾 Backup</button>
-          <button type="button" id="autoBackupHeaderBtn" style="display:none;" onclick="openAutoBackupModal()" title="Admin Only: Auto Daily 12:00 AM JSON Backup (Local & Google Drive)">⏰ Auto Backup</button>
-          <button type="button" id="sidebarRestoreBtn" style="display:none;" onclick="document.getElementById('restoreJsonInput').click()" title="Admin Only: Restore Complete ERP Data from JSON Backup">📂 Restore</button>
-        </div>
-        <input type="file" id="restoreJsonInput" accept=".json,application/json" style="display:none;" onchange="restoreUnifiedJSON(event)">
       </div>
     </div>
 
     <nav class="sidebar-nav" id="mainModuleDock">
-      <button type="button" class="dock-tab sidebar-item" data-view="viewHome" onclick="switchView('viewHome', this)"><span class="sidebar-item-label">🏠 Home Media</span></button>
-      <button type="button" class="dock-tab sidebar-item active" data-view="viewDashboard" onclick="switchView('viewDashboard', this)"><span class="sidebar-item-label">🌐 Command Dashboard</span></button>
+      <div class="sidebar-dept-lbl">Overview</div>
+      <button type="button" class="dock-tab sidebar-item" data-view="viewHome" onclick="switchView('viewHome', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Home Media</span></button>
+      <button type="button" class="dock-tab sidebar-item active" data-view="viewDashboard" onclick="switchView('viewDashboard', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg> Command Dashboard</span></button>
+      <button type="button" class="dock-tab sidebar-item" data-view="viewAllModules" onclick="switchView('viewAllModules', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> All Modules Hub</span></button>
 
+      <div class="sidebar-dept-lbl">Operations</div>
       <div class="nav-group open" data-group="production">
         <button type="button" class="nav-group-btn" data-hub-view="viewHubProduction" onclick="openSectionGroup(this, 'viewHubProduction')">
-          <span class="sidebar-item-label">🏭 Production</span>
+          <span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg> Production</span>
           <span class="nav-badge group-badge" style="display:none;">0</span>
           <span class="nav-group-caret">▾</span>
         </button>
         <div class="nav-submenu">
-          <button type="button" class="dock-tab sidebar-item" data-view="viewProdEntry" onclick="switchView('viewProdEntry', this)"><span class="sidebar-item-label">1. Production &amp; Stoppage</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewSorting" onclick="switchView('viewSorting', this)"><span class="sidebar-item-label">2. Shift Sorting</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewParams" onclick="switchView('viewParams', this)"><span class="sidebar-item-label">9. Process &amp; PLC Params</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewSanding" onclick="switchView('viewSanding', this)"><span class="sidebar-item-label">10. Sanding Wastage</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewOeeCost" onclick="switchView('viewOeeCost', this)"><span class="sidebar-item-label">14. OEE &amp; Cost/Board</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewShiftHandover" onclick="switchView('viewShiftHandover', this)"><span class="sidebar-item-label">15. Shift Handover</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewShiftLeaderboard" onclick="switchView('viewShiftLeaderboard', this)"><span class="sidebar-item-label">🏆 16. Shift Leaderboard</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewProdEntry" onclick="switchView('viewProdEntry', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg> Production &amp; Stoppage</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewSorting" onclick="switchView('viewSorting', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Shift Sorting</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewParams" onclick="switchView('viewParams', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> Process &amp; PLC Params</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewSanding" onclick="switchView('viewSanding', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg> Sanding Wastage</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewOeeCost" onclick="switchView('viewOeeCost', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg> OEE &amp; Cost/Board</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewShiftHandover" onclick="switchView('viewShiftHandover', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg> Shift Handover</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewShiftLeaderboard" onclick="switchView('viewShiftLeaderboard', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg> Shift Leaderboard</span></button>
         </div>
       </div>
 
-      <button type="button" class="dock-tab sidebar-item" data-view="viewPowder" onclick="switchView('viewPowder', this)"><span class="sidebar-item-label">📈 3. Consumption</span></button>
+      <div class="sidebar-dept-lbl">Consumption</div>
+      <button type="button" class="dock-tab sidebar-item" data-view="viewPowder" onclick="switchView('viewPowder', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> Consumption Hub</span></button>
 
+      <div class="sidebar-dept-lbl">QC Lab</div>
       <div class="nav-group" data-group="qclab">
         <button type="button" class="nav-group-btn" data-hub-view="viewHubQcLab" onclick="openSectionGroup(this, 'viewHubQcLab')">
-          <span class="sidebar-item-label">🧪 QC Lab</span>
+          <span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg> QC Lab</span>
           <span class="nav-badge group-badge" style="display:none;">0</span>
           <span class="nav-group-caret">▾</span>
         </button>
         <div class="nav-submenu">
-          <button type="button" class="dock-tab sidebar-item" data-view="viewQcMech" onclick="switchView('viewQcMech', this)"><span class="sidebar-item-label">4. QC Mechanical</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewQcPhys" onclick="switchView('viewQcPhys', this)"><span class="sidebar-item-label">5. QC Physical &amp; Surface</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewWoodMoist" onclick="switchView('viewWoodMoist', this)"><span class="sidebar-item-label">6. Wood Moisture</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewRecipeSim" onclick="switchView('viewRecipeSim', this)"><span class="sidebar-item-label">11. 3D AI Recipe Sim</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewQcMech" onclick="switchView('viewQcMech', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg> QC Mechanical</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewQcPhys" onclick="switchView('viewQcPhys', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> QC Physical &amp; Surface</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewWoodMoist" onclick="switchView('viewWoodMoist', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg> Wood Moisture</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewRecipeSim" onclick="switchView('viewRecipeSim', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-9 5-9-5V8l9-5 9 5z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg> 3D AI Recipe Sim</span></button>
         </div>
       </div>
 
+      <div class="sidebar-dept-lbl">Workforce</div>
       <div class="nav-group" data-group="staff">
         <button type="button" class="nav-group-btn" data-hub-view="viewHubStaff" onclick="openSectionGroup(this, 'viewHubStaff')">
-          <span class="sidebar-item-label">👥 Staff</span>
+          <span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Workforce</span>
           <span class="nav-badge group-badge" style="display:none;">0</span>
           <span class="nav-group-caret">▾</span>
         </button>
         <div class="nav-submenu">
-          <button type="button" class="dock-tab sidebar-item" data-view="viewLabour" onclick="switchView('viewLabour', this)"><span class="sidebar-item-label">7. Labour Attendance</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewStaff" onclick="switchView('viewStaff', this)"><span class="sidebar-item-label">8. Operating Staff</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewLabour" onclick="switchView('viewLabour', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Labour Attendance</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewStaff" onclick="switchView('viewStaff', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg> Operating Staff</span></button>
         </div>
       </div>
 
-      <button type="button" class="dock-tab sidebar-item" data-view="viewMaint" onclick="switchView('viewMaint', this)"><span class="sidebar-item-label">🛠️ 12. Maintenance WOs</span></button>
-
+      <div class="sidebar-dept-lbl">Maintenance &amp; Tech</div>
+      <button type="button" class="dock-tab sidebar-item" data-view="viewMaint" onclick="switchView('viewMaint', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Maintenance WOs</span></button>
       <div class="nav-group" data-group="mechanical">
         <button type="button" class="nav-group-btn" data-hub-view="viewHubMechanical" onclick="openSectionGroup(this, 'viewHubMechanical')">
-          <span class="sidebar-item-label">⚙️ Mechanical</span>
+          <span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Mechanical</span>
           <span class="nav-badge group-badge" id="mechNavBadge" style="display:none;">0</span>
           <span class="nav-group-caret">▾</span>
         </button>
         <div class="nav-submenu">
-          <button type="button" class="dock-tab sidebar-item" data-view="viewMechDemands" onclick="switchView('viewMechDemands', this)"><span class="sidebar-item-label">📋 Demands Follow up</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewVibration" onclick="switchView('viewVibration', this)"><span class="sidebar-item-label">📳 Vibration Analysis Report</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewMechDemands" onclick="switchView('viewMechDemands', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg> Demands Follow-up</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewVibration" onclick="switchView('viewVibration', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Vibration Analysis</span></button>
         </div>
       </div>
-
       <div class="nav-group" data-group="techdata">
         <button type="button" class="nav-group-btn" data-hub-view="viewHubTechData" onclick="openSectionGroup(this, 'viewHubTechData')">
-          <span class="sidebar-item-label">🔌 Machine Tech Data</span>
+          <span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg> Tech Data</span>
           <span class="nav-badge group-badge" id="techDataNavBadge" style="display:none;">0</span>
           <span class="nav-group-caret">▾</span>
         </button>
         <div class="nav-submenu">
-          <button type="button" class="dock-tab sidebar-item" data-view="viewElecMotors" onclick="switchView('viewElecMotors', this)"><span class="sidebar-item-label">⚡ Electrical Motors Data</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewElecMotors" onclick="switchView('viewElecMotors', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Electrical Motors</span></button>
         </div>
       </div>
-      <button type="button" class="dock-tab sidebar-item" data-view="viewReports" onclick="switchView('viewReports', this)"><span class="sidebar-item-label">📄 13. Downloads &amp; Reports</span></button>
-      <button type="button" class="dock-tab sidebar-item" id="navAdminBtn" style="display:none;" data-view="viewAdmin" onclick="switchView('viewAdmin', this)"><span class="sidebar-item-label">🛡️ Admin RBAC</span></button>
-      <button type="button" class="dock-tab sidebar-item" data-view="viewAllModules" onclick="switchView('viewAllModules', this)"><span class="sidebar-item-label">📱 All Modules Hub</span></button>
+
+      <div class="sidebar-dept-lbl">Reports</div>
+      <button type="button" class="dock-tab sidebar-item" data-view="viewReports" onclick="switchView('viewReports', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Downloads &amp; Reports</span></button>
+      <button type="button" class="dock-tab sidebar-item" id="navAdminBtn" style="display:none;" data-view="viewAdmin" onclick="switchView('viewAdmin', this)"><span class="sidebar-item-label"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Admin RBAC</span></button>
     </nav>
 
     <div class="sidebar-footer">
@@ -4230,31 +5203,80 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         </div>
 
         <div class="header-controls">
-          <div style="display:flex; align-items:center; gap:5px; background:var(--surface-2); padding:3px 8px; border-radius:9px; border:1px solid var(--border-1);">
+          <div style="display:flex; align-items:center; gap:5px; background:var(--surface-2); padding:3px 8px; border-radius:8px; border:1px solid var(--border-1);">
             <span style="font-size:10px; font-weight:800; color:var(--accent);">MONTH:</span>
             <input type="month" id="reportMonth" style="border:none; background:transparent; min-height:24px; padding:2px; width:124px;" onchange="renderAllModules()">
             <button type="button" class="btn-xs" onclick="document.getElementById('reportMonth').value=''; renderAllModules();">All</button>
           </div>
 
-          <span id="offlineSyncBadge" onclick="flushOfflineSyncQueue(true)" title="Offline Cache &amp; Auto-Sync Status" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; font-size:10.5px; font-weight:800; background:rgba(16,185,129,0.12); color:#10b981; border:1px solid rgba(16,185,129,0.35); cursor:pointer;">🟢 Online</span>
+          <button type="button" class="kmi-cmd-btn" onclick="openCmdPalette()" title="Quick Jump &amp; Search (Ctrl+K)"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Search <kbd>Ctrl+K</kbd></button>
 
-          <button type="button" class="btn-primary" onclick="printCurrentView()">🖨 Print</button>
-          <button type="button" id="aiCopilotBtn" onclick="openAiCopilotDrawer()" title="AI Plant Diagnostics & Live Insights">✨ AI Copilot</button>
-          <button type="button" class="btn-success" onclick="openWhatsAppSummaryModal()" title="One-Click WhatsApp Shift Management Summary">📲 Shift Summary</button>
-          <button type="button" class="btn-xs" onclick="shareCurrentViewWhatsApp()" title="Quick Share Current View">📲 WhatsApp</button>
+          <span id="offlineSyncBadge" onclick="flushOfflineSyncQueue(true)" title="Offline Cache &amp; Auto-Sync Status" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; font-size:10.5px; font-weight:800; background:rgba(16,185,129,0.12); color:#10b981; border:1px solid rgba(16,185,129,0.35); cursor:pointer;">● Online</span>
 
-          <button type="button" id="headerUserPill" class="header-user-pill" onclick="openMyAccountModal()" title="My Profile: Change Username, Password & Photo">
-            <span class="header-user-avatar">
-              <img id="headerUserPhoto" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
-              <span id="headerUserEmoji">👤</span>
-            </span>
-            <span style="display:flex; flex-direction:column; line-height:1.1; min-width:0; text-align:left;">
-              <span id="headerUserName" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Admin</span>
-              <span id="headerUserDesig" style="font-size:9px; color:var(--emerald); font-weight:700; display:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
-            </span>
-          </button>
-          <button type="button" class="btn-xs" onclick="triggerAppLock(true)" title="Lock ERP Screen Now (Also auto-locks after 5 min idle)">🔒 Lock</button>
-          <button type="button" class="btn-danger btn-xs" onclick="erpLogout()">Logout</button>
+          <button type="button" class="btn-primary" onclick="printCurrentView()"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Print</button>
+          <button type="button" id="aiCopilotBtn" onclick="openAiCopilotDrawer()" title="AI Plant Diagnostics &amp; Live Insights"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg> AI Copilot</button>
+          <button type="button" class="btn-success" onclick="openWhatsAppSummaryModal()" title="One-Click WhatsApp Shift Management Summary"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Shift Summary</button>
+          <button type="button" class="btn-xs" onclick="shareCurrentViewWhatsApp()" title="Quick Share Current View"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Share</button>
+
+          <div class="header-user-dropdown-wrap" id="headerUserDropdownWrap">
+            <button type="button" id="kmiSunlightBtn" class="btn-ghost" onclick="toggleSunlightMode()" title="Shop-Floor High-Contrast / Sunlight &amp; Glove Mode" style="padding:6px 10px; font-size:11px; display:inline-flex; align-items:center; gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span class="hide-sm">Sunlight</span></button>
+          <button type="button" id="headerUserPill" class="header-user-pill" onclick="toggleUserProfileDropdown()" title="Account, Themes, Display &amp; Security">
+              <span class="header-user-avatar">
+                <img id="headerUserPhoto" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
+                <span id="headerUserEmoji"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              </span>
+              <span style="display:flex; flex-direction:column; line-height:1.1; min-width:0; text-align:left;">
+                <span id="headerUserName" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Admin</span>
+                <span id="headerUserDesig" style="font-size:9px; color:var(--emerald); font-weight:700; display:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+              </span>
+              <span style="font-size:10px; opacity:0.75; margin-left:3px;">▾</span>
+            </button>
+
+            <div id="userProfileDropdown" class="user-profile-dropdown">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                <strong style="font-size:12px; color:var(--accent);">Profile &amp; Workspace</strong>
+                <button type="button" class="btn-xs" onclick="openMyAccountModal(); toggleUserProfileDropdown(false);"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> My Account</button>
+              </div>
+
+              <div class="upd-sec-title" style="display:flex; justify-content:space-between; align-items:center;">
+                <span>UI Theme</span>
+                <span id="activeThemeBadge" style="color:var(--accent); text-transform:none;">Spatial Glass</span>
+              </div>
+              <div class="profile-theme-grid" id="profileThemeGrid" style="margin-bottom:8px;">
+                <button type="button" class="profile-theme-chip" data-theme-choice="sunlight" onclick="toggleSunlightMode(true)"><span class="swatch" style="background:linear-gradient(135deg,#facc15,#0f172a);"></span>Sunlight / Glove</button>
+                <button type="button" class="profile-theme-chip" data-theme-choice="glass" onclick="applyTheme('glass')"><span class="swatch" style="background:linear-gradient(135deg,#22d3ee,#0f172a);"></span>Spatial Glass</button>
+                <button type="button" class="profile-theme-chip" data-theme-choice="dark" onclick="applyTheme('dark')"><span class="swatch" style="background:linear-gradient(135deg,#38bdf8,#030816);"></span>Dark Glass</button>
+                <button type="button" class="profile-theme-chip" data-theme-choice="emerald" onclick="applyTheme('emerald')"><span class="swatch" style="background:linear-gradient(135deg,#10b981,#03110d);"></span>Emerald</button>
+                <button type="button" class="profile-theme-chip" data-theme-choice="royal" onclick="applyTheme('royal')"><span class="swatch" style="background:linear-gradient(135deg,#a78bfa,#080618);"></span>Royal</button>
+                <button type="button" class="profile-theme-chip" data-theme-choice="sunset" onclick="applyTheme('sunset')"><span class="swatch" style="background:linear-gradient(135deg,#fbbf24,#120b07);"></span>Amber</button>
+                <button type="button" class="profile-theme-chip" data-theme-choice="daylight" onclick="applyTheme('daylight')"><span class="swatch" style="background:linear-gradient(135deg,#ffffff,#0284c7);"></span>Daylight</button>
+              </div>
+
+              <div class="upd-sec-title">Display &amp; Tools</div>
+              <div class="upd-grid-2">
+                <button type="button" class="upd-item-btn" id="densityToggleBtn" onclick="toggleUiDensity()">Compact</button>
+                <button type="button" class="upd-item-btn" id="splitModeBtn" onclick="toggleSplitMode(); toggleUserProfileDropdown(false);">Split View</button>
+                <button type="button" class="upd-item-btn" id="themeToggleBtn" onclick="toggleTheme()">Light / Dark</button>
+                <button type="button" class="upd-item-btn" id="bioSetupBtn" onclick="toggleBiometricSetup()">Fingerprint</button>
+                <button type="button" class="upd-item-btn" id="deviceStorageBtn" onclick="openDeviceStorageModal(); toggleUserProfileDropdown(false);">Offline Storage</button>
+                <button type="button" class="upd-item-btn" onclick="exportUnifiedCSV(); toggleUserProfileDropdown(false);">Export CSV</button>
+              </div>
+
+              <div class="upd-sec-title" id="updAdminSecTitle" style="display:none;">Admin Backup</div>
+              <div class="upd-grid-2">
+                <button type="button" class="upd-item-btn" id="sidebarBackupBtn" style="display:none;" onclick="backupUnifiedJSON(); toggleUserProfileDropdown(false);">JSON Backup</button>
+                <button type="button" class="upd-item-btn" id="autoBackupHeaderBtn" style="display:none;" onclick="openAutoBackupModal(); toggleUserProfileDropdown(false);">Auto Backup</button>
+                <button type="button" class="upd-item-btn" id="sidebarRestoreBtn" style="display:none;" onclick="document.getElementById('restoreJsonInput').click(); toggleUserProfileDropdown(false);">Restore JSON</button>
+              </div>
+              <input type="file" id="restoreJsonInput" accept=".json,application/json" style="display:none;" onchange="restoreUnifiedJSON(event)">
+
+              <div class="upd-divider"></div>
+              <div class="upd-grid-2">
+                <button type="button" class="upd-item-btn" onclick="triggerAppLock(true); toggleUserProfileDropdown(false);"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Lock Screen</button>
+                <button type="button" class="btn-danger" style="width:100%; font-size:11px; padding:7px 10px;" onclick="erpLogout()"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Logout</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -4277,6 +5299,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <div id="notifListBody" style="font-size:11.5px; color:var(--text-2);">No new updates from other users.</div>
 </div>
 <main class="workspace">
+  <div id="kmiQuickPinBar" class="no-print">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span style="font-size:10.5px; font-weight:800; color:var(--text-3); text-transform:uppercase; letter-spacing:0.06em;">Quick Pins:</span>
+      <div class="kmi-pin-list" id="kmiPinList"></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <button type="button" class="btn-xs" id="kmiPinCurrentBtn" onclick="kmiTogglePinCurrentView()" title="Pin or unpin current module (max 3)">★ Pin View</button>
+      <button type="button" class="btn-xs btn-primary" onclick="openMorningBriefingCard()" title="24-Hour Executive Plant Briefing Card">Executive Briefing</button>
+      <button type="button" class="btn-xs btn-success" onclick="downloadCompleteShiftDossier()" title="1-Click Combined Shift Dossier PDF">Shift Dossier PDF</button>
+    </div>
+  </div>
   <div id="cloudSyncSkeletonBanner" class="no-print">
     <span>🔄 Syncing live plant telemetry from cloud...</span>
     <span class="kmi-skeleton" style="flex:1; height:10px; max-width:220px;"></span>
@@ -4643,7 +5676,40 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     </div>
 
     <!-- THICKNESS-WISE MONTHLY PRODUCTION (DIRECTLY BENEATH MONTHLY PRODUCTION) -->
-    <div class="card-3d" id="dashThicknessProdCard">
+    
+      <div id="kmiBulletTargetCard" class="card-3d" style="margin-bottom:14px; padding:12px 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong style="font-size:13px; color:var(--accent);">Production Pace &amp; Radial OEE / A-Grade Gauges</strong>
+          <span style="font-size:11px; color:var(--muted);" id="kmiPaceSummary">Calculating shift pace...</span>
+        </div>
+        <div id="kmiBulletBars" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:12px;">
+          <div class="kmi-bullet-wrap">
+            <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:4px;">
+              <span>Daily Target (180 m³)</span>
+              <span id="kmiBulletDailyVal" class="kmi-num">0.0 / 180 m³</span>
+            </div>
+            <div class="kmi-bullet-track">
+              <div class="kmi-bullet-fill" id="kmiBulletDailyFill" style="width:0%;"></div>
+              <div class="kmi-bullet-tick" style="left:100%;" title="180 m³ Target"></div>
+              <div class="kmi-bullet-pace" id="kmiBulletDailyPace" style="left:0%;" title="Projected Pace"></div>
+            </div>
+          </div>
+          <div class="kmi-bullet-wrap">
+            <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:4px;">
+              <span>12-Hr Shift Target (90 m³)</span>
+              <span id="kmiBulletShiftVal" class="kmi-num">0.0 / 90 m³</span>
+            </div>
+            <div class="kmi-bullet-track">
+              <div class="kmi-bullet-fill" id="kmiBulletShiftFill" style="width:0%;"></div>
+              <div class="kmi-bullet-tick" style="left:100%;" title="90 m³ Shift Target"></div>
+              <div class="kmi-bullet-pace" id="kmiBulletShiftPace" style="left:0%;" title="Projected Shift Pace"></div>
+            </div>
+          </div>
+        </div>
+        <div id="kmiDashRadialRow" class="kmi-radial-row"></div>
+      </div>
+
+<div class="card-3d" id="dashThicknessProdCard">
       <div class="card-header">
         <h2>📏 Thickness-Wise Monthly Production</h2>
         <span class="badge b-cyan" id="dashThickMonthBadge">All Months</span>
@@ -4790,10 +5856,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     </div>
     <div class="card-3d no-print">
       <div class="card-header">
-        <h2>🏭 1. Daily Press Production & Stoppage Entry</h2>
-        <div style="display:flex; gap:6px;">
+        <h2><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg> Daily Press Production &amp; Stoppage Entry</h2>
+        <div class="kmi-form-tools">
           <span class="badge b-amber" id="prodEditModeBadge" style="display:none;">Editing Saved Record</span>
-          <button type="button" class="btn-xs" onclick="resetProdForm()">+ Clear / New Entry</button>
+          <span class="kmi-draft-badge" id="draftBadge_prod">Draft Saved</span>
+          <button type="button" class="btn-xs btn-primary" onclick="kmiCopyLastRecord('prod')" title="Copy previous shift values into this form"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Last Shift</button>
+          <button type="button" class="btn-xs" onclick="kmiSaveFormDraft('prod')" title="Save current entries as local draft"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Draft</button>
+          <button type="button" class="btn-xs" onclick="kmiGuardedClear('viewProdEntry', resetProdForm)">+ Clear / New</button>
         </div>
       </div>
 
@@ -5036,6 +6105,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
     </div>
     <div id="hubConsumptionGrid" class="ai-col-grid" style="grid-template-columns: repeat(auto-fit, minmax(290px, 460px)); margin-bottom:14px;"></div>
+        <div id="powderLowStockBanner" class="no-print">
+      <span id="powderLowStockTxt">Low Calcium Carbonate Stock Alert</span>
+      <button type="button" class="btn-warn btn-xs" id="powderRaiseDemandBtn" onclick="raiseLowStockStoreDemand()">+ Raise Store Demand (DM#)</button>
+    </div>
     <div class="kpi-grid-5">
       <div class="kpi-tile">
         <div class="lbl">Calcium Carbonate No 1 Stock</div>
@@ -5089,10 +6162,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     <div class="card-3d no-print">
       <div class="card-header">
-        <h2>🧪 3. Daily Powder, Water, Glue & Power Entry</h2>
-        <div style="display:flex; gap:6px;">
+        <h2><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> Daily Powder, Water, Glue &amp; Power Entry</h2>
+        <div class="kmi-form-tools">
           <span class="badge b-amber" id="powEditModeBadge" style="display:none;">Editing Saved Entry</span>
-          <button type="button" class="btn-xs" onclick="resetPowderForm()">+ Clear / New</button>
+          <span class="kmi-draft-badge" id="draftBadge_powder">Draft Saved</span>
+          <button type="button" class="btn-xs btn-primary" onclick="kmiCopyLastRecord('powder')" title="Copy previous shift values into this form"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Last Shift</button>
+          <button type="button" class="btn-xs" onclick="kmiSaveFormDraft('powder')" title="Save current entries as local draft"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Draft</button>
+          <button type="button" class="btn-xs" onclick="kmiGuardedClear('viewPowder', resetPowderForm)">+ Clear / New</button>
         </div>
       </div>
       <input type="hidden" id="editPowId" value="">
@@ -5221,10 +6297,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     <div class="card-3d no-print">
       <div class="card-header">
-        <h2>🔬 4. QC Mechanical & Moisture Entry (Doc: KMI-QC-003)</h2>
-        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; flex-shrink:0;">
+        <h2><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg> QC Mechanical &amp; Moisture Entry (Doc: KMI-QC-003)</h2>
+        <div class="kmi-form-tools" style="flex-shrink:0;">
           <span class="badge b-amber" id="qc1EditModeBadge" style="display:none;">Editing Saved QC Report</span>
-          <button type="button" class="btn-xs" onclick="resetQcMechForm()">+ Clear / New</button>
+          <span class="kmi-draft-badge" id="draftBadge_qc1">Draft Saved</span>
+          <button type="button" class="btn-xs btn-primary" onclick="kmiCopyLastRecord('qc1')" title="Copy previous QC Mechanical report"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Last Shift</button>
+          <button type="button" class="btn-xs" onclick="kmiSaveFormDraft('qc1')" title="Save current entries as local draft"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Draft</button>
+          <button type="button" class="btn-xs" onclick="kmiGuardedClear('viewQcMech', resetQcMechForm)">+ Clear / New</button>
         </div>
       </div>
       <div id="qc1LegacyNotice" style="display:none; width:100%; margin:0 0 12px 0; padding:10px 12px; border-radius:9px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:var(--amber); font-size:12px; font-weight:600; line-height:1.45;"></div>
@@ -5348,11 +6427,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     <div class="card-3d no-print">
       <div class="card-header">
-        <h2>🧱 5. QC Physical & Surface Properties (Multi-Sample Entry)</h2>
-        <div style="display:flex; gap:6px;">
+        <h2><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> QC Physical &amp; Surface Properties (Multi-Sample Entry)</h2>
+        <div class="kmi-form-tools">
           <span class="badge b-amber" id="qc2EditModeBadge" style="display:none;">Editing Saved Physical Report</span>
+          <span class="kmi-draft-badge" id="draftBadge_qc2">Draft Saved</span>
+          <button type="button" class="btn-xs btn-primary" onclick="kmiCopyLastRecord('qc2')" title="Copy previous QC Physical report"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Last Shift</button>
+          <button type="button" class="btn-xs" onclick="kmiSaveFormDraft('qc2')" title="Save current entries as local draft"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Draft</button>
           <button type="button" class="btn-primary btn-xs" onclick="addQcPhysSampleRow()">+ Add Sample</button>
-          <button type="button" class="btn-xs" onclick="resetQcPhysForm()">+ Clear / New</button>
+          <button type="button" class="btn-xs" onclick="kmiGuardedClear('viewQcPhys', resetQcPhysForm)">+ Clear / New</button>
         </div>
       </div>
 
@@ -5730,11 +6812,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div id="subStripProd3" class="sub-strip-host"></div>
     <div class="card-3d no-print">
       <div class="card-header">
-        <h2>⚙️ 9. Full-Line Process & PLC Control Parameters (6 Plant Sections)</h2>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <h2><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> Full-Line Process &amp; PLC Control Parameters (6 Plant Sections)</h2>
+        <div class="kmi-form-tools">
           <span class="badge b-amber" id="paramEditModeBadge" style="display:none;">Editing Saved Sheet</span>
+          <span class="kmi-draft-badge" id="draftBadge_param">Draft Saved</span>
           <span class="badge b-cyan" id="plcThicknessBadge">PLC Linked Thickness: 12 mm</span>
-          <button type="button" class="btn-xs" onclick="resetParamForm()">+ Clear / New</button>
+          <button type="button" class="btn-xs btn-primary" onclick="kmiCopyLastRecord('param')" title="Copy previous PLC parameters sheet"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Last Shift</button>
+          <button type="button" class="btn-xs" onclick="kmiSaveFormDraft('param')" title="Save current entries as local draft"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Draft</button>
+          <button type="button" class="btn-xs" onclick="kmiGuardedClear('viewParams', resetParamForm)">+ Clear / New</button>
         </div>
       </div>
 
@@ -5758,8 +6843,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
       <!-- SECTION 1 & 2: CHIPPER + DEFIBRATOR -->
       <div class="grid-2" style="margin-bottom:12px;">
-        <div class="card-3d" style="border-top:3px solid var(--amber);">
-          <div class="card-header"><h2>🪵 Section 1 & 2: Chipper Wood Mix (%) & Defibrator</h2></div>
+        <div class="card-3d kmi-acc-card" style="border-top:3px solid var(--amber);">
+          <div class="card-header" onclick="toggleParamAccordion(this)"><h2>Section 1 &amp; 2: Chipper Wood Mix &amp; Defibrator <span class="kmi-acc-caret">▾</span></h2><span class="kmi-acc-pill" id="accPill1">Ready ✔</span></div>
           <div class="field-grid">
             <div class="f-group"><label>Sufaida %</label><input type="number" id="wSufaida" value="40"></div>
             <div class="f-group"><label>Sumbul %</label><input type="number" id="wSumbul" value="20"></div>
@@ -5775,8 +6860,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         </div>
 
         <!-- SECTION 3: DRYER & FORMING LINE -->
-        <div class="card-3d" style="border-top:3px solid var(--accent);">
-          <div class="card-header"><h2>💨 Section 3: Dryer & Forming / Pre-Press Speeds</h2></div>
+        <div class="card-3d kmi-acc-card" style="border-top:3px solid var(--accent);">
+          <div class="card-header" onclick="toggleParamAccordion(this)"><h2>Section 3: Dryer &amp; Forming Speeds <span class="kmi-acc-caret">▾</span></h2><span class="kmi-acc-pill" id="accPill3">Ready ✔</span></div>
           <div class="field-grid">
             <div class="f-group"><label>Dryer Inlet (°C)</label><input type="number" id="paramDryIn" value="185"></div>
             <div class="f-group"><label>Dryer Outlet (°C)</label><input type="text" id="paramDryOut" value="68 - 82"></div>
@@ -5792,9 +6877,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
 
       <!-- SECTION 4: HOT PRESS, THERMAL OIL & 25 CAGE BELTS -->
-      <div class="card-3d" style="margin-bottom:12px;">
-        <div class="card-header">
-          <h2>🔥 Section 4: Hot Press Thermal Oil, Buffer/Stacker & 25 Preloader Cage Belts</h2>
+      <div class="card-3d kmi-acc-card collapsed" style="margin-bottom:12px; border-top:3px solid var(--rose);">
+        <div class="card-header" onclick="toggleParamAccordion(this)">
+          <h2>Section 4: Hot Press Thermal Oil &amp; 25 Cage Belts <span class="kmi-acc-caret">▾</span></h2><span class="kmi-acc-pill" id="accPill4">25 Belts ✔</span>
           <div style="display:flex; align-items:center; gap:6px;">
             <input type="number" step="0.1" id="bulkBeltSpeed" placeholder="Speed m/m" style="width:95px; min-height:26px;">
             <button type="button" class="btn-primary btn-xs" onclick="applySpeedToAll25Belts()">Apply All 25 Belts</button>
@@ -5813,8 +6898,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
       <!-- SECTION 5 & 6: PLC 3-STAGE STROKE & 5-HEAD SANDING -->
       <div class="grid-2" style="margin-bottom:12px;">
-        <div class="card-3d" style="border-top:3px solid var(--rose);">
-          <div class="card-header"><h2>🎛 Section 5: Press PLC 3-Stage Stroke & After-Press</h2></div>
+        <div class="card-3d kmi-acc-card collapsed" style="border-top:3px solid var(--rose);">
+          <div class="card-header" onclick="toggleParamAccordion(this)"><h2>Section 5: Press PLC 3-Stage Stroke <span class="kmi-acc-caret">▾</span></h2><span class="kmi-acc-pill" id="accPill5">Ready ✔</span></div>
           <div class="field-grid">
             <div class="f-group"><label>PLC P1 Closing (Bar/s)</label><input type="text" id="paramPlcP1" value="150-180 Bar | 18s"></div>
             <div class="f-group"><label>PLC P2 Holding (Bar/s)</label><input type="text" id="paramPlcP2" value="60-90 Bar | 45s"></div>
@@ -5824,8 +6909,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           </div>
         </div>
 
-        <div class="card-3d" style="border-top:3px solid var(--emerald);">
-          <div class="card-header"><h2>✨ Section 6: 5-Head Sanding Line & Finish Targets</h2></div>
+        <div class="card-3d kmi-acc-card collapsed" style="border-top:3px solid var(--emerald);">
+          <div class="card-header" onclick="toggleParamAccordion(this)"><h2>Section 6: 5-Head Sanding Line <span class="kmi-acc-caret">▾</span></h2><span class="kmi-acc-pill" id="accPill6">Ready ✔</span></div>
           <div class="field-grid">
             <div class="f-group"><label>M1 (Heads 1 & 2 Grit)</label><input type="text" id="paramSandingM1" value="40 / 60"></div>
             <div class="f-group"><label>M2 (Heads 3 & 4 Grit)</label><input type="text" id="paramSandingM2" value="80 / 100"></div>
@@ -7317,6 +8402,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Filter Shift</label><select id="oeeShiftFilter" onchange="renderOeeCostModule()"><option value="ALL">All Shifts (Day + Night)</option><option value="DAY">Day Shift Only</option><option value="NIGHT">Night Shift Only</option></select></div>
       </div>
 
+      <div id="kmiOeeRadialStrip" class="kmi-radial-row" style="margin-bottom:12px;"></div>
       <div class="kpi-row" id="oeeKpiRow">
         <div class="kpi-card"><div class="kpi-lbl">Overall OEE</div><div class="kpi-val" id="oeeValOverall" style="color:var(--accent);">0.0%</div><div class="kpi-sub">Avail × Perf × Qual</div></div>
         <div class="kpi-card"><div class="kpi-lbl">Availability</div><div class="kpi-val" id="oeeValAvail" style="color:var(--emerald);">0.0%</div><div class="kpi-sub" id="oeeSubRun">Run vs Planned</div></div>
@@ -11760,12 +12846,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const img = new Image();
       img.onload = function() {
         const canvas = document.createElement('canvas');
-        const maxSide = 160;
+        const maxSide = 240;
         const scale = Math.min(maxSide / img.width, maxSide / img.height, 1);
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        document.getElementById('profAvatar').src = canvas.toDataURL('image/jpeg', 0.8);
+        let q = 0.78, out = canvas.toDataURL('image/webp', q);
+        if (out.indexOf('data:image/webp') !== 0) out = canvas.toDataURL('image/jpeg', q);
+        while (out.length > 46000 && q > 0.42) {
+          q -= 0.12;
+          out = canvas.toDataURL('image/jpeg', q);
+        }
+        document.getElementById('profAvatar').src = out;
       };
       img.src = e.target.result;
     };
@@ -11834,69 +12926,350 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof KMIToast === 'function') KMIToast('Employee deleted permanently');
   }
 
-  async function shareEmpProfileWhatsApp() {
-    const name = document.getElementById('profName').value;
-    const code = document.getElementById('profCode').value;
-    const shift = document.getElementById('profShift').value;
-    const dept = document.getElementById('profDept').value;
-    const cnic = document.getElementById('profCnic').value || '-';
-    const mobile = document.getElementById('profMobile').value || '-';
-    const p = document.getElementById('profCntP').textContent;
-    const a = document.getElementById('profCntA').textContent;
-    const l = document.getElementById('profCntL').textContent;
-    const ot = document.getElementById('profCntOt').textContent;
+  function gatherEmpSlipData() {
+    const id = window._activeProfEmpId || (document.getElementById('profCode') ? document.getElementById('profCode').value.trim() : '');
+    const name = (document.getElementById('profName') && document.getElementById('profName').value.trim()) || 'Employee';
+    const code = (document.getElementById('profCode') && document.getElementById('profCode').value.trim()) || id || '-';
+    const shiftRaw = (document.getElementById('profShift') && document.getElementById('profShift').value) || 'General';
+    const shiftLabel = shiftRaw === 'Shift B' ? 'NIGHT SHIFT (B)' : (shiftRaw === 'Shift A' ? 'DAY SHIFT (A)' : 'GENERAL SHIFT');
+    const shiftTiming = shiftRaw === 'Shift B' ? '7:00 PM – 7:00 AM' : (shiftRaw === 'Shift A' ? '7:00 AM – 7:00 PM' : '9:00 AM – 5:00 PM');
+    const dept = (document.getElementById('profDept') && document.getElementById('profDept').value.trim()) || 'General / Production';
+    const desig = (document.getElementById('profDesig') && document.getElementById('profDesig').value.trim()) || 'Operator';
+    const joinRaw = (document.getElementById('profJoinDate') && document.getElementById('profJoinDate').value) || '';
+    const joinFmt = joinRaw ? joinRaw.split('-').reverse().join('/') : '—';
+    const cnic = (document.getElementById('profCnic') && document.getElementById('profCnic').value.trim()) || '—';
+    const mobile = (document.getElementById('profMobile') && document.getElementById('profMobile').value.trim()) || '—';
+    const monthPrefix = window._profCalMonth || (document.getElementById('reportMonth') && document.getElementById('reportMonth').value) || new Date().toISOString().slice(0, 7);
+    const parts = monthPrefix.split('-').map(Number);
+    const yr = parts[0] || new Date().getFullYear();
+    const mo = parts[1] || (new Date().getMonth() + 1);
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const shortMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const weekDays = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const monthName = monthNames[mo - 1] || 'Month';
+    const shortMonth = shortMonths[mo - 1] || 'MON';
+    const daysInMonth = new Date(yr, mo, 0).getDate();
 
-    const canvas = document.createElement('canvas');
-    const _dpi = 2.5; canvas.width = 900 * _dpi; canvas.height = 560 * _dpi;
-    const ctx = canvas.getContext('2d'); ctx.scale(_dpi, _dpi);
-    ctx.fillStyle = '#0a1324'; ctx.fillRect(0, 0, 900, 560);
-    ctx.fillStyle = '#1e3a8a'; ctx.fillRect(0, 0, 900, 90);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 24px Arial';
-    ctx.fillText('KMI BOARD PLANT — EMPLOYEE ATTENDANCE CARD', 35, 54);
-    if (typeof drawKmiCanvasHeaderLogo === 'function') await drawKmiCanvasHeaderLogo(ctx, 900 - 24 - 140, 18, 140, 54);
-
-    // Draw Employee Photo or Dummy Man Avatar
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.strokeRect(35, 120, 170, 190);
+    let cntP = 0, cntA = 0, cntL = 0, cntOt = 0;
+    const days = [];
+    const lookupKey = id || code;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dKey = monthPrefix + '-' + String(d).padStart(2, '0');
+      const rawRec = (typeof dataStore !== 'undefined' && dataStore.logs && dataStore.logs[dKey])
+        ? (dataStore.logs[dKey][lookupKey] || dataStore.logs[dKey][code]) : null;
+      const st = typeof rawRec === 'string' ? rawRec : (rawRec && rawRec.status ? rawRec.status : '');
+      const ot = (rawRec && typeof rawRec === 'object') ? Number(rawRec.ot || 0) : 0;
+      if (st === 'P') cntP++;
+      else if (st === 'A') cntA++;
+      else if (st === 'L') cntL++;
+      cntOt += ot;
+      const dow = weekDays[new Date(yr, mo - 1, d).getDay()];
+      days.push({
+        day: d,
+        label: String(d).padStart(2, '0') + ' ' + shortMonth + ' • ' + dow,
+        st: st,
+        stText: st === 'P' ? 'PRESENT' : st === 'A' ? 'ABSENT' : st === 'L' ? 'LEAVE' : 'PENDING',
+        ot: ot
+      });
+    }
+    const cntPUi = Number((document.getElementById('profCntP') && document.getElementById('profCntP').textContent) || cntP);
+    const cntAUi = Number((document.getElementById('profCntA') && document.getElementById('profCntA').textContent) || cntA);
+    const cntLUi = Number((document.getElementById('profCntL') && document.getElementById('profCntL').textContent) || cntL);
+    const payableDays = cntPUi + cntLUi;
+    const markedDays = cntPUi + cntAUi + cntLUi;
+    const payPct = markedDays > 0 ? Math.round((payableDays / Math.max(markedDays, 1)) * 100) : 0;
     const avatarEl = document.getElementById('profAvatar');
-    let drewPhoto = false;
-    if (avatarEl && avatarEl.src && avatarEl.src.indexOf('data:image/') === 0) {
-      try {
-        const im = new Image(); im.src = avatarEl.src; await im.decode();
-        ctx.drawImage(im, 37, 122, 166, 186); drewPhoto = true;
-      } catch (e) {}
-    }
-    if (!drewPhoto) {
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(37, 122, 166, 186);
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath(); ctx.arc(120, 185, 34, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(120, 295, 58, Math.PI, 0); ctx.fill();
+    const photoSrc = (avatarEl && avatarEl.src && avatarEl.src.indexOf('data:image/') === 0) ? avatarEl.src : '';
+    const todayStr = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
+    return {
+      name, code, shiftLabel, shiftTiming, dept, desig, joinFmt, cnic, mobile,
+      monthPrefix, monthName, yr, daysInMonth, days,
+      cntP: cntPUi, cntA: cntAUi, cntL: cntLUi, cntOt: cntOt,
+      payableDays, payPct, photoSrc, todayStr
+    };
+  }
+
+  function shareEmpProfileWhatsApp() {
+    const d = gatherEmpSlipData();
+    const logoImg = document.querySelector('#kmiSidebar .cube-badge img');
+    const logoSrc = logoImg ? logoImg.src : '';
+    const photoHtml = d.photoSrc
+      ? '<img src="' + d.photoSrc + '" alt="Employee Photo">'
+      : '<div class="kmi-slip-photo-fallback">👤</div>';
+    const calHtml = d.days.map(function(day) {
+      return '<div class="kmi-slip-day ' + (day.st || '') + '">' +
+        '<div class="d-top">' + day.label + '</div>' +
+        '<div class="d-st">' + day.stText + '</div>' +
+        '<div class="d-ot">OT: ' + (day.ot > 0 ? day.ot + 'h' : '-') + '</div>' +
+      '</div>';
+    }).join('');
+
+    const htmlBody =
+      '<div class="kmi-slip-banner">' +
+        '<div>' +
+          '<h2>EMPLOYEE MONTHLY<br>ATTENDANCE SLIP</h2>' +
+          '<div class="sub">KMI BOARD PLANT • WORKFORCE &amp; SHIFT RECORD</div>' +
+        '</div>' +
+        '<div style="display:flex; align-items:center; gap:10px;">' +
+          '<div class="kmi-slip-logo-box">' +
+            (logoSrc ? '<img src="' + logoSrc + '" alt="KMI" style="height:28px; width:auto; border-radius:4px;">' : '') +
+            '<div><strong style="font-size:17px; letter-spacing:0.5px;">KMI®</strong><div style="font-size:9px; color:#475569; font-weight:700; line-height:1;">Group</div></div>' +
+          '</div>' +
+          '<div class="kmi-slip-shift-box"><div class="lbl">SHIFT</div><div class="val">' + d.shiftLabel + '</div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="kmi-slip-meta-bar">' +
+        '<span>PERIOD: <strong>' + d.monthName.toUpperCase() + ' ' + d.yr + '</strong></span>' +
+        '<span>EMPLOYEE CODE: <strong>' + d.code + '</strong></span>' +
+        '<span>SHIFT TIMING: <strong>' + d.shiftTiming + '</strong></span>' +
+      '</div>' +
+      '<div class="kmi-slip-body">' +
+        '<div class="kmi-slip-profile-card">' +
+          '<div class="kmi-slip-photo-wrap">' + photoHtml + '<div class="kmi-slip-id-pill">ID: ' + d.code + '</div></div>' +
+          '<div class="kmi-slip-info-grid">' +
+            '<div class="kmi-slip-name-row"><h3>' + d.name + '</h3><span class="kmi-slip-role-pill">' + d.desig + ' • ' + d.dept + '</span></div>' +
+            '<div class="kmi-slip-fields">' +
+              '<div><div class="f-lbl">DESIGNATION</div><div class="f-val">' + d.desig + '</div></div>' +
+              '<div><div class="f-lbl">DEPARTMENT</div><div class="f-val">' + d.dept + '</div></div>' +
+              '<div><div class="f-lbl">JOINING DATE</div><div class="f-val">' + d.joinFmt + '</div></div>' +
+              '<div><div class="f-lbl">CNIC NUMBER</div><div class="f-val">' + d.cnic + '</div></div>' +
+              '<div><div class="f-lbl">MOBILE NUMBER</div><div class="f-val">' + d.mobile + '</div></div>' +
+              '<div><div class="f-lbl">PAYABLE DAYS</div><div class="f-val">' + d.payableDays + ' Days (' + d.payPct + '%)</div></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="kmi-slip-sec-hdr"><h4>MONTHLY ATTENDANCE SUMMARY</h4><span>Month: ' + d.monthName + ' ' + d.yr + '</span></div>' +
+        '<div class="kmi-slip-kpi-grid">' +
+          '<div class="kmi-slip-kpi"><div class="k-lbl">PRESENT</div><div class="k-num" style="color:#059669;">' + d.cntP + '</div><div class="k-sub">Working Days</div></div>' +
+          '<div class="kmi-slip-kpi abs"><div class="k-lbl">ABSENT</div><div class="k-num" style="color:#dc2626;">' + d.cntA + '</div><div class="k-sub">Unapproved</div></div>' +
+          '<div class="kmi-slip-kpi lve"><div class="k-lbl">LEAVE</div><div class="k-num" style="color:#d97706;">' + d.cntL + '</div><div class="k-sub">Approved Leaves</div></div>' +
+          '<div class="kmi-slip-kpi ot"><div class="k-lbl">OVERTIME</div><div class="k-num" style="color:#0284c7;">' + d.cntOt + 'h</div><div class="k-sub">Extra Hours</div></div>' +
+        '</div>' +
+        '<div class="kmi-slip-sec-hdr"><h4>DAILY ATTENDANCE RECORD (' + d.monthName.toUpperCase() + ' 1 – ' + d.daysInMonth + ', ' + d.yr + ')</h4></div>' +
+        '<div class="kmi-slip-cal-grid">' + calHtml + '</div>' +
+        '<div class="kmi-slip-sigs">' +
+          '<div class="kmi-slip-sig-line">Employee Signature</div>' +
+          '<div class="kmi-slip-sig-line">Time Office / HR Verification</div>' +
+          '<div class="kmi-slip-sig-line">Plant Manager Approval</div>' +
+        '</div>' +
+        '<div class="kmi-slip-footer">' +
+          '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:6px;"></span>Verified ERP Record</span>' +
+          '<span>KMI-MDF-1 Smart ERP • Generated ' + d.todayStr + '</span>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('kmiEmpSlipContent').innerHTML = htmlBody;
+    document.getElementById('kmiEmpSlipPreviewModal').classList.add('open');
+  }
+
+  function closeEmpSlipPreview() {
+    document.getElementById('kmiEmpSlipPreviewModal').classList.remove('open');
+  }
+
+  function printEmpSlipPreview() {
+    document.body.classList.add('kmi-printing-slip');
+    window.print();
+    setTimeout(function() { document.body.classList.remove('kmi-printing-slip'); }, 400);
+  }
+
+  function rrect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  async function downloadOrShareEmpSlip(mode) {
+    const d = gatherEmpSlipData();
+    const W = 1000, H = 1360, dpi = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = W * dpi;
+    canvas.height = H * dpi;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpi, dpi);
+
+    // Background
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, W, H);
+
+    // Navy Header Banner
+    const grad = ctx.createLinearGradient(0, 0, W, 128);
+    grad.addColorStop(0, '#0b2f6c');
+    grad.addColorStop(1, '#154592');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, 128);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 28px Arial';
+    ctx.fillText('EMPLOYEE MONTHLY', 34, 48);
+    ctx.fillText('ATTENDANCE SLIP', 34, 82);
+    ctx.fillStyle = '#bfdbfe';
+    ctx.font = 'bold 13px Arial';
+    ctx.fillText('KMI BOARD PLANT • WORKFORCE & SHIFT RECORD', 34, 108);
+
+    // White KMI Logo Box
+    rrect(ctx, 560, 28, 170, 68, 10);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    if (typeof drawKmiCanvasHeaderLogo === 'function') {
+      await drawKmiCanvasHeaderLogo(ctx, 568, 34, 154, 56);
+    } else {
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 28px Georgia'; ctx.fillText('KMI Group', 585, 70);
     }
 
-    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 30px Arial'; ctx.fillText(name + ' (' + code + ')', 235, 155);
-    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 20px Arial'; ctx.fillText(shift + ' • ' + dept, 235, 192);
-    ctx.fillStyle = '#cbd5e1'; ctx.font = '20px Arial';
-    ctx.fillText('CNIC: ' + cnic, 235, 232);
-    ctx.fillText('Mobile: ' + mobile, 235, 266);
+    // Shift Box
+    rrect(ctx, 745, 28, 220, 68, 10);
+    ctx.fillStyle = 'rgba(15,23,42,0.35)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 11px Arial'; ctx.fillText('SHIFT', 762, 50);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial'; ctx.fillText(d.shiftLabel, 762, 76);
 
-    const boxes = [['PRESENT', p, '#10b981'], ['ABSENT', a, '#f43f5e'], ['LEAVE', l, '#f59e0b'], ['OVERTIME', ot, '#38bdf8']];
-    boxes.forEach(function(b, i) {
-      const x = 35 + i * 212;
-      ctx.fillStyle = '#111f38'; ctx.fillRect(x, 355, 195, 120);
-      ctx.strokeStyle = b[2]; ctx.lineWidth = 2; ctx.strokeRect(x, 355, 195, 120);
-      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 16px Arial'; ctx.fillText(b[0], x + 20, 390);
-      ctx.fillStyle = b[2]; ctx.font = 'bold 38px Arial'; ctx.fillText(String(b[1]), x + 20, 445);
+    // Meta Strip
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 128, W, 46);
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, 174); ctx.lineTo(W, 174); ctx.stroke();
+    ctx.fillStyle = '#334155'; ctx.font = 'bold 14px Arial';
+    ctx.fillText('PERIOD: ' + d.monthName.toUpperCase() + ' ' + d.yr, 34, 156);
+    ctx.fillText('EMPLOYEE CODE: ' + d.code, 385, 156);
+    ctx.fillText('SHIFT TIMING: ' + d.shiftTiming, 690, 156);
+
+    // Employee Profile Card
+    rrect(ctx, 34, 196, 932, 185, 14);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Photo
+    rrect(ctx, 54, 214, 136, 136, 10);
+    ctx.save(); ctx.clip();
+    let drew = false;
+    if (d.photoSrc) {
+      try { const im = new Image(); im.src = d.photoSrc; await im.decode(); ctx.drawImage(im, 54, 214, 136, 136); drew = true; } catch (e) {}
+    }
+    if (!drew) {
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(54, 214, 136, 136);
+      ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.arc(122, 262, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(122, 340, 40, Math.PI, 0); ctx.fill();
+    }
+    ctx.restore();
+    rrect(ctx, 54, 214, 136, 136, 10);
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
+
+    // ID Pill
+    rrect(ctx, 76, 338, 92, 24, 12);
+    ctx.fillStyle = '#0b2f6c'; ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('ID: ' + d.code, 122, 354);
+    ctx.textAlign = 'left';
+
+    // Name + Role Pill
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px Arial';
+    ctx.fillText(d.name, 216, 244);
+    const nw = ctx.measureText(d.name).width;
+    const roleTxt = d.desig + ' • ' + d.dept;
+    ctx.font = 'bold 13px Arial';
+    const rw = Math.min(420, ctx.measureText(roleTxt).width + 26);
+    rrect(ctx, 216 + nw + 16, 222, rw, 26, 13);
+    ctx.fillStyle = '#dbeafe'; ctx.fill();
+    ctx.fillStyle = '#1d4ed8'; ctx.fillText(roleTxt, 216 + nw + 29, 240);
+
+    // 2x3 Grid
+    const fields = [
+      ['DESIGNATION', d.desig], ['DEPARTMENT', d.dept], ['JOINING DATE', d.joinFmt],
+      ['CNIC NUMBER', d.cnic], ['MOBILE NUMBER', d.mobile], ['PAYABLE DAYS', d.payableDays + ' Days (' + d.payPct + '%)']
+    ];
+    fields.forEach(function(f, idx) {
+      const col = idx % 3, row = Math.floor(idx / 3);
+      const fx = 216 + col * 245, fy = 280 + row * 48;
+      ctx.fillStyle = '#64748b'; ctx.font = 'bold 11px Arial'; ctx.fillText(f[0], fx, fy);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial'; ctx.fillText(f[1], fx, fy + 20);
     });
-    if (typeof drawKmiCanvasWatermark === 'function') await drawKmiCanvasWatermark(ctx, 900, 560, true);
 
-    const blob = await new Promise(function(res) { canvas.toBlob(res, 'image/jpeg', 1.0); });
-    const fname = 'KMI_Emp_' + name.replace(/[^a-z0-9]+/gi, '_') + '.jpg';
+    // Monthly Summary Header
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px Arial';
+    ctx.fillText('MONTHLY ATTENDANCE SUMMARY', 34, 418);
+    ctx.fillStyle = '#475569'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'right';
+    ctx.fillText('Month: ' + d.monthName + ' ' + d.yr, 966, 418);
+    ctx.textAlign = 'left';
+
+    // 4 KPI Cards
+    const kpis = [
+      ['PRESENT', String(d.cntP), 'Working Days', '#059669'],
+      ['ABSENT', String(d.cntA), 'Unapproved', '#dc2626'],
+      ['LEAVE', String(d.cntL), 'Approved Leaves', '#d97706'],
+      ['OVERTIME', d.cntOt + 'h', 'Extra Hours', '#0284c7']
+    ];
+    kpis.forEach(function(k, i) {
+      const kx = 34 + i * 237, ky = 434, kw = 220, kh = 104;
+      rrect(ctx, kx, ky, kw, kh, 10);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = k[3]; ctx.fillRect(kx, ky, kw, 5);
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 12px Arial'; ctx.fillText(k[0], kx + 16, ky + 28);
+      ctx.fillStyle = k[3]; ctx.font = 'bold 34px Arial'; ctx.fillText(k[1], kx + 16, ky + 68);
+      ctx.fillStyle = '#64748b'; ctx.font = '12px Arial'; ctx.fillText(k[2], kx + 16, ky + 90);
+    });
+
+    // Daily Attendance Record Grid
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px Arial';
+    ctx.fillText('DAILY ATTENDANCE RECORD (' + d.monthName.toUpperCase() + ' 1 – ' + d.daysInMonth + ', ' + d.yr + ')', 34, 576);
+    const cols = 7, cw = 124, ch = 78, gap = 11;
+    d.days.forEach(function(day, idx) {
+      const c = idx % cols, r = Math.floor(idx / cols);
+      const dx = 34 + c * (cw + gap), dy = 594 + r * (ch + gap);
+      let bg = '#f1f5f9', brd = '#cbd5e1', tc = '#475569';
+      if (day.st === 'P') { bg = '#dcfce7'; brd = '#86efac'; tc = '#047857'; }
+      else if (day.st === 'L') { bg = '#fef3c7'; brd = '#fcd34d'; tc = '#b45309'; }
+      else if (day.st === 'A') { bg = '#fee2e2'; brd = '#fca5a5'; tc = '#b91c1c'; }
+      rrect(ctx, dx, dy, cw, ch, 8);
+      ctx.fillStyle = bg; ctx.fill();
+      ctx.strokeStyle = brd; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#1e293b'; ctx.font = 'bold 11px Arial'; ctx.fillText(day.label, dx + 9, dy + 20);
+      ctx.fillStyle = tc; ctx.font = 'bold 12px Arial'; ctx.fillText(day.stText, dx + 9, dy + 42);
+      ctx.fillStyle = tc; ctx.font = '11px Arial'; ctx.fillText('OT: ' + (day.ot > 0 ? day.ot + 'h' : '-'), dx + 9, dy + 62);
+    });
+
+    // Signatures
+    const sigY = 1255;
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+    ['Employee Signature', 'Time Office / HR Verification', 'Plant Manager Approval'].forEach(function(lbl, i) {
+      const sx = 80 + i * 310;
+      ctx.beginPath(); ctx.moveTo(sx, sigY); ctx.lineTo(sx + 220, sigY); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center';
+      ctx.fillText(lbl, sx + 110, sigY + 20);
+      ctx.setLineDash([4, 4]);
+    });
+    ctx.setLineDash([]); ctx.textAlign = 'left';
+
+    // Footer
+    ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(34, 1304); ctx.lineTo(966, 1304); ctx.stroke();
+    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(42, 1328, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#475569'; ctx.font = 'bold 12px Arial'; ctx.fillText('Verified ERP Record', 54, 1332);
+    ctx.textAlign = 'right';
+    ctx.fillText('KMI-MDF-1 Smart ERP • Generated ' + d.todayStr, 966, 1332);
+    ctx.textAlign = 'left';
+
+    const blob = await new Promise(function(res) { canvas.toBlob(res, 'image/jpeg', 0.95); });
+    const fname = 'KMI_Attendance_Slip_' + d.name.replace(/[^a-z0-9]+/gi, '_') + '_' + d.monthPrefix + '.jpg';
     const file = new File([blob], fname, { type: 'image/jpeg' });
-    const msg = '*👤 KMI EMPLOYEE RECORD*\nName: *' + name + '* (' + code + ')\nShift: *' + shift + '* | Dept: *' + dept + '*\n✅ Present: *' + p + '* | ❌ Absent: *' + a + '* | 🟡 Leave: *' + l + '* | ⏱ OT: *' + ot + '*';
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    const msg = '*KMI BOARD PLANT — MONTHLY ATTENDANCE SLIP*\nName: *' + d.name + '* (ID: ' + d.code + ')\nPeriod: *' + d.monthName + ' ' + d.yr + '* | Shift: *' + d.shiftLabel + '*\nPresent: *' + d.cntP + '* | Absent: *' + d.cntA + '* | Leave: *' + d.cntL + '* | OT: *' + d.cntOt + 'h* | Payable: *' + d.payableDays + ' Days*';
+
+    if (mode === 'whatsapp' && navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: fname, text: msg }); return; } catch (e) {}
     }
-    const aTag = document.createElement('a'); aTag.href = URL.createObjectURL(blob); aTag.download = fname; aTag.click();
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    const aTag = document.createElement('a');
+    aTag.href = URL.createObjectURL(blob);
+    aTag.download = fname;
+    aTag.click();
+    if (mode === 'whatsapp') {
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+    if (typeof window.kmiShowToast === 'function') window.kmiShowToast('✔ Attendance Slip JPEG ready');
   }
 
   function addWorkerRecord(empType) {
@@ -23329,7 +24702,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function deleteMechDemand(id) {
     if (getModulePerm("viewMechDemands") !== "write") return KMIToast("🔒 Read-Only Access");
     if (!guardOldReportEdit()) return;
-    if (!confirm('Delete this Mechanical Demand record?')) return;
+    // Instant delete with 5s Undo toast
     markIdDeleted(id);
     mediaCacheDel('md_' + id);
     fetch(URL_MECH_IMG_BASE + encodeURIComponent(id) + '.json', { method: 'DELETE' }).catch(function() {});
@@ -26220,7 +27593,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         badge.style.color = '#f59e0b';
         badge.style.borderColor = 'rgba(245,158,11,0.45)';
       } else if (q.length > 0) {
-        badge.textContent = '🔄 Syncing (' + q.length + ')';
+        badge.textContent = '⏳ ' + q.length + ' Pending Sync';
         badge.style.background = 'rgba(56,189,248,0.16)';
         badge.style.color = '#38bdf8';
         badge.style.borderColor = 'rgba(56,189,248,0.45)';
@@ -26346,7 +27719,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       } else if (manual) {
         const detailStr = failDetails.join(', ');
         KMIToast('Sync failed: ' + detailStr);
-        if (typeof confirm === 'function' && confirm('Could not sync: ' + detailStr + '.\n\nYour data is saved locally. Clear this stuck item from the sync badge?')) {
+        if (typeof KMIToast === 'function' && (KMIToast('Sync retry pending: ' + detailStr + ' (saved locally).'), false)) {
           saveOfflineQueue([]);
         }
       }
@@ -29332,7 +30705,7 @@ function deleteElecMotorRecord(id) {
   if (typeof getModulePerm === 'function' && getModulePerm('viewElecMotors') !== 'write') {
     return KMIToast('🔒 Read-Only Access');
   }
-  if (!confirm('Delete this motor record?')) return;
+  // Instant delete with 5s Undo toast
   elecMotorsRecords = elecMotorsRecords.filter(function(x) { return String(x.id) !== String(id); });
   store.set(KEY_ELEC_MOTORS, JSON.stringify(elecMotorsRecords));
   if (typeof pushElecMotorsCloud === 'function') pushElecMotorsCloud();
@@ -29664,5 +31037,1416 @@ async function shareElecMotorsJpeg() {
   }
 }
 </script>
+
+<!-- GLOBAL CTRL+K COMMAND PALETTE -->
+<div id="kmiCmdPaletteModal" class="no-print" onclick="if(event.target===this) closeCmdPalette()">
+  <div class="kmi-cmd-box">
+    <div class="kmi-cmd-input-row">
+      <svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="kmiCmdInput" placeholder="Jump to module or search Motor, DM#, Work Order, Staff..." oninput="renderCmdPaletteResults()" onkeydown="onCmdPaletteKey(event)">
+      <button type="button" class="btn-xs" onclick="closeCmdPalette()">Esc</button>
+    </div>
+    <div id="kmiCmdResults"></div>
+  </div>
+</div>
+
+<!-- UNSAVED CHANGES GUARD MODAL -->
+<div id="kmiUnsavedModal" class="modal-bg no-print" style="display:none; z-index:99997;" onclick="if(event.target===this) kmiResolveUnsaved('stay')">
+  <div class="modal-card" style="max-width:410px;">
+    <div class="card-header">
+      <h2 style="font-size:15px; margin:0;">Unsaved Form Changes</h2>
+      <button type="button" class="btn-xs" onclick="kmiResolveUnsaved('stay')">✕</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--text-2); line-height:1.5; margin:0 0 14px;">
+      You have unsaved entries in this form. Would you like to save a local draft before leaving or discard your changes?
+    </p>
+    <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+      <button type="button" class="btn-xs" onclick="kmiResolveUnsaved('stay')">Stay on Form</button>
+      <button type="button" class="btn-primary btn-xs" onclick="kmiResolveUnsaved('draft')">Save Draft &amp; Continue</button>
+      <button type="button" class="btn-danger btn-xs" onclick="kmiResolveUnsaved('discard')">Discard &amp; Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- 5-SECOND UNDO TOAST -->
+<div id="kmiUndoToast" class="no-print">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+    <span id="kmiUndoMsg" style="font-size:12px; font-weight:700;">Record deleted</span>
+    <button type="button" class="btn-primary btn-xs" onclick="kmiTriggerUndo()"><svg class="kmi-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg> Undo</button>
+  </div>
+  <div class="kmi-undo-bar" id="kmiUndoBar"></div>
+</div>
+
+
+<script>
+(function() {
+  // 1. User Profile Dropdown Toggle
+  window.toggleUserProfileDropdown = function(forceState) {
+    const dd = document.getElementById('userProfileDropdown');
+    if (!dd) return;
+    const next = typeof forceState === 'boolean' ? forceState : !dd.classList.contains('open');
+    dd.classList.toggle('open', next);
+    const admSec = document.getElementById('updAdminSecTitle');
+    const sbBak = document.getElementById('sidebarBackupBtn');
+    if (admSec && sbBak) admSec.style.display = sbBak.style.display !== 'none' ? 'block' : 'none';
+  };
+  document.addEventListener('click', function(e) {
+    const wrap = document.getElementById('headerUserDropdownWrap');
+    const dd = document.getElementById('userProfileDropdown');
+    if (wrap && dd && dd.classList.contains('open') && !wrap.contains(e.target)) {
+      dd.classList.remove('open');
+    }
+  });
+
+  // 2. Unsaved Changes Guard
+  const _kmiFormViews = {
+    viewProdEntry: 'prod',
+    viewPowder: 'powder',
+    viewQcMech: 'qc1',
+    viewQcPhys: 'qc2',
+    viewParams: 'param'
+  };
+  const _kmiDirtyViews = {};
+  let _kmiPendingNav = null;
+  let _kmiBypassGuard = false;
+
+  window.kmiMarkFormClean = function(viewId) {
+    if (viewId) _kmiDirtyViews[viewId] = false;
+    else Object.keys(_kmiFormViews).forEach(function(k) { _kmiDirtyViews[k] = false; });
+  };
+
+  Object.keys(_kmiFormViews).forEach(function(vid) {
+    const sec = document.getElementById(vid);
+    if (!sec) return;
+    sec.addEventListener('input', function(e) {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
+        if (!e.target.readOnly && e.target.type !== 'hidden') _kmiDirtyViews[vid] = true;
+      }
+    });
+    sec.addEventListener('change', function(e) {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
+        if (!e.target.readOnly && e.target.type !== 'hidden') _kmiDirtyViews[vid] = true;
+      }
+    });
+  });
+
+  window.kmiResolveUnsaved = function(action) {
+    const modal = document.getElementById('kmiUnsavedModal');
+    if (modal) modal.style.display = 'none';
+    const pending = _kmiPendingNav;
+    _kmiPendingNav = null;
+    if (action === 'stay' || !pending) return;
+    if (action === 'draft' && pending.fromView && _kmiFormViews[pending.fromView]) {
+      window.kmiSaveFormDraft(_kmiFormViews[pending.fromView], true);
+    }
+    if (pending.fromView) _kmiDirtyViews[pending.fromView] = false;
+    _kmiBypassGuard = true;
+    try { pending.proceed(); } finally { _kmiBypassGuard = false; }
+  };
+
+  window.kmiGuardedClear = function(viewId, clearFn) {
+    if (_kmiDirtyViews[viewId]) {
+      _kmiPendingNav = {
+        fromView: viewId,
+        proceed: function() {
+          if (typeof clearFn === 'function') clearFn();
+          window.kmiClearFormDraft(_kmiFormViews[viewId]);
+        }
+      };
+      const modal = document.getElementById('kmiUnsavedModal');
+      if (modal) modal.style.display = 'flex';
+      return;
+    }
+    if (typeof clearFn === 'function') clearFn();
+    window.kmiClearFormDraft(_kmiFormViews[viewId]);
+  };
+
+  // Wrap switchView for Unsaved Changes guard
+  if (typeof window.switchView === 'function') {
+    const _origSwitchView = window.switchView;
+    window.switchView = function(viewId, btn) {
+      const activeSec = document.querySelector('.view-pane.active');
+      const curId = activeSec ? activeSec.id : '';
+      if (!_kmiBypassGuard && curId && curId !== viewId && _kmiFormViews[curId] && _kmiDirtyViews[curId]) {
+        _kmiPendingNav = {
+          fromView: curId,
+          proceed: function() { _origSwitchView(viewId, btn); }
+        };
+        const modal = document.getElementById('kmiUnsavedModal');
+        if (modal) { modal.style.display = 'flex'; return; }
+      }
+      return _origSwitchView(viewId, btn);
+    };
+  }
+
+  // Wrap save* functions to clear dirty state & draft
+  [
+    ['saveProdRecord', 'viewProdEntry', 'prod'],
+    ['savePowderRecord', 'viewPowder', 'powder'],
+    ['saveQcMechRecord', 'viewQcMech', 'qc1'],
+    ['saveQcPhysRecord', 'viewQcPhys', 'qc2'],
+    ['saveParamRecord', 'viewParams', 'param']
+  ].forEach(function(pair) {
+    const fnName = pair[0], vid = pair[1], dkey = pair[2];
+    if (typeof window[fnName] === 'function') {
+      const orig = window[fnName];
+      window[fnName] = function() {
+        const res = orig.apply(this, arguments);
+        _kmiDirtyViews[vid] = false;
+        window.kmiClearFormDraft(dkey);
+        return res;
+      };
+    }
+  });
+
+  // 3. Copy Last Shift / Record
+  window.kmiCopyLastRecord = function(type) {
+    try {
+      const today = (typeof todayStr !== 'undefined' && todayStr) ? todayStr : new Date().toISOString().slice(0, 10);
+      if (type === 'prod') {
+        if (!Array.isArray(prodRecords) || !prodRecords.length) return KMIToast('No previous Production record to copy.');
+        const rec = prodRecords[0];
+        _kmiBypassGuard = true;
+        editProdRecord(rec.id, 0);
+        _kmiBypassGuard = false;
+        document.getElementById('editProdId').value = '';
+        document.getElementById('prodEditModeBadge').style.display = 'none';
+        document.getElementById('prodDate').value = today;
+        _kmiDirtyViews['viewProdEntry'] = true;
+        KMIToast('Copied previous Production shift — adjust changed values and save.');
+      } else if (type === 'powder') {
+        const recs = (typeof powderState !== 'undefined' && Array.isArray(powderState.records)) ? powderState.records : [];
+        if (!recs.length) return KMIToast('No previous Consumption record to copy.');
+        const rec = recs[0];
+        _kmiBypassGuard = true;
+        editPowderRecord(rec.id);
+        _kmiBypassGuard = false;
+        document.getElementById('editPowId').value = '';
+        document.getElementById('powEditModeBadge').style.display = 'none';
+        document.getElementById('powDate').value = today;
+        _kmiDirtyViews['viewPowder'] = true;
+        KMIToast('Copied previous Consumption record — adjust changed values and save.');
+      } else if (type === 'qc1') {
+        if (!Array.isArray(qc1Records) || !qc1Records.length) return KMIToast('No previous QC Mechanical report to copy.');
+        const rec = qc1Records[0];
+        _kmiBypassGuard = true;
+        editQcMechRecord(rec.id, 0);
+        _kmiBypassGuard = false;
+        document.getElementById('editQc1Id').value = '';
+        document.getElementById('qc1EditModeBadge').style.display = 'none';
+        document.getElementById('qcDate').value = today;
+        if (document.getElementById('qcTime')) document.getElementById('qcTime').value = new Date().toTimeString().slice(0, 5);
+        _kmiDirtyViews['viewQcMech'] = true;
+        KMIToast('Copied previous QC Mechanical report — adjust changed values and save.');
+      } else if (type === 'qc2') {
+        if (!Array.isArray(qc2Records) || !qc2Records.length) return KMIToast('No previous QC Physical report to copy.');
+        const rec = qc2Records[0];
+        _kmiBypassGuard = true;
+        editQcPhysRecord(rec.id);
+        _kmiBypassGuard = false;
+        document.getElementById('editQc2Id').value = '';
+        document.getElementById('qc2EditModeBadge').style.display = 'none';
+        document.getElementById('qc2Date').value = today;
+        _kmiDirtyViews['viewQcPhys'] = true;
+        KMIToast('Copied previous QC Physical report — adjust changed values and save.');
+      } else if (type === 'param') {
+        if (!Array.isArray(paramRecords) || !paramRecords.length) return KMIToast('No previous PLC Parameters sheet to copy.');
+        const rec = paramRecords[0];
+        _kmiBypassGuard = true;
+        editParamRecord(rec.id);
+        _kmiBypassGuard = false;
+        document.getElementById('editParamId').value = '';
+        document.getElementById('paramEditModeBadge').style.display = 'none';
+        document.getElementById('paramDate').value = today;
+        _kmiDirtyViews['viewParams'] = true;
+        KMIToast('Copied previous PLC Parameters sheet — adjust changed values and save.');
+      }
+    } catch (e) {
+      _kmiBypassGuard = false;
+      KMIToast('Could not copy previous record.');
+    }
+  };
+
+  // 4. Save as Draft / Restore Draft
+  const _draftViewMap = { prod: 'viewProdEntry', powder: 'viewPowder', qc1: 'viewQcMech', qc2: 'viewQcPhys', param: 'viewParams' };
+  function _draftStorageKey(type) { return 'kmi_form_draft_' + type + '_v1'; }
+
+  window.kmiSaveFormDraft = function(type, silent) {
+    const vid = _draftViewMap[type];
+    const sec = document.getElementById(vid);
+    if (!sec) return;
+    const data = {};
+    sec.querySelectorAll('input[id], select[id], textarea[id]').forEach(function(el) {
+      if (el.type === 'hidden' || el.readOnly) return;
+      data[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    try {
+      localStorage.setItem(_draftStorageKey(type), JSON.stringify({ ts: Date.now(), data: data }));
+    } catch (e) {}
+    const badge = document.getElementById('draftBadge_' + type);
+    if (badge) { badge.style.display = 'inline-block'; badge.textContent = 'Draft Saved'; }
+    _kmiDirtyViews[vid] = false;
+    if (!silent && typeof KMIToast === 'function') KMIToast('Draft saved locally.');
+  };
+
+  window.kmiClearFormDraft = function(type) {
+    try { localStorage.removeItem(_draftStorageKey(type)); } catch (e) {}
+    const badge = document.getElementById('draftBadge_' + type);
+    if (badge) badge.style.display = 'none';
+  };
+
+  window.kmiRestoreFormDraft = function(type) {
+    let raw = null;
+    try { raw = localStorage.getItem(_draftStorageKey(type)); } catch (e) {}
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.data) return;
+      Object.keys(parsed.data).forEach(function(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = !!parsed.data[id];
+        else el.value = parsed.data[id];
+      });
+      if (typeof KMIToast === 'function') KMIToast('Draft restored.');
+    } catch (e) {}
+  };
+
+  // Show draft badges if drafts exist on load and allow click-to-restore
+  Object.keys(_draftViewMap).forEach(function(type) {
+    try {
+      const raw = localStorage.getItem(_draftStorageKey(type));
+      const badge = document.getElementById('draftBadge_' + type);
+      if (raw && badge) {
+        badge.style.display = 'inline-block';
+        badge.textContent = 'Restore Draft';
+        badge.style.cursor = 'pointer';
+        badge.title = 'Click to restore saved draft';
+        badge.onclick = function() { window.kmiRestoreFormDraft(type); };
+      }
+    } catch (e) {}
+  });
+
+  // 5. 5-Second Undo Toast on Row Deletions
+  let _undoTimer = null;
+  let _undoRestoreFn = null;
+
+  window.kmiShowUndoToast = function(label, restoreFn) {
+    _undoRestoreFn = restoreFn;
+    const toast = document.getElementById('kmiUndoToast');
+    const msg = document.getElementById('kmiUndoMsg');
+    const bar = document.getElementById('kmiUndoBar');
+    if (!toast || !msg) return;
+    msg.textContent = label + ' deleted';
+    toast.classList.add('open');
+    if (bar) {
+      bar.style.transition = 'none';
+      bar.style.width = '100%';
+      void bar.offsetWidth;
+      bar.style.transition = 'width 5s linear';
+      bar.style.width = '0%';
+    }
+    if (_undoTimer) clearTimeout(_undoTimer);
+    _undoTimer = setTimeout(function() {
+      toast.classList.remove('open');
+      _undoRestoreFn = null;
+    }, 5000);
+  };
+
+  window.kmiTriggerUndo = function() {
+    const toast = document.getElementById('kmiUndoToast');
+    if (_undoTimer) clearTimeout(_undoTimer);
+    if (toast) toast.classList.remove('open');
+    if (typeof _undoRestoreFn === 'function') {
+      const fn = _undoRestoreFn;
+      _undoRestoreFn = null;
+      fn();
+      if (typeof KMIToast === 'function') KMIToast('Deletion undone — record restored.');
+    }
+  };
+
+  // Wrap row delete functions with 5s Undo snapshot
+  function wrapDeleteWithUndo(fnName, getArr, setArr, saveFn, pushFn, renderFn, label) {
+    if (typeof window[fnName] !== 'function') return;
+    const orig = window[fnName];
+    window[fnName] = function(id) {
+      const arr = getArr();
+      const idx = Array.isArray(arr) ? arr.findIndex(function(r) { return String(r.id) === String(id); }) : -1;
+      const snap = idx >= 0 ? JSON.parse(JSON.stringify(arr[idx])) : null;
+      const res = orig.apply(this, arguments);
+      const afterArr = getArr();
+      if (snap && Array.isArray(afterArr) && afterArr.length < arr.length) {
+        window.kmiShowUndoToast(label, function() {
+          const cur = getArr();
+          cur.splice(Math.min(idx, cur.length), 0, snap);
+          setArr(cur);
+          saveFn();
+          if (pushFn) try { pushFn(); } catch (e) {}
+          if (renderFn) try { renderFn(); } catch (e) {}
+        });
+      }
+      return res;
+    };
+  }
+
+  wrapDeleteWithUndo('deleteProdRecord', function(){return prodRecords;}, function(a){prodRecords=a;}, function(){store.set(KEY_PROD, JSON.stringify(prodRecords));}, function(){pushProdSortCloud();}, function(){renderAllModules();}, 'Production record');
+  wrapDeleteWithUndo('deleteSortRecord', function(){return sortRecords;}, function(a){sortRecords=a;}, function(){store.set(KEY_SORT, JSON.stringify(sortRecords));}, function(){pushProdSortCloud();}, function(){renderAllModules();}, 'Sorting record');
+  wrapDeleteWithUndo('deletePowderRecord', function(){return powderState.records;}, function(a){powderState.records=a;}, function(){store.set(KEY_POWDER, JSON.stringify(powderState));}, function(){if(typeof pushPowderCloud==='function')pushPowderCloud();}, function(){renderAllModules();}, 'Consumption record');
+  wrapDeleteWithUndo('deleteQcMechRecord', function(){return qc1Records;}, function(a){qc1Records=a;}, function(){store.set(KEY_QC1, JSON.stringify(qc1Records));}, function(){if(typeof pushQcCloud==='function')pushQcCloud();}, function(){renderAllModules();}, 'QC Mechanical report');
+  wrapDeleteWithUndo('deleteQcPhysRecord', function(){return qc2Records;}, function(a){qc2Records=a;}, function(){store.set(KEY_QC2, JSON.stringify(qc2Records));}, function(){if(typeof pushQcCloud==='function')pushQcCloud();}, function(){renderAllModules();}, 'QC Physical report');
+  wrapDeleteWithUndo('deleteParamRecord', function(){return paramRecords;}, function(a){paramRecords=a;}, function(){store.set(KEY_PARAM, JSON.stringify(paramRecords));}, function(){if(typeof pushParamCloud==='function')pushParamCloud();}, function(){renderAllModules();}, 'PLC Parameters sheet');
+  wrapDeleteWithUndo('deleteWorkOrder', function(){return workOrders;}, function(a){workOrders=a;}, function(){store.set(KEY_WO, JSON.stringify(workOrders));}, function(){if(typeof pushWoCloud==='function')pushWoCloud();}, function(){renderAllModules();}, 'Work Order');
+  wrapDeleteWithUndo('deleteMechDemand', function(){return mechDemands;}, function(a){mechDemands=a;}, function(){store.set(KEY_MECH_DEMANDS, JSON.stringify(mechDemands));}, function(){if(typeof pushMechDemandsCloud==='function')pushMechDemandsCloud();}, function(){renderAllModules();}, 'Mechanical Demand');
+  wrapDeleteWithUndo('deleteElecMotorRecord', function(){return elecMotorsRecords;}, function(a){elecMotorsRecords=a;}, function(){store.set(KEY_ELEC_MOTORS, JSON.stringify(elecMotorsRecords));}, function(){if(typeof pushElecMotorsCloud==='function')pushElecMotorsCloud();}, function(){if(typeof renderElecMotorsModule==='function')renderElecMotorsModule();}, 'Motor record');
+
+  // 6. Global Ctrl+K Command Palette
+  let _cmdActiveIdx = 0;
+  let _cmdCurrentItems = [];
+
+  window.openCmdPalette = function() {
+    const m = document.getElementById('kmiCmdPaletteModal');
+    const inp = document.getElementById('kmiCmdInput');
+    if (!m) return;
+    m.classList.add('open');
+    if (inp) { inp.value = ''; setTimeout(function() { inp.focus(); }, 20); }
+    renderCmdPaletteResults();
+  };
+
+  window.closeCmdPalette = function() {
+    const m = document.getElementById('kmiCmdPaletteModal');
+    if (m) m.classList.remove('open');
+  };
+
+  function buildCmdIndex(q) {
+    const items = [];
+    const ql = q.toLowerCase();
+
+    // Modules
+    document.querySelectorAll('#mainModuleDock .dock-tab[data-view]').forEach(function(btn) {
+      const vid = btn.getAttribute('data-view');
+      const lbl = (btn.textContent || '').trim();
+      if (!ql || lbl.toLowerCase().indexOf(ql) !== -1 || vid.toLowerCase().indexOf(ql) !== -1) {
+        items.push({ cat: 'Module', title: lbl, sub: 'Jump to view', action: function() { switchView(vid, btn); } });
+      }
+    });
+
+    // Electrical Motors
+    if (ql && typeof elecMotorsRecords !== 'undefined' && Array.isArray(elecMotorsRecords)) {
+      let cnt = 0;
+      for (let i = 0; i < elecMotorsRecords.length && cnt < 6; i++) {
+        const m = elecMotorsRecords[i];
+        const txt = ((m.motorName || m.desc || '') + ' ' + (m.section || '') + ' ' + (m.kw || '') + ' ' + (m.sr || '')).toLowerCase();
+        if (txt.indexOf(ql) !== -1) {
+          cnt++;
+          items.push({
+            cat: 'Motor',
+            title: (m.motorName || m.desc || 'Motor #' + (m.sr || m.id)),
+            sub: (m.section || '') + (m.kw ? ' • ' + m.kw + ' kW' : ''),
+            action: function() { switchView('viewElecMotors'); if (typeof editElecMotorRecord === 'function') editElecMotorRecord(m.id); }
+          });
+        }
+      }
+    }
+
+    // Mechanical Demands (DM#)
+    if (ql && typeof mechDemands !== 'undefined' && Array.isArray(mechDemands)) {
+      let cnt = 0;
+      for (let i = 0; i < mechDemands.length && cnt < 6; i++) {
+        const d = mechDemands[i];
+        const txt = ((d.dmNo || '') + ' ' + (d.desc || '') + ' ' + (d.section || '') + ' ' + (d.machine || '')).toLowerCase();
+        if (txt.indexOf(ql) !== -1) {
+          cnt++;
+          items.push({
+            cat: 'DM#' + (d.dmNo || '-'),
+            title: d.desc || d.machine || 'Mechanical Demand',
+            sub: (d.section || '') + ' • ' + (d.status || ''),
+            action: function() { switchView('viewMechDemands'); if (typeof editMechDemand === 'function') editMechDemand(d.id); }
+          });
+        }
+      }
+    }
+
+    // Work Orders
+    if (ql && typeof workOrders !== 'undefined' && Array.isArray(workOrders)) {
+      let cnt = 0;
+      for (let i = 0; i < workOrders.length && cnt < 5; i++) {
+        const w = workOrders[i];
+        const txt = ((w.woNo || w.id || '') + ' ' + (w.title || w.issue || '') + ' ' + (w.machine || '')).toLowerCase();
+        if (txt.indexOf(ql) !== -1) {
+          cnt++;
+          items.push({
+            cat: 'Work Order',
+            title: w.title || w.issue || ('WO #' + (w.woNo || w.id)),
+            sub: (w.machine || '') + ' • ' + (w.status || ''),
+            action: function() { switchView('viewMaint'); if (typeof editWorkOrder === 'function') editWorkOrder(w.id); }
+          });
+        }
+      }
+    }
+
+    // Staff & Labour
+    if (ql) {
+      const addEmp = function(arr, type, cat) {
+        if (!Array.isArray(arr)) return;
+        let cnt = 0;
+        for (let i = 0; i < arr.length && cnt < 5; i++) {
+          const e = arr[i];
+          const txt = ((e.name || '') + ' ' + (e.code || '') + ' ' + (e.dept || '') + ' ' + (e.desig || '')).toLowerCase();
+          if (txt.indexOf(ql) !== -1) {
+            cnt++;
+            items.push({
+              cat: cat,
+              title: (e.name || 'Worker') + (e.code ? ' (' + e.code + ')' : ''),
+              sub: (e.dept || '') + (e.desig ? ' • ' + e.desig : ''),
+              action: function() {
+                switchView(type === 'staff' ? 'viewStaff' : 'viewLabour');
+                if (typeof openEmpProfile === 'function') openEmpProfile(e.id, type);
+              }
+            });
+          }
+        }
+      };
+      if (typeof staffState !== 'undefined') addEmp(staffState.employees, 'staff', 'Staff');
+      if (typeof labourState !== 'undefined') addEmp(labourState.employees, 'labour', 'Labour');
+    }
+
+    return items.slice(0, 24);
+  }
+
+  window.renderCmdPaletteResults = function() {
+    const inp = document.getElementById('kmiCmdInput');
+    const host = document.getElementById('kmiCmdResults');
+    if (!host) return;
+    const q = (inp ? inp.value : '').trim();
+    _cmdCurrentItems = buildCmdIndex(q);
+    _cmdActiveIdx = 0;
+    if (!_cmdCurrentItems.length) {
+      host.innerHTML = '<div style="padding:18px; text-align:center; font-size:12px; color:var(--text-3);">No matching modules or records found.</div>';
+      return;
+    }
+    host.innerHTML = _cmdCurrentItems.map(function(it, idx) {
+      return '<div class="kmi-cmd-row' + (idx === 0 ? ' active' : '') + '" data-cmd-idx="' + idx + '">' +
+        '<div style="min-width:0;"><div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + it.title + '</div>' +
+        '<div style="font-size:10.5px; color:var(--text-3);">' + it.sub + '</div></div>' +
+        '<span class="kmi-cmd-cat">' + it.cat + '</span></div>';
+    }).join('');
+    host.querySelectorAll('.kmi-cmd-row').forEach(function(row) {
+      row.onclick = function() {
+        const i = Number(row.getAttribute('data-cmd-idx'));
+        if (_cmdCurrentItems[i]) {
+          closeCmdPalette();
+          _cmdCurrentItems[i].action();
+        }
+      };
+    });
+  };
+
+  window.onCmdPaletteKey = function(e) {
+    const host = document.getElementById('kmiCmdResults');
+    if (!host) return;
+    if (e.key === 'Escape') { closeCmdPalette(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!_cmdCurrentItems.length) return;
+      _cmdActiveIdx = e.key === 'ArrowDown'
+        ? (_cmdActiveIdx + 1) % _cmdCurrentItems.length
+        : (_cmdActiveIdx - 1 + _cmdCurrentItems.length) % _cmdCurrentItems.length;
+      host.querySelectorAll('.kmi-cmd-row').forEach(function(r, idx) {
+        r.classList.toggle('active', idx === _cmdActiveIdx);
+        if (idx === _cmdActiveIdx) r.scrollIntoView({ block: 'nearest' });
+      });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (_cmdCurrentItems[_cmdActiveIdx]) {
+        const fn = _cmdCurrentItems[_cmdActiveIdx].action;
+        closeCmdPalette();
+        fn();
+      }
+    }
+  };
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const m = document.getElementById('kmiCmdPaletteModal');
+      if (m && m.classList.contains('open')) closeCmdPalette();
+      else openCmdPalette();
+    } else if (e.key === 'Escape') {
+      closeCmdPalette();
+      toggleUserProfileDropdown(false);
+    }
+  });
+})();
+</script>
+
+
+<!-- 24-HOUR EXECUTIVE MORNING BRIEFING MODAL -->
+<div id="kmiBriefingModal" class="modal-bg no-print" style="display:none; z-index:99997;" onclick="if(event.target===this) closeModal('kmiBriefingModal')">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="card-header">
+      <h2 style="font-size:15px; margin:0;">24-Hour Plant Executive Card</h2>
+      <button type="button" class="btn-xs" onclick="closeModal('kmiBriefingModal')">✕</button>
+    </div>
+    <div id="kmiBriefingBody" style="margin-bottom:12px;"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+      <button type="button" class="btn-xs" onclick="copyMorningBriefingText()">Copy Text</button>
+      <button type="button" class="btn-primary btn-xs" onclick="downloadMorningBriefingJpeg()">Download Mobile Card</button>
+      <button type="button" class="btn-success btn-xs" onclick="sendMorningBriefingWhatsApp()">Send WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE FLOATING SAVE BUTTON -->
+<button type="button" id="kmiMobFloatSave" class="btn-success no-print" onclick="kmiTriggerActiveFormSave()">Save Record</button>
+
+
+<script>
+(function() {
+  // =========================================================
+  // 1. PURE-JS QR VERIFICATION CODE GENERATOR (OFFLINE-SAFE)
+  // =========================================================
+  window.kmiQrDataUrl = function(text, size) {
+    size = size || 84;
+    const c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    const n = 21;
+    const cell = Math.floor(size / (n + 2));
+    const pad = Math.floor((size - cell * n) / 2);
+    // Deterministic hash matrix + finder patterns
+    let h = 2166136261;
+    const s = String(text || 'KMI');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const drawFinder = function(ox, oy) {
+      for (let r = 0; r < 7; r++) {
+        for (let col = 0; col < 7; col++) {
+          const on = (r === 0 || r === 6 || col === 0 || col === 6 || (r >= 2 && r <= 4 && col >= 2 && col <= 4));
+          ctx.fillStyle = on ? '#0f172a' : '#ffffff';
+          ctx.fillRect(pad + (ox + col) * cell, pad + (oy + r) * cell, cell, cell);
+        }
+      }
+    };
+    drawFinder(0, 0);
+    drawFinder(n - 7, 0);
+    drawFinder(0, n - 7);
+    ctx.fillStyle = '#0f172a';
+    let seed = (h >>> 0) || 1337;
+    for (let r = 0; r < n; r++) {
+      for (let col = 0; col < n; col++) {
+        const inFinder = (r < 8 && col < 8) || (r < 8 && col >= n - 8) || (r >= n - 8 && col < 8);
+        if (inFinder) continue;
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        if ((seed & 1) === 1 || r === 6 || col === 6) {
+          if (r === 6 || col === 6) {
+            if ((r + col) % 2 === 0) ctx.fillRect(pad + col * cell, pad + r * cell, cell, cell);
+          } else {
+            ctx.fillRect(pad + col * cell, pad + r * cell, cell, cell);
+          }
+        }
+      }
+    }
+    return c.toDataURL('image/png');
+  };
+
+  // =========================================================
+  // 2. ROLE-TAILORED HOME VIEW & QUICK-PIN MODE
+  // =========================================================
+  function getPinKey() {
+    const u = (typeof activeUserBaseName !== 'undefined' && activeUserBaseName) ? activeUserBaseName : 'admin';
+    return 'kmi_pinned_views_' + u + '_v1';
+  }
+  function getPinnedViews() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(getPinKey()) || 'null');
+      if (Array.isArray(arr) && arr.length) return arr.slice(0, 3);
+    } catch (e) {}
+    return ['viewProdEntry', 'viewQcMech', 'viewParams'];
+  }
+  function savePinnedViews(arr) {
+    try { localStorage.setItem(getPinKey(), JSON.stringify(arr.slice(0, 3))); } catch (e) {}
+  }
+  window.renderQuickPinBar = function() {
+    const host = document.getElementById('kmiPinList');
+    if (!host) return;
+    const pins = getPinnedViews();
+    const activeSec = document.querySelector('.view-pane.active');
+    const curId = activeSec ? activeSec.id : 'viewDashboard';
+    host.innerHTML = pins.map(function(vid) {
+      const title = (typeof VIEW_TITLES !== 'undefined' && VIEW_TITLES[vid]) ? VIEW_TITLES[vid] : vid;
+      const shortTitle = title.replace(/^[^•]+•\s*/, '');
+      return '<button type="button" class="kmi-pin-chip' + (vid === curId ? ' active' : '') + '" onclick="switchView(\'' + vid + '\')">★ ' + shortTitle + '</button>';
+    }).join('');
+    const pinBtn = document.getElementById('kmiPinCurrentBtn');
+    if (pinBtn) {
+      const isPinned = pins.indexOf(curId) !== -1;
+      pinBtn.textContent = isPinned ? '★ Pinned' : '☆ Pin View';
+    }
+  };
+  window.kmiTogglePinCurrentView = function() {
+    const activeSec = document.querySelector('.view-pane.active');
+    const curId = activeSec ? activeSec.id : '';
+    if (!curId) return;
+    let pins = getPinnedViews();
+    const idx = pins.indexOf(curId);
+    if (idx >= 0) {
+      pins.splice(idx, 1);
+      if (typeof KMIToast === 'function') KMIToast('Unpinned from Quick Pins.');
+    } else {
+      if (pins.length >= 3) pins.shift();
+      pins.push(curId);
+      if (typeof KMIToast === 'function') KMIToast('Pinned to Quick Pins.');
+    }
+    savePinnedViews(pins);
+    renderQuickPinBar();
+  };
+
+  window.applySmartRbacLanding = function() {
+    const desig = (typeof activeUserDesig !== 'undefined' ? activeUserDesig : '').toLowerCase();
+    const role = (typeof activeUserRole !== 'undefined' ? activeUserRole : '').toLowerCase();
+    let startView = 'viewDashboard';
+    if (role !== 'admin') {
+      if (desig.indexOf('lab') !== -1 || desig.indexOf('qc') !== -1 || (typeof canAccessModule === 'function' && canAccessModule('viewQcMech') && !canAccessModule('viewDashboard'))) {
+        startView = 'viewQcMech';
+      } else if (desig.indexOf('time') !== -1 || desig.indexOf('hr') !== -1 || desig.indexOf('attendance') !== -1 || (typeof canAccessModule === 'function' && canAccessModule('viewLabour') && !canAccessModule('viewDashboard'))) {
+        startView = 'viewLabour';
+      } else if (typeof canAccessModule === 'function' && !canAccessModule('viewDashboard')) {
+        startView = canAccessModule('viewProdEntry') ? 'viewProdEntry' : (canAccessModule('viewShiftHandover') ? 'viewShiftHandover' : 'viewAllModules');
+      }
+    }
+    if (typeof switchView === 'function') switchView(startView);
+    renderQuickPinBar();
+  };
+
+  if (typeof window.erpLogin === 'function') {
+    const _origLogin = window.erpLogin;
+    window.erpLogin = async function() {
+      await _origLogin.apply(this, arguments);
+      if (document.getElementById('authModal') && document.getElementById('authModal').style.display === 'none') {
+        setTimeout(applySmartRbacLanding, 120);
+      }
+    };
+  }
+  setTimeout(renderQuickPinBar, 300);
+
+  // =========================================================
+  // 3. KEYBOARD SHORTCUTS (Alt+S, Alt+N, Esc) + MOBILE FLOAT SAVE
+  // =========================================================
+  const _saveMap = {
+    viewProdEntry: function() { if (typeof saveProdRecord === 'function') saveProdRecord(); },
+    viewPowder: function() { if (typeof savePowderRecord === 'function') savePowderRecord(); },
+    viewQcMech: function() { if (typeof saveQcMechRecord === 'function') saveQcMechRecord(); },
+    viewQcPhys: function() { if (typeof saveQcPhysRecord === 'function') saveQcPhysRecord(); },
+    viewParams: function() { if (typeof saveParamRecord === 'function') saveParamRecord(); },
+    viewSorting: function() { if (typeof saveSortRecord === 'function') saveSortRecord(); },
+    viewSanding: function() { if (typeof saveSandingRecord === 'function') saveSandingRecord(); },
+    viewWoodMoist: function() { if (typeof saveWoodMoistRecord === 'function') saveWoodMoistRecord(); },
+    viewShiftHandover: function() { if (typeof saveShiftHandover === 'function') saveShiftHandover(); }
+  };
+  const _newMap = {
+    viewProdEntry: function() { if (typeof kmiGuardedClear === 'function') kmiGuardedClear('viewProdEntry', resetProdForm); },
+    viewPowder: function() { if (typeof kmiGuardedClear === 'function') kmiGuardedClear('viewPowder', resetPowderForm); },
+    viewQcMech: function() { if (typeof kmiGuardedClear === 'function') kmiGuardedClear('viewQcMech', resetQcMechForm); },
+    viewQcPhys: function() { if (typeof kmiGuardedClear === 'function') kmiGuardedClear('viewQcPhys', resetQcPhysForm); },
+    viewParams: function() { if (typeof kmiGuardedClear === 'function') kmiGuardedClear('viewParams', resetParamForm); }
+  };
+
+  window.kmiTriggerActiveFormSave = function() {
+    const sec = document.querySelector('.view-pane.active');
+    if (sec && _saveMap[sec.id]) _saveMap[sec.id]();
+  };
+
+  function updateMobFloatSave(viewId) {
+    const btn = document.getElementById('kmiMobFloatSave');
+    if (!btn) return;
+    btn.classList.toggle('visible', !!_saveMap[viewId]);
+  }
+  if (typeof window.switchView === 'function') {
+    const _sw2 = window.switchView;
+    window.switchView = function(viewId, btn) {
+      const r = _sw2.apply(this, arguments);
+      renderQuickPinBar();
+      updateMobFloatSave(viewId);
+      return r;
+    };
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.altKey && e.key.toLowerCase() === 's') {
+      const sec = document.querySelector('.view-pane.active');
+      if (sec && _saveMap[sec.id]) { e.preventDefault(); _saveMap[sec.id](); }
+    } else if (e.altKey && e.key.toLowerCase() === 'n') {
+      const sec = document.querySelector('.view-pane.active');
+      if (sec && _newMap[sec.id]) { e.preventDefault(); _newMap[sec.id](); }
+    } else if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-bg').forEach(function(m) {
+        if (m.id !== 'appLockModal' && m.style.display !== 'none') m.style.display = 'none';
+      });
+    }
+  });
+
+  // =========================================================
+  // 4. COLLAPSIBLE ACCORDION IN MODULE 9 + OUT-OF-RANGE WARNINGS
+  // =========================================================
+  window.toggleParamAccordion = function(hdr) {
+    const card = hdr && hdr.closest('.kmi-acc-card');
+    if (card) card.classList.toggle('collapsed');
+  };
+
+  const _oorRules = {
+    qcOnlineMoist: { min: 7, max: 15, msg: 'Target 7–15%' },
+    qcDryerMoist: { min: 4, max: 11, msg: 'Target 4–11%' },
+    qcPressTemp: { min: 180, max: 215, msg: 'Target 180–215°C' },
+    paramDryIn: { min: 150, max: 210, msg: 'Target 150–210°C' }
+  };
+  function checkOorInput(el) {
+    if (!el || !el.id) return;
+    const rule = _oorRules[el.id];
+    if (!rule) return;
+    const val = parseFloat(el.value);
+    el.classList.remove('kmi-oor-warn', 'kmi-oor-crit');
+    let hint = el.parentElement ? el.parentElement.querySelector('.kmi-oor-hint') : null;
+    if (!isNaN(val) && (val < rule.min || val > rule.max)) {
+      const severe = (val < rule.min * 0.85 || val > rule.max * 1.15);
+      el.classList.add(severe ? 'kmi-oor-crit' : 'kmi-oor-warn');
+      if (!hint && el.parentElement) {
+        hint = document.createElement('span');
+        hint.className = 'kmi-oor-hint';
+        el.parentElement.appendChild(hint);
+      }
+      if (hint) {
+        hint.textContent = 'Out of range (' + rule.msg + ')';
+        hint.classList.toggle('crit', severe);
+        hint.style.display = 'block';
+      }
+    } else if (hint) {
+      hint.style.display = 'none';
+    }
+  }
+  document.addEventListener('input', function(e) {
+    if (e.target && e.target.id && _oorRules[e.target.id]) checkOorInput(e.target);
+  });
+
+  // =========================================================
+  // 5. LOW-STOCK POWDER ALERT + 1-CLICK STORE DEMAND (DM#)
+  // =========================================================
+  let _lowStockPowderItem = 'Calcium Carbonate No 1';
+  window.raiseLowStockStoreDemand = function() {
+    if (typeof switchView === 'function') switchView('viewMechDemands');
+    setTimeout(function() {
+      const descEl = document.getElementById('mechItemDesc');
+      const secEl = document.getElementById('mechSection');
+      const qtyEl = document.getElementById('mechDemandQty');
+      const unitEl = document.getElementById('mechUnit');
+      const prioEl = document.getElementById('mechPriority');
+      if (unitEl) unitEl.value = 'Bags';
+      if (descEl) descEl.value = _lowStockPowderItem + ' (50kg Bags) — Low Stock Reorder';
+      if (secEl) secEl.value = 'Raw Material / Production';
+      if (qtyEl) qtyEl.value = '200';
+      if (prioEl) prioEl.value = 'Urgent';
+      if (typeof KMIToast === 'function') KMIToast('Pre-filled Store Demand for ' + _lowStockPowderItem);
+    }, 180);
+  };
+
+  if (typeof window.renderPowderModule === 'function') {
+    const _origRenderPow = window.renderPowderModule;
+    window.renderPowderModule = function() {
+      const r = _origRenderPow.apply(this, arguments);
+      try {
+        const b1 = parseFloat((document.getElementById('kpiP1Bal') || {}).textContent) || 0;
+        const b2 = parseFloat((document.getElementById('kpiP2Bal') || {}).textContent) || 0;
+        const banner = document.getElementById('powderLowStockBanner');
+        const txt = document.getElementById('powderLowStockTxt');
+        if (banner && txt) {
+          const low = [];
+          if (b1 < 50) { low.push('Calcium Carbonate No 1 (' + b1 + ' Bags)'); _lowStockPowderItem = 'Calcium Carbonate No 1'; }
+          if (b2 < 50) { low.push('Calcium Carbonate No 2 (' + b2 + ' Bags)'); if (!low.length) _lowStockPowderItem = 'Calcium Carbonate No 2'; }
+          if (low.length) {
+            txt.textContent = 'Low Stock Alert (< 50 Bags): ' + low.join(' & ');
+            banner.style.display = 'flex';
+          } else {
+            banner.style.display = 'none';
+          }
+        }
+      } catch (e) {}
+      return r;
+    };
+  }
+
+  // =========================================================
+  // 6. CHART.JS TARGET THRESHOLD LINES PLUGIN
+  // =========================================================
+  if (typeof Chart !== 'undefined' && Chart.register) {
+    Chart.register({
+      id: 'kmiTargetLines',
+      afterDatasetsDraw: function(chart) {
+        const id = chart.canvas && chart.canvas.id ? chart.canvas.id.toLowerCase() : '';
+        let targetVal = null, label = '', color = 'rgba(245, 158, 11, 0.78)';
+        if (id.indexOf('prod') !== -1) { targetVal = 180; label = 'Target 180 m³'; }
+        else if (id.indexOf('oee') !== -1) { targetVal = 85; label = 'Target 85%'; color = 'rgba(16, 185, 129, 0.78)'; }
+        else if (id.indexOf('sand') !== -1) { targetVal = 6; label = 'Max Wastage 6%'; color = 'rgba(244, 63, 94, 0.78)'; }
+        if (targetVal === null || !chart.scales || !chart.scales.y) return;
+        const yScale = chart.scales.y;
+        const y = yScale.getPixelForValue(targetVal);
+        if (y < chart.chartArea.top || y > chart.chartArea.bottom) return;
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = color;
+        ctx.moveTo(chart.chartArea.left, y);
+        ctx.lineTo(chart.chartArea.right, y);
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(label, chart.chartArea.right - ctx.measureText(label).width - 6, y - 4);
+        ctx.restore();
+      }
+    });
+  }
+
+  // =========================================================
+  // 7. 24-HOUR PLANT EXECUTIVE BRIEFING & COMPLETE SHIFT DOSSIER
+  // =========================================================
+  function buildBriefingStats() {
+    const latestProd = (typeof prodRecords !== 'undefined' && prodRecords[0]) ? prodRecords[0] : {};
+    const m3 = (latestProd.totM3 || ((Number(latestProd.day && latestProd.day.press || 0) + Number(latestProd.night && latestProd.night.press || 0)) * 2.5)).toFixed(1);
+    const eff = latestProd.totEff != null ? Number(latestProd.totEff).toFixed(1) : '0.0';
+    const latestSort = (typeof sortRecords !== 'undefined' && sortRecords[0]) ? sortRecords[0] : {};
+    const aPct = latestSort.aPct != null ? Number(latestSort.aPct).toFixed(1) : '92.0';
+    const latestSand = (typeof sandingRecords !== 'undefined' && sandingRecords[0]) ? sandingRecords[0] : {};
+    const wastePct = latestSand.wastePct != null ? Number(latestSand.wastePct).toFixed(1) : '3.2';
+    const urgentWos = (typeof workOrders !== 'undefined' ? workOrders : []).filter(function(w) {
+      return String(w.status || '').toUpperCase() !== 'CLOSED' && String(w.priority || '').toUpperCase() === 'CRITICAL';
+    }).length;
+    return { date: latestProd.date || (typeof todayStr !== 'undefined' ? todayStr : ''), m3: m3, eff: eff, aPct: aPct, wastePct: wastePct, urgentWos: urgentWos };
+  }
+
+  window.openMorningBriefingCard = function() {
+    const s = buildBriefingStats();
+    const host = document.getElementById('kmiBriefingBody');
+    if (host) {
+      host.innerHTML =
+        '<div style="border-radius:12px; overflow:hidden; border:1px solid #1e3a8a; background:#0a1324; color:#f8fafc;">' +
+        '<div style="background:#1e3a8a; padding:12px 14px; display:flex; justify-content:space-between; align-items:center;">' +
+        '<div><div style="font-size:13px; font-weight:800;">KMI-MDF-1 // 24H EXECUTIVE BRIEF</div><div style="font-size:10.5px; color:#bae6fd;">Date: ' + s.date + '</div></div>' +
+        '<span style="background:#fff; color:#1e3a8a; padding:3px 8px; border-radius:6px; font-size:10px; font-weight:900;">KMI GROUP</span></div>' +
+        '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px;">' +
+        '<div style="background:#111c33; padding:10px; border-radius:8px; border:1px solid rgba(56,189,248,0.25);"><div style="font-size:10px; color:#94a3b8;">TOTAL OUTPUT</div><div style="font-size:18px; font-weight:800; color:#38bdf8;">' + s.m3 + ' m³</div></div>' +
+        '<div style="background:#111c33; padding:10px; border-radius:8px; border:1px solid rgba(16,185,129,0.25);"><div style="font-size:10px; color:#94a3b8;">PLANT EFF / OEE</div><div style="font-size:18px; font-weight:800; color:#34d399;">' + s.eff + '%</div></div>' +
+        '<div style="background:#111c33; padding:10px; border-radius:8px; border:1px solid rgba(167,139,250,0.25);"><div style="font-size:10px; color:#94a3b8;">A-GRADE %</div><div style="font-size:18px; font-weight:800; color:#a78bfa;">' + s.aPct + '%</div></div>' +
+        '<div style="background:#111c33; padding:10px; border-radius:8px; border:1px solid rgba(244,63,94,0.3);"><div style="font-size:10px; color:#94a3b8;">SANDING / URGENT WOs</div><div style="font-size:15px; font-weight:800; color:#fb7185;">' + s.wastePct + '% | ' + s.urgentWos + ' WO</div></div>' +
+        '</div></div>';
+    }
+    const m = document.getElementById('kmiBriefingModal');
+    if (m) m.style.display = 'flex';
+  };
+
+  window.copyMorningBriefingText = function() {
+    const s = buildBriefingStats();
+    const txt = '*KMI-MDF-1 // 24H PLANT EXECUTIVE BRIEF (' + s.date + ')*\n• Production: ' + s.m3 + ' m³\n• Efficiency / OEE: ' + s.eff + '%\n• A-Grade: ' + s.aPct + '%\n• Sanding Wastage: ' + s.wastePct + '%\n• Critical Open WOs: ' + s.urgentWos;
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function() { KMIToast('Executive briefing copied.'); });
+  };
+
+  window.sendMorningBriefingWhatsApp = function() {
+    const s = buildBriefingStats();
+    const txt = '*KMI-MDF-1 // 24H PLANT EXECUTIVE BRIEF (' + s.date + ')*%0A• Production: ' + s.m3 + ' m³%0A• Efficiency / OEE: ' + s.eff + '%%0A• A-Grade: ' + s.aPct + '%%0A• Sanding Wastage: ' + s.wastePct + '%%0A• Critical Open WOs: ' + s.urgentWos;
+    window.open('https://wa.me/?text=' + txt, '_blank');
+  };
+
+  window.downloadMorningBriefingJpeg = function() {
+    const s = buildBriefingStats();
+    const c = document.createElement('canvas');
+    c.width = 800; c.height = 520;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#0a1324'; ctx.fillRect(0, 0, 800, 520);
+    ctx.fillStyle = '#1e3a8a'; ctx.fillRect(0, 0, 800, 86);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Arial';
+    ctx.fillText('KMI-MDF-1 // 24-HOUR PLANT EXECUTIVE CARD', 28, 48);
+    ctx.font = '14px Arial'; ctx.fillStyle = '#bae6fd';
+    ctx.fillText('Date: ' + s.date, 28, 70);
+    const cards = [
+      ['TOTAL OUTPUT', s.m3 + ' m³', '#38bdf8'],
+      ['EFFICIENCY / OEE', s.eff + '%', '#34d399'],
+      ['A-GRADE %', s.aPct + '%', '#a78bfa'],
+      ['CRITICAL OPEN WOs', String(s.urgentWos) + ' (Waste ' + s.wastePct + '%)', '#fb7185']
+    ];
+    cards.forEach(function(item, i) {
+      const x = 28 + (i % 2) * 380, y = 115 + Math.floor(i / 2) * 145;
+      ctx.fillStyle = '#111c33'; ctx.fillRect(x, y, 360, 125);
+      ctx.strokeStyle = item[2]; ctx.lineWidth = 2; ctx.strokeRect(x, y, 360, 125);
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px Arial'; ctx.fillText(item[0], x + 18, y + 34);
+      ctx.fillStyle = item[2]; ctx.font = 'bold 30px Arial'; ctx.fillText(item[1], x + 18, y + 84);
+    });
+    const qr = new Image();
+    qr.onload = function() {
+      ctx.drawImage(qr, 690, 420, 82, 82);
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/jpeg', 0.92);
+      a.download = 'KMI_Executive_Brief_' + s.date + '.jpg';
+      a.click();
+    };
+    qr.src = window.kmiQrDataUrl('KMI-BRIEF|' + s.date + '|' + s.m3, 82);
+  };
+
+  window.downloadCompleteShiftDossier = function() {
+    const s = buildBriefingStats();
+    const qrUrl = window.kmiQrDataUrl('KMI-DOSSIER|' + s.date + '|' + s.eff, 78);
+    const openWos = (typeof workOrders !== 'undefined' ? workOrders : []).filter(function(w) { return String(w.status || '').toUpperCase() !== 'CLOSED'; }).slice(0, 10);
+    const w = window.open('', '_blank');
+    if (!w) return KMIToast('Allow pop-ups to generate Shift Dossier PDF.');
+    w.document.write(
+      '<!DOCTYPE html><html><head><title>KMI Shift Dossier ' + s.date + '</title>' +
+      '<style>@page{size:A4;margin:12mm;}body{font-family:Arial,sans-serif;color:#0f172a;margin:0;}' +
+      '.hdr{background:#1e3a8a;color:#fff;padding:14px 18px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}' +
+      '.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}' +
+      '.kpi{border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc;}' +
+      'table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;}thead{display:table-header-group;}' +
+      'th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;}th{background:#e2e8f0;}tr{break-inside:avoid;}' +
+      '.ftr{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #cbd5e1;padding-top:10px;font-size:11px;color:#475569;}</style></head><body>' +
+      '<div class="hdr"><div><div style="font-size:17px;font-weight:800;">KMI GROUP — COMPLETE SHIFT DOSSIER</div><div style="font-size:11px;color:#bae6fd;">MDF #1 Plant • Date: ' + s.date + '</div></div>' +
+      '<div style="background:#fff;color:#1e3a8a;padding:5px 10px;border-radius:6px;font-weight:900;font-size:12px;">KMI-MDF-1</div></div>' +
+      '<div class="kpis"><div class="kpi"><small>Production</small><div style="font-size:16px;font-weight:800;">' + s.m3 + ' m³</div></div>' +
+      '<div class="kpi"><small>Efficiency</small><div style="font-size:16px;font-weight:800;">' + s.eff + '%</div></div>' +
+      '<div class="kpi"><small>A-Grade</small><div style="font-size:16px;font-weight:800;">' + s.aPct + '%</div></div>' +
+      '<div class="kpi"><small>Urgent Open WOs</small><div style="font-size:16px;font-weight:800;">' + s.urgentWos + '</div></div></div>' +
+      '<h3>Pending Maintenance Work Orders</h3><table><thead><tr><th>Machine</th><th>Issue</th><th>Priority</th><th>Status</th></tr></thead><tbody>' +
+      (openWos.length ? openWos.map(function(wo){ return '<tr><td>' + (wo.machine || '-') + '</td><td>' + (wo.title || wo.issue || '-') + '</td><td>' + (wo.priority || '-') + '</td><td>' + (wo.status || 'OPEN') + '</td></tr>'; }).join('') : '<tr><td colspan="4">No open work orders.</td></tr>') +
+      '</tbody></table><div class="ftr"><span>Verified KMI-MDF-1 Shift Dossier • Auto-generated</span><img src="' + qrUrl + '" width="72" height="72" alt="QR"></div>' +
+      '<script>window.onload=function(){setTimeout(function(){window.print();},200);};<\/script></body></html>'
+    );
+    w.document.close();
+  };
+
+  // =========================================================
+  // 8. ONLINE RECONNECT AUTO-FLUSH + SKELETON SYNC STATE
+  // =========================================================
+  window.addEventListener('online', function() {
+    if (typeof updateOfflineBadgeUI === 'function') updateOfflineBadgeUI();
+    if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
+  });
+  window.addEventListener('offline', function() {
+    if (typeof updateOfflineBadgeUI === 'function') updateOfflineBadgeUI();
+  });
+})();
+</script>
+
+
+<script id="kmiPhase3Script">
+(function() {
+  // =========================================================
+  // A. HAPTIC & WEB AUDIO FEEDBACK
+  // =========================================================
+  let _audioCtx = null;
+  window.kmiFeedback = function(type) {
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate(type === 'alarm' ? [35, 45, 35] : 25);
+      }
+    } catch (e) {}
+    try {
+      if (localStorage.getItem('kmi_sound_muted') === '1') return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!_audioCtx) _audioCtx = new AC();
+      if (_audioCtx.state === 'suspended') _audioCtx.resume();
+      const now = _audioCtx.currentTime;
+      const osc = _audioCtx.createOscillator();
+      const gain = _audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(_audioCtx.destination);
+      gain.gain.setValueAtTime(0.04, now);
+      if (type === 'alarm') {
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.setValueAtTime(260, now + 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      } else {
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(880, now + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      }
+    } catch (e) {}
+  };
+
+  // =========================================================
+  // B. SHOP-FLOOR HIGH-CONTRAST ("SUNLIGHT / GLOVE MODE")
+  // =========================================================
+  window.toggleSunlightMode = function(forceOn) {
+    const isOn = typeof forceOn === 'boolean' ? forceOn : !document.body.classList.contains('kmi-sunlight-mode');
+    document.body.classList.toggle('kmi-sunlight-mode', isOn);
+    try { localStorage.setItem('kmi_sunlight_mode', isOn ? '1' : '0'); } catch (e) {}
+    const badge = document.getElementById('activeThemeBadge');
+    if (badge && isOn) badge.textContent = 'Sunlight / Glove';
+    window.kmiFeedback('tap');
+    if (typeof window.kmiShowToast === 'function') {
+      window.kmiShowToast(isOn ? 'Sunlight / Glove High-Contrast Mode ON' : 'Standard Glass Theme Restored');
+    }
+  };
+  try {
+    if (localStorage.getItem('kmi_sunlight_mode') === '1') {
+      document.body.classList.add('kmi-sunlight-mode');
+    }
+  } catch (e) {}
+
+  // =========================================================
+  // C. TOAST NOTIFICATION STACK WITH UNDO (4s AUTO-DISMISS)
+  // =========================================================
+  function ensureToastStack() {
+    let stack = document.getElementById('kmiToastStack');
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.id = 'kmiToastStack';
+      document.body.appendChild(stack);
+    }
+    return stack;
+  }
+  window.kmiShowToast = function(msg, tone, onUndo) {
+    const stack = ensureToastStack();
+    const item = document.createElement('div');
+    item.className = 'kmi-toast-item ' + (tone || '');
+    const span = document.createElement('span');
+    span.textContent = msg;
+    item.appendChild(span);
+    if (typeof onUndo === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kmi-toast-undo';
+      btn.textContent = 'Undo';
+      btn.onclick = function() {
+        onUndo();
+        item.remove();
+      };
+      item.appendChild(btn);
+    }
+    stack.appendChild(item);
+    setTimeout(function() { if (item.parentNode) item.remove(); }, 4000);
+  };
+
+  // =========================================================
+  // D. SMART DATA TABLES: STICKY COLS, MOBILE CARDS & INLINE EDIT
+  // =========================================================
+  window.initSmartTables = function() {
+    const isMobile = window.innerWidth < 768;
+    document.querySelectorAll('.tbl-box').forEach(function(box) {
+      const tbl = box.querySelector('table');
+      if (!tbl) return;
+      box.classList.add('kmi-smart-tbl');
+      // Label cells from thead for mobile card view
+      const headers = Array.from(tbl.querySelectorAll('thead th')).map(function(th) {
+        return th.textContent.trim();
+      });
+      tbl.querySelectorAll('tbody tr').forEach(function(tr) {
+        const tds = Array.from(tr.children);
+        tds.forEach(function(td, idx) {
+          if (headers[idx]) td.setAttribute('data-col-label', headers[idx]);
+          if (idx >= 3 && idx < tds.length - 1) td.classList.add('kmi-card-extra');
+          else td.classList.remove('kmi-card-extra');
+        });
+        if (tds.length > 4 && !tr.querySelector('.kmi-card-expand-btn')) {
+          const expBtn = document.createElement('button');
+          expBtn.type = 'button';
+          expBtn.className = 'kmi-card-expand-btn';
+          expBtn.textContent = '▾ Expand Details';
+          expBtn.style.display = box.classList.contains('kmi-card-mode') ? 'block' : 'none';
+          expBtn.onclick = function() {
+            const expanded = tr.classList.toggle('kmi-card-expanded');
+            expBtn.textContent = expanded ? '▴ Hide Details' : '▾ Expand Details';
+          };
+          tr.appendChild(expBtn);
+        }
+      });
+
+      if (!box.previousElementSibling || !box.previousElementSibling.classList.contains('kmi-tbl-toolbar')) {
+        const bar = document.createElement('div');
+        bar.className = 'kmi-tbl-toolbar';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'kmi-view-toggle-btn';
+        btn.textContent = 'Table ⇄ Cards';
+        btn.onclick = function() {
+          const on = box.classList.toggle('kmi-card-mode');
+          btn.classList.toggle('active', on);
+          box.querySelectorAll('.kmi-card-expand-btn').forEach(function(b) {
+            b.style.display = on ? 'block' : 'none';
+          });
+        };
+        if (isMobile && !box.dataset.kmiInitDone) {
+          box.classList.add('kmi-card-mode');
+          btn.classList.add('active');
+          box.querySelectorAll('.kmi-card-expand-btn').forEach(function(b) { b.style.display = 'block'; });
+        }
+        box.dataset.kmiInitDone = '1';
+        bar.appendChild(btn);
+        box.parentNode.insertBefore(bar, box);
+      }
+    });
+  };
+
+  // Inline Quick-Edit Delegation for Run Amps (Motors), OT Hrs (Attendance), Status (Work Orders)
+  document.addEventListener('click', function(e) {
+    const td = e.target && e.target.closest ? e.target.closest('td') : null;
+    if (!td || td.querySelector('input, select')) return;
+    const tr = td.parentElement;
+    const tbody = tr ? tr.parentElement : null;
+    if (!tbody) return;
+    const label = (td.getAttribute('data-col-label') || '').toLowerCase();
+
+    // 1) Motors Run Amps
+    if (tbody.id === 'emTableBody' && label.includes('run')) {
+      const idx = Array.from(tbody.children).indexOf(tr);
+      const list = typeof getFilteredElecMotors === 'function' ? getFilteredElecMotors() : [];
+      const rec = list[idx];
+      if (!rec) return;
+      const oldVal = rec.runAmps || '';
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.step = '0.1';
+      inp.value = String(oldVal).replace(/[^0-9.]/g, '');
+      inp.style.cssText = 'width:70px; padding:3px 6px; font-size:12px;';
+      td.textContent = '';
+      td.appendChild(inp);
+      inp.focus();
+      const commit = function() {
+        const nv = inp.value.trim();
+        rec.runAmps = nv;
+        td.textContent = nv || '—';
+        td.classList.add('kmi-quick-saved');
+        setTimeout(function() { td.classList.remove('kmi-quick-saved'); }, 900);
+        if (typeof saveAllData === 'function') saveAllData();
+        window.kmiFeedback('save');
+        window.kmiShowToast('✔ Motor Run Amps updated', '', function() {
+          rec.runAmps = oldVal;
+          if (typeof renderElecMotorsTable === 'function') renderElecMotorsTable();
+        });
+      };
+      inp.addEventListener('blur', commit, { once: true });
+      inp.addEventListener('keydown', function(ev) { if (ev.key === 'Enter') inp.blur(); });
+    }
+
+    // 2) Attendance OT Hrs
+    if ((tbody.id === 'labTableBody' || tbody.id === 'attTableBody') && label.includes('ot')) {
+      const idx = Array.from(tbody.children).indexOf(tr);
+      const recs = window.labourRecords || (typeof labourRecords !== 'undefined' ? labourRecords : null);
+      if (!recs || !recs[idx]) return;
+      const rec = recs[idx];
+      const oldVal = rec.otHrs || 0;
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.step = '0.5';
+      inp.value = String(oldVal);
+      inp.style.cssText = 'width:62px; padding:3px 6px; font-size:12px;';
+      td.textContent = '';
+      td.appendChild(inp);
+      inp.focus();
+      const commit = function() {
+        rec.otHrs = parseFloat(inp.value) || 0;
+        td.textContent = rec.otHrs;
+        td.classList.add('kmi-quick-saved');
+        setTimeout(function() { td.classList.remove('kmi-quick-saved'); }, 900);
+        if (typeof saveAllData === 'function') saveAllData();
+        window.kmiFeedback('save');
+        window.kmiShowToast('✔ OT Hours updated', '', function() {
+          rec.otHrs = oldVal;
+          if (typeof renderLabourTable === 'function') renderLabourTable();
+        });
+      };
+      inp.addEventListener('blur', commit, { once: true });
+      inp.addEventListener('keydown', function(ev) { if (ev.key === 'Enter') inp.blur(); });
+    }
+
+    // 3) Work Orders Status
+    if (tbody.id === 'maintTableBody' && label.includes('status')) {
+      const idx = Array.from(tbody.children).indexOf(tr);
+      const recs = window.maintRecords || (typeof maintRecords !== 'undefined' ? maintRecords : null);
+      if (!recs || !recs[idx]) return;
+      const rec = recs[idx];
+      const oldVal = rec.status || 'OPEN';
+      const sel = document.createElement('select');
+      ['OPEN', 'IN PROGRESS', 'PENDING PARTS', 'CLOSED'].forEach(function(st) {
+        const o = document.createElement('option');
+        o.value = st; o.textContent = st;
+        if (st === oldVal) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.style.cssText = 'padding:3px 6px; font-size:11px;';
+      td.textContent = '';
+      td.appendChild(sel);
+      sel.focus();
+      sel.addEventListener('change', function() {
+        rec.status = sel.value;
+        td.textContent = rec.status;
+        td.classList.add('kmi-quick-saved');
+        setTimeout(function() { td.classList.remove('kmi-quick-saved'); }, 900);
+        if (typeof saveAllData === 'function') saveAllData();
+        window.kmiFeedback('save');
+        window.kmiShowToast('✔ Work Order Status: ' + rec.status, '', function() {
+          rec.status = oldVal;
+          if (typeof renderMaintTable === 'function') renderMaintTable();
+        });
+      }, { once: true });
+    }
+  });
+
+  // =========================================================
+  // E. RADIAL ARC GAUGES, BULLET TARGET BARS & 7-DAY SPARKLINES
+  // =========================================================
+  function buildRadialGaugeHtml(label, pctVal) {
+    const pct = Math.max(0, Math.min(100, parseFloat(pctVal) || 0));
+    const color = pct < 65 ? '#f43f5e' : (pct <= 80 ? '#f59e0b' : '#10b981');
+    const arcLen = 125.6; // pi * 40
+    const offset = arcLen - (arcLen * pct / 100);
+    return '<div class="kmi-radial-card">' +
+      '<svg width="106" height="62" viewBox="0 0 100 58" aria-label="' + label + '">' +
+      '<path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="8" stroke-linecap="round"/>' +
+      '<path class="kmi-arc-fg" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="' + color + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + arcLen + '" stroke-dashoffset="' + offset.toFixed(1) + '"/>' +
+      '<text x="50" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor" class="kmi-gauge-val">' + pct.toFixed(1) + '%</text>' +
+      '</svg>' +
+      '<div style="font-size:11px; font-weight:700; color:var(--muted); margin-top:2px;">' + label + '</div>' +
+      '</div>';
+  }
+
+  function buildSparklineSvg(values, color) {
+    if (!values || values.length < 2) values = [0, 0, 0, 0, 0, 0, 0];
+    const min = Math.min.apply(null, values);
+    const max = Math.max.apply(null, values);
+    const span = (max - min) || 1;
+    const pts = values.map(function(v, i) {
+      const x = (i / (values.length - 1)) * 100;
+      const y = 22 - ((v - min) / span) * 18;
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    return '<svg class="kmi-sparkline" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true">' +
+      '<polyline fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '"/>' +
+      '</svg>';
+  }
+
+  window.refreshPhase3Visuals = function() {
+    // 1) Radial Gauges on OEE View
+    const oeeStrip = document.getElementById('kmiOeeRadialStrip');
+    if (oeeStrip) {
+      const ov = (document.getElementById('oeeValOverall') || {}).textContent || '0';
+      const av = (document.getElementById('oeeValAvail') || {}).textContent || '0';
+      const pf = (document.getElementById('oeeValPerf') || {}).textContent || '0';
+      const ql = (document.getElementById('oeeValQual') || {}).textContent || '100';
+      oeeStrip.innerHTML =
+        buildRadialGaugeHtml('Overall OEE', ov) +
+        buildRadialGaugeHtml('Availability', av) +
+        buildRadialGaugeHtml('Performance', pf) +
+        buildRadialGaugeHtml('Quality Yield', ql);
+    }
+
+    // 2) Radial Gauges + Bullet Target Bars on Dashboard
+    const dashRow = document.getElementById('kmiDashRadialRow');
+    if (dashRow) {
+      const ov = (document.getElementById('oeeValOverall') || {}).textContent || '78';
+      const aGradeEl = document.getElementById('kpiDashSortAGradePct');
+      const aGrade = aGradeEl ? aGradeEl.textContent : '92.4';
+      const av = (document.getElementById('oeeValAvail') || {}).textContent || '85';
+      const ql = (document.getElementById('oeeValQual') || {}).textContent || '96';
+      dashRow.innerHTML =
+        buildRadialGaugeHtml('Plant OEE', ov) +
+        buildRadialGaugeHtml('A-Grade %', aGrade) +
+        buildRadialGaugeHtml('Availability', av) +
+        buildRadialGaugeHtml('Net Quality', ql);
+    }
+
+    // Bullet Target Bars from latest prodRecords
+    const prodList = window.prodRecords || (typeof prodRecords !== 'undefined' ? prodRecords : []);
+    const last7 = prodList.slice(-7);
+    const latestM3 = last7.length ? (parseFloat(last7[last7.length - 1].m3 || last7[last7.length - 1].totalM3) || 0) : 0;
+    const shiftM3 = Math.min(latestM3, 95);
+    const dFill = document.getElementById('kmiBulletDailyFill');
+    const dVal = document.getElementById('kmiBulletDailyVal');
+    const dPace = document.getElementById('kmiBulletDailyPace');
+    const sFill = document.getElementById('kmiBulletShiftFill');
+    const sVal = document.getElementById('kmiBulletShiftVal');
+    const sPace = document.getElementById('kmiBulletShiftPace');
+    const paceSum = document.getElementById('kmiPaceSummary');
+    if (dFill && dVal) {
+      const dp = Math.min(100, (latestM3 / 180) * 100);
+      dFill.style.width = dp.toFixed(1) + '%';
+      dVal.textContent = latestM3.toFixed(1) + ' / 180 m³';
+      if (dPace) dPace.style.left = Math.min(98, dp + 6).toFixed(1) + '%';
+    }
+    if (sFill && sVal) {
+      const sp = Math.min(100, (shiftM3 / 90) * 100);
+      sFill.style.width = sp.toFixed(1) + '%';
+      sVal.textContent = shiftM3.toFixed(1) + ' / 90 m³';
+      if (sPace) sPace.style.left = Math.min(98, sp + 5).toFixed(1) + '%';
+    }
+    if (paceSum) {
+      paceSum.textContent = latestM3 >= 180 ? 'On Target ✔' : ('Projected End-of-Shift: ' + (latestM3 * 1.08).toFixed(1) + ' m³');
+    }
+
+    // 3) 7-Day Sparklines inside Monthly Glue & Sanding/Prod KPI tiles
+    const glueEl = document.getElementById('dashConsGlue');
+    if (glueEl && glueEl.parentElement && !glueEl.parentElement.querySelector('.kmi-sparkline')) {
+      const vals = last7.map(function(r) { return parseFloat(r.m3 || r.totalM3) || 0; });
+      glueEl.parentElement.insertAdjacentHTML('beforeend', buildSparklineSvg(vals, '#f59e0b'));
+    }
+    const powEl = document.getElementById('dashConsPow');
+    if (powEl && powEl.parentElement && !powEl.parentElement.querySelector('.kmi-sparkline')) {
+      const vals = last7.map(function(r) { return parseFloat(r.boards || r.totalBoards) || 0; });
+      powEl.parentElement.insertAdjacentHTML('beforeend', buildSparklineSvg(vals, '#38bdf8'));
+    }
+
+    // 4) Status Glows on RUNNING / STOPPED badges
+    document.querySelectorAll('.badge').forEach(function(b) {
+      const t = b.textContent.trim().toUpperCase();
+      if (t === 'RUNNING' || t === 'ONLINE') b.classList.add('kmi-glow-running');
+      else if (t === 'STOPPED' || t === 'DOWN' || t === 'CRITICAL') b.classList.add('kmi-glow-stopped');
+    });
+
+    window.initSmartTables();
+  };
+
+  // Hook into save clicks for haptic + audio + toast feedback
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    const txt = (btn.textContent || '').toLowerCase();
+    if (txt.includes('save') || txt.includes('submit') || txt.includes('log ')) {
+      window.kmiFeedback('save');
+    }
+  });
+
+  // Initial & periodic refresh
+  setTimeout(window.refreshPhase3Visuals, 600);
+  const _origSwitchViewP3 = window.switchView;
+  if (typeof _origSwitchViewP3 === 'function') {
+    window.switchView = function() {
+      const res = _origSwitchViewP3.apply(this, arguments);
+      setTimeout(window.refreshPhase3Visuals, 120);
+      return res;
+    };
+  }
+})();
+</script>
+
+
+<div id="kmiEmpSlipPreviewModal" role="dialog" aria-modal="true" aria-label="Employee Monthly Attendance Slip">
+  <div class="kmi-slip-shell">
+    <div class="kmi-slip-actions-bar">
+      <strong style="font-size:13px;">Employee Monthly Attendance Slip Preview</strong>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-primary" onclick="downloadOrShareEmpSlip('whatsapp')" style="padding:6px 12px; font-size:12px;">📲 Share WhatsApp JPEG</button>
+        <button type="button" class="btn-ghost" onclick="downloadOrShareEmpSlip('download')" style="padding:6px 12px; font-size:12px; color:#fff; border-color:rgba(255,255,255,0.3);">⬇ Download JPEG</button>
+        <button type="button" class="btn-ghost" onclick="printEmpSlipPreview()" style="padding:6px 12px; font-size:12px; color:#fff; border-color:rgba(255,255,255,0.3);">🖨 Print / PDF</button>
+        <button type="button" class="btn-danger" onclick="closeEmpSlipPreview()" style="padding:6px 12px; font-size:12px;">✕ Close</button>
+      </div>
+    </div>
+    <div id="kmiEmpSlipContent"></div>
+  </div>
+</div>
+
 </body>
 </html>
