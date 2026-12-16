@@ -22765,7 +22765,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { viewId: 'viewProdEntry', label: '1. Production & Stoppage', fields: { prodDate: 'Date (YYYY-MM-DD)', _prodShift: 'Shift (day/night)', _leadRole: 'Lead Role (Shift Incharge/Shift Supervisor)', _leadBy: 'Shift Leading By Name', _prodThick: 'Thickness (mm)', _prodPress: 'Total Press', _prodBoards: 'Total Boards', _stopHours: 'Break Hours', _stopMins: 'Break Mins', _stopDept: 'Stoppage Dept', _stopDetail: 'Stoppage / Work Summary (English)', prodSegment: 'Segment Disc Pos (mm)', dayAvgGlue: 'Day Glue/Sheet (kg)', nightAvgGlue: 'Night Glue/Sheet (kg)', prodCakeWt: 'Cake Weight (kg)' } },
     { viewId: 'viewSorting', label: '2. Shift Sorting', fields: { sortDate: 'Sorting Date (YYYY-MM-DD)', _sortShift: 'Sorting Shift (day/night)', _sortThick: 'Thickness (mm)', _sortAraw: 'A-Raw', _sortAl: 'A-Lam', _sortSl: 'SL', _sortSb: 'SB', _sortB: 'B', _sortC: 'C', _sortBurst: 'Burst' } },
     { viewId: 'viewPowder', label: '3. Consumption', fields: { powDate: 'Date', powType: 'Powder Type (CaCO3/Wax)', powCakeWt: 'Cake Wt', powDayBags: 'Day CaCO3 Bags', powNightBags: 'Night CaCO3 Bags', powDayWater: 'Day Water', powNightWater: 'Night Water', powDayGlue: 'Day Glue (kg)', powNightGlue: 'Night Glue (kg)', powDayPress: 'Day Press', powNightPress: 'Night Press', powPowerKwh: 'Electricity (kWh)' } },
-    { viewId: 'viewQcMech', label: '4. QC Mechanical', fields: { qcDate: 'Date', qcShift: 'Shift (Day/Night)', qcThick: 'Thickness (mm)', qcAnalyst: 'Analyst', qcSandedWt: 'Sanded Wt', qcMw1: 'Moisture Wet 1', qcMd1: 'Moisture Dry 1', qcMw2: 'Moisture Wet 2', qcMd2: 'Moisture Dry 2' } },
+    { viewId: 'viewQcMech', label: '4. QC Mechanical', fields: { qcDate: 'Date', qcTime: 'Time', qcShift: 'Shift (Day/Night)', qcThick: 'Thickness (mm)', qcAnalyst: 'Analyst', qcPressPlate: 'Press Plate #', qcUnsandedWt: 'Unsanded Wt (kg)', qcSandedWt: 'Sanded Wt (kg)', qcLineSpeed: 'Line Speed (m/min)', qcOnlineMoist: 'Online Moisture %', qcDryerMoist: 'Dryer Moisture %', qcPressTemp: 'Press Temp °C', qcCycleTime: 'Cycle Time (sec)', qcWoodRecipe: 'Wood Recipe', qcMw1: 'Moisture Wet 1', qcMd1: 'Moisture Dry 1', qcMw2: 'Moisture Wet 2', qcMd2: 'Moisture Dry 2' } },
     { viewId: 'viewQcPhys', label: '5. QC Physical & Surface', fields: { qc2Date: 'Date', qc2Shift: 'Shift (Day/Night)', qc2Thick: 'Thickness (mm)', qc2Analyst: 'Analyst' } },
     { viewId: 'viewWoodMoist', label: '6. Wood Moisture', fields: { fwDate: 'Date', fwDept: 'Department', fwShift: 'Shift', fwAnalyst: 'Analyst', fwRemarks: 'Remarks (English)' } },
     { viewId: 'viewLabour', label: '7. Labour Attendance', fields: { attDate: 'Date', attNewName: 'Worker Name', attNewCode: 'Code', attNewShift: 'Shift (Day/Night/General)', attNewDept: 'Department' } },
@@ -22882,16 +22882,34 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     [/آج/g, 'today'], [/تاریخ/g, 'date'], [/پریس/g, 'press'],
     [/مدثر\s*نذیر/gi, 'Mudassar Nazeer'],
     [/مدثر/gi, 'Mudassar Nazeer'],
+    [/سہیل\s*اصغر/gi, 'Sohail Asghar'],
     [/ایم\s*ڈی\s*ایف\s*بورڈ\s*ٹیسٹ\s*رپورٹ/gi, 'MDF Board Test Report'],
+    [/بورڈ\s*ڈینسٹی/gi, 'Board Density'],
     [/ڈینسٹی/gi, 'Density'],
     [/بینڈنگ\s*اسٹرینتھ/gi, 'Bending Strength'],
     [/انٹرنل\s*بانڈنگ/gi, 'Internal Bonding'],
-    [/موئسچر\s*کنٹینٹ/gi, 'Moisture Content'],
+    [/موائسچر\s*کانٹینٹ|موائسچر\s*کنٹینٹ|موئسچر\s*کنٹینٹ/gi, 'Moisture Content'],
+    [/آن\s*لائن\s*موائسچر|آن\s*لائن\s*موئسچر/gi, 'Online Moisture'],
+    [/ڈرائر\s*موائسچر|ڈرائر\s*موئسچر/gi, 'Dryer Moisture'],
+    [/موائسچر|موئسچر/gi, 'Moisture'],
     [/پروڈکشن\s*شفٹ/gi, 'Production Shift'],
     [/پروڈکشن\s*ملی\s*میٹر/gi, 'Production mm'],
+    [/لائن\s*اسپیڈ/gi, 'Line Speed'],
+    [/شیو\s*آف\s*پوزیشن/gi, 'Shave Off Position'],
+    [/پریس\s*سائیکل\s*ٹائم/gi, 'Press Cycle Time'],
+    [/پریس\s*ٹمپریچر/gi, 'Press Temp'],
+    [/پریس\s*پلیٹ\s*نمبر/gi, 'Press Plate'],
+    [/لکڑی\s*کی\s*ریسیپی/gi, 'Wood Recipe'],
+    [/سفیدہ/gi, 'Safeda'],
+    [/سنبل/gi, 'Simbal'],
+    [/پاپولر/gi, 'Poplar'],
+    [/مینگو/gi, 'Mango'],
+    [/مکس\s*گٹکا/gi, 'Mix Gutka'],
+    [/کھگل/gi, 'Khagal'],
+    [/ٹائم/gi, 'Time'],
     [/لیب\s*اینالسٹ/gi, 'Lab Analyst'],
-    [/سینڈڈ\s*بورڈ\s*کا\s*وزن/gi, 'Sanded Board Wt'],
     [/ان\s*سینڈڈ\s*بورڈ\s*کا\s*وزن/gi, 'Unsanded Board Wt'],
+    [/سینڈڈ\s*بورڈ\s*کا\s*وزن/gi, 'Sanded Board Wt'],
     [/لیفٹ/gi, 'Left'],
     [/سینٹر/gi, 'Center'],
     [/رائٹ/gi, 'Right'],
@@ -23340,7 +23358,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
                 const x2 = (j === vBands.length) ? w0 : (vBands[j][0] - 2);
                 const cw = x2 - x1;
                 if (cw < 8) continue;
-                cells.push({ x: x1, y: y1, w: cw, h: rh, pw: Math.round(cw * scale) + 32, ph: Math.round(rh * scale) + 24 });
+                cells.push({ x: x1, y: y1, w: cw, h: rh, pw: Math.round(cw * scale) + 46, ph: Math.round(rh * scale) + 28 });
               }
               if (cells.length) rowsOut.push(cells);
             }
@@ -23481,12 +23499,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function parseQcMechStructured(enText, payload) {
     const out = {};
     const samples = [
-      { pos: 'L1', t: '', l: '', w: '', m: '', bf: '', inf: '' },
-      { pos: 'L2', t: '', l: '', w: '', m: '', bf: '', inf: '' },
-      { pos: 'C1', t: '', l: '', w: '', m: '', bf: '', inf: '' },
-      { pos: 'C2', t: '', l: '', w: '', m: '', bf: '', inf: '' },
-      { pos: 'R1', t: '', l: '', w: '', m: '', bf: '', inf: '' },
-      { pos: 'R2', t: '', l: '', w: '', m: '', bf: '', inf: '' }
+      { pos: 'L1', t: '', l: '', w: '', m: '', bf: '', ibm: '', inf: '' },
+      { pos: 'L2', t: '', l: '', w: '', m: '', bf: '', ibm: '', inf: '' },
+      { pos: 'C1', t: '', l: '', w: '', m: '', bf: '', ibm: '', inf: '' },
+      { pos: 'C2', t: '', l: '', w: '', m: '', bf: '', ibm: '', inf: '' },
+      { pos: 'R1', t: '', l: '', w: '', m: '', bf: '', ibm: '', inf: '' },
+      { pos: 'R2', t: '', l: '', w: '', m: '', bf: '', ibm: '', inf: '' }
     ];
     const grid = (payload && Array.isArray(payload.rows2d)) ? payload.rows2d : [];
     const normCell = (c) => localUrduToEnglish(String(c == null ? '' : c));
@@ -23549,6 +23567,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         } else if (section === 'IB' && idxCand) {
           const s = samples[idxCand - 1];
           const load = nums.find(n => n >= 250 && n <= 5000);
+          const ibmWt = nums.find(n => n >= 15 && n <= 55 && String(n).indexOf('.') !== -1);
+          if (ibmWt != null) s.ibm = ibmWt.toFixed(2);
           if (load != null) s.inf = String(Math.round(load));
         } else if (section === 'MOISTURE' && (idxCand === 1 || idxCand === 2 || /Left|Right/i.test(joined))) {
           const wts = nums.filter(n => n >= 20 && n <= 300).sort((a, b) => b - a);
@@ -23576,11 +23596,36 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const lines = enText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     let sec = '';
     const densityRows = [], bendingRows = [], ibRows = [], moistRows = [];
+    if (!out.qcDate) {
+      const isoD = enText.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+      if (isoD) out.qcDate = isoD[1];
+    }
+    if (!out.qcTime) {
+      const tmMatch = enText.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+      if (tmMatch) out.qcTime = tmMatch[1].padStart(2, '0') + ':' + tmMatch[2];
+    }
+    if (!out.qcShift) {
+      if (/\bNight\b/i.test(enText)) out.qcShift = 'Night';
+      else if (/\bDay\b/i.test(enText)) out.qcShift = 'Day';
+    }
+    if (!out.qcWoodRecipe) {
+      const recParts = [];
+      ['Safeda', 'Simbal', 'Poplar', 'Mango', 'Mix Gutka', 'Khagal'].forEach(sp => {
+        const rm = enText.match(new RegExp(sp + '\\s*\\(?\\s*(\\d+(?:\\.\\d+)?)%?\\s*\\)?', 'i'));
+        if (rm && parseFloat(rm[1]) > 0) recParts.push(rm[1] + '% ' + sp);
+      });
+      if (recParts.length) out.qcWoodRecipe = recParts.join(', ');
+    }
     lines.forEach(line => {
       if (/Mudass?[aei]r\s*Nazeer/i.test(line) && !out.qcAnalyst) out.qcAnalyst = 'Mudassar Nazeer';
-      if (/Sanded Board Wt/i.test(line) && !out.qcSandedWt) {
-        const m = line.match(/(\d{2,3}(?:\.\d+)?)/);
-        if (m) out.qcSandedWt = parseFloat(m[1]).toFixed(2);
+      if (/Sohail\s*Asghar/i.test(line) && !out.qcAnalyst) out.qcAnalyst = 'Sohail Asghar';
+      if (/Sanded Board Wt/i.test(line) && !/Unsanded/i.test(line) && !out.qcSandedWt) {
+        const m = line.match(/(\d{2}(?:\.\d+)?)/);
+        if (m && parseFloat(m[1]) > 10 && parseFloat(m[1]) < 120) out.qcSandedWt = parseFloat(m[1]).toFixed(2);
+      }
+      if (/Unsanded Board Wt/i.test(line) && !out.qcUnsandedWt) {
+        const m = line.match(/(\d{2}(?:\.\d+)?)/);
+        if (m && parseFloat(m[1]) > 15 && parseFloat(m[1]) < 120) out.qcUnsandedWt = parseFloat(m[1]).toFixed(2);
       }
       if (/Density/i.test(line) && !/Board Density/i.test(line)) { sec = 'DENSITY'; return; }
       if (/Bending Strength/i.test(line)) { sec = 'BENDING'; return; }
@@ -23607,6 +23652,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (load != null) samples[idxCand - 1].bf = String(Math.round(load));
       } else if (sec === 'IB' && idxCand && !samples[idxCand - 1].inf) {
         const load = nums.find(n => n >= 250 && n <= 5000);
+        const ibmWt = nums.find(n => n >= 15 && n <= 55 && String(n).indexOf('.') !== -1);
+        if (ibmWt != null) samples[idxCand - 1].ibm = ibmWt.toFixed(2);
         if (load != null) samples[idxCand - 1].inf = String(Math.round(load));
       } else if (sec === 'MOISTURE' && (idxCand === 1 || idxCand === 2 || /Left|Right/i.test(line))) {
         const wts = nums.filter(n => n >= 20 && n <= 300).sort((a, b) => b - a);
@@ -23616,51 +23663,101 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         }
       }
 
-      // Header-resilient pattern detection for OCR output where Urdu section titles are unreadable
-      if (!out.qcSandedWt && nums.some(n => n >= 180 && n <= 240) && nums.some(n => n >= 20 && n <= 70)) {
-        const sw = nums.find(n => n >= 20 && n <= 70 && String(n).indexOf('.') !== -1);
-        if (sw != null) out.qcSandedWt = sw.toFixed(2);
+      // Header-resilient pattern detection for OCR output (works with or without Urdu headers & result columns)
+      const count50 = nums.filter(n => n === 50).length;
+      const hasLen = nums.some(n => n === 370 || n === 150);
+      const hasWid = nums.some(n => n >= 40 && n <= 70 && Number.isInteger(n));
+
+      // 1) Metadata rows (only when not a sample row)
+      if (count50 < 2 && !hasLen) {
+        if (!out.qcThick && nums.some(n => [18,17,16,15,12,10,9,6.5,6].includes(n)) && nums.some(n => n >= 6 && n <= 35 && String(n).indexOf('.') !== -1)) {
+          const stdTh = nums.find(n => [18,17,16,15,12,10,9,6.5,6].includes(n));
+          if (stdTh != null) out.qcThick = String(stdTh);
+          const spd = nums.find(n => n !== stdTh && n >= 6 && n <= 35 && String(n).indexOf('.') !== -1);
+          if (spd != null && !out.qcLineSpeed) out.qcLineSpeed = spd.toFixed(1);
+          return;
+        }
+        if (!out.qcOnlineMoist && nums.some(n => n >= 500 && n <= 950) && nums.some(n => n >= 4 && n <= 25 && String(n).indexOf('.') !== -1)) {
+          const ms = nums.filter(n => n >= 4 && n <= 25 && String(n).indexOf('.') !== -1).sort((a, b) => b - a);
+          if (ms.length >= 2) {
+            out.qcOnlineMoist = ms[0].toFixed(2);
+            if (!out.qcDryerMoist) out.qcDryerMoist = ms[1].toFixed(2);
+          } else if (ms.length === 1) {
+            out.qcOnlineMoist = ms[0].toFixed(2);
+          }
+          return;
+        }
+        if (!out.qcUnsandedWt && nums.some(n => n >= 100 && n <= 250) && nums.some(n => n >= 20 && n <= 80 && String(n).indexOf('.') !== -1) && !nums.some(n => Number.isInteger(n) && n >= 1 && n <= 12)) {
+          const uw = nums.find(n => n >= 20 && n <= 80 && String(n).indexOf('.') !== -1);
+          const cyc = nums.find(n => n >= 80 && n <= 400 && n !== uw && Number.isInteger(n));
+          if (uw != null) out.qcUnsandedWt = uw.toFixed(2);
+          if (cyc != null && !out.qcCycleTime) out.qcCycleTime = String(cyc);
+          return;
+        }
+        if (!out.qcSandedWt && nums.some(n => n >= 170 && n <= 240 && Number.isInteger(n)) && nums.some(n => n >= 15 && n <= 75 && String(n).indexOf('.') !== -1)) {
+          const sw = nums.find(n => n >= 15 && n <= 75 && String(n).indexOf('.') !== -1);
+          const pt = nums.find(n => n >= 170 && n <= 240 && Number.isInteger(n));
+          const pp = nums.find(n => Number.isInteger(n) && n >= 1 && n <= 12);
+          if (sw != null) out.qcSandedWt = sw.toFixed(2);
+          if (pt != null && !out.qcPressTemp) out.qcPressTemp = String(pt);
+          if (pp != null && !out.qcPressPlate) out.qcPressPlate = String(pp);
+          return;
+        }
       }
-      if (!out.qcThick && nums.some(n => n >= 8 && n <= 35 && String(n).indexOf('.') !== -1)) {
-        const stdTh = nums.find(n => [18,17,16,15,12,10,9,6.5,6,3].includes(n));
-        if (stdTh != null) out.qcThick = String(stdTh);
+
+      // 2) Internal Bonding row (has 50, 50 and load 250..4500; works with or without IB result column)
+      if (count50 >= 2 && !hasLen && ibRows.length < 6) {
+        const ibLoad = nums.find(n => Number.isInteger(n) && n >= 250 && n <= 4500);
+        const ibmWt = nums.find(n => n >= 15 && n <= 55 && String(n).indexOf('.') !== -1);
+        if (ibLoad != null) {
+          ibRows.push({ inf: String(ibLoad), ibm: ibmWt != null ? ibmWt.toFixed(2) : '' });
+          return;
+        }
       }
       const ibIdx = nums.findIndex(n => n >= 0.15 && n <= 2.5 && String(n).indexOf('.') !== -1);
-      const ibLoad = (ibIdx >= 0) ? nums.slice(ibIdx + 1).find(n => Number.isInteger(n) && n >= 300 && n <= 3900) : null;
-      if (ibIdx >= 0 && ibLoad != null && ibRows.length < 6) {
-        ibRows.push({ inf: String(ibLoad) });
+      const ibLoadLegacy = (ibIdx >= 0) ? nums.slice(ibIdx + 1).find(n => Number.isInteger(n) && n >= 250 && n <= 4500) : null;
+      if (ibIdx >= 0 && ibLoadLegacy != null && ibRows.length < 6) {
+        const ibmWt = nums.find(n => n >= 15 && n <= 55 && String(n).indexOf('.') !== -1);
+        ibRows.push({ inf: String(ibLoadLegacy), ibm: ibmWt != null ? ibmWt.toFixed(2) : '' });
         return;
       }
-      const bsIdx = nums.findIndex(n => n >= 8 && n <= 65 && String(n).indexOf('.') !== -1 && (n < 15.5 || n > 16.5));
-      const bsVal = bsIdx >= 0 ? nums[bsIdx] : null;
-      const bsLoad = (bsVal != null) ? nums.slice(bsIdx + 1).find(n => Number.isInteger(n) && n >= 180 && n <= 1800 && n !== 370) : null;
-      if (bsVal != null && bsLoad != null && bendingRows.length < 6) {
-        const th = nums.find(n => n >= 5 && n <= 25 && String(n).indexOf('.') !== -1 && n !== bsVal);
-        const ln = nums.find(n => n === 370 || n === 150);
-        const wd = nums.find(n => n >= 40 && n <= 70);
-        bendingRows.push({ bf: String(bsLoad), t: th != null ? String(th) : '', l: ln != null ? String(ln) : '', w: wd != null ? String(wd) : '' });
-        return;
-      }
+
+      // 3) Density & Bending rows (works with or without Density/BS result columns!)
+      const normTh = nums.map(n => (n >= 1000 && n <= 2500 && Number.isInteger(n)) ? Number((n / 100).toFixed(2)) : n)
+        .find(n => n >= 5 && n <= 25 && String(n).indexOf('.') !== -1);
       const densVal = nums.find(n => Number.isInteger(n) && n >= 450 && n <= 950);
       const wtCand = nums.map(n => (n >= 10000 && n <= 45000 && Number.isInteger(n)) ? Number((n / 100).toFixed(2)) : n)
         .find(n => n > 70 && n < 450 && n !== 370 && n !== 150 && n !== densVal && String(n).indexOf('.') !== -1);
-      if (densVal != null && wtCand != null && densityRows.length < 6) {
-        const th = nums.map(n => (n >= 1000 && n <= 2500 && Number.isInteger(n)) ? Number((n / 100).toFixed(2)) : n)
-          .find(n => n >= 5 && n <= 25 && String(n).indexOf('.') !== -1);
+
+      // Density row: has sample weight (decimal 70..450) + length/width/thickness (or density 450..950)
+      if (wtCand != null && (densVal != null || (hasLen && hasWid)) && densityRows.length < 6) {
         const ln = nums.find(n => n === 370 || n === 150);
-        const wd = nums.find(n => n >= 40 && n <= 70);
-        densityRows.push({ m: wtCand.toFixed(2), t: th != null ? String(th) : '', l: ln != null ? String(ln) : '', w: wd != null ? String(wd) : '' });
+        const wd = nums.find(n => n >= 40 && n <= 70 && Number.isInteger(n));
+        densityRows.push({ m: wtCand.toFixed(2), t: normTh != null ? String(normTh) : '', l: ln != null ? String(ln) : '', w: wd != null ? String(wd) : '' });
         return;
       }
-      // Recover space-split moisture decimals like "107 49 112 02" -> 107.49, 112.02
+
+      // Bending row: has load (integer 150..2500, not 370/150) + length 370/150 (or BS result + width)
+      const bsLoad = nums.find(n => Number.isInteger(n) && n >= 150 && n <= 2500 && n !== 370 && n !== 150 && !(n >= 40 && n <= 70));
+      if (bsLoad != null && (hasLen || (hasWid && nums.some(n => n >= 8 && n <= 65 && String(n).indexOf('.') !== -1))) && bendingRows.length < 6) {
+        const ln = nums.find(n => n === 370 || n === 150);
+        const wd = nums.find(n => n >= 40 && n <= 70 && Number.isInteger(n));
+        bendingRows.push({ bf: String(bsLoad), t: normTh != null ? String(normTh) : '', l: ln != null ? String(ln) : '', w: wd != null ? String(wd) : '' });
+        return;
+      }
+
+      // 4) Moisture row: 2 weights (50..250) where implied moisture is 1%..15% (works even if % column is cropped!)
       const moistLine = line.replace(/\b(\d{2,3})\s+(\d{2})\b/g, '$1.$2');
       const mNums = (moistLine.match(/\d+(?:\.\d+)?/g) || []).map(Number);
       const mWts = mNums.map(n => (n >= 5000 && n <= 25000 && Number.isInteger(n)) ? Number((n / 100).toFixed(2)) : n)
         .filter(n => n >= 50 && n <= 250 && String(n).indexOf('.') !== -1).sort((a, b) => b - a);
       const mPct = mNums.map(n => (n >= 150 && n <= 1200 && Number.isInteger(n)) ? Number((n / 100).toFixed(2)) : n)
         .find(n => n >= 1.0 && n <= 15.0);
-      if (mWts.length >= 2 && mPct != null && moistRows.length < 2) {
-        moistRows.push({ mw: mWts[0].toFixed(2), md: mWts[1].toFixed(2) });
+      if (mWts.length >= 2 && !hasLen && moistRows.length < 2) {
+        const impliedPct = ((mWts[0] - mWts[1]) / mWts[0]) * 100;
+        if (mPct != null || (impliedPct >= 1.0 && impliedPct <= 15.0)) {
+          moistRows.push({ mw: mWts[0].toFixed(2), md: mWts[1].toFixed(2) });
+        }
       }
     });
 
@@ -23679,6 +23776,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       }
       if (!samples[i].inf && ibRows[i]) {
         samples[i].inf = ibRows[i].inf;
+        if (ibRows[i].ibm && !samples[i].ibm) samples[i].ibm = ibRows[i].ibm;
       }
     }
     const knownLen = samples.map(s => s.l).find(l => l === '370' || l === '150');
@@ -24135,7 +24233,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         ${rowsHtml ? `<table><thead><tr><th>Input Cell</th><th>ID</th><th>Detected Value (Editable)</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : '<div style="font-size:0.8rem;color:#fbbf24;">Koi exact numeric cell match nahi mila — English translation upar tayyar hai.</div>'}
         ${stopRowsHtml ? `<div style="margin-top:8px;"><strong style="color:#f43f5e;font-size:0.8rem;">🛑 Detected Stoppages (${stoppages.length})</strong><table><thead><tr><th>#</th><th>Department</th><th>Duration</th><th>Reason / Work</th></tr></thead><tbody>${stopRowsHtml}</tbody></table></div>` : ''}
         ${bundleRowsHtml ? `<div style="margin-top:8px;"><strong style="color:#38bdf8;font-size:0.8rem;">♻ Detected Samples / Bundles (${bundles.length})</strong><table><thead><tr><th>#</th><th>Time</th><th>Sheets</th><th>Un-Sanded (kg)</th><th>Sanded (kg)</th><th>Diff/Dust (kg)</th><th>Sticks (kg)</th></tr></thead><tbody>${bundleRowsHtml}</tbody></table></div>` : ''}
-        ${qcSamples.length ? `<div style="margin-top:8px;"><strong style="color:#fbbf24;font-size:0.8rem;">🔬 Detected 6-Point QC Mechanical Samples (${qcSamples.length})</strong><table><thead><tr><th>Pos</th><th>Thick</th><th>Len</th><th>Wid</th><th>Wt(g)</th><th>BS Load(N)</th><th>IB Load(N)</th></tr></thead><tbody>${qcSamples.map((s, idx) => `<tr data-ai-qc-idx="${idx}"><td><strong>${s.pos || ('S'+(idx+1))}</strong></td><td><input type="number" step="0.01" data-ai-qc="t" value="${s.t||''}" style="width:58px;"></td><td><input type="number" data-ai-qc="l" value="${s.l||''}" style="width:52px;"></td><td><input type="number" data-ai-qc="w" value="${s.w||''}" style="width:48px;"></td><td><input type="number" step="0.01" data-ai-qc="m" value="${s.m||''}" style="width:62px;"></td><td><input type="number" data-ai-qc="bf" value="${s.bf||''}" style="width:58px;"></td><td><input type="number" data-ai-qc="inf" value="${s.inf||''}" style="width:58px;"></td></tr>`).join('')}</tbody></table></div>` : ''}
+        ${qcSamples.length ? `<div style="margin-top:8px;"><strong style="color:#fbbf24;font-size:0.8rem;">🔬 Detected 6-Point QC Mechanical Samples (${qcSamples.length})</strong><table><thead><tr><th>Pos</th><th>Thick</th><th>Len</th><th>Wid</th><th>Wt(g)</th><th>BS Load(N)</th><th>IB Wt(g)</th><th>IB Load(N)</th></tr></thead><tbody>${qcSamples.map((s, idx) => `<tr data-ai-qc-idx="${idx}"><td><strong>${s.pos || ('S'+(idx+1))}</strong></td><td><input type="number" step="0.01" data-ai-qc="t" value="${s.t||''}" style="width:58px;"></td><td><input type="number" data-ai-qc="l" value="${s.l||''}" style="width:52px;"></td><td><input type="number" data-ai-qc="w" value="${s.w||''}" style="width:48px;"></td><td><input type="number" step="0.01" data-ai-qc="m" value="${s.m||''}" style="width:62px;"></td><td><input type="number" data-ai-qc="bf" value="${s.bf||''}" style="width:58px;"></td><td><input type="number" step="0.01" data-ai-qc="ibm" value="${s.ibm||''}" style="width:58px;"></td><td><input type="number" data-ai-qc="inf" value="${s.inf||''}" style="width:58px;"></td></tr>`).join('')}</tbody></table></div>` : ''}
         ${physSamples.length ? `<div style="margin-top:8px;"><strong style="color:#38bdf8;font-size:0.8rem;">🧱 Detected QC Physical &amp; Surface Samples (${physSamples.length})</strong><table><thead><tr><th>#</th><th>Face</th><th>Edge</th><th>Tol</th><th>SS L</th><th>SS C</th><th>SS R</th><th>Sw 1st</th><th>Sw 2h</th><th>Sw 24h</th><th>Ab 1st</th><th>Ab 2h</th><th>Ab 24h</th></tr></thead><tbody>${physSamples.map((s, idx) => `<tr data-ai-phys-idx="${idx}"><td><strong>S-${idx+1}</strong></td><td><input type="number" data-ai-ph="sf" value="${s.sf||''}" style="width:52px;"></td><td><input type="number" data-ai-ph="se" value="${s.se||''}" style="width:52px;"></td><td><input type="number" data-ai-ph="tol" value="${s.tol||''}" style="width:48px;"></td><td><input type="number" data-ai-ph="ssl" value="${s.ssl||''}" style="width:52px;"></td><td><input type="number" data-ai-ph="ssc" value="${s.ssc||''}" style="width:52px;"></td><td><input type="number" data-ai-ph="ssr" value="${s.ssr||''}" style="width:52px;"></td><td><input type="number" step="0.01" data-ai-ph="ts1" value="${s.ts1||''}" style="width:52px;"></td><td><input type="number" step="0.01" data-ai-ph="ts2" value="${s.ts2||''}" style="width:52px;"></td><td><input type="number" step="0.01" data-ai-ph="ts24" value="${s.ts24||''}" style="width:52px;"></td><td><input type="number" step="0.01" data-ai-ph="wa1" value="${s.wa1||''}" style="width:56px;"></td><td><input type="number" step="0.01" data-ai-ph="wa2" value="${s.wa2||''}" style="width:56px;"></td><td><input type="number" step="0.01" data-ai-ph="wa24" value="${s.wa24||''}" style="width:56px;"></td></tr>`).join('')}</tbody></table></div>` : ''}
         <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;">
           <button type="button" class="btn-outline btn-xs" onclick="document.getElementById('aiPrev_${viewId}').style.display='none'">✖ Cancel</button>
@@ -24287,6 +24385,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         setV('qcw' + i, 'input[data-ai-qc="w"]');
         setV('qcm' + i, 'input[data-ai-qc="m"]');
         setV('qcbf' + i, 'input[data-ai-qc="bf"]');
+        setV('qcibm' + i, 'input[data-ai-qc="ibm"]');
         setV('qcif' + i, 'input[data-ai-qc="inf"]');
       });
       if (typeof calcQcMech === 'function') calcQcMech();
