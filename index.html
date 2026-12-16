@@ -15531,11 +15531,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     try {
       KMIToast('⏳ Preparing formal Print / PDF report...');
-      const pages = (activeConsolidatedType === 'qc' && typeof buildQcFullReportCanvases === 'function')
+      const res = (activeConsolidatedType === 'qc' && typeof buildQcFullReportCanvases === 'function')
         ? await buildQcFullReportCanvases()
         : (activeConsolidatedType === 'sanding' && typeof buildSandingFullYieldCanvas === 'function'
             ? [await buildSandingFullYieldCanvas(getBoardWeightComparisonData(true))]
             : await buildConsolidatedReportCanvases());
+      const pages = Array.isArray(res) ? res : (res && Array.isArray(res.pages) ? res.pages : []);
       if (pages && pages.length) {
         printCanvasesFormal(pages, 'KMI Consolidated Report — ' + String(activeConsolidatedType || '').toUpperCase());
         return;
@@ -15546,10 +15547,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function canvasesToJpegFiles(canvases, baseName) {
-    const total = canvases.length;
+    const list = Array.isArray(canvases) ? canvases.filter(Boolean) : [];
+    const total = list.length;
     const out = [];
     for (let i = 0; i < total; i++) {
-      const blob = await new Promise(function(res) { canvases[i].toBlob(res, 'image/jpeg', 1.0); });
+      const blob = await new Promise(function(res) { list[i].toBlob(res, 'image/jpeg', 1.0); });
+      if (!blob) continue;
       const fname = total === 1
         ? (baseName + '.jpg')
         : (baseName + '_Page_' + (i + 1) + '_of_' + total + '.jpg');
@@ -15577,18 +15580,23 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   async function shareOrDownloadJpegPages(canvases, baseName, title, text) {
     const items = await canvasesToJpegFiles(canvases, baseName);
+    if (!items.length) {
+      if (typeof KMIToast === 'function') KMIToast('⚠️ No report pages generated to share.');
+      return false;
+    }
+    const shareText = text || title || '';
     const files = items.map(function(x) { return x.file; });
     if (navigator.canShare && navigator.canShare({ files: files })) {
       try {
-        await navigator.share({ files: files, title: title, text: text });
+        await navigator.share({ files: files, title: title, text: shareText });
         return true;
       } catch (e) {
         if (e && e.name === 'AbortError') return false;
       }
     }
     await triggerSequentialDownloads(items);
-    KMIToast('📲 Downloaded ' + items.length + ' JPEG page(s). Attach all ' + items.length + ' page(s) in WhatsApp!');
-    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    if (typeof KMIToast === 'function') KMIToast('📲 Downloaded ' + items.length + ' JPEG page(s). Attach all ' + items.length + ' page(s) in WhatsApp!');
+    window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank');
     return false;
   }
 
@@ -15603,17 +15611,21 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareQcMechReportWhatsApp(id, idx) {
-    let rec = qc1Records.find(function(x) { return id && String(x.id) === String(id); });
-    if (!rec && typeof idx === 'number' && idx >= 0 && qc1Records[idx]) rec = qc1Records[idx];
-    if (!rec) return KMIToast('QC record not found.');
-    const res = await buildQcFullReportCanvases(rec);
-    const caption = '*🔬 QUALITY CONTROL LAB — MDF BOARD TEST REPORT (SOP: KMI-QC-003)*\n' +
-      '📅 Date: *' + (rec.d || '-') + '* | Shift: *' + (rec.sh || '-') + '* | Thick: *' + (rec.th || '-') + ' mm*\n' +
-      '• Board Density: *' + (rec.den || '-') + ' kg/m³*\n' +
-      '• Bending Strength: *' + (rec.bs || '-') + ' N/mm²*\n' +
-      '• Internal Bonding: *' + (rec.ib || '-') + ' N/mm²*\n' +
-      '• Moisture Content: *' + (rec.mo || '-') + '*';
-    await shareOrDownloadJpegPages(res.pages, res.baseName, res.title, caption);
+    try {
+      let rec = qc1Records.find(function(x) { return id && String(x.id) === String(id); });
+      if (!rec && typeof idx === 'number' && idx >= 0 && qc1Records[idx]) rec = qc1Records[idx];
+      if (!rec) return KMIToast('QC record not found.');
+      const res = await buildQcFullReportCanvases(rec);
+      const caption = '*🔬 QUALITY CONTROL LAB — MDF BOARD TEST REPORT (SOP: KMI-QC-003)*\n' +
+        '📅 Date: *' + (rec.d || '-') + '* | Shift: *' + (rec.sh || '-') + '* | Thick: *' + (rec.th || '-') + ' mm*\n' +
+        '• Board Density: *' + (rec.den || '-') + ' kg/m³*\n' +
+        '• Bending Strength: *' + (rec.bs || '-') + ' N/mm²*\n' +
+        '• Internal Bonding: *' + (rec.ib || '-') + ' N/mm²*\n' +
+        '• Moisture Content: *' + (rec.mo || '-') + '*';
+      await shareOrDownloadJpegPages(res.pages, res.baseName, res.title, caption);
+    } catch (err) {
+      if (typeof KMIToast === 'function') KMIToast('❌ QC Report Share Error: ' + (err && err.message ? err.message : err));
+    }
   }
 
   function drawMiniSparkline(ctx, x, y, w, h, color) {
@@ -15658,14 +15670,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       mw1: res.mw1, md1: res.md1, mw2: res.mw2, md2: res.md2,
       den: res.den, bs: res.bs, ib: res.ib, mo: res.mo
     };
-    const out = await buildQcFullReportCanvases(rec);
-    const caption = '*🔬 QUALITY CONTROL LAB — MDF BOARD TEST REPORT (SOP: KMI-QC-003)*\n' +
-      '📅 Date: *' + rec.d + '* | Shift: *' + rec.sh + '* | Thick: *' + rec.th + ' mm*\n' +
-      '• Board Density: *' + rec.den + ' kg/m³*\n' +
-      '• Bending Strength: *' + rec.bs + ' N/mm²*\n' +
-      '• Internal Bonding: *' + rec.ib + ' N/mm²*\n' +
-      '• Moisture Content: *' + rec.mo + '*';
-    await shareOrDownloadJpegPages(out.pages, out.baseName, out.title, caption);
+    try {
+      const out = await buildQcFullReportCanvases(rec);
+      const caption = '*🔬 QUALITY CONTROL LAB — MDF BOARD TEST REPORT (SOP: KMI-QC-003)*\n' +
+        '📅 Date: *' + rec.d + '* | Shift: *' + rec.sh + '* | Thick: *' + rec.th + ' mm*\n' +
+        '• Board Density: *' + rec.den + ' kg/m³*\n' +
+        '• Bending Strength: *' + rec.bs + ' N/mm²*\n' +
+        '• Internal Bonding: *' + rec.ib + ' N/mm²*\n' +
+        '• Moisture Content: *' + rec.mo + '*';
+      await shareOrDownloadJpegPages(out.pages, out.baseName, out.title, caption);
+    } catch (err) {
+      if (typeof KMIToast === 'function') KMIToast('❌ QC Report Share Error: ' + (err && err.message ? err.message : err));
+    }
   }
 
   async function quickShareQcPhysWhatsApp() {
@@ -15684,32 +15700,40 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       sf: res.sf, se: res.se, tol: res.tol,
       ss: res.ss, ts2: res.ts2, ts24: res.ts24, wa2: res.wa2, wa24: res.wa24
     };
-    const c = await buildQcPhysFullReportCanvas(rec);
-    const baseName = 'KMI_QC004_Physical_Report_' + (rec.d + '_' + (rec.sh || 'Shift')).replace(/[^a-z0-9_-]+/gi, '_');
-    const caption = '*🔬 QUALITY CONTROL LAB — EXTENDED PHYSICAL & WATER RESISTANCE TEST (SOP: KMI-QC-004)*\n' +
-      '📅 Date: *' + rec.d + '* | Shift: *' + rec.sh + '* | Thick: *' + rec.th + ' mm*\n' +
-      '• Screw Holding (F/E): *' + rec.sf + ' / ' + rec.se + ' N*\n' +
-      '• Surface Soundness: *' + rec.ss + ' N/mm²*\n' +
-      '• Toluene Spread: *' + (rec.tol || '-') + ' mm*\n' +
-      '• Swelling (2h / 24h): *' + rec.ts2 + ' / ' + rec.ts24 + '*\n' +
-      '• Absorption (2h / 24h): *' + rec.wa2 + ' / ' + rec.wa24 + '*';
-    await shareOrDownloadJpegPages([c], baseName, 'KMI Quality Control Lab — SOP: KMI-QC-004', caption);
+    try {
+      const c = await buildQcPhysFullReportCanvas(rec);
+      const baseName = 'KMI_QC004_Physical_Report_' + (rec.d + '_' + (rec.sh || 'Shift')).replace(/[^a-z0-9_-]+/gi, '_');
+      const caption = '*🔬 QUALITY CONTROL LAB — EXTENDED PHYSICAL & WATER RESISTANCE TEST (SOP: KMI-QC-004)*\n' +
+        '📅 Date: *' + rec.d + '* | Shift: *' + rec.sh + '* | Thick: *' + rec.th + ' mm*\n' +
+        '• Screw Holding (F/E): *' + rec.sf + ' / ' + rec.se + ' N*\n' +
+        '• Surface Soundness: *' + rec.ss + ' N/mm²*\n' +
+        '• Toluene Spread: *' + (rec.tol || '-') + ' mm*\n' +
+        '• Swelling (2h / 24h): *' + rec.ts2 + ' / ' + rec.ts24 + '*\n' +
+        '• Absorption (2h / 24h): *' + rec.wa2 + ' / ' + rec.wa24 + '*';
+      await shareOrDownloadJpegPages([c], baseName, 'KMI Quality Control Lab — SOP: KMI-QC-004', caption);
+    } catch (err) {
+      if (typeof KMIToast === 'function') KMIToast('❌ Physical QC Share Error: ' + (err && err.message ? err.message : err));
+    }
   }
 
   async function shareQcPhysReportWhatsApp(id) {
-    const rec = qc2Records.find(function(x) { return String(x.id) === String(id); });
-    if (!rec) return KMIToast('Physical QC record not found.');
-    const c = await buildQcPhysFullReportCanvas(rec);
-    const dt = rec.d || rec.date || todayStr;
-    const sh = rec.sh || rec.shift || 'DAY';
-    const baseName = 'KMI_QC004_Physical_Report_' + (dt + '_' + sh).replace(/[^a-z0-9_-]+/gi, '_');
-    const caption = '*🔬 QUALITY CONTROL LAB — EXTENDED PHYSICAL & WATER RESISTANCE TEST (SOP: KMI-QC-004)*\n' +
-      '📅 Date: *' + dt + '* | Shift: *' + sh + '* | Thick: *' + (rec.th || rec.thickness || '-') + ' mm*\n' +
-      '• Screw Holding (F/E): *' + (rec.sf || '-') + ' / ' + (rec.se || '-') + ' N*\n' +
-      '• Surface Soundness: *' + (rec.ss || '-') + ' N/mm²*\n' +
-      '• Swelling (2h / 24h): *' + (rec.ts2 || '-') + ' / ' + (rec.ts24 || '-') + '*\n' +
-      '• Absorption (2h / 24h): *' + (rec.wa2 || '-') + ' / ' + (rec.wa24 || '-') + '*';
-    await shareOrDownloadJpegPages([c], baseName, 'KMI Quality Control Lab — SOP: KMI-QC-004', caption);
+    try {
+      const rec = qc2Records.find(function(x) { return String(x.id) === String(id); });
+      if (!rec) return KMIToast('Physical QC record not found.');
+      const c = await buildQcPhysFullReportCanvas(rec);
+      const dt = rec.d || rec.date || todayStr;
+      const sh = rec.sh || rec.shift || 'DAY';
+      const baseName = 'KMI_QC004_Physical_Report_' + (dt + '_' + sh).replace(/[^a-z0-9_-]+/gi, '_');
+      const caption = '*🔬 QUALITY CONTROL LAB — EXTENDED PHYSICAL & WATER RESISTANCE TEST (SOP: KMI-QC-004)*\n' +
+        '📅 Date: *' + dt + '* | Shift: *' + sh + '* | Thick: *' + (rec.th || rec.thickness || '-') + ' mm*\n' +
+        '• Screw Holding (F/E): *' + (rec.sf || '-') + ' / ' + (rec.se || '-') + ' N*\n' +
+        '• Surface Soundness: *' + (rec.ss || '-') + ' N/mm²*\n' +
+        '• Swelling (2h / 24h): *' + (rec.ts2 || '-') + ' / ' + (rec.ts24 || '-') + '*\n' +
+        '• Absorption (2h / 24h): *' + (rec.wa2 || '-') + ' / ' + (rec.wa24 || '-') + '*';
+      await shareOrDownloadJpegPages([c], baseName, 'KMI Quality Control Lab — SOP: KMI-QC-004', caption);
+    } catch (err) {
+      if (typeof KMIToast === 'function') KMIToast('❌ Physical QC Share Error: ' + (err && err.message ? err.message : err));
+    }
   }
 
   async function buildQcPhysFullReportCanvas(rec) {
@@ -15915,6 +15939,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     _drawKmiRoundedRect(ctx, ch3X, y, chW, chH, 10);
     ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
     ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial, sans-serif'; ctx.fillText('2-Hr Swelling & Absorption (%)', ch3X + 12, y + 22);
+    const sp1 = samples[0] || {}, sp2 = samples[1] || {};
+    const sw1 = Number(sp1.tsp2 || 0), wa1 = Number(sp1.wap2 || 0), sw2 = Number(sp2.tsp2 || 0), wa2 = Number(sp2.wap2 || 0);
     const swAvgVal = (sw1 + sw2) / ((sw1 > 0 && sw2 > 0) ? 2 : 1);
     const swOk = swAvgVal <= 8.0 && Math.max(wa1, wa2) <= 40.0;
     _drawKmiRoundedRect(ctx, ch3X + chW - 58, y + 10, 48, 16, 4);
@@ -15922,8 +15948,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     ctx.fillStyle = swOk ? '#166534' : '#92400e'; ctx.font = 'bold 9.5px Arial, sans-serif';
     ctx.fillText(swOk ? 'PASS' : 'CHECK', ch3X + chW - 48, y + 21);
     ctx.fillStyle = '#64748b'; ctx.font = '12.5px Arial, sans-serif'; ctx.fillText('Swell ≤8% | Absorb ≤40% Target', ch3X + 12, y + 37);
-    const sp1 = samples[0] || {}, sp2 = samples[1] || {};
-    const sw1 = Number(sp1.tsp2 || 0), wa1 = Number(sp1.wap2 || 0), sw2 = Number(sp2.tsp2 || 0), wa2 = Number(sp2.wap2 || 0);
     const maxPct = Math.max(42, wa1, wa2, sw1, sw2);
     [0, 20, 40].forEach(function(v) {
       const gy = y + 160 - (v / maxPct) * 105;
@@ -16306,6 +16330,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15.5px Arial, sans-serif'; ctx.fillText('Wood Furnish & Moisture Balance', ch3X + 12, y + 22);
     // Donut chart
     const dCx = ch3X + 42, dCy = y + 58, dR = 22;
+    const pArr = (typeof paramRecords !== 'undefined' && Array.isArray(paramRecords)) ? paramRecords : [];
+    const pLatest = (rec && rec.d ? pArr.find(function(p) { return p.date === rec.d; }) : null) || pArr[0] || {};
     const recpVals = Object.values(pLatest.recipeObj || {}).map(Number).filter(function(v) { return v > 0; });
     const p1Pct = recpVals.length ? recpVals[0] : 90;
     const totR = recpVals.length ? recpVals.reduce(function(a, b) { return a + b; }, 0) : 100;
@@ -17506,6 +17532,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   async function shareSelectedReportWhatsApp() {
     if ((typeof canAccessModule === 'function' && !canAccessModule('viewReports')) || (typeof getReportPerm === 'function' && getReportPerm(activeConsolidatedType) === 'none')) { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
+    if (!lastReportShareText && typeof renderConsolidatedReport === 'function') renderConsolidatedReport();
     if (activeConsolidatedType === 'mech_demands' && typeof shareRepMechWhatsApp === 'function') {
       return shareRepMechWhatsApp('jpeg');
     }
@@ -18766,6 +18793,36 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const mechPane = document.getElementById('viewMechDemands');
     if (mechPane && mechPane.classList.contains('active')) {
       shareMechWhatsApp('jpeg');
+      return;
+    }
+    const qcMechPane = document.getElementById('viewQcMech');
+    if (qcMechPane && qcMechPane.classList.contains('active')) {
+      quickShareQcMechWhatsApp();
+      return;
+    }
+    const qcPhysPane = document.getElementById('viewQcPhys');
+    if (qcPhysPane && qcPhysPane.classList.contains('active')) {
+      quickShareQcPhysWhatsApp();
+      return;
+    }
+    const powPane = document.getElementById('viewPowder');
+    if (powPane && powPane.classList.contains('active')) {
+      sharePowderReportWhatsApp();
+      return;
+    }
+    const woPane = document.getElementById('viewMaint');
+    if (woPane && woPane.classList.contains('active')) {
+      shareWorkOrdersUrduJpeg();
+      return;
+    }
+    const emPane = document.getElementById('viewElecMotors');
+    if (emPane && emPane.classList.contains('active')) {
+      shareElecMotorsJpeg();
+      return;
+    }
+    const vibPane = document.getElementById('viewVibration');
+    if (vibPane && vibPane.classList.contains('active')) {
+      shareRepVibrationWhatsApp('jpeg');
       return;
     }
     const month = document.getElementById('reportMonth').value || 'All Active Records';
@@ -25805,10 +25862,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const pages = await buildMechReportCanvases([d], 'Single Item • DM# ' + d.dmNo);
     const blob = await new Promise(function(res) { pages[0].toBlob(res, 'image/jpeg', 1.0); });
     const fname = 'KMI_Mech_DM_' + String(d.dmNo || 'item').replace(/[^a-z0-9_-]+/gi, '_') + '.jpg';
-    const msg = '*⚙️ KMI MECHANICAL DEMAND ITEM*\\nDM#: *' + d.dmNo + '* (' + d.dmDate + ')\\nSection: *' + d.section + '*\\nMachine: *' + (d.machine || '-') + '*\\nItem: ' + d.desc + '\\nQty: ' + fmtMechQty(d.demandQty, d.unit) + ' | Rem: *' + fmtMechQty(d.remainingQty, d.unit) + '* | Priority: *' + d.priority + '*';
+    const msg = '*⚙️ KMI MECHANICAL DEMAND ITEM*\nDM#: *' + d.dmNo + '* (' + d.dmDate + ')\nSection: *' + d.section + '*\nMachine: *' + (d.machine || '-') + '*\nItem: ' + d.desc + '\nQty: ' + fmtMechQty(d.demandQty, d.unit) + ' | Rem: *' + fmtMechQty(d.remainingQty, d.unit) + '* | Priority: *' + d.priority + '*';
     const file = new File([blob], fname, { type: 'image/jpeg' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'DM# ' + d.dmNo, text: msg }); return; } catch (e) {}
+      try { await navigator.share({ files: [file], title: 'DM# ' + d.dmNo, text: msg }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = fname; a.click();
@@ -26287,7 +26344,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const fname = 'KMI_Sanding_Yield_Report_' + todayStr + '.pdf';
       const file = new File([blob], fname, { type: 'application/pdf' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'KMI Sanding Wastage Report', text: txt }); return; } catch (e) {}
+        try { await navigator.share({ files: [file], title: 'KMI Sanding Wastage Report', text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
       }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
       window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
@@ -30286,8 +30343,12 @@ async function shareRepVibrationWhatsApp(fmt) {
     const fname = 'KMI_Vibration_Analysis_Report_' + (typeof todayStr !== 'undefined' ? todayStr : 'export') + '.pdf';
     const file = new File([blob], fname, { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'KMI Vibration Analysis Report', text: txt });
-      return;
+      try {
+        await navigator.share({ files: [file], title: 'KMI Vibration Analysis Report', text: txt });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
     window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
@@ -31016,8 +31077,7 @@ async function shareElecMotorsJpeg() {
     const pages = await buildElecMotorsCanvases(rows);
     const fSec = (document.getElementById('emFilterSection') || {}).value || 'ALL';
     const baseName = 'KMI_Electrical_Motors_' + (fSec === 'ALL' ? 'All_Sections' : fSec.replace(/\s+/g, '_')) + '_' + todayStr;
-    const files = await canvasesToJpegFiles(pages, baseName);
-    await shareOrDownloadJpegFiles(files, 'KMI Electrical Motors Data (' + fSec + ')', 'KMI-EL-001 • ' + rows.length + ' Motors');
+    await shareOrDownloadJpegPages(pages, baseName, 'KMI Electrical Motors Data (' + fSec + ')', 'KMI-EL-001 • ' + rows.length + ' Motors');
   } catch (err) {
     KMIToast('⚠️ JPEG Export Error: ' + (err && err.message ? err.message : err));
   }
