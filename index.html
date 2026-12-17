@@ -8071,6 +8071,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const URL_MECH_DEMANDS = BASE_DB + "kmi_mech_demands_data.json";
   const URL_VIBRATION = BASE_DB + "kmi_vibration_reports_data.json";
   const URL_ELEC_MOTORS = BASE_DB + "kmi_elec_motors_data.json";
+  const URL_MECH_DRAWINGS = BASE_DB + "kmi_mech_drawings_data.json";
   const URL_MECH_IMG_BASE = BASE_DB + "kmi_mech_demand_images/";
   const URL_EMP_PHOTO_BASE = BASE_DB + "kmi_emp_photos/";
 
@@ -18713,6 +18714,84 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function pushElecMotorsCloud() {
     return pushArraySafeCloud('elecmotors', URL_ELEC_MOTORS, function() { return elecMotorsRecords; }, function(v) { elecMotorsRecords = v; }, KEY_ELEC_MOTORS);
   }
+  function _mdItemTs(item) {
+    if (!item || typeof item !== 'object') return 0;
+    const ts = Number(item.updatedTs || 0);
+    if (ts > 0) return ts;
+    const parsed = Date.parse(String(item.updatedAt || ''));
+    return isNaN(parsed) ? 0 : parsed;
+  }
+  function _stripMechDrawingBlobs(arr) {
+    return (Array.isArray(arr) ? arr : []).map(function(d) {
+      if (!d || typeof d !== 'object') return d;
+      const copy = Object.assign({}, d);
+      delete copy.fileData;
+      return copy;
+    });
+  }
+  function _mergeMechDrawings(localArr, remoteArr) {
+    const delMap = getDeletedIdsMap();
+    const map = {};
+    (Array.isArray(remoteArr) ? remoteArr : []).forEach(function(item) {
+      if (item && typeof item === 'object' && item.id != null && !isRecordDeleted(item, delMap)) {
+        map[String(item.id)] = item;
+      }
+    });
+    (Array.isArray(localArr) ? localArr : []).forEach(function(item) {
+      if (item && typeof item === 'object' && item.id != null && !isRecordDeleted(item, delMap)) {
+        const k = String(item.id);
+        const existing = map[k];
+        if (!existing || _mdItemTs(item) >= _mdItemTs(existing)) {
+          map[k] = item;
+        }
+      }
+    });
+    return Object.values(map).sort(function(a, b) {
+      return _mdItemTs(b) - _mdItemTs(a);
+    });
+  }
+  function _mdHasLocalOnlyOrNewer(localArr, remoteArr) {
+    const delMap = getDeletedIdsMap();
+    const rMap = {};
+    (Array.isArray(remoteArr) ? remoteArr : []).forEach(function(it) {
+      if (it && typeof it === 'object' && it.id != null) rMap[String(it.id)] = it;
+    });
+    const lArr = Array.isArray(localArr) ? localArr : [];
+    for (let i = 0; i < lArr.length; i++) {
+      const it = lArr[i];
+      if (!it || typeof it !== 'object' || it.id == null || isRecordDeleted(it, delMap)) continue;
+      const rem = rMap[String(it.id)];
+      if (!rem || _mdItemTs(it) > _mdItemTs(rem)) return true;
+    }
+    return false;
+  }
+  function _mdReattachLocalBlobs(mergedArr, localArr) {
+    const localById = {};
+    (Array.isArray(localArr) ? localArr : []).forEach(function(d) {
+      if (d && d.id != null && d.fileData) localById[String(d.id)] = d.fileData;
+    });
+    return (Array.isArray(mergedArr) ? mergedArr : []).map(function(d) {
+      if (d && d.id != null && !d.fileData && localById[String(d.id)]) {
+        return Object.assign({}, d, { fileData: localById[String(d.id)] });
+      }
+      return d;
+    });
+  }
+  function pushMechDrawingsCloud() {
+    markCloudDirty('mechdrawings', true);
+    return fetchJsonWithTimeout(URL_MECH_DRAWINGS, 8000).then(function(raw) {
+      const localList = Array.isArray(mechDrawings) ? mechDrawings : [];
+      const localSlim = _stripMechDrawingBlobs(localList);
+      let mergedSlim = localSlim;
+      if (raw !== null && raw !== undefined) {
+        mergedSlim = _mergeMechDrawings(localSlim, normalizeArrayResponse(raw));
+      }
+      mechDrawings = _mdReattachLocalBlobs(mergedSlim, localList);
+      if (typeof _persistMechDrawings === 'function') _persistMechDrawings(true);
+      if (typeof renderMechDrawingsList === 'function') renderMechDrawingsList();
+      return putCloudJson('mechdrawings', URL_MECH_DRAWINGS, mergedSlim);
+    });
+  }
 
   function pushParamCloud() {
     markCloudDirty('param', true);
@@ -19004,7 +19083,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return Promise.all([
       getJson(URL_PROD_SORT), getJson(URL_POWDER), getJson(URL_QC1), getJson(URL_QC2),
       getJson(URL_WOOD), getJson(URL_SANDING), getJson(URL_PARAM), getJson(URL_USERS),
-      getJson(URL_WO), getJson(URL_LABOUR), getJson(URL_STAFF), getJson(URL_MECH_DEMANDS), getJson(URL_VIBRATION), getJson(URL_ELEC_MOTORS)
+      getJson(URL_WO), getJson(URL_LABOUR), getJson(URL_STAFF), getJson(URL_MECH_DEMANDS), getJson(URL_VIBRATION), getJson(URL_ELEC_MOTORS), getJson(URL_MECH_DRAWINGS)
     ]).then(async function(res) {
       const dirtyAfterFetch = getDirtyClouds();
       const dirtyNow = getDirtyClouds();
@@ -19198,6 +19277,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (emDirty) needPush.push(function() { return pushElecMotorsCloud(); });
       } else if ((dirtyBefore.elecmotors || dirtyAfterFetch.elecmotors || (_pushInFlight['elecmotors'] || 0) > 0) || (elecMotorsRecords && elecMotorsRecords.length)) {
         needPush.push(function() { return pushElecMotorsCloud(); });
+      }
+      if (res[14] !== null && res[14] !== undefined) {
+        const rMd = normalizeArrayResponse(res[14]);
+        const mdDirty = !!(dirtyBefore.mechdrawings || dirtyAfterFetch.mechdrawings || (_pushInFlight['mechdrawings'] || 0) > 0) || _mdHasLocalOnlyOrNewer(mechDrawings, rMd);
+        const prevMd = Array.isArray(mechDrawings) ? mechDrawings : [];
+        const mergedMd = _mergeMechDrawings(_stripMechDrawingBlobs(prevMd), rMd);
+        mechDrawings = _mdReattachLocalBlobs(mergedMd, prevMd);
+        if (typeof _persistMechDrawings === 'function') _persistMechDrawings(true);
+        if (typeof renderMechDrawingsList === 'function') renderMechDrawingsList();
+        if (typeof renderSectionHubs === 'function') renderSectionHubs();
+        if (mdDirty) needPush.push(function() { return pushMechDrawingsCloud(); });
+      } else if ((dirtyBefore.mechdrawings || dirtyAfterFetch.mechdrawings || (_pushInFlight['mechdrawings'] || 0) > 0) || (mechDrawings && mechDrawings.length)) {
+        needPush.push(function() { return pushMechDrawingsCloud(); });
       }
 
       const runThrottledPushes = async function(tasks, limit) {
@@ -32299,7 +32391,7 @@ function _mdSyncAllToIdb() {
   }).catch(function() { return false; });
 }
 
-function _persistMechDrawings() {
+function _persistMechDrawings(skipCloudPush) {
   let lsOk = false;
   try {
     store.set(KEY_MECH_DRAWINGS, JSON.stringify(mechDrawings));
@@ -32322,6 +32414,9 @@ function _persistMechDrawings() {
     _mdUpdateStorageBadge();
   });
   _mdUpdateStorageBadge();
+  if (!skipCloudPush && typeof pushMechDrawingsCloud === 'function') {
+    pushMechDrawingsCloud();
+  }
   return true;
 }
 
@@ -32375,7 +32470,8 @@ function saveMechDrawing() {
     fileType: fileType,
     fileSize: fileSize,
     fileData: fileData,
-    updatedAt: new Date().toISOString().slice(0, 10)
+    updatedAt: new Date().toISOString().slice(0, 10),
+    updatedTs: Date.now()
   };
 
   if (editId) {
@@ -32440,6 +32536,7 @@ function deleteMechDrawing(id, btn) {
   _mdDelArmedId = null;
   if (_mdDelTimer) { clearTimeout(_mdDelTimer); _mdDelTimer = null; }
   const delTarget = mechDrawings.find(function(x) { return String(x.id) === String(id); });
+  if (typeof markRecordDeleted === 'function') markRecordDeleted(id);
   mechDrawings = mechDrawings.filter(function(x) { return String(x.id) !== String(id); });
   _persistMechDrawings();
   if (typeof recordAuditLog === 'function') recordAuditLog('Mechanical Drawings', 'DELETE', delTarget ? delTarget.title : String(id), delTarget ? { title: delTarget.title, site: delTarget.site, section: delTarget.section } : null, null);
@@ -32580,7 +32677,7 @@ function renderMechDrawingsList() {
           ? (isPdf
               ? '<div style="height:140px; border-radius:8px; background:rgba(244,63,94,0.12); border:1px solid rgba(244,63,94,0.3); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer;" onclick="openMechDrawingViewer(\'' + idEsc + '\')"><span style="font-size:28px;">📄</span><span class="badge b-rose">PDF DRAWING</span><span style="font-size:10.5px; color:var(--text-2); max-width:90%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(d.fileName || '') + '</span></div>'
               : '<div style="height:140px; border-radius:8px; overflow:hidden; border:1px solid rgba(56,189,248,0.28); background:#070c17; cursor:pointer;" onclick="openMechDrawingViewer(\'' + idEsc + '\')"><img src="' + d.fileData + '" alt="' + escapeHtml(d.title) + '" style="width:100%; height:100%; object-fit:cover; display:block;"></div>')
-          : '<div style="height:100px; border-radius:8px; background:rgba(15,23,42,0.45); border:1px dashed rgba(148,163,184,0.22); display:flex; align-items:center; justify-content:center; color:var(--text-3); font-size:11.5px;">No file or URL attached</div>');
+          : (d.fileName ? '<div style="height:100px; border-radius:8px; background:rgba(245,158,11,0.08); border:1px dashed rgba(245,158,11,0.35); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px; text-align:center; color:var(--amber); font-size:11px;"><strong>📄 File stored on uploader device</strong><span style="color:var(--text-2); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(d.fileName) + '</span></div>' : '<div style="height:100px; border-radius:8px; background:rgba(15,23,42,0.45); border:1px dashed rgba(148,163,184,0.22); display:flex; align-items:center; justify-content:center; color:var(--text-3); font-size:11.5px;">No file or URL attached</div>'));
 
     const dlHref = parsedCloud ? escapeHtml(parsedCloud.downloadUrl) : (d.fileData || '');
     const dlBtn = dlHref ? '<a href="' + dlHref + '" target="_blank" rel="noopener noreferrer"' + (parsedCloud ? '' : ' download="' + escapeHtml(d.fileName || 'drawing') + '"') + ' class="btn-xs btn-success" style="text-decoration:none; display:inline-flex; align-items:center;">⬇</a>' : '';
