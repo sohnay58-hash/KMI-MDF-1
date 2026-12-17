@@ -10168,7 +10168,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const fDpf = parseFloat(document.getElementById('powDayPumpFreq') ? document.getElementById('powDayPumpFreq').value : '') || 0;
       const fNpf = parseFloat(document.getElementById('powNightPumpFreq') ? document.getElementById('powNightPumpFreq').value : '') || 0;
 
-      if (fDp > 0 || fNp > 0 || fDb > 0 || fNb > 0) {
+      const fDayItems = typeof readPowThickItems === 'function' ? readPowThickItems('day') : [];
+      const fNightItems = typeof readPowThickItems === 'function' ? readPowThickItems('night') : [];
+      if (fDp > 0 || fNp > 0 || fDb > 0 || fNb > 0 || fDayItems.length || fNightItems.length) {
         rec = {
           date: fDate || todayStr,
           powderType: document.getElementById('powType') ? document.getElementById('powType').value : 'Calcium Carbonate No 1',
@@ -10176,8 +10178,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           dayWater: fDw, nightWater: fNw,
           dayScrewFreq: fDs, nightScrewFreq: fNs,
           dayPumpFreq: fDpf, nightPumpFreq: fNpf,
-          dayItems: [{ mm: 16, presses: fDp }],
-          nightItems: [{ mm: 16, presses: fNp }]
+          dayItems: fDayItems.length ? fDayItems : [{ mm: 16, presses: fDp }],
+          nightItems: fNightItems.length ? fNightItems : [{ mm: 16, presses: fNp }]
         };
       } else if (powderState.records && powderState.records.length) {
         rec = powderState.records[0];
@@ -10228,15 +10230,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
     }
 
-    let recM3 = 0;
+    let recBoards = 0, recM3 = 0;
     const itemShifts = shiftMode === 'day' ? (rec.dayItems || []) : (shiftMode === 'night' ? (rec.nightItems || []) : (rec.dayItems || []).concat(rec.nightItems || []));
     itemShifts.forEach(function(it) {
       const pr = Number(it.presses != null ? it.presses : (it.press || 0));
       const mm = Number(it.mm || it.thick || 16);
-      recM3 += (mm / 1000) * 2.44 * 1.22 * (pr * bpp);
+      const bds = pr * bpp;
+      recBoards += bds;
+      recM3 += (mm / 1000) * 2.44 * 1.22 * bds;
     });
-    const totalBoards = prodBoards > 0 ? prodBoards : (totalPress * bpp);
-    const totalM3 = prodM3 > 0 ? prodM3 : (recM3 > 0 ? recM3 : (totalBoards * (16 / 1000) * 2.44 * 1.22));
+    const totalBoards = recBoards > 0 ? recBoards : (prodBoards > 0 ? prodBoards : (totalPress * bpp));
+    const totalM3 = recM3 > 0 ? recM3 : (prodM3 > 0 ? prodM3 : (totalBoards * (16 / 1000) * 2.44 * 1.22));
     const kgPerSheet = totalBoards > 0 ? (totalUsedKg / totalBoards) : 0;
     const kgPerM3 = totalM3 > 0 ? (totalUsedKg / totalM3) : 0;
 
