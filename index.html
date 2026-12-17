@@ -6452,8 +6452,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <button type="button" data-rep="sanding" onclick="selectConsolidatedReport('sanding', this)">🪚 Sanding & Wastage</button>
         <button type="button" data-rep="parameters" onclick="selectConsolidatedReport('parameters', this)">🎛 Parameters Report</button>
         <button type="button" data-rep="consumption" onclick="selectConsolidatedReport('consumption', this)">🧪 Consumption Report</button>
-        <button type="button" data-rep="qc" onclick="selectConsolidatedReport('qc', this)">🔬 QC Test Results</button>
-        <button type="button" data-rep="wood" onclick="selectConsolidatedReport('wood', this)">🌲 Wood Moisture</button>
+        <button type="button" data-rep="qc" onclick="selectConsolidatedReport('qc', this)">🔬 QC Test Reports</button>
         <button type="button" data-rep="attendance" onclick="selectConsolidatedReport('attendance', this)">👷 Attendance Report</button>
         <button type="button" data-rep="workorders" onclick="selectConsolidatedReport('workorders', this)">🛠 Work Orders</button>
         <button type="button" data-rep="mech_demands" onclick="selectConsolidatedReport('mech_demands', this)">⚙️ Mechanical Demands</button>
@@ -6526,19 +6525,30 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       <!-- QC TEST RESULTS DEDICATED SHIFT & REPORT FILTERS IN DOWNLOADS & REPORTS -->
       <div id="repQcFilterBar" class="card-3d no-print ro-keep" style="display:none; margin-bottom:12px; padding:10px 12px; border-top:2px solid var(--accent); background:var(--surface-2);">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-          <strong style="font-size:12px; color:var(--accent);">🔬 QC Lab Report Shift Filtration &amp; Full KMI-QC-003 Export</strong>
+          <strong style="font-size:12px; color:var(--accent);" id="repQcBarHeading">🔬 QC Test Reports — Mechanical, Surface &amp; Wood Moisture</strong>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <div class="qc-shift-filter-bar" id="repQcShiftBtns">
-              <button type="button" class="qc-shift-pill glass-pill-active" data-shift="ALL" onclick="setRepQcShiftFilter('ALL', this)">All Shifts</button>
-              <button type="button" class="qc-shift-pill" data-shift="DAY" onclick="setRepQcShiftFilter('DAY', this)">☀ Day Shift</button>
-              <button type="button" class="qc-shift-pill" data-shift="NIGHT" onclick="setRepQcShiftFilter('NIGHT', this)">🌙 Night Shift</button>
-            </div>
             <button type="button" class="btn-primary btn-xs" onclick="downloadSelectedReportPDF()">📄 Full Lab PDF</button>
             <button type="button" class="btn-outline btn-xs" onclick="downloadSelectedReportJPEG()">🖼 Full Lab JPEG</button>
             <button type="button" class="btn-success btn-xs" onclick="shareSelectedReportWhatsApp()">📲 Share Full Report</button>
           </div>
         </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px;">
+          <div class="qc-shift-filter-bar" id="repQcTypeBtns">
+            <button type="button" class="qc-shift-pill glass-pill-active" data-qctype="mech" onclick="setRepQcTypeFilter('mech', this)">⚙ Mechanical Report</button>
+            <button type="button" class="qc-shift-pill" data-qctype="surface" onclick="setRepQcTypeFilter('surface', this)">🧪 Surface Report</button>
+            <button type="button" class="qc-shift-pill" data-qctype="wood" onclick="setRepQcTypeFilter('wood', this)">🌲 Wood Moisture Report</button>
+          </div>
+          <div class="qc-shift-filter-bar" id="repQcShiftBtns">
+            <button type="button" class="qc-shift-pill glass-pill-active" data-shift="ALL" onclick="setRepQcShiftFilter('ALL', this)">All Shifts</button>
+            <button type="button" class="qc-shift-pill" data-shift="DAY" onclick="setRepQcShiftFilter('DAY', this)">☀ Day Shift</button>
+            <button type="button" class="qc-shift-pill" data-shift="NIGHT" onclick="setRepQcShiftFilter('NIGHT', this)">🌙 Night Shift</button>
+          </div>
+        </div>
         <div class="field-grid">
+          <div class="f-group" id="repQcThickGroup">
+            <label>Thickness Filter (mm)</label>
+            <select id="repQcThickFilter" onchange="renderConsolidatedReport()"><option value="ALL">All Thicknesses</option></select>
+          </div>
           <div class="f-group">
             <label>Select QC Test Report (for Full Lab Sheet)</label>
             <select id="repQcRecordSelect" onchange="renderConsolidatedReport()"><option value="LATEST">Latest Matching QC Report</option></select>
@@ -8072,6 +8082,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const URL_VIBRATION = BASE_DB + "kmi_vibration_reports_data.json";
   const URL_ELEC_MOTORS = BASE_DB + "kmi_elec_motors_data.json";
   const URL_MECH_DRAWINGS = BASE_DB + "kmi_mech_drawings_data.json";
+  const URL_MECH_DRAWING_FILES_BASE = BASE_DB + "kmi_mech_drawing_files/";
   const URL_MECH_IMG_BASE = BASE_DB + "kmi_mech_demand_images/";
   const URL_EMP_PHOTO_BASE = BASE_DB + "kmi_emp_photos/";
 
@@ -8413,7 +8424,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { id: 'rep_sanding', rep: 'sanding', label: '🪚 Sanding & Wastage' },
     { id: 'rep_parameters', rep: 'parameters', label: '🎛 Parameters Report' },
     { id: 'rep_consumption', rep: 'consumption', label: '🧪 Consumption Report' },
-    { id: 'rep_qc', rep: 'qc', label: '🔬 QC Test Results' },
+    { id: 'rep_qc', rep: 'qc', label: '🔬 QC Test Reports' },
     { id: 'rep_wood', rep: 'wood', label: '🌲 Wood Moisture' },
     { id: 'rep_attendance', rep: 'attendance', label: '👷 Attendance Report' },
     { id: 'rep_workorders', rep: 'workorders', label: '🛠 Work Orders' },
@@ -11922,7 +11933,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           const swTxt = (r.ts2 || '-') + (r.ts24 && r.ts24 !== '-' ? ' / ' + r.ts24 : '');
           const waTxt = (r.wa2 || '-') + (r.wa24 && r.wa24 !== '-' ? ' / ' + r.wa24 : '');
           const _tm2 = r.testMode && r.testMode !== 'Regular Production' ? ('<br><span class="badge b-amber">' + escapeHtml(r.testMode === 'Other Brand Board' && r.brandName ? r.brandName : r.testMode) + '</span>') : '';
-          return '<tr class="clickable-row" onclick="if(!event.target.closest(\'button,a,input,select\'))openDetailDrawer(\'qc2\',\'' + escapeHtml(r.id || (dt + '_' + sh)) + '\')"><td><strong>' + escapeHtml(dt) + '</strong>' + _tm2 + '</td><td>' + escapeHtml(sh) + '</td><td>' + escapeHtml(th) + 'mm</td><td><span class="badge b-cyan">' + sCnt + '</span></td><td>' + escapeHtml(r.sf || '-') + ' / ' + escapeHtml(r.se || '-') + '</td><td>' + escapeHtml(r.tol || '-') + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.ss || '-') + '</td><td style="color:var(--amber);">' + escapeHtml(swTxt) + '</td><td style="color:var(--accent);">' + escapeHtml(waTxt) + '</td><td class="no-print"><button type="button" class="btn-success btn-xs" title="Share Full KMI-QC-004 Lab Report" onclick="shareQcPhysReportWhatsApp(\'' + r.id + '\')">📲</button> <button type="button" class="btn-primary btn-xs" onclick="editQcPhysRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteQcPhysRecord(\'' + r.id + '\')">🗑</button></td></tr>';
+          return '<tr class="clickable-row" onclick="if(!event.target.closest(\'button,a,input,select\'))openDetailDrawer(\'qc2\',\'' + escapeHtml(r.id || (dt + '_' + sh)) + '\')"><td><strong>' + escapeHtml(dt) + '</strong>' + _tm2 + '</td><td>' + escapeHtml(sh) + '</td><td>' + escapeHtml(th) + 'mm</td><td><span class="badge b-cyan">' + sCnt + '</span></td><td>' + escapeHtml(r.sf || '-') + ' / ' + escapeHtml(r.se || '-') + '</td><td>' + escapeHtml(r.tol || '-') + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.ss || '-') + '</td><td style="color:var(--amber);">' + escapeHtml(swTxt) + '</td><td style="color:var(--accent);">' + escapeHtml(waTxt) + '</td><td class="no-print"><button type="button" class="btn-success btn-xs" title="Share Full KMI-QC-004 Lab Report" onclick="shareQcPhysReportWhatsApp(\'' + escapeHtml(String(r.id != null ? r.id : '')) + '\', ' + qc2Records.indexOf(r) + ')">📲</button> <button type="button" class="btn-primary btn-xs" onclick="editQcPhysRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteQcPhysRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
       : '<tr><td colspan="10">No physical reports found for this period.</td></tr>';
 
@@ -15285,6 +15296,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   let lastReportShareText = '';
 
   function selectConsolidatedReport(repType, btn) {
+    if (repType === 'wood') {
+      repType = 'qc';
+      window.activeRepQcType = 'wood';
+      document.querySelectorAll('#repQcTypeBtns .qc-shift-pill').forEach(function(b) {
+        b.classList.toggle('glass-pill-active', b.getAttribute('data-qctype') === 'wood');
+      });
+      if (!btn) btn = document.querySelector('#reportTypeButtons button[data-rep="qc"]');
+    }
     if (typeof getReportPerm === 'function' && getReportPerm(repType) === 'none') {
       if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission to view this report.');
       return;
@@ -15732,69 +15751,200 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       lastReportShareText = '*🔁 KMI REPEATED FAULTS REPORT (' + bounds.label + ')*\nRepeated Faults (>=2x): *' + repOnly.length + '*\n' + top.slice(0, 5).map(function(x) { return '• ' + x.item + ' (' + x.dept + '): *' + x.count + 'x* (' + fmtMins(x.mins) + ')'; }).join('\n');
 
     } else if (activeConsolidatedType === 'qc') {
-      document.getElementById('repActiveTitle').value = 'QC Laboratory Test Results (KMI-QC-003 Full Report)';
-      document.getElementById('repGraphHeading').textContent = '🔬 QC Density (kg/m³) & Bending Strength (N/mm²)';
-      chartType = 'line';
+      const qcType = window.activeRepQcType || 'mech';
       const qcShiftFilter = window.activeRepQcShift || 'ALL';
-      const f1 = qc1Records.filter(function(r) {
-        const dt = r.d || '';
-        const sh = String(r.sh || r.shift || '').toUpperCase();
-        const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
-        return dt >= bounds.start && dt <= bounds.end && (sub === 'ALL' || String(r.th) === String(sub)) && shOk;
-      }).slice().reverse();
-      const f2 = qc2Records.filter(function(r) {
-        const dt = r.d || r.date || '';
-        const sh = String(r.sh || r.shift || '').toUpperCase();
-        const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
-        return dt >= bounds.start && dt <= bounds.end && (sub === 'ALL' || String(r.th || r.thickness) === String(sub)) && shOk;
-      });
-      const selEl = document.getElementById('repQcRecordSelect');
-      if (selEl) {
-        const prevVal = selEl.value;
-        const newestFirst = f1.slice().reverse();
-        selEl.innerHTML = '<option value="LATEST">Latest Matching QC Report (' + (newestFirst.length ? (newestFirst[0].d + ' • ' + newestFirst[0].sh + ' • ' + newestFirst[0].th + 'mm') : 'None') + ')</option>' +
-          newestFirst.map(function(r) {
-            const rid = String(r.id != null ? r.id : (r.d + '_' + r.sh));
-            return '<option value="' + escapeHtml(rid) + '">' + escapeHtml((r.d || '-') + ' | ' + (r.sh || '-') + ' | ' + (r.th || '-') + 'mm | Den: ' + (r.den || '-')) + '</option>';
-          }).join('');
-        if (prevVal && Array.from(selEl.options).some(function(o) { return o.value === prevVal; })) selEl.value = prevVal;
+      const thickGrp = document.getElementById('repQcThickGroup');
+      if (thickGrp) thickGrp.style.display = (qcType === 'wood') ? 'none' : 'flex';
+      const barHead = document.getElementById('repQcBarHeading');
+      if (barHead) {
+        barHead.textContent = qcType === 'surface'
+          ? '🧪 QC Surface & Physical Reports (KMI-QC-004) — Date, Shift & Thickness Filters'
+          : (qcType === 'wood'
+              ? '🌲 Fresh Wood Moisture Reports — Date & Shift Filters'
+              : '⚙ QC Mechanical Reports (KMI-QC-003) — Date, Shift & Thickness Filters');
       }
+      document.querySelectorAll('#repQcTypeBtns .qc-shift-pill').forEach(function(b) {
+        b.classList.toggle('glass-pill-active', b.getAttribute('data-qctype') === qcType);
+      });
+      // Populate thickness filter options dynamically from qc1Records + qc2Records
+      const thickEl = document.getElementById('repQcThickFilter');
+      let qcThickFilter = (thickEl && thickEl.value) ? thickEl.value : 'ALL';
+      if (thickEl && qcType !== 'wood') {
+        const thSet = {};
+        (qcType === 'surface' ? qc2Records : qc1Records).forEach(function(r) {
+          const tv = String(r.th || r.thickness || '').trim();
+          if (tv) thSet[tv] = true;
+        });
+        const thList = Object.keys(thSet).sort(function(a, b) { return (parseFloat(a) || 0) - (parseFloat(b) || 0); });
+        const prevTh = thickEl.value || 'ALL';
+        thickEl.innerHTML = '<option value="ALL">All Thicknesses</option>' + thList.map(function(t) {
+          return '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + ' mm</option>';
+        }).join('');
+        if (prevTh === 'ALL' || thList.indexOf(prevTh) >= 0) thickEl.value = prevTh;
+        qcThickFilter = thickEl.value || 'ALL';
+      }
+      const effThick = (qcThickFilter !== 'ALL') ? qcThickFilter : sub;
+      chartType = 'line';
 
-      const qcPassCount = f1.filter(function(r) {
-        const dV = parseFloat(r.den) || 0, bV = parseFloat(r.bs) || 0, iV = parseFloat(r.ib) || 0, mV = parseFloat(String(r.mo || '').replace('%', '')) || 0;
-        return dV >= 670 && dV <= 725 && bV >= 20 && iV >= 0.50 && mV >= 3.5 && mV <= 6.5;
-      }).length;
-      strip.innerHTML = '<div><span>Mechanical Tests</span><strong>' + f1.length + ' Reports</strong></div>' +
-        '<div><span>Target Compliance</span><strong style="color:' + (qcPassCount === f1.length && f1.length ? 'var(--emerald)' : 'var(--amber)') + ';">' + qcPassCount + '/' + f1.length + ' PASS</strong></div>' +
-        '<div><span>Shift Filter</span><strong style="color:var(--accent);">' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter + ' Shift') + '</strong></div>' +
-        '<div><span>Latest Density / BS</span><strong style="color:var(--emerald);">' + (f1.length ? (f1[f1.length - 1].den + ' kg/m³ | ' + f1[f1.length - 1].bs + ' N/mm²') : '—') + '</strong></div>';
+      if (qcType === 'surface') {
+        document.getElementById('repActiveTitle').value = 'QC Surface & Physical Test Reports (KMI-QC-004)';
+        document.getElementById('repGraphHeading').textContent = '🧪 Surface Soundness (N/mm²) & 2h Swelling (%) Trend';
+        const f2 = qc2Records.filter(function(r) {
+          const dt = r.d || r.date || '';
+          const sh = String(r.sh || r.shift || '').toUpperCase();
+          const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
+          const thVal = String(r.th || r.thickness || '');
+          return dt >= bounds.start && dt <= bounds.end && (effThick === 'ALL' || thVal === String(effThick)) && shOk;
+        }).slice().sort(function(a, b) { return String(a.d || a.date || '').localeCompare(String(b.d || b.date || '')); });
 
-      thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thickness</th><th>Analyst</th><th>Density (670–725)</th><th>BS (≥20.0)</th><th>IB (≥0.50)</th><th>Moist (3.5–6.5%)</th><th>Target</th><th class="no-print">Full Report</th></tr>';
-      tbody.innerHTML = f1.length ? f1.slice().reverse().map(function(r) {
-        const rid = escapeHtml(String(r.id != null ? r.id : ''));
-        const dV = parseFloat(r.den) || 0, bV = parseFloat(r.bs) || 0, iV = parseFloat(r.ib) || 0, mV = parseFloat(String(r.mo || '').replace('%', '')) || 0;
-        const ok = dV >= 670 && dV <= 725 && bV >= 20 && iV >= 0.50 && mV >= 3.5 && mV <= 6.5;
-        return '<tr><td><strong>' + escapeHtml(r.d) + '</strong></td><td>' + escapeHtml(r.sh) + '</td><td>' + escapeHtml(r.th) + ' mm</td><td>' + escapeHtml(r.analyst || '-') + '</td><td style="color:' + (dV >= 670 && dV <= 725 ? 'var(--emerald)' : 'var(--rose)') + ';font-weight:700;">' + escapeHtml(r.den) + '</td><td style="color:' + (bV >= 20 ? 'var(--emerald)' : 'var(--rose)') + ';font-weight:700;">' + escapeHtml(r.bs) + '</td><td style="color:' + (iV >= 0.50 ? 'var(--emerald)' : 'var(--rose)') + ';">' + escapeHtml(r.ib) + '</td><td style="color:' + (mV >= 3.5 && mV <= 6.5 ? 'var(--accent)' : 'var(--amber)') + ';">' + escapeHtml(r.mo) + '</td><td><span class="badge ' + (ok ? 'b-green' : 'b-amber') + '">' + (ok ? 'PASS' : 'CHECK') + '</span></td><td class="no-print"><button type="button" class="btn-success btn-xs" onclick="shareQcMechReportWhatsApp(\'' + rid + '\', ' + qc1Records.indexOf(r) + ')">📲 Full KMI-QC-003</button></td></tr>';
-      }).join('') : '<tr><td colspan="10">No QC test records for selected filter.</td></tr>';
+        const selEl = document.getElementById('repQcRecordSelect');
+        if (selEl) {
+          const prevVal = selEl.value;
+          const newestFirst = f2.slice().reverse();
+          selEl.innerHTML = '<option value="LATEST">Latest Surface Report (' + (newestFirst.length ? ((newestFirst[0].d || newestFirst[0].date) + ' • ' + (newestFirst[0].sh || newestFirst[0].shift || '-') + ' • ' + (newestFirst[0].th || newestFirst[0].thickness || '-') + 'mm') : 'None') + ')</option>' +
+            newestFirst.map(function(r) {
+              const dt = r.d || r.date || '-';
+              const sh = r.sh || r.shift || '-';
+              const th = r.th || r.thickness || '-';
+              const rid = String(r.id != null ? r.id : (dt + '_' + sh));
+              return '<option value="' + escapeHtml(rid) + '">' + escapeHtml(dt + ' | ' + sh + ' | ' + th + 'mm | SS: ' + (r.ss || '-')) + '</option>';
+            }).join('');
+          if (prevVal && Array.from(selEl.options).some(function(o) { return o.value === prevVal; })) selEl.value = prevVal;
+        }
 
-      chartLabels = f1.length ? f1.map(function(x) { return String(x.d || '').slice(5); }) : ['No Data'];
-      const cDenArr = f1.length ? f1.map(function(x) { return parseFloat(x.den) || 0; }) : [];
-      const cBsArr = f1.length ? f1.map(function(x) { return parseFloat(x.bs) || 0; }) : [];
-      chartDatasets = [
-        { label: 'Density (kg/m³)', data: cDenArr, borderColor: '#38bdf8', pointBackgroundColor: cDenArr.map(function(v){ return (v >= 670 && v <= 725) ? '#10b981' : '#f43f5e'; }), pointRadius: 4, yAxisID: 'y', tension: 0.3 },
-        { label: 'Target Den Max (725)', data: chartLabels.map(function(){ return 725; }), borderColor: 'rgba(56,189,248,0.65)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y' },
-        { label: 'Target Den Min (670)', data: chartLabels.map(function(){ return 670; }), borderColor: 'rgba(56,189,248,0.65)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y' },
-        { label: 'Bending BS (N/mm²)', data: cBsArr, borderColor: '#10b981', pointBackgroundColor: cBsArr.map(function(v){ return v >= 20 ? '#10b981' : '#f43f5e'; }), pointRadius: 4, yAxisID: 'y1', tension: 0.3 },
-        { label: 'Target BS Min (20.0)', data: chartLabels.map(function(){ return 20; }), borderColor: 'rgba(16,185,129,0.75)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y1' }
-      ];
-      const latestQc = f1.length ? f1[f1.length - 1] : null;
-      lastReportShareText = '*🔬 QUALITY CONTROL LAB — MDF BOARD TEST REPORT (SOP: KMI-QC-003)*\n' +
-        'Period: *' + bounds.label + '* | Shift: *' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter) + '* | Total Tests: *' + f1.length + '*\n' +
-        (latestQc ? ('📅 Date: *' + latestQc.d + '* | Shift: *' + latestQc.sh + '* | Thick: *' + latestQc.th + ' mm*\n' +
-          '• Board Density: *' + latestQc.den + ' kg/m³* (Target: 670–725)\n' +
-          '• Bending Strength: *' + latestQc.bs + ' N/mm²* (Target: ≥20.00)\n' +
-          '• Internal Bonding: *' + latestQc.ib + ' N/mm²* (Target: ≥0.50)\n' +
-          '• Moisture Content: *' + latestQc.mo + '* (Target: 3.5–6.5%)') : 'No records');
+        const ssPass = f2.filter(function(r) { return (parseFloat(r.ss) || 0) >= 0.80; }).length;
+        const latest2 = f2.length ? f2[f2.length - 1] : null;
+        strip.innerHTML = '<div><span>Surface Reports</span><strong>' + f2.length + ' Reports</strong></div>' +
+          '<div><span>Soundness ≥0.80</span><strong style="color:' + (ssPass === f2.length && f2.length ? 'var(--emerald)' : 'var(--amber)') + ';">' + ssPass + '/' + f2.length + ' PASS</strong></div>' +
+          '<div><span>Shift / Thick Filter</span><strong style="color:var(--accent);">' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter) + ' • ' + (effThick === 'ALL' ? 'All mm' : effThick + 'mm') + '</strong></div>' +
+          '<div><span>Latest SS / Swell 2h</span><strong style="color:var(--emerald);">' + (latest2 ? ((latest2.ss || '-') + ' | ' + (latest2.ts2 || '-')) : '—') + '</strong></div>';
+
+        thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thickness</th><th>Screw (F / E)</th><th>Toluene</th><th>Soundness (≥0.80)</th><th>Swell 2h / 24h</th><th>Absorb 2h / 24h</th><th class="no-print">Full Report</th></tr>';
+        tbody.innerHTML = f2.length ? f2.slice().reverse().map(function(r) {
+          const dt = r.d || r.date || '-';
+          const sh = r.sh || r.shift || '-';
+          const th = r.th || r.thickness || '-';
+          const rid = escapeHtml(String(r.id != null ? r.id : ''));
+          const idx = qc2Records.indexOf(r);
+          const swTxt = (r.ts2 || '-') + ' / ' + (r.ts24 || '-');
+          const waTxt = (r.wa2 || '-') + ' / ' + (r.wa24 || '-');
+          return '<tr><td><strong>' + escapeHtml(dt) + '</strong></td><td>' + escapeHtml(sh) + '</td><td>' + escapeHtml(th) + ' mm</td><td>' + escapeHtml(r.sf || '-') + ' / ' + escapeHtml(r.se || '-') + '</td><td>' + escapeHtml(r.tol || '-') + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.ss || '-') + '</td><td style="color:var(--amber);">' + escapeHtml(swTxt) + '</td><td style="color:var(--accent);">' + escapeHtml(waTxt) + '</td><td class="no-print"><button type="button" class="btn-success btn-xs" onclick="shareQcPhysReportWhatsApp(\'' + rid + '\', ' + idx + ')">📲 Full KMI-QC-004</button></td></tr>';
+        }).join('') : '<tr><td colspan="9">No QC surface reports for selected date / shift / thickness filter.</td></tr>';
+
+        chartLabels = f2.length ? f2.map(function(x) { return String(x.d || x.date || '').slice(5); }) : ['No Data'];
+        chartDatasets = [
+          { label: 'Surface Soundness (N/mm²)', data: f2.map(function(x) { return parseFloat(x.ss) || 0; }), borderColor: '#10b981', pointRadius: 4, yAxisID: 'y', tension: 0.3 },
+          { label: 'Min Soundness (0.80)', data: chartLabels.map(function() { return 0.80; }), borderColor: 'rgba(16,185,129,0.7)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y' },
+          { label: 'Swelling 2h (%)', data: f2.map(function(x) { return parseFloat(String(x.ts2 || '').replace('%', '')) || 0; }), borderColor: '#f59e0b', pointRadius: 4, yAxisID: 'y1', tension: 0.3 }
+        ];
+        lastReportShareText = '*🧪 QUALITY CONTROL LAB — SURFACE & PHYSICAL REPORT (SOP: KMI-QC-004)*\n' +
+          'Period: *' + bounds.label + '* | Shift: *' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter) + '* | Thick: *' + (effThick === 'ALL' ? 'All' : effThick + ' mm') + '* | Total: *' + f2.length + '*\n' +
+          (latest2 ? ('📅 Date: *' + (latest2.d || latest2.date) + '* | Shift: *' + (latest2.sh || latest2.shift) + '* | Thick: *' + (latest2.th || latest2.thickness) + ' mm*\n' +
+            '• Screw Holding (F/E): *' + (latest2.sf || '-') + ' / ' + (latest2.se || '-') + ' N*\n' +
+            '• Surface Soundness: *' + (latest2.ss || '-') + ' N/mm²*\n' +
+            '• Swelling (2h/24h): *' + (latest2.ts2 || '-') + ' / ' + (latest2.ts24 || '-') + '*\n' +
+            '• Absorption (2h/24h): *' + (latest2.wa2 || '-') + ' / ' + (latest2.wa24 || '-') + '*') : 'No records');
+
+      } else if (qcType === 'wood') {
+        document.getElementById('repActiveTitle').value = 'Fresh Wood Chip Moisture Report';
+        document.getElementById('repGraphHeading').textContent = '🌲 Average Wood Moisture % Trend';
+        const fWood = (woodRecords || []).filter(function(r) {
+          const dt = r.date || '';
+          const sh = String(r.shift || '').toUpperCase();
+          const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
+          return dt >= bounds.start && dt <= bounds.end && shOk;
+        }).slice().sort(function(a, b) { return String(a.date).localeCompare(String(b.date)); });
+
+        const selEl = document.getElementById('repQcRecordSelect');
+        if (selEl) {
+          const newestFirst = fWood.slice().reverse();
+          selEl.innerHTML = '<option value="LATEST">All Filtered Wood Moisture Reports (' + newestFirst.length + ')</option>' +
+            newestFirst.map(function(r) {
+              return '<option value="' + escapeHtml(String(r.id || r.date || '')) + '">' + escapeHtml((r.date || '-') + ' | ' + (r.shift || 'Day') + ' | Avg: ' + Number(r.overallAvg || 0).toFixed(2) + '%') + '</option>';
+            }).join('');
+        }
+
+        let totSamples = 0, sumAvg = 0;
+        fWood.forEach(function(r) { totSamples += Number(r.totalSamples || 0); sumAvg += Number(r.overallAvg || 0); });
+        const meanMoist = fWood.length ? (sumAvg / fWood.length).toFixed(2) : '0.00';
+        const woodTargetOk = Number(meanMoist) <= 12;
+        strip.innerHTML = '<div><span>Moisture Reports</span><strong>' + fWood.length + '</strong></div>' +
+          '<div><span>Total Samples</span><strong style="color:var(--accent);">' + totSamples + '</strong></div>' +
+          '<div><span>Shift Filter</span><strong style="color:var(--accent);">' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter + ' Shift') + '</strong></div>' +
+          '<div><span>Avg Moisture % (Target ≤12%)</span><strong style="color:' + (woodTargetOk ? 'var(--emerald)' : 'var(--rose)') + ';">' + meanMoist + '% (' + (woodTargetOk ? 'PASS' : 'HIGH') + ')</strong></div>';
+
+        thead.innerHTML = '<tr><th>Date</th><th>Dept / Shift</th><th>Analyst</th><th>Samples</th><th>Overall Avg %</th><th>Target (≤12%)</th><th>Remarks</th></tr>';
+        tbody.innerHTML = fWood.length ? fWood.slice().reverse().map(function(r) {
+          const mv = Number(r.overallAvg || 0);
+          const mok = mv <= 12;
+          return '<tr><td><strong>' + escapeHtml(r.date || '-') + '</strong></td><td>' + escapeHtml((r.dept || 'MDF-1') + ' / ' + (r.shift || 'Day')) + '</td><td>' + escapeHtml(r.analyst || '-') + '</td><td>' + (r.totalSamples || 0) + '</td><td><span class="badge ' + (mok ? 'b-green' : 'b-amber') + '">' + mv.toFixed(2) + '%</span></td><td><span class="badge ' + (mok ? 'b-green' : 'b-rose') + '">' + (mok ? 'PASS' : 'HIGH') + '</span></td><td style="text-align:left;">' + escapeHtml(r.remarks || '-') + '</td></tr>';
+        }).join('') : '<tr><td colspan="7">No wood moisture records for selected date / shift filter.</td></tr>';
+
+        chartLabels = fWood.length ? fWood.map(function(r) { return String(r.date || '').slice(5); }) : ['No Data'];
+        const cwData = fWood.map(function(r) { return Number(r.overallAvg || 0); });
+        chartDatasets = [
+          { label: 'Overall Avg Moisture %', data: cwData, borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.18)', pointBackgroundColor: cwData.map(function(v){ return v <= 12 ? '#10b981' : '#f43f5e'; }), pointRadius: 4, fill: true, tension: 0.3 },
+          { label: 'Target Max Moisture (12%)', data: chartLabels.map(function(){ return 12; }), borderColor: '#10b981', borderDash: [6, 4], borderWidth: 1.8, pointRadius: 0, fill: false }
+        ];
+        lastReportShareText = '*🌲 KMI WOOD MOISTURE REPORT (' + bounds.label + ')*\nShift: *' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter) + '* | Reports: *' + fWood.length + '* | Samples: *' + totSamples + '* | Avg Moisture: *' + meanMoist + '%*';
+
+      } else {
+        document.getElementById('repActiveTitle').value = 'QC Mechanical Test Reports (KMI-QC-003 Full Report)';
+        document.getElementById('repGraphHeading').textContent = '🔬 QC Density (kg/m³) & Bending Strength (N/mm²)';
+        const f1 = qc1Records.filter(function(r) {
+          const dt = r.d || '';
+          const sh = String(r.sh || r.shift || '').toUpperCase();
+          const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
+          return dt >= bounds.start && dt <= bounds.end && (effThick === 'ALL' || String(r.th) === String(effThick)) && shOk;
+        }).slice().reverse();
+        const selEl = document.getElementById('repQcRecordSelect');
+        if (selEl) {
+          const prevVal = selEl.value;
+          const newestFirst = f1.slice().reverse();
+          selEl.innerHTML = '<option value="LATEST">Latest Matching QC Report (' + (newestFirst.length ? (newestFirst[0].d + ' • ' + newestFirst[0].sh + ' • ' + newestFirst[0].th + 'mm') : 'None') + ')</option>' +
+            newestFirst.map(function(r) {
+              const rid = String(r.id != null ? r.id : (r.d + '_' + r.sh));
+              return '<option value="' + escapeHtml(rid) + '">' + escapeHtml((r.d || '-') + ' | ' + (r.sh || '-') + ' | ' + (r.th || '-') + 'mm | Den: ' + (r.den || '-')) + '</option>';
+            }).join('');
+          if (prevVal && Array.from(selEl.options).some(function(o) { return o.value === prevVal; })) selEl.value = prevVal;
+        }
+
+        const qcPassCount = f1.filter(function(r) {
+          const dV = parseFloat(r.den) || 0, bV = parseFloat(r.bs) || 0, iV = parseFloat(r.ib) || 0, mV = parseFloat(String(r.mo || '').replace('%', '')) || 0;
+          return dV >= 670 && dV <= 725 && bV >= 20 && iV >= 0.50 && mV >= 3.5 && mV <= 6.5;
+        }).length;
+        strip.innerHTML = '<div><span>Mechanical Tests</span><strong>' + f1.length + ' Reports</strong></div>' +
+          '<div><span>Target Compliance</span><strong style="color:' + (qcPassCount === f1.length && f1.length ? 'var(--emerald)' : 'var(--amber)') + ';">' + qcPassCount + '/' + f1.length + ' PASS</strong></div>' +
+          '<div><span>Shift / Thick Filter</span><strong style="color:var(--accent);">' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter) + ' • ' + (effThick === 'ALL' ? 'All mm' : effThick + 'mm') + '</strong></div>' +
+          '<div><span>Latest Density / BS</span><strong style="color:var(--emerald);">' + (f1.length ? (f1[f1.length - 1].den + ' kg/m³ | ' + f1[f1.length - 1].bs + ' N/mm²') : '—') + '</strong></div>';
+
+        thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thickness</th><th>Analyst</th><th>Density (670–725)</th><th>BS (≥20.0)</th><th>IB (≥0.50)</th><th>Moist (3.5–6.5%)</th><th>Target</th><th class="no-print">Full Report</th></tr>';
+        tbody.innerHTML = f1.length ? f1.slice().reverse().map(function(r) {
+          const rid = escapeHtml(String(r.id != null ? r.id : ''));
+          const dV = parseFloat(r.den) || 0, bV = parseFloat(r.bs) || 0, iV = parseFloat(r.ib) || 0, mV = parseFloat(String(r.mo || '').replace('%', '')) || 0;
+          const ok = dV >= 670 && dV <= 725 && bV >= 20 && iV >= 0.50 && mV >= 3.5 && mV <= 6.5;
+          return '<tr><td><strong>' + escapeHtml(r.d) + '</strong></td><td>' + escapeHtml(r.sh) + '</td><td>' + escapeHtml(r.th) + ' mm</td><td>' + escapeHtml(r.analyst || '-') + '</td><td style="color:' + (dV >= 670 && dV <= 725 ? 'var(--emerald)' : 'var(--rose)') + ';font-weight:700;">' + escapeHtml(r.den) + '</td><td style="color:' + (bV >= 20 ? 'var(--emerald)' : 'var(--rose)') + ';font-weight:700;">' + escapeHtml(r.bs) + '</td><td style="color:' + (iV >= 0.50 ? 'var(--emerald)' : 'var(--rose)') + ';">' + escapeHtml(r.ib) + '</td><td style="color:' + (mV >= 3.5 && mV <= 6.5 ? 'var(--accent)' : 'var(--amber)') + ';">' + escapeHtml(r.mo) + '</td><td><span class="badge ' + (ok ? 'b-green' : 'b-amber') + '">' + (ok ? 'PASS' : 'CHECK') + '</span></td><td class="no-print"><button type="button" class="btn-success btn-xs" onclick="shareQcMechReportWhatsApp(\'' + rid + '\', ' + qc1Records.indexOf(r) + ')">📲 Full KMI-QC-003</button></td></tr>';
+        }).join('') : '<tr><td colspan="10">No QC mechanical test records for selected filter.</td></tr>';
+
+        chartLabels = f1.length ? f1.map(function(x) { return String(x.d || '').slice(5); }) : ['No Data'];
+        const cDenArr = f1.length ? f1.map(function(x) { return parseFloat(x.den) || 0; }) : [];
+        const cBsArr = f1.length ? f1.map(function(x) { return parseFloat(x.bs) || 0; }) : [];
+        chartDatasets = [
+          { label: 'Density (kg/m³)', data: cDenArr, borderColor: '#38bdf8', pointBackgroundColor: cDenArr.map(function(v){ return (v >= 670 && v <= 725) ? '#10b981' : '#f43f5e'; }), pointRadius: 4, yAxisID: 'y', tension: 0.3 },
+          { label: 'Target Den Max (725)', data: chartLabels.map(function(){ return 725; }), borderColor: 'rgba(56,189,248,0.65)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y' },
+          { label: 'Target Den Min (670)', data: chartLabels.map(function(){ return 670; }), borderColor: 'rgba(56,189,248,0.65)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y' },
+          { label: 'Bending BS (N/mm²)', data: cBsArr, borderColor: '#10b981', pointBackgroundColor: cBsArr.map(function(v){ return v >= 20 ? '#10b981' : '#f43f5e'; }), pointRadius: 4, yAxisID: 'y1', tension: 0.3 },
+          { label: 'Target BS Min (20.0)', data: chartLabels.map(function(){ return 20; }), borderColor: 'rgba(16,185,129,0.75)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, yAxisID: 'y1' }
+        ];
+        const latestQc = f1.length ? f1[f1.length - 1] : null;
+        lastReportShareText = '*🔬 QUALITY CONTROL LAB — MDF BOARD TEST REPORT (SOP: KMI-QC-003)*\n' +
+          'Period: *' + bounds.label + '* | Shift: *' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter) + '* | Thick: *' + (effThick === 'ALL' ? 'All' : effThick + ' mm') + '* | Total Tests: *' + f1.length + '*\n' +
+          (latestQc ? ('📅 Date: *' + latestQc.d + '* | Shift: *' + latestQc.sh + '* | Thick: *' + latestQc.th + ' mm*\n' +
+            '• Board Density: *' + latestQc.den + ' kg/m³* (Target: 670–725)\n' +
+            '• Bending Strength: *' + latestQc.bs + ' N/mm²* (Target: ≥20.00)\n' +
+            '• Internal Bonding: *' + latestQc.ib + ' N/mm²* (Target: ≥0.50)\n' +
+            '• Moisture Content: *' + latestQc.mo + '* (Target: 3.5–6.5%)') : 'No records');
+      }
 
     } else if (activeConsolidatedType === 'sorting') {
       document.getElementById('repActiveTitle').value = 'Shift-Wise Sorting & Grading Report';
@@ -16195,7 +16345,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const total = list.length;
     const out = [];
     for (let i = 0; i < total; i++) {
-      const blob = await new Promise(function(res) { list[i].toBlob(res, 'image/jpeg', 1.0); });
+      let blob = await new Promise(function(res) {
+        try { list[i].toBlob(res, 'image/jpeg', 0.92); } catch (e) { res(null); }
+      });
+      if (!blob) {
+        try {
+          const dataUrl = list[i].toDataURL('image/jpeg', 0.92);
+          const parts = dataUrl.split(',');
+          const bstr = atob(parts[1]);
+          const u8 = new Uint8Array(bstr.length);
+          for (let j = 0; j < bstr.length; j++) u8[j] = bstr.charCodeAt(j);
+          blob = new Blob([u8], { type: 'image/jpeg' });
+        } catch (e2) {}
+      }
       if (!blob) continue;
       const fname = total === 1
         ? (baseName + '.jpg')
@@ -16245,7 +16407,36 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
 
+  window.activeRepQcType = 'mech';
   window.activeRepQcShift = 'ALL';
+  function setRepQcTypeFilter(qcType, btn) {
+    window.activeRepQcType = qcType || 'mech';
+    document.querySelectorAll('#repQcTypeBtns .qc-shift-pill').forEach(function(b) {
+      b.classList.toggle('glass-pill-active', b.getAttribute('data-qctype') === window.activeRepQcType);
+    });
+    const thEl = document.getElementById('repQcThickFilter');
+    if (thEl) thEl.value = 'ALL';
+    renderConsolidatedReport();
+  }
+  function _getSelectedRepQcPhysRec() {
+    const bounds = getConsolidatedDateBounds();
+    const qcShiftFilter = window.activeRepQcShift || 'ALL';
+    const thEl = document.getElementById('repQcThickFilter');
+    const effThick = (thEl && thEl.value) ? thEl.value : 'ALL';
+    const f2 = (qc2Records || []).filter(function(r) {
+      const dt = r.d || r.date || '';
+      const sh = String(r.sh || r.shift || '').toUpperCase();
+      const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
+      const thVal = String(r.th || r.thickness || '');
+      return dt >= bounds.start && dt <= bounds.end && (effThick === 'ALL' || thVal === String(effThick)) && shOk;
+    });
+    const selVal = document.getElementById('repQcRecordSelect') ? document.getElementById('repQcRecordSelect').value : 'LATEST';
+    let rec = null;
+    if (selVal && selVal !== 'LATEST') {
+      rec = f2.find(function(r) { return String(r.id != null ? r.id : ((r.d || r.date) + '_' + (r.sh || r.shift))) === String(selVal); }) || null;
+    }
+    return rec || f2[0] || qc2Records[0] || null;
+  }
   function setRepQcShiftFilter(shift, btn) {
     window.activeRepQcShift = shift || 'ALL';
     document.querySelectorAll('#repQcShiftBtns .qc-shift-pill').forEach(function(b) {
@@ -16360,9 +16551,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
   }
 
-  async function shareQcPhysReportWhatsApp(id) {
+  async function shareQcPhysReportWhatsApp(id, idx) {
     try {
-      const rec = qc2Records.find(function(x) { return String(x.id) === String(id); });
+      let rec = qc2Records.find(function(x) { return id !== undefined && id !== '' && id !== 'undefined' && String(x.id) === String(id); });
+      if (!rec && typeof idx === 'number' && idx >= 0 && qc2Records[idx]) rec = qc2Records[idx];
+      if (!rec && qc2Records.length) rec = qc2Records[0];
       if (!rec) return KMIToast('Physical QC record not found.');
       const c = await buildQcPhysFullReportCanvas(rec);
       const dt = rec.d || rec.date || todayStr;
@@ -18120,15 +18313,30 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (typeof KMIToast === 'function') KMIToast('📄 ' + stRes.title + ' PDF downloaded.');
       return;
     }
-    if (activeConsolidatedType === 'qc' && typeof buildQcFullReportCanvases === 'function') {
-      const qRes = await buildQcFullReportCanvases();
-      const qBlob = buildPdfBlobFromCanvases(qRes.pages);
-      const qA = document.createElement('a');
-      qA.href = URL.createObjectURL(qBlob);
-      qA.download = qRes.baseName + '.pdf';
-      qA.click();
-      if (typeof KMIToast === 'function') KMIToast('📄 Full QC Lab Report (KMI-QC-003) PDF downloaded.');
-      return;
+    if (activeConsolidatedType === 'qc') {
+      const qType = window.activeRepQcType || 'mech';
+      if (qType === 'surface' && typeof buildQcPhysFullReportCanvas === 'function') {
+        const sRec = _getSelectedRepQcPhysRec();
+        if (!sRec) { if (typeof KMIToast === 'function') KMIToast('No QC Surface report found for selected filter.'); return; }
+        const sCan = await buildQcPhysFullReportCanvas(sRec);
+        const sBlob = buildPdfBlobFromCanvases([sCan]);
+        const sA = document.createElement('a');
+        sA.href = URL.createObjectURL(sBlob);
+        sA.download = 'KMI_QC004_Surface_Report_' + String(sRec.d || sRec.date || todayStr) + '.pdf';
+        sA.click();
+        if (typeof KMIToast === 'function') KMIToast('📄 Full QC Surface Report (KMI-QC-004) PDF downloaded.');
+        return;
+      }
+      if (qType === 'mech' && typeof buildQcFullReportCanvases === 'function') {
+        const qRes = await buildQcFullReportCanvases();
+        const qBlob = buildPdfBlobFromCanvases(qRes.pages);
+        const qA = document.createElement('a');
+        qA.href = URL.createObjectURL(qBlob);
+        qA.download = qRes.baseName + '.pdf';
+        qA.click();
+        if (typeof KMIToast === 'function') KMIToast('📄 Full QC Lab Report (KMI-QC-003) PDF downloaded.');
+        return;
+      }
     }
     const res = await buildConsolidatedReportCanvases();
     const blob = buildPdfBlobFromCanvases(res.pages);
@@ -18157,12 +18365,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (typeof KMIToast === 'function') KMIToast('🖼 ' + stRes.title + ' JPEG downloaded.');
       return;
     }
-    if (activeConsolidatedType === 'qc' && typeof buildQcFullReportCanvases === 'function') {
-      const qRes = await buildQcFullReportCanvases();
-      const qItems = await canvasesToJpegFiles(qRes.pages, qRes.baseName);
-      await triggerSequentialDownloads(qItems);
-      if (typeof KMIToast === 'function') KMIToast('🖼 Full QC Lab Report (KMI-QC-003) JPEG downloaded.');
-      return;
+    if (activeConsolidatedType === 'qc') {
+      const qType = window.activeRepQcType || 'mech';
+      if (qType === 'surface' && typeof buildQcPhysFullReportCanvas === 'function') {
+        const sRec = _getSelectedRepQcPhysRec();
+        if (!sRec) { if (typeof KMIToast === 'function') KMIToast('No QC Surface report found for selected filter.'); return; }
+        const sCan = await buildQcPhysFullReportCanvas(sRec);
+        const sItems = await canvasesToJpegFiles([sCan], 'KMI_QC004_Surface_Report_' + String(sRec.d || sRec.date || todayStr));
+        await triggerSequentialDownloads(sItems);
+        if (typeof KMIToast === 'function') KMIToast('🖼 Full QC Surface Report (KMI-QC-004) JPEG downloaded.');
+        return;
+      }
+      if (qType === 'mech' && typeof buildQcFullReportCanvases === 'function') {
+        const qRes = await buildQcFullReportCanvases();
+        const qItems = await canvasesToJpegFiles(qRes.pages, qRes.baseName);
+        await triggerSequentialDownloads(qItems);
+        if (typeof KMIToast === 'function') KMIToast('🖼 Full QC Lab Report (KMI-QC-003) JPEG downloaded.');
+        return;
+      }
     }
     if (activeConsolidatedType === 'mech_demands' && typeof buildMechReportCanvases === 'function') {
       const mPages = await buildMechReportCanvases(getFilteredRepMechDemands(), 'Consolidated Report • Mechanical Demands');
@@ -18197,9 +18417,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const stRes = await buildSortingReportCanvases();
       return shareOrDownloadJpegPages(stRes.pages, stRes.baseName, stRes.title, lastReportShareText);
     }
-    if (activeConsolidatedType === 'qc' && typeof buildQcFullReportCanvases === 'function') {
-      const qRes = await buildQcFullReportCanvases();
-      return shareOrDownloadJpegPages(qRes.pages, qRes.baseName, qRes.title, lastReportShareText);
+    if (activeConsolidatedType === 'qc') {
+      const qType = window.activeRepQcType || 'mech';
+      if (qType === 'surface' && typeof buildQcPhysFullReportCanvas === 'function') {
+        const sRec = _getSelectedRepQcPhysRec();
+        if (!sRec) { if (typeof KMIToast === 'function') KMIToast('No QC Surface report found for selected filter.'); return; }
+        const sCan = await buildQcPhysFullReportCanvas(sRec);
+        return shareOrDownloadJpegPages([sCan], 'KMI_QC004_Surface_Report_' + String(sRec.d || sRec.date || todayStr), 'KMI QC Surface Report (KMI-QC-004)', lastReportShareText);
+      }
+      if (qType === 'mech' && typeof buildQcFullReportCanvases === 'function') {
+        const qRes = await buildQcFullReportCanvases();
+        return shareOrDownloadJpegPages(qRes.pages, qRes.baseName, qRes.title, lastReportShareText);
+      }
     }
     const res = await buildConsolidatedReportCanvases();
     await shareOrDownloadJpegPages(res.pages, res.baseName, res.title, lastReportShareText);
@@ -18714,6 +18943,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function pushElecMotorsCloud() {
     return pushArraySafeCloud('elecmotors', URL_ELEC_MOTORS, function() { return elecMotorsRecords; }, function(v) { elecMotorsRecords = v; }, KEY_ELEC_MOTORS);
   }
+  const _mdFileUploadDone = {};
+  const _mdFileFetchInFlight = {};
+  const MD_CLOUD_FILE_MAX_BYTES = 10 * 1024 * 1024; // ~10 MB raw limit for Firebase RTDB node safety
+
   function _mdItemTs(item) {
     if (!item || typeof item !== 'object') return 0;
     const ts = Number(item.updatedTs || 0);
@@ -18725,7 +18958,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return (Array.isArray(arr) ? arr : []).map(function(d) {
       if (!d || typeof d !== 'object') return d;
       const copy = Object.assign({}, d);
+      if (copy.fileData) {
+        copy.hasCloudFile = Boolean(copy.hasCloudFile || copy._cloudUploaded || (String(copy.fileData).length <= MD_CLOUD_FILE_MAX_BYTES * 1.4));
+        if (!copy.fileVer) copy.fileVer = Number(copy.updatedTs || Date.now());
+      }
       delete copy.fileData;
+      delete copy._cloudUploaded;
       return copy;
     });
   }
@@ -18761,7 +18999,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const it = lArr[i];
       if (!it || typeof it !== 'object' || it.id == null || isRecordDeleted(it, delMap)) continue;
       const rem = rMap[String(it.id)];
-      if (!rem || _mdItemTs(it) > _mdItemTs(rem)) return true;
+      if (!rem || _mdItemTs(it) > _mdItemTs(rem) || (it.fileData && !rem.hasCloudFile)) return true;
     }
     return false;
   }
@@ -18777,16 +19015,97 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return d;
     });
   }
+  function _mdUploadDrawingFileToCloud(rec) {
+    if (!rec || !rec.id || !rec.fileData) return Promise.resolve(false);
+    const dataUrl = String(rec.fileData);
+    if (dataUrl.indexOf('data:') !== 0) return Promise.resolve(false);
+    if (dataUrl.length > MD_CLOUD_FILE_MAX_BYTES * 1.4) {
+      if (typeof KMIToast === 'function') {
+        KMIToast('Drawing "' + (rec.title || rec.fileName || '') + '" is over 10 MB — saved locally. Use a Google Drive URL to share large files.');
+      }
+      return Promise.resolve(false);
+    }
+    const ver = Number(rec.fileVer || rec.updatedTs || Date.now());
+    const tag = String(rec.id) + ':' + String(ver);
+    if (_mdFileUploadDone[tag]) return Promise.resolve(true);
+    _mdFileUploadDone[tag] = true;
+    const nodeUrl = URL_MECH_DRAWING_FILES_BASE + encodeURIComponent(String(rec.id)) + '.json';
+    return fetch(nodeUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: String(rec.id),
+        fileName: rec.fileName || '',
+        fileType: rec.fileType || '',
+        fileSize: rec.fileSize || 0,
+        fileVer: ver,
+        data: dataUrl
+      })
+    }).then(function(r) {
+      if (!r.ok) {
+        delete _mdFileUploadDone[tag];
+        return false;
+      }
+      rec.hasCloudFile = true;
+      rec.fileVer = ver;
+      rec._cloudUploaded = true;
+      return true;
+    }).catch(function() {
+      delete _mdFileUploadDone[tag];
+      return false;
+    });
+  }
+  function _mdFetchDrawingFileFromCloud(id) {
+    const key = String(id || '');
+    if (!key) return Promise.resolve(null);
+    const existing = (mechDrawings || []).find(function(x) { return String(x.id) === key; });
+    if (existing && existing.fileData) return Promise.resolve(existing.fileData);
+    if (_mdFileFetchInFlight[key]) return _mdFileFetchInFlight[key];
+    const nodeUrl = URL_MECH_DRAWING_FILES_BASE + encodeURIComponent(key) + '.json?t=' + Date.now();
+    _mdFileFetchInFlight[key] = fetch(nodeUrl, { cache: 'no-store' })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(val) {
+        const dataUrl = (val && typeof val === 'object' && val.data) ? val.data : (typeof val === 'string' ? val : '');
+        if (dataUrl && dataUrl.indexOf('data:') === 0) {
+          const target = (mechDrawings || []).find(function(x) { return String(x.id) === key; });
+          if (target) {
+            target.fileData = dataUrl;
+            target.hasCloudFile = true;
+            if (val && val.fileName && !target.fileName) target.fileName = val.fileName;
+            if (val && val.fileType && !target.fileType) target.fileType = val.fileType;
+            if (val && val.fileSize && !target.fileSize) target.fileSize = val.fileSize;
+            if (typeof _persistMechDrawings === 'function') _persistMechDrawings(true);
+            if (typeof renderMechDrawingsList === 'function') renderMechDrawingsList();
+          }
+          return dataUrl;
+        }
+        return null;
+      })
+      .catch(function() { return null; })
+      .finally(function() { delete _mdFileFetchInFlight[key]; });
+    return _mdFileFetchInFlight[key];
+  }
+  function _mdDeleteDrawingFileFromCloud(id) {
+    if (!id) return;
+    const nodeUrl = URL_MECH_DRAWING_FILES_BASE + encodeURIComponent(String(id)) + '.json';
+    fetch(nodeUrl, { method: 'DELETE' }).catch(function() {});
+  }
   function pushMechDrawingsCloud() {
     markCloudDirty('mechdrawings', true);
-    return fetchJsonWithTimeout(URL_MECH_DRAWINGS, 8000).then(function(raw) {
-      const localList = Array.isArray(mechDrawings) ? mechDrawings : [];
-      const localSlim = _stripMechDrawingBlobs(localList);
+    const localList = Array.isArray(mechDrawings) ? mechDrawings : [];
+    const uploadTasks = localList
+      .filter(function(d) { return d && d.id && d.fileData && String(d.fileData).indexOf('data:') === 0 && String(d.fileData).length <= MD_CLOUD_FILE_MAX_BYTES * 1.4; })
+      .map(function(d) { return _mdUploadDrawingFileToCloud(d); });
+    return Promise.all(uploadTasks).then(function() {
+      return fetchJsonWithTimeout(URL_MECH_DRAWINGS, 8000);
+    }).then(function(raw) {
+      const curLocal = Array.isArray(mechDrawings) ? mechDrawings : [];
+      const localSlim = _stripMechDrawingBlobs(curLocal);
       let mergedSlim = localSlim;
       if (raw !== null && raw !== undefined) {
         mergedSlim = _mergeMechDrawings(localSlim, normalizeArrayResponse(raw));
       }
-      mechDrawings = _mdReattachLocalBlobs(mergedSlim, localList);
+      mechDrawings = _mdReattachLocalBlobs(mergedSlim, curLocal);
       if (typeof _persistMechDrawings === 'function') _persistMechDrawings(true);
       if (typeof renderMechDrawingsList === 'function') renderMechDrawingsList();
       return putCloudJson('mechdrawings', URL_MECH_DRAWINGS, mergedSlim);
@@ -19541,6 +19860,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const qcPhysPane = document.getElementById('viewQcPhys');
     if (qcPhysPane && qcPhysPane.classList.contains('active')) {
       quickShareQcPhysWhatsApp();
+      return;
+    }
+    const woodPane = document.getElementById('viewWoodMoist');
+    if (woodPane && woodPane.classList.contains('active')) {
+      switchView('viewReports');
+      setTimeout(function() {
+        window.activeRepQcType = 'wood';
+        selectConsolidatedReport('qc', document.querySelector('#reportTypeButtons button[data-rep="qc"]'));
+        shareSelectedReportWhatsApp();
+      }, 150);
       return;
     }
     const powPane = document.getElementById('viewPowder');
@@ -32025,6 +32354,55 @@ function _mdCanWrite() {
   return getModulePerm('viewMechDrawings') === 'write';
 }
 
+function _mdCanView() {
+  if (typeof getModulePerm !== 'function') return true;
+  const p = getModulePerm('viewMechDrawings');
+  return p === 'read' || p === 'write';
+}
+
+function _mdTriggerBlobDownload(dataUrl, fileName) {
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = fileName || 'drawing';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function downloadMechDrawing(id) {
+  if (!_mdCanView()) {
+    if (typeof KMIToast === 'function') KMIToast('🔒 Permission denied: You do not have access to Mechanical Drawings.');
+    return;
+  }
+  const rec = (mechDrawings || []).find(function(x) { return String(x.id) === String(id); });
+  if (!rec) return;
+  const parsedCloud = rec.cloudUrl ? _mdParseCloudUrl(rec.cloudUrl) : null;
+  if (parsedCloud) {
+    window.open(parsedCloud.downloadUrl, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  const isPdf = String(rec.fileType || '').toLowerCase().indexOf('pdf') >= 0 || String(rec.fileName || '').toLowerCase().endsWith('.pdf');
+  const dlName = rec.fileName || (String(rec.title || 'drawing').replace(/[^a-z0-9-_]+/gi, '_') + (isPdf ? '.pdf' : '.jpg'));
+  if (rec.fileData) {
+    _mdTriggerBlobDownload(rec.fileData, dlName);
+    return;
+  }
+  if (rec.hasCloudFile && typeof _mdFetchDrawingFileFromCloud === 'function') {
+    if (typeof KMIToast === 'function') KMIToast('⏳ Downloading "' + (rec.title || dlName) + '" from cloud...');
+    _mdFetchDrawingFileFromCloud(rec.id).then(function(dataUrl) {
+      if (dataUrl) {
+        rec.fileData = dataUrl;
+        _mdTriggerBlobDownload(dataUrl, dlName);
+        if (typeof KMIToast === 'function') KMIToast('✔ Download started.');
+      } else if (typeof KMIToast === 'function') {
+        KMIToast('Could not download file from cloud yet. Ask the uploader to open the app once to sync it.');
+      }
+    });
+    return;
+  }
+  if (typeof KMIToast === 'function') KMIToast('No downloadable file attached yet.');
+}
+
 function _mdParseCloudUrl(rawUrl) {
   const u = String(rawUrl || '').trim();
   if (!u || !/^https?:\/\//i.test(u)) return null;
@@ -32470,6 +32848,8 @@ function saveMechDrawing() {
     fileType: fileType,
     fileSize: fileSize,
     fileData: fileData,
+    hasCloudFile: Boolean(fileData || (existing && existing.hasCloudFile)),
+    fileVer: _mdPendingFile ? Date.now() : (existing && existing.fileVer ? existing.fileVer : Date.now()),
     updatedAt: new Date().toISOString().slice(0, 10),
     updatedTs: Date.now()
   };
@@ -32537,6 +32917,7 @@ function deleteMechDrawing(id, btn) {
   if (_mdDelTimer) { clearTimeout(_mdDelTimer); _mdDelTimer = null; }
   const delTarget = mechDrawings.find(function(x) { return String(x.id) === String(id); });
   if (typeof markRecordDeleted === 'function') markRecordDeleted(id);
+  if (typeof _mdDeleteDrawingFileFromCloud === 'function') _mdDeleteDrawingFileFromCloud(id);
   mechDrawings = mechDrawings.filter(function(x) { return String(x.id) !== String(id); });
   _persistMechDrawings();
   if (typeof recordAuditLog === 'function') recordAuditLog('Mechanical Drawings', 'DELETE', delTarget ? delTarget.title : String(id), delTarget ? { title: delTarget.title, site: delTarget.site, section: delTarget.section } : null, null);
@@ -32546,6 +32927,10 @@ function deleteMechDrawing(id, btn) {
 }
 
 function openMechDrawingViewer(id) {
+  if (!_mdCanView()) {
+    if (typeof KMIToast === 'function') KMIToast('🔒 Permission denied: You do not have access to Mechanical Drawings.');
+    return;
+  }
   const rec = mechDrawings.find(function(x) { return String(x.id) === String(id); });
   if (!rec) return;
   _mdViewerZoom = 1;
@@ -32597,8 +32982,23 @@ function openMechDrawingViewer(id) {
       img.style.display = 'block';
       zBtns.forEach(function(b) { if (b) b.style.display = 'inline-flex'; });
     }
+  } else if (rec.hasCloudFile && typeof _mdFetchDrawingFileFromCloud === 'function') {
+    dl.style.display = 'none';
+    noFile.textContent = '⏳ Loading drawing file from cloud...';
+    noFile.style.display = 'block';
+    zBtns.forEach(function(b) { if (b) b.style.display = 'none'; });
+    _mdFetchDrawingFileFromCloud(rec.id).then(function(dataUrl) {
+      if (dataUrl) {
+        rec.fileData = dataUrl;
+        openMechDrawingViewer(rec.id);
+      } else {
+        noFile.textContent = 'Could not load this file from cloud yet. Ask the uploader to open the app once or attach a Google Drive link.';
+        noFile.style.display = 'block';
+      }
+    });
   } else {
     dl.style.display = 'none';
+    noFile.textContent = rec.fileName ? 'File is stored on the uploader device. Ask them to open the updated app once to sync it.' : 'No PDF or JPEG file attached to this drawing entry.';
     noFile.style.display = 'block';
     zBtns.forEach(function(b) { if (b) b.style.display = 'none'; });
   }
@@ -32628,6 +33028,10 @@ function clearMechDrawingFilters() {
 function renderMechDrawingsList() {
   const grid = document.getElementById('mdCardsGrid');
   if (!grid) return;
+  if (!_mdCanView()) {
+    grid.innerHTML = '<div style="grid-column:1/-1; padding:26px; text-align:center; border-radius:10px; border:1px dashed rgba(244,63,94,0.35); color:var(--rose); font-size:12.5px;">🔒 You do not have permission to view Mechanical Drawings. Ask Admin for Read or Write access.</div>';
+    return;
+  }
   const q = ((document.getElementById('mdSearchInput') || {}).value || '').trim().toLowerCase();
   const fp = (document.getElementById('mdFilterPlant') || {}).value || 'ALL';
   const fs = (document.getElementById('mdFilterSite') || {}).value || 'ALL';
@@ -32644,7 +33048,7 @@ function renderMechDrawingsList() {
     if (fd !== 'ALL' && d.dept !== fd) return false;
     if (fsec !== 'ALL' && d.section !== fsec) return false;
     const isPdf = String(d.fileType || '').toLowerCase().indexOf('pdf') >= 0 || String(d.fileName || '').toLowerCase().endsWith('.pdf');
-    const isImg = Boolean(d.fileData) && !isPdf;
+    const isImg = Boolean(d.fileData || d.hasCloudFile) && !isPdf;
     if (ft === 'pdf' && !isPdf) return false;
     if (ft === 'image' && !isImg) return false;
     if (q) {
@@ -32677,10 +33081,14 @@ function renderMechDrawingsList() {
           ? (isPdf
               ? '<div style="height:140px; border-radius:8px; background:rgba(244,63,94,0.12); border:1px solid rgba(244,63,94,0.3); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer;" onclick="openMechDrawingViewer(\'' + idEsc + '\')"><span style="font-size:28px;">📄</span><span class="badge b-rose">PDF DRAWING</span><span style="font-size:10.5px; color:var(--text-2); max-width:90%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(d.fileName || '') + '</span></div>'
               : '<div style="height:140px; border-radius:8px; overflow:hidden; border:1px solid rgba(56,189,248,0.28); background:#070c17; cursor:pointer;" onclick="openMechDrawingViewer(\'' + idEsc + '\')"><img src="' + d.fileData + '" alt="' + escapeHtml(d.title) + '" style="width:100%; height:100%; object-fit:cover; display:block;"></div>')
-          : (d.fileName ? '<div style="height:100px; border-radius:8px; background:rgba(245,158,11,0.08); border:1px dashed rgba(245,158,11,0.35); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px; text-align:center; color:var(--amber); font-size:11px;"><strong>📄 File stored on uploader device</strong><span style="color:var(--text-2); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(d.fileName) + '</span></div>' : '<div style="height:100px; border-radius:8px; background:rgba(15,23,42,0.45); border:1px dashed rgba(148,163,184,0.22); display:flex; align-items:center; justify-content:center; color:var(--text-3); font-size:11.5px;">No file or URL attached</div>'));
+          : (d.hasCloudFile ? '<div style="height:140px; border-radius:8px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer; padding:8px; text-align:center;" onclick="openMechDrawingViewer(\'' + idEsc + '\')"><span style="font-size:28px;">☁</span><span class="badge b-cyan">' + (isPdf ? 'CLOUD PDF' : 'CLOUD IMAGE') + '</span><span style="font-size:10.5px; color:var(--text-2); max-width:95%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(d.fileName || 'Click to Load & View') + '</span></div>' : (d.fileName ? '<div style="height:100px; border-radius:8px; background:rgba(245,158,11,0.08); border:1px dashed rgba(245,158,11,0.35); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px; text-align:center; color:var(--amber); font-size:11px;"><strong>📄 Syncing pending</strong><span style="color:var(--text-2); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(d.fileName) + '</span></div>' : '<div style="height:100px; border-radius:8px; background:rgba(15,23,42,0.45); border:1px dashed rgba(148,163,184,0.22); display:flex; align-items:center; justify-content:center; color:var(--text-3); font-size:11.5px;">No file or URL attached</div>')));
 
-    const dlHref = parsedCloud ? escapeHtml(parsedCloud.downloadUrl) : (d.fileData || '');
-    const dlBtn = dlHref ? '<a href="' + dlHref + '" target="_blank" rel="noopener noreferrer"' + (parsedCloud ? '' : ' download="' + escapeHtml(d.fileName || 'drawing') + '"') + ' class="btn-xs btn-success" style="text-decoration:none; display:inline-flex; align-items:center;">⬇</a>' : '';
+    const hasDownload = Boolean(parsedCloud || d.fileData || d.hasCloudFile);
+    const dlBtn = hasDownload
+      ? (parsedCloud
+          ? '<a href="' + escapeHtml(parsedCloud.downloadUrl) + '" target="_blank" rel="noopener noreferrer" class="btn-xs btn-success" style="text-decoration:none; display:inline-flex; align-items:center;" title="Download Drawing">⬇</a>'
+          : '<button type="button" class="btn-xs btn-success" onclick="downloadMechDrawing(\'' + idEsc + '\')" title="Download Drawing">⬇</button>')
+      : '';
 
     return '<div class="card-3d" style="padding:12px; display:flex; flex-direction:column; gap:8px; margin:0; border-top:2px solid ' + (parsedCloud ? 'var(--accent)' : (isPdf ? 'var(--rose)' : 'var(--amber)')) + ';">' +
       previewHtml +
