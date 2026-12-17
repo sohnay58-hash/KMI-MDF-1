@@ -3984,6 +3984,43 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 </div>
 
 <!-- EMPLOYEE PROFILE MODAL (PHOTO UPLOAD, CNIC, JOINING DATE, MOBILE & RECORD) -->
+<div id="editStoppageModal" class="modal-bg" style="display:none; z-index:99997;" onclick="if(event.target===this) closeModal('editStoppageModal')">
+  <div class="modal-card" style="max-width:480px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0; font-size:15px;">✏ Edit Stoppage Entry</h2>
+      <button type="button" class="btn-xs btn-outline" onclick="closeModal('editStoppageModal')">✕</button>
+    </div>
+    <input type="hidden" id="editStopProdId" value="">
+    <input type="hidden" id="editStopProdDate" value="">
+    <input type="hidden" id="editStopShift" value="">
+    <input type="hidden" id="editStopIdx" value="">
+    <div id="editStopMetaBadge" style="margin-bottom:10px; padding:6px 10px; border-radius:7px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); font-size:12px; color:var(--accent); font-weight:700;"></div>
+    <div class="field-grid" style="grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+      <div class="f-group"><label>Department</label><select id="editStopDept"></select></div>
+      <div class="f-group"><label>Section</label><select id="editStopSection"></select></div>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center; margin-bottom:10px;">
+      <input type="text" id="editStopNewSection" placeholder="Add new section..." style="flex:1; padding:5px 8px; font-size:11.5px; border-radius:6px; border:1px solid rgba(148,163,184,0.28); background:var(--surface-input); color:var(--text-1);" onkeydown="if(event.key==='Enter'){event.preventDefault();addStopSectionFromModal();}">
+      <button type="button" class="btn-xs btn-outline" onclick="addStopSectionFromModal()">+ Add Section</button>
+    </div>
+    <div class="field-grid" style="grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+      <div class="f-group"><label>Hours</label><input type="number" id="editStopHrs" min="0" max="12" placeholder="0"></div>
+      <div class="f-group"><label>Minutes</label><input type="number" id="editStopMins" min="0" max="59" placeholder="0"></div>
+    </div>
+    <div class="f-group" style="margin-bottom:14px;">
+      <label>Reason / Fault Description</label>
+      <input type="text" id="editStopDetail" placeholder="Enter fault reason or detail">
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <button type="button" id="editStopDelBtn" class="btn-danger btn-xs" onclick="deleteEditedStoppage(this)">🗑 Delete</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-outline btn-xs" onclick="closeModal('editStoppageModal')">Cancel</button>
+        <button type="button" class="btn-success btn-xs" onclick="saveEditedStoppage()">✔ Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="empProfileModal" class="modal-bg">
   <div class="modal-card">
     <div class="card-header">
@@ -4798,6 +4835,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
 
       <input type="hidden" id="editProdId" value="">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; padding:7px 10px; border-radius:8px; background:rgba(15,23,42,0.35); border:1px solid rgba(148,163,184,0.18);">
+        <span style="font-size:11.5px; color:var(--text-2); font-weight:600;">🏷 Manage Stoppage Sections:</span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <input type="text" id="newStopSectionInput" placeholder="Add new section (e.g. Hot Press)" style="padding:4px 8px; font-size:11.5px; border-radius:6px; border:1px solid rgba(148,163,184,0.28); background:var(--surface-input); color:var(--text-1); min-width:190px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addStopSectionFromInput();}">
+          <button type="button" class="btn-primary btn-xs" onclick="addStopSectionFromInput()">+ Add Section</button>
+        </div>
+      </div>
       <div class="field-grid" style="margin-bottom:12px;">
         <div class="f-group"><label>Production Date *</label><input type="date" id="prodDate"></div>
         <div class="f-group"><label>Active Segment</label><input type="text" id="prodSegment" value="Standard" oninput="recalcProdForm()"></div>
@@ -4841,7 +4885,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           </div>
           <div class="tbl-box">
             <table>
-              <thead><tr><th>Department</th><th>Hrs</th><th>Mins</th><th>Reason / Detail</th><th>Del</th></tr></thead>
+              <thead><tr><th>Department</th><th>Section</th><th>Hrs</th><th>Mins</th><th>Reason / Detail</th><th>Del</th></tr></thead>
               <tbody id="dayStopBody"></tbody>
             </table>
           </div>
@@ -4880,7 +4924,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           </div>
           <div class="tbl-box">
             <table>
-              <thead><tr><th>Department</th><th>Hrs</th><th>Mins</th><th>Reason / Detail</th><th>Del</th></tr></thead>
+              <thead><tr><th>Department</th><th>Section</th><th>Hrs</th><th>Mins</th><th>Reason / Detail</th><th>Del</th></tr></thead>
               <tbody id="nightStopBody"></tbody>
             </table>
           </div>
@@ -6250,6 +6294,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Department / Shift Filter</label><select id="repSubFilter" onchange="onTopSubFilterChange()"><option value="ALL">All Departments / Shifts</option></select></div>
         <div class="f-group" id="repAttCatGroup" style="display:none;"><label>Staff Category</label><select id="repAttCatFilter" onchange="renderConsolidatedReport()"><option value="BOTH">Both (Labour + Operating Staff)</option><option value="LABOUR">Labour Only</option><option value="STAFF">Operating Staff Only</option></select></div>
         <div class="f-group" id="repStopShiftGroup" style="display:none;"><label>Shift Filter</label><select id="repStopShiftFilter" onchange="renderConsolidatedReport()"><option value="ALL">All Shifts (Day + Night)</option><option value="day">Day Shift Only</option><option value="night">Night Shift Only</option></select></div>
+        <div class="f-group" id="repStopSectionGroup" style="display:none;"><label>Section Filter</label><select id="repStopSectionFilter" onchange="renderConsolidatedReport()"><option value="ALL">All Sections</option></select></div>
         <div class="f-group"><label>Active Report Title</label><input type="text" id="repActiveTitle" readonly value="Department-Wise Stoppage & Fault Report"></div>
       </div>
 
@@ -6285,6 +6330,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <label>Stoppage Dept Filter</label>
             <select id="repShiftLogDept" onchange="renderConsolidatedReport()">
               <option value="ALL">All Departments</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label>Stoppage Section Filter</label>
+            <select id="repShiftLogSection" onchange="renderConsolidatedReport()">
+              <option value="ALL">All Sections</option>
             </select>
           </div>
         </div>
@@ -7639,6 +7690,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const KEY_SANDING = 'kmi_sanding_wastage_v1';
   const KEY_PARAM = 'board_plant_params_erp_v3';
   const KEY_DEPTS = 'board_erp_stop_departments_v1';
+  const KEY_SECTIONS = 'board_erp_stop_sections_v1';
   const KEY_TARGET = 'kmi_daily_target_m3_v1';
   const KEY_SANDING_TARGET = 'kmi_sanding_target_kg_v1';
   const KEY_WO = 'kmi_maint_work_orders_v1';
@@ -7846,6 +7898,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   const DEFAULT_DEPTS = ['Mechanical', 'Electrical', 'Production', 'PLC', 'Instrument', 'Boiler / Thermal', 'Maintenance', 'Power House', 'Wapda'];
   let stopDepartments = Array.from(new Set(DEFAULT_DEPTS.concat(JSON.parse(store.get(KEY_DEPTS) || '[]'))));
+
+  const DEFAULT_SECTIONS = ['Chipper', 'Defibrator / Refiner', 'Glue Kitchen', 'Dryer', 'Forming Line', 'Pre-Press', 'Hot Press', 'Cooling / Trimming', 'Sanding', 'Boiler / Thermal', 'Power House', 'General'];
+  let stopSections = Array.from(new Set(DEFAULT_SECTIONS.concat(JSON.parse(store.get(KEY_SECTIONS) || '[]'))));
 
   const DEFAULT_LABOUR_LIST = [
     { id: 'w1', code: '#5010', name: 'Nematullah', shift: 'Shift A', dept: 'Production Hall Cleaning', desig: 'General Helper', joinDate: '2021-01-15', cnic: '38101-4429102-1', mobile: '+92 300 7123456', photo: '' },
@@ -9153,12 +9208,212 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     recalcProdForm();
   }
 
+  function buildStopSectionOptionsHtml(curSec) {
+    const cleanCur = String(curSec || '').trim();
+    const list = cleanCur ? Array.from(new Set(stopSections.concat([cleanCur]))) : stopSections;
+    return '<option value="">-- Select --</option>' + list.map(function(sec) {
+      return '<option value="' + escapeHtml(sec) + '"' + (sec === cleanCur ? ' selected' : '') + '>' + escapeHtml(sec) + '</option>';
+    }).join('');
+  }
+
+  function refreshStopSectionSelects() {
+    document.querySelectorAll('select.st-section').forEach(function(sel) {
+      const prev = sel.value || '';
+      sel.innerHTML = buildStopSectionOptionsHtml(prev);
+      if (Array.from(sel.options).some(function(o) { return o.value === prev; })) sel.value = prev;
+    });
+    ['repStopSectionFilter', 'repShiftLogSection'].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const prev = el.value || 'ALL';
+      el.innerHTML = '<option value="ALL">All Sections</option>' + stopSections.map(function(sec) {
+        return '<option value="' + escapeHtml(sec) + '">' + escapeHtml(sec) + '</option>';
+      }).join('');
+      if (Array.from(el.options).some(function(o) { return o.value === prev; })) el.value = prev;
+    });
+  }
+
+  function addStopSectionFromInput() {
+    const inp = document.getElementById('newStopSectionInput');
+    if (!inp) return;
+    const raw = inp.value.trim();
+    if (!raw) {
+      if (typeof KMIToast === 'function') KMIToast('Enter a section name first.');
+      inp.focus();
+      return;
+    }
+    const existing = stopSections.find(function(s) { return s.toLowerCase() === raw.toLowerCase(); });
+    if (existing) {
+      if (typeof KMIToast === 'function') KMIToast('Section "' + existing + '" already exists.');
+      inp.value = '';
+      return;
+    }
+    stopSections.push(raw);
+    store.set(KEY_SECTIONS, JSON.stringify(stopSections));
+    inp.value = '';
+    refreshStopSectionSelects();
+    if (typeof KMIToast === 'function') KMIToast('Added section "' + raw + '".');
+  }
+
+  let _editStopDelArmed = false;
+  let _editStopDelTimer = null;
+
+  function _findProdRecordForStopEdit(prodId, prodDate) {
+    let rec = null;
+    if (prodId) rec = prodRecords.find(function(r) { return String(r.id) === String(prodId); });
+    if (!rec && prodDate) rec = prodRecords.find(function(r) { return String(r.date) === String(prodDate); });
+    return rec || null;
+  }
+
+  function _recalcProdRecordTotals(rec) {
+    const sm = SHIFT_HRS * 60;
+    ['day', 'night'].forEach(function(sh) {
+      if (!rec[sh]) rec[sh] = { press: 0, boards: 0, stopMins: 0, runMins: sm, thicks: [], stops: [] };
+      const stops = Array.isArray(rec[sh].stops) ? rec[sh].stops : [];
+      const stMins = stops.reduce(function(acc, st) {
+        return acc + (Number(st.hrs) || 0) * 60 + (Number(st.mins) || 0);
+      }, 0);
+      rec[sh].stopMins = stMins;
+      rec[sh].runMins = Math.max(0, sm - stMins);
+    });
+    rec.totStop = (rec.day.stopMins || 0) + (rec.night.stopMins || 0);
+    rec.totRun = (rec.day.runMins || 0) + (rec.night.runMins || 0);
+    rec.totEff = (sm * 2) > 0 ? (rec.totRun / (sm * 2)) * 100 : 0;
+    rec.updatedAt = Date.now();
+  }
+
+  function openEditStoppageModal(prodId, prodDate, shift, stopIdx) {
+    if (typeof guardOldReportEdit === 'function' && !guardOldReportEdit()) return;
+    const rec = _findProdRecordForStopEdit(prodId, prodDate);
+    if (!rec || !rec[shift] || !Array.isArray(rec[shift].stops) || !rec[shift].stops[stopIdx]) {
+      if (typeof KMIToast === 'function') KMIToast('Stoppage record not found.');
+      return;
+    }
+    const st = rec[shift].stops[stopIdx];
+    const curDept = st.dept || st.department || st.d || 'Mechanical';
+    const curSec = String(st.section || st.sec || st.area || '').trim();
+
+    document.getElementById('editStopProdId').value = rec.id != null ? String(rec.id) : '';
+    document.getElementById('editStopProdDate').value = rec.date || '';
+    document.getElementById('editStopShift').value = shift;
+    document.getElementById('editStopIdx').value = String(stopIdx);
+    document.getElementById('editStopMetaBadge').textContent = (rec.date || '') + ' • ' + (shift === 'day' ? 'Day Shift' : 'Night Shift') + ' • Stoppage #' + (stopIdx + 1);
+
+    const deptSel = document.getElementById('editStopDept');
+    const deptOpts = Array.from(new Set(stopDepartments.concat([curDept])));
+    deptSel.innerHTML = deptOpts.map(function(d) {
+      return '<option value="' + escapeHtml(d) + '"' + (d === curDept ? ' selected' : '') + '>' + escapeHtml(d) + '</option>';
+    }).join('');
+
+    const secSel = document.getElementById('editStopSection');
+    secSel.innerHTML = buildStopSectionOptionsHtml(curSec);
+
+    document.getElementById('editStopNewSection').value = '';
+    document.getElementById('editStopHrs').value = st.hrs != null ? st.hrs : '';
+    document.getElementById('editStopMins').value = st.mins != null ? st.mins : '';
+    document.getElementById('editStopDetail').value = st.detail || st.reason || st.desc || '';
+
+    _editStopDelArmed = false;
+    if (_editStopDelTimer) { clearTimeout(_editStopDelTimer); _editStopDelTimer = null; }
+    const delBtn = document.getElementById('editStopDelBtn');
+    if (delBtn) delBtn.textContent = '🗑 Delete';
+
+    const modal = document.getElementById('editStoppageModal');
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function addStopSectionFromModal() {
+    const inp = document.getElementById('editStopNewSection');
+    if (!inp) return;
+    const raw = inp.value.trim();
+    if (!raw) {
+      if (typeof KMIToast === 'function') KMIToast('Enter a section name first.');
+      inp.focus();
+      return;
+    }
+    let target = stopSections.find(function(s) { return s.toLowerCase() === raw.toLowerCase(); });
+    if (!target) {
+      stopSections.push(raw);
+      store.set(KEY_SECTIONS, JSON.stringify(stopSections));
+      target = raw;
+      if (typeof KMIToast === 'function') KMIToast('Added section "' + raw + '".');
+    }
+    inp.value = '';
+    refreshStopSectionSelects();
+    const secSel = document.getElementById('editStopSection');
+    if (secSel) secSel.innerHTML = buildStopSectionOptionsHtml(target);
+  }
+
+  function saveEditedStoppage() {
+    const prodId = document.getElementById('editStopProdId').value;
+    const prodDate = document.getElementById('editStopProdDate').value;
+    const shift = document.getElementById('editStopShift').value;
+    const stopIdx = parseInt(document.getElementById('editStopIdx').value, 10);
+    const rec = _findProdRecordForStopEdit(prodId, prodDate);
+    if (!rec || !rec[shift] || !Array.isArray(rec[shift].stops) || isNaN(stopIdx) || !rec[shift].stops[stopIdx]) {
+      if (typeof KMIToast === 'function') KMIToast('Unable to save: stoppage entry missing.');
+      return;
+    }
+    const oldRec = JSON.parse(JSON.stringify(rec));
+    const dept = document.getElementById('editStopDept').value || 'Mechanical';
+    const section = document.getElementById('editStopSection').value || '';
+    const hrs = Math.max(0, parseInt(document.getElementById('editStopHrs').value, 10) || 0);
+    const mins = Math.max(0, Math.min(59, parseInt(document.getElementById('editStopMins').value, 10) || 0));
+    const detail = (document.getElementById('editStopDetail').value || '').trim();
+
+    rec[shift].stops[stopIdx] = { dept: dept, section: section, hrs: hrs, mins: mins, detail: detail };
+    _recalcProdRecordTotals(rec);
+    store.set(KEY_PROD, JSON.stringify(prodRecords));
+    if (typeof recordAuditLog === 'function') recordAuditLog('Production & Stoppage', 'UPDATE', rec.date || prodDate, oldRec, rec);
+    closeModal('editStoppageModal');
+    if (typeof renderAllModules === 'function') renderAllModules();
+    if (typeof renderConsolidatedReport === 'function') renderConsolidatedReport();
+    if (typeof pushProdSortCloud === 'function') pushProdSortCloud();
+    if (typeof KMIToast === 'function') KMIToast('Stoppage updated for ' + (rec.date || prodDate) + ' (' + (shift === 'day' ? 'Day' : 'Night') + ').');
+  }
+
+  function deleteEditedStoppage(btn) {
+    if (!_editStopDelArmed) {
+      _editStopDelArmed = true;
+      if (btn) btn.textContent = '⚠ Confirm Delete?';
+      if (_editStopDelTimer) clearTimeout(_editStopDelTimer);
+      _editStopDelTimer = setTimeout(function() {
+        _editStopDelArmed = false;
+        if (btn) btn.textContent = '🗑 Delete';
+      }, 4000);
+      return;
+    }
+    _editStopDelArmed = false;
+    if (_editStopDelTimer) { clearTimeout(_editStopDelTimer); _editStopDelTimer = null; }
+
+    const prodId = document.getElementById('editStopProdId').value;
+    const prodDate = document.getElementById('editStopProdDate').value;
+    const shift = document.getElementById('editStopShift').value;
+    const stopIdx = parseInt(document.getElementById('editStopIdx').value, 10);
+    const rec = _findProdRecordForStopEdit(prodId, prodDate);
+    if (!rec || !rec[shift] || !Array.isArray(rec[shift].stops) || isNaN(stopIdx) || !rec[shift].stops[stopIdx]) {
+      closeModal('editStoppageModal');
+      return;
+    }
+    const oldRec = JSON.parse(JSON.stringify(rec));
+    rec[shift].stops.splice(stopIdx, 1);
+    _recalcProdRecordTotals(rec);
+    store.set(KEY_PROD, JSON.stringify(prodRecords));
+    if (typeof recordAuditLog === 'function') recordAuditLog('Production & Stoppage', 'UPDATE', rec.date || prodDate, oldRec, rec);
+    closeModal('editStoppageModal');
+    if (typeof renderAllModules === 'function') renderAllModules();
+    if (typeof renderConsolidatedReport === 'function') renderConsolidatedReport();
+    if (typeof pushProdSortCloud === 'function') pushProdSortCloud();
+    if (typeof KMIToast === 'function') KMIToast('Stoppage deleted from ' + (rec.date || prodDate) + '.');
+  }
+
   function addStopRow(shift, data) {
     data = data || {};
     const tbody = document.getElementById(shift === 'day' ? 'dayStopBody' : 'nightStopBody');
     if (!tbody) return;
     const tr = document.createElement('tr');
     const curDept = data.dept || data.department || data.d || 'Mechanical';
+    const curSec = data.section || data.sec || data.area || '';
     const _numOrBlankS = function(v) { if (v === '' || v == null) return ''; const n = parseFloat(String(v).replace(/[^0-9.-]/g, '')); return isNaN(n) ? '' : n; };
     const _sh = _numOrBlankS(data.hrs != null ? data.hrs : (data.hours != null ? data.hours : (data.h != null ? data.h : '')));
     const _sm = _numOrBlankS(data.mins != null ? data.mins : (data.min != null ? data.min : (data.minutes != null ? data.minutes : (data.m != null ? data.m : ''))));
@@ -9168,6 +9423,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       '<td><select class="st-dept" onchange="recalcProdForm()">' + opts.map(function(d) {
         return '<option value="' + escapeHtml(d) + '"' + (d === curDept ? ' selected' : '') + '>' + escapeHtml(d) + '</option>';
       }).join('') + '</select></td>' +
+      '<td><select class="st-section" onchange="recalcProdForm()">' + buildStopSectionOptionsHtml(curSec) + '</select></td>' +
       '<td><input type="number" min="0" max="12" class="st-hrs" value="' + _sh + '" placeholder="0" oninput="recalcProdForm()"></td>' +
       '<td><input type="number" min="0" max="59" class="st-mins" value="' + _sm + '" placeholder="0" oninput="recalcProdForm()"></td>' +
       '<td><input type="text" class="st-detail" value="' + escapeHtml(_sd) + '" placeholder="Fault reason"></td>' +
@@ -9266,12 +9522,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
       document.getElementById(sh === 'day' ? 'dayStopBody' : 'nightStopBody').querySelectorAll('tr').forEach(function(tr) {
         const dept = tr.querySelector('.st-dept').value;
+        const secEl = tr.querySelector('.st-section');
+        const section = secEl ? secEl.value : '';
         const h = parseInt(tr.querySelector('.st-hrs').value) || 0;
         const m = parseInt(tr.querySelector('.st-mins').value) || 0;
         const detail = tr.querySelector('.st-detail').value;
         const tot = h * 60 + m;
         stopMins += tot;
-        if (tot > 0 || detail) stops.push({ dept: dept, hrs: h, mins: m, detail: detail });
+        if (tot > 0 || detail || section) stops.push({ dept: dept, section: section, hrs: h, mins: m, detail: detail });
       });
       const runMins = Math.max(0, shiftMins - stopMins);
       const eff = shiftMins > 0 ? (runMins / shiftMins) * 100 : 0;
@@ -14688,6 +14946,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (catGrp) catGrp.style.display = activeConsolidatedType === 'attendance' ? 'flex' : 'none';
     const stopShiftGrp = document.getElementById('repStopShiftGroup');
     if (stopShiftGrp) stopShiftGrp.style.display = (activeConsolidatedType === 'stoppage' || activeConsolidatedType === 'repeated_faults') ? 'flex' : 'none';
+    const stopSecGrp = document.getElementById('repStopSectionGroup');
+    if (stopSecGrp) stopSecGrp.style.display = (activeConsolidatedType === 'stoppage' || activeConsolidatedType === 'repeated_faults') ? 'flex' : 'none';
+    if (typeof refreshStopSectionSelects === 'function') refreshStopSectionSelects();
     const slBar = document.getElementById('repShiftLogFilterBar');
     if (slBar) slBar.style.display = activeConsolidatedType === 'shift_log' ? 'block' : 'none';
     if (activeConsolidatedType === 'shift_log') {
@@ -14701,6 +14962,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           return '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + '</option>';
         }).join('');
         if (Array.from(slDept.options).some(function(o) { return o.value === curD; })) slDept.value = curD;
+      }
+      const slSec = document.getElementById('repShiftLogSection');
+      if (slSec) {
+        const curS = slSec.value || 'ALL';
+        slSec.innerHTML = '<option value="ALL">All Sections</option>' + stopSections.map(function(sec) {
+          return '<option value="' + escapeHtml(sec) + '">' + escapeHtml(sec) + '</option>';
+        }).join('');
+        if (Array.from(slSec.options).some(function(o) { return o.value === curS; })) slSec.value = curS;
       }
     }
     const mechBar = document.getElementById('repMechFilterBar');
@@ -14817,20 +15086,26 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     if (activeConsolidatedType === 'stoppage') {
       const stopShift = (document.getElementById('repStopShiftFilter') && document.getElementById('repStopShiftFilter').value) || 'ALL';
+      const stopSec = (document.getElementById('repStopSectionFilter') && document.getElementById('repStopSectionFilter').value) || 'ALL';
       const stopShiftLabel = stopShift === 'day' ? 'Day Shift' : (stopShift === 'night' ? 'Night Shift' : 'All Shifts');
-      document.getElementById('repActiveTitle').value = 'Department-Wise Stoppage & Fault Report (' + stopShiftLabel + ')';
-      document.getElementById('repGraphHeading').textContent = '📉 Stoppage Hours Breakdown by Department (' + stopShiftLabel + ')';
+      const stopSecLabel = stopSec === 'ALL' ? 'All Sections' : stopSec;
+      document.getElementById('repActiveTitle').value = 'Department & Section-Wise Stoppage Report (' + stopShiftLabel + (stopSec !== 'ALL' ? ' • ' + stopSec : '') + ')';
+      document.getElementById('repGraphHeading').textContent = '📉 Stoppage Hours Breakdown (' + stopShiftLabel + ' • ' + stopSecLabel + ')';
       const rows = [];
       const deptTotals = {};
+      const secTotals = {};
       const activeShifts = stopShift === 'ALL' ? ['day', 'night'] : [stopShift];
       prodRecords.filter(function(r) { return r.date >= bounds.start && r.date <= bounds.end; }).forEach(function(r) {
         activeShifts.forEach(function(sh) {
-          ((r[sh] && r[sh].stops) || []).forEach(function(s) {
+          ((r[sh] && r[sh].stops) || []).forEach(function(s, sIdx) {
             if (sub !== 'ALL' && s.dept !== sub) return;
+            const sSec = String(s.section || s.sec || s.area || '').trim();
+            if (stopSec !== 'ALL' && sSec !== stopSec) return;
             const mins = (Number(s.hrs) || 0) * 60 + (Number(s.mins) || 0);
-            if (mins > 0 || s.detail) {
-              rows.push({ date: r.date, shift: sh === 'day' ? 'Day' : 'Night', dept: s.dept, mins: mins, detail: s.detail || '-' });
+            if (mins > 0 || s.detail || sSec) {
+              rows.push({ prodId: r.id != null ? String(r.id) : '', shiftKey: sh, stopIdx: sIdx, date: r.date, shift: sh === 'day' ? 'Day' : 'Night', dept: s.dept, section: sSec || '-', mins: mins, detail: s.detail || '-' });
               deptTotals[s.dept] = (deptTotals[s.dept] || 0) + (mins / 60);
+              if (sSec) secTotals[sSec] = (secTotals[sSec] || 0) + (mins / 60);
             }
           });
         });
@@ -14839,17 +15114,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       strip.innerHTML = '<div><span>Total Stoppage</span><strong style="color:var(--rose);">' + fmtMins(totMins) + '</strong></div>' +
         '<div><span>Fault Incidents</span><strong>' + rows.length + '</strong></div>' +
         '<div><span>Shift Filter</span><strong style="color:var(--accent);">' + stopShiftLabel + '</strong></div>' +
-        '<div><span>Departments Affected</span><strong>' + Object.keys(deptTotals).length + '</strong></div>';
+        '<div><span>Section Filter</span><strong style="color:var(--amber);">' + escapeHtml(stopSecLabel) + '</strong></div>' +
+        '<div><span>Depts / Sections</span><strong>' + Object.keys(deptTotals).length + ' / ' + Object.keys(secTotals).length + '</strong></div>';
 
-      thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Department</th><th>Duration</th><th>Fault Description</th></tr>';
+      thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Department</th><th>Section</th><th>Duration</th><th>Fault Description</th><th class="no-print">Edit</th></tr>';
       tbody.innerHTML = rows.length ? rows.map(function(x) {
-        return '<tr><td><strong>' + x.date + '</strong></td><td>' + x.shift + '</td><td><span class="badge b-rose">' + escapeHtml(x.dept) + '</span></td><td>' + fmtMins(x.mins) + '</td><td style="text-align:left;">' + escapeHtml(x.detail) + '</td></tr>';
-      }).join('') : '<tr><td colspan="5">No stoppage records for selected period & shift.</td></tr>';
+        const pidEsc = escapeHtml(String(x.prodId || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+        const pdateEsc = escapeHtml(String(x.date || '').replace(/'/g, "\\'"));
+        return '<tr><td><strong>' + x.date + '</strong></td><td>' + x.shift + '</td><td><span class="badge b-rose">' + escapeHtml(x.dept) + '</span></td><td>' + (x.section !== '-' ? '<span class="badge b-amber">' + escapeHtml(x.section) + '</span>' : '-') + '</td><td>' + fmtMins(x.mins) + '</td><td style="text-align:left;">' + escapeHtml(x.detail) + '</td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="openEditStoppageModal(\'' + pidEsc + '\', \'' + pdateEsc + '\', \'' + x.shiftKey + '\', ' + x.stopIdx + ')">✏ Edit</button></td></tr>';
+      }).join('') : '<tr><td colspan="7">No stoppage records for selected period, shift & section.</td></tr>';
 
       const sortedDepts = Object.entries(deptTotals).sort(function(a, b) { return b[1] - a[1]; });
       chartLabels = sortedDepts.length ? sortedDepts.map(function(e) { return e[0]; }) : ['No Stoppage'];
       chartDatasets = [{ label: 'Stoppage Hours', data: sortedDepts.length ? sortedDepts.map(function(e) { return Number(e[1].toFixed(2)); }) : [], backgroundColor: 'rgba(244,63,94,0.82)', borderRadius: 6 }];
-      lastReportShareText = '*📉 KMI STOPPAGE REPORT (' + bounds.label + ' • ' + stopShiftLabel + ')*\nTotal Stoppage: *' + fmtMins(totMins) + '* (' + rows.length + ' faults)\n' +
+      lastReportShareText = '*📉 KMI STOPPAGE REPORT (' + bounds.label + ' • ' + stopShiftLabel + ' • ' + stopSecLabel + ')*\nTotal Stoppage: *' + fmtMins(totMins) + '* (' + rows.length + ' faults)\n' +
         sortedDepts.map(function(e) { return '• ' + e[0] + ': *' + e[1].toFixed(2) + ' hrs*'; }).join('\n');
 
     } else if (activeConsolidatedType === 'production') {
@@ -15063,15 +15341,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       document.getElementById('repGraphHeading').textContent = '🔁 Repeated Faults (Frequency & Downtime Hours)';
       const fMap = {};
       const rfShift = (document.getElementById('repStopShiftFilter') && document.getElementById('repStopShiftFilter').value) || 'ALL';
+      const rfSec = (document.getElementById('repStopSectionFilter') && document.getElementById('repStopSectionFilter').value) || 'ALL';
       const rfShifts = rfShift === 'ALL' ? ['day', 'night'] : [rfShift];
       prodRecords.filter(function(r) { return r.date >= bounds.start && r.date <= bounds.end; }).forEach(function(r) {
         rfShifts.forEach(function(sh) {
           ((r[sh] && r[sh].stops) || []).forEach(function(st) {
             if (sub !== 'ALL' && st.dept !== sub) return;
+            const stSec = String(st.section || st.sec || st.area || '').trim();
+            if (rfSec !== 'ALL' && stSec !== rfSec) return;
             const item = (st.detail || st.dept || 'Unspecified').trim();
-            const key = st.dept + '::' + item;
+            const key = st.dept + '::' + stSec + '::' + item;
             const mins = (Number(st.hrs) || 0) * 60 + (Number(st.mins) || 0);
-            if (!fMap[key]) fMap[key] = { dept: st.dept, item: item, count: 0, mins: 0, lastDate: r.date };
+            if (!fMap[key]) fMap[key] = { dept: st.dept, section: stSec || '-', item: item, count: 0, mins: 0, lastDate: r.date };
             fMap[key].count += 1; fMap[key].mins += mins;
             if (r.date > fMap[key].lastDate) fMap[key].lastDate = r.date;
           });
@@ -15081,11 +15362,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const repOnly = list.filter(function(x) { return x.count >= 2; });
       strip.innerHTML = '<div><span>Repeated Faults (>=2x)</span><strong style="color:var(--rose);">' + repOnly.length + '</strong></div>' +
         '<div><span>Total Unique Faults</span><strong>' + list.length + '</strong></div>' +
+        '<div><span>Section Filter</span><strong style="color:var(--amber);">' + escapeHtml(rfSec === 'ALL' ? 'All Sections' : rfSec) + '</strong></div>' +
         '<div><span>Top Fault</span><strong style="color:var(--amber);">' + (list[0] ? escapeHtml(list[0].item) + ' (' + list[0].count + 'x)' : 'None') + '</strong></div>';
-      thead.innerHTML = '<tr><th>Department</th><th>Fault / Machine</th><th>Occurrences</th><th>Total Downtime</th><th>Last Date</th></tr>';
+      thead.innerHTML = '<tr><th>Department</th><th>Section</th><th>Fault / Machine</th><th>Occurrences</th><th>Total Downtime</th><th>Last Date</th></tr>';
       tbody.innerHTML = list.length ? list.map(function(x) {
-        return '<tr><td><span class="badge ' + (x.count >= 2 ? 'b-rose' : 'b-cyan') + '">' + escapeHtml(x.dept) + '</span></td><td style="text-align:left;font-weight:700;">' + escapeHtml(x.item) + '</td><td><strong>' + x.count + 'x</strong></td><td style="color:var(--rose);">' + fmtMins(x.mins) + '</td><td>' + x.lastDate + '</td></tr>';
-      }).join('') : '<tr><td colspan="5">No repeated faults found in selected period.</td></tr>';
+        return '<tr><td><span class="badge ' + (x.count >= 2 ? 'b-rose' : 'b-cyan') + '">' + escapeHtml(x.dept) + '</span></td><td>' + (x.section !== '-' ? '<span class="badge b-amber">' + escapeHtml(x.section) + '</span>' : '-') + '</td><td style="text-align:left;font-weight:700;">' + escapeHtml(x.item) + '</td><td><strong>' + x.count + 'x</strong></td><td style="color:var(--rose);">' + fmtMins(x.mins) + '</td><td>' + x.lastDate + '</td></tr>';
+      }).join('') : '<tr><td colspan="6">No repeated faults found in selected period.</td></tr>';
       const top = list.slice(0, 8);
       chartLabels = top.length ? top.map(function(x) { return x.item; }) : ['No Faults'];
       chartDatasets = [{ label: 'Total Downtime (Mins)', data: top.length ? top.map(function(x) { return x.mins; }) : [], backgroundColor: 'rgba(244,63,94,0.82)', borderRadius: 6 }];
@@ -16675,6 +16957,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const _topSubVal = (document.getElementById('repSubFilter') && document.getElementById('repSubFilter').value) || 'ALL';
     const shiftSel = (_slShiftVal === 'day' || _slShiftVal === 'night') ? _slShiftVal : ((_topSubVal === 'day' || _topSubVal === 'night') ? _topSubVal : 'ALL');
     const deptSel = (document.getElementById('repShiftLogDept') && document.getElementById('repShiftLogDept').value) || 'ALL';
+    const secSel = (document.getElementById('repShiftLogSection') && document.getElementById('repShiftLogSection').value) || 'ALL';
     const periodMode = (document.getElementById('repPeriod') && document.getElementById('repPeriod').value) || 'daily';
 
     const recs = (prodRecords || []).filter(function(r) {
@@ -16733,15 +17016,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         let shStopMins = 0;
         shStops.forEach(function(s) {
           if (deptSel !== 'ALL' && s.dept !== deptSel) return;
+          const sSec = String(s.section || s.sec || s.area || '').trim();
+          if (secSel !== 'ALL' && sSec !== secSel) return;
           const mins = (Number(s.hrs) || 0) * 60 + (Number(s.mins) || 0);
-          if (mins > 0 || s.detail) {
+          if (mins > 0 || s.detail || sSec) {
             shStopMins += mins;
-            const stObj = { date: r.date, shift: sh, dept: s.dept || 'General', mins: mins, detail: s.detail || '-' };
+            const stObj = { date: r.date, shift: sh, dept: s.dept || 'General', section: sSec || '-', mins: mins, detail: s.detail || '-' };
             stops.push(stObj);
             perShift[sh].stops.push(stObj);
           }
         });
-        if (deptSel === 'ALL' && Number(shObj.stopMins || 0) > shStopMins && shStops.length === 0) {
+        if (deptSel === 'ALL' && secSel === 'ALL' && Number(shObj.stopMins || 0) > shStopMins && shStops.length === 0) {
           shStopMins = Number(shObj.stopMins || 0);
         }
 
