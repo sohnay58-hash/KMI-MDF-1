@@ -1274,7 +1274,7 @@
     .ai-col-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 640px) {
-    .ai-col-grid, .ai-col-grid-3 { grid-template-columns: minmax(0, 1fr); }
+    .ai-col-grid, .ai-col-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   }
 
   .ai-col-card {
@@ -2532,7 +2532,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       gap: 9px !important;
     }
     #hubConsumptionGrid {
-      grid-template-columns: minmax(0, 1fr) !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
     }
   }
 
@@ -2688,13 +2689,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       gap: 8px !important;
     }
     #hubConsumptionGrid {
-      grid-template-columns: minmax(0, 1fr) !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
     }
     .ai-col-card, .ai-col-card.ai-col-dt {
-      padding: 9px 9px !important;
-      gap: 6px !important;
-      border-radius: 13px !important;
+      padding: 7px 7px !important;
+      gap: 5px !important;
+      border-radius: 11px !important;
       overflow: hidden !important;
+      min-width: 0 !important;
     }
     .ai-col-head, .dt-top-notch {
       gap: 4px !important;
@@ -2711,9 +2714,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       text-overflow: ellipsis !important;
     }
     .ai-iso-stage, .sim3d-card-canvas, .dt-stage-wrap .ai-iso-stage {
-      height: 104px !important;
-      min-height: 104px !important;
-      border-radius: 10px !important;
+      height: 76px !important;
+      min-height: 76px !important;
+      border-radius: 8px !important;
     }
     .sim3d-hud-top {
       top: 4px !important;
@@ -2861,7 +2864,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     .ai-col-grid:has(> .ai-col-card:only-child),
     .ai-col-grid-3:has(> .ai-col-card:only-child),
     #hubConsumptionGrid {
-      grid-template-columns: minmax(0, 1fr) !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
     }
   }
   .cons-4zone-grid {
@@ -3651,18 +3655,63 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       border-radius: 12px !important;
     }
     #hubTechDataGrid {
-      grid-template-columns: 1fr !important;
-      gap: 12px !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
     }
   }
 
   @media (max-width: 480px) {
-    .ai-col-grid {
-      grid-template-columns: 1fr !important;
+    .ai-col-grid, .ai-col-grid-3, #hubConsumptionGrid, #hubTechDataGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+    }
+    .ai-col-card, .ai-col-card.ai-col-dt {
+      padding: 6px 6px !important;
+      gap: 4px !important;
+      border-radius: 10px !important;
+      min-width: 0 !important;
+    }
+    .ai-col-title {
+      font-size: 10.5px !important;
+      line-height: 1.18 !important;
+    }
+    .ai-pill, .dt-twin-tag {
+      font-size: 7.5px !important;
+      padding: 1px 5px !important;
+    }
+    .ai-iso-stage, .sim3d-card-canvas, .dt-stage-wrap .ai-iso-stage,
+    #hubTechDataGrid .ai-col-card.ai-col-dt .dt-stage-wrap .ai-iso-stage {
+      height: 68px !important;
+      min-height: 68px !important;
+      border-radius: 7px !important;
+    }
+    .ai-kpi-block {
+      padding: 4px 5px !important;
+      gap: 1px !important;
+      border-radius: 7px !important;
+    }
+    .ai-kpi-heading {
+      font-size: 7.5px !important;
+      margin-bottom: 1px !important;
+    }
+    .ai-kpi-row {
+      font-size: 8.8px !important;
+      padding: 1px 0 !important;
+    }
+    .ai-kpi-foot {
+      padding-top: 3px !important;
+      gap: 3px !important;
+    }
+    .ai-col-card button.btn-xs,
+    #hubTechDataGrid .ai-col-card.ai-col-dt .dt-cta-btn {
+      padding: 3px 6px !important;
+      font-size: 9px !important;
+      min-height: 22px !important;
+      width: 100% !important;
     }
     .dt-stat-grid {
       grid-template-columns: repeat(2, 1fr) !important;
-      gap: 6px !important;
+      gap: 4px !important;
     }
     #customQuickDock .qd-btn .qd-lbl {
       max-width: 72px !important;
