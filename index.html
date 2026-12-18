@@ -15814,17 +15814,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         workOrders.push(Object.assign({}, item));
         existingIds.add(item.id);
         added++;
-      } else if (dm.hasCloudFile) {
-        const cur = mechDrawings.find(function(x) { return x && String(x.id) === String(dm.id); });
-        if (cur && !cur.hasCloudFile) {
-          cur.hasCloudFile = true;
-          cur.fileVer = dm.fileVer || cur.fileVer || 0;
-          cur.cloudUrl = dm.cloudUrl || cur.cloudUrl || '';
-          cur.machineGroup = dm.machineGroup || cur.machineGroup || cur.machine || '';
-          cur.assetKind = dm.assetKind || cur.assetKind || 'drawing';
-          cur.docType = dm.docType || cur.docType || 'Drawing PDF';
-          added++;
-        }
       }
     });
     if (added > 0) {
