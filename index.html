@@ -8903,12 +8903,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       <div class="card-3d ro-hide" style="border-top:3px solid var(--accent);">
         <div class="card-header">
           <h2 id="mechFormTitle">➕ Input Mechanical Store Demand</h2>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <label class="btn-xs" style="cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Import Demands from Excel (.xlsx/.xls/.csv), PDF, or JPEG/PNG">
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <label class="btn-xs btn-outline" style="cursor:pointer; display:inline-flex; align-items:center; gap:4px; margin:0;" title="Choose Excel (.xlsx/.xls/.csv), PDF, or JPEG/PNG file to fetch demands">
               📥 Import Excel / PDF / JPEG
-              <input type="file" id="mechExcelImportInput" accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp,image/*,application/pdf" style="display:none;" onchange="importMechDemandsExcel(event)">
+              <input type="file" id="mechExcelImportInput" accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.webp,image/*,application/pdf" style="display:none;" onchange="onMechImportFileSelected(event)">
             </label>
+            <button type="button" id="mechFetchImportBtn" class="btn-primary btn-xs" onclick="fetchSelectedMechImport()" title="Fetch &amp; import mechanical demands from the selected Excel / PDF / JPEG file">⚡ Fetch Demands</button>
             <button type="button" class="btn-xs" onclick="resetMechDemandForm()">↺ Clear</button>
+          </div>
+        </div>
+        <div id="mechImportBar" class="no-print" style="display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:7px 10px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border-accent); font-size:11.5px;">
+          <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:160px; flex-wrap:wrap;">
+            <span style="font-weight:700; color:var(--accent);">📄 Selected:</span>
+            <span id="mechImportFileName" style="color:var(--text-1); word-break:break-all;">No file selected</span>
+            <span id="mechImportStatus" style="color:var(--text-2); font-size:11px;"></span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn-primary btn-xs" onclick="fetchSelectedMechImport()">⚡ Fetch Now</button>
+            <button type="button" class="btn-danger btn-xs" onclick="clearMechImportFile()">✕ Clear</button>
           </div>
         </div>
         <input type="hidden" id="mechEditId" value="">
@@ -25806,9 +25818,22 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   async function extractRawPdfTextFallback(buf) {
     try {
       const bytes = new Uint8Array(buf);
-      const latin = new TextDecoder('latin1').decode(bytes);
+      let latin = '';
+      try {
+        latin = new TextDecoder('latin1').decode(bytes);
+      } catch (decErr) {
+        try {
+          latin = new TextDecoder('iso-8859-1').decode(bytes);
+        } catch (decErr2) {
+          const outParts = [];
+          for (let i = 0; i < bytes.length; i += 8192) {
+            outParts.push(String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + 8192, bytes.length))));
+          }
+          latin = outParts.join('');
+        }
+      }
       const chunks = [];
-      const streamRe = /stream(\r?\n)/g;
+      const streamRe = /stream[ \t]*\r?\n/g;
       let sm;
       const parseContentOps = (src) => {
         const tokens = [];
@@ -25817,8 +25842,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         while ((bm = btRe.exec(src)) !== null) {
           const blk = bm[1];
           const tmMatch = blk.match(/[\d.\-]+\s+[\d.\-]+\s+[\d.\-]+\s+[\d.\-]+\s+([\d.\-]+)\s+([\d.\-]+)\s+Tm/);
-          const x = tmMatch ? parseFloat(tmMatch[1]) : 0;
-          const y = tmMatch ? parseFloat(tmMatch[2]) : 0;
+          const tdMatch = !tmMatch ? blk.match(/([\d.\-]+)\s+([\d.\-]+)\s+Td\b/) : null;
+          const x = tmMatch ? parseFloat(tmMatch[1]) : (tdMatch ? parseFloat(tdMatch[1]) : 0);
+          const y = tmMatch ? parseFloat(tmMatch[2]) : (tdMatch ? parseFloat(tdMatch[2]) : 0);
           const strRe = /\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj|\[([\s\S]*?)\]\s*TJ/g;
           let tm;
           const lineParts = [];
@@ -25902,6 +25928,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             }
           }
         }
+      }
+      if (!chunks.length && latin.indexOf('BT') !== -1 && (latin.indexOf('Tj') !== -1 || latin.indexOf('TJ') !== -1)) {
+        const wholeT = parseContentOps(latin);
+        if (wholeT) chunks.push(wholeT);
       }
       return chunks.join('\n').trim();
     } catch (e) {
@@ -28090,29 +28120,173 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function parseMechDemandsFromText(rawText) {
     const lines = String(rawText || '').replace(/\r/g, '\n').split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const months = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+    const unitTokenStr = 'nos?|pcs?|pc|sets?|set|kg|kgs|ltr|ltrs|liters?|m|mtr|mtrs|meter|meters|ft|rft|mm|inch|in|pkt|pkts|box|boxes|roll|rolls|bag|bags|pair|pairs|unit|units|btl|tin|drum|sheet|sheets|ea|each';
+    const unitTokenRe = new RegExp('^(' + unitTokenStr + ')$', 'i');
+
+    const parseAnyDateStr = (s) => {
+      const str = String(s || '');
+      const iso = str.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+      if (iso) return iso[1];
+      const dmy = str.match(/\b(\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{2,4})\b/);
+      if (dmy) return normalizeMechImportDate(dmy[1]);
+      const monDMY = str.match(/\b(\d{1,2})[\s\-\/](Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s\-\/,]+(\d{2,4})\b/i);
+      if (monDMY) {
+        const yy = monDMY[3].length === 2 ? ('20' + monDMY[3]) : monDMY[3];
+        return yy + '-' + months[monDMY[2].slice(0, 3).toLowerCase()] + '-' + monDMY[1].padStart(2, '0');
+      }
+      const monMDY = str.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2}),?\s+(\d{4})\b/i);
+      if (monMDY) {
+        return monMDY[3] + '-' + months[monMDY[1].slice(0, 3).toLowerCase()] + '-' + monMDY[2].padStart(2, '0');
+      }
+      return '';
+    };
+
+    // Extract report-level header metadata (Main Store "Demand Report" PDF format)
+    let headerDmNo = '';
+    let headerDate = '';
+    let headerDemandBy = '';
+    let headerDept = '';
+    let isStoreDemandReport = false;
+    lines.forEach(line => {
+      if (/^Demand\s+Report\b/i.test(line) || /Code\s+Item\s+description\s+Qty/i.test(line) || /^Item\s+description$/i.test(line)) {
+        isStoreDemandReport = true;
+      }
+      if (!headerDmNo) {
+        const dmM = line.match(/Demand\s*#\s*:\s*(?:[A-Z0-9\-]*DM[#\-\s]*)?([A-Za-z0-9\-#\/]+)/i);
+        if (dmM) {
+          const numPart = dmM[1].match(/(\d{3,10})$/);
+          headerDmNo = numPart ? numPart[1] : dmM[1].trim();
+        }
+      }
+      if (!headerDate && /^Date\s*:/i.test(line)) {
+        headerDate = parseAnyDateStr(line) || '';
+      }
+      if (!headerDemandBy) {
+        const byM = line.match(/^([A-Za-z][A-Za-z\s\.]{2,40}?)\s+03\d{2}[\s\-]?\d{7}\s*(?:\(([^)]+)\))?$/);
+        if (byM) {
+          headerDemandBy = byM[1].replace(/\s+/g, ' ').trim();
+          headerDept = (byM[2] || '').trim();
+        }
+      }
+    });
+
+    // Pass 1: Structured "Demand Report" parser (Code | Item description | Qty Unit | Weight | Section | Sub-Section | Priority | Due Date | Remarks)
+    if (isStoreDemandReport || (headerDmNo && lines.some(l => new RegExp('^\\d{1,6}\\s+.+\\s+\\d+(?:[.,]\\d+)?\\s+(' + unitTokenStr + ')\\b', 'i').test(l)))) {
+      const skipHdrRe = /^(Demand\s+Report|Generated\s+by|Demand\s*#|Date\s*:|Site\s*:|Unit\s*:|Demand\s+Type\s*:|Book\s+No\s*:|Code\s+Item|Prepared\s+By|HOD\s*:|GM\/PM\s*:|Approved\s+By|Printed\s+on|Page\s+\d+|Total\s|Grand\s+Total|KMI\s+MDF)/i;
+      const colHdrWordRe = /^(Code|Item\s+description|Qty|Weight|Section|Sub-Section|Priority|Due\s+Date|Remarks)$/i;
+      const personBannerRe = /^[A-Za-z][A-Za-z\s\.]{2,40}?\s+03\d{2}[\s\-]?\d{7}\s*(?:\([^)]+\))?$/;
+      const mergedRows = [];
+      let curRow = '';
+      let inTable = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (/^Code\s+Item\s+description/i.test(line) || /^Remarks$/i.test(line)) { inTable = true; continue; }
+        if (/^(Prepared\s+By|HOD\s*:|GM\/PM\s*:|Approved\s+By|Printed\s+on)/i.test(line)) {
+          if (curRow) { mergedRows.push(curRow); curRow = ''; }
+          break;
+        }
+        if (skipHdrRe.test(line) || personBannerRe.test(line) || (!curRow && colHdrWordRe.test(line))) {
+          if (personBannerRe.test(line)) {
+            inTable = true;
+            const bm = line.match(/^([A-Za-z][A-Za-z\s\.]{2,40}?)\s+03\d{2}[\s\-]?\d{7}\s*(?:\(([^)]+)\))?$/);
+            if (bm) { headerDemandBy = bm[1].trim(); headerDept = (bm[2] || '').trim(); }
+          }
+          continue;
+        }
+        if (!inTable && !/^\d{1,6}(?:\s+|$)/.test(line)) continue;
+        inTable = true;
+        const startsWithQtyUnit = new RegExp('^\\d+(?:[.,]\\d+)?\\s+(' + unitTokenStr + ')\\b', 'i').test(line);
+        const isStandaloneCode = /^\d{1,6}$/.test(line);
+        const isCodePrefixRow = /^\d{1,6}\s+/.test(line) && !startsWithQtyUnit;
+        if (isStandaloneCode || isCodePrefixRow) {
+          if (curRow) mergedRows.push(curRow);
+          curRow = line;
+        } else if (curRow) {
+          curRow += ' ' + line;
+        }
+      }
+      if (curRow) mergedRows.push(curRow);
+
+      const storeItems = [];
+      const rowRe = new RegExp('^(\\d{1,6})\\s+(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s+(' + unitTokenStr + ')\\b\\s*(.*)$', 'i');
+      mergedRows.forEach(row => {
+        const norm = row.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
+        const m = norm.match(rowRe);
+        if (!m) return;
+        const itemCode = m[1];
+        const desc = m[2].replace(/\s+/g, ' ').trim();
+        const dq = Number(String(m[3]).replace(/,/g, ''));
+        const unit = m[4];
+        let rest = (m[5] || '').replace(/^-\s*/, '').trim();
+        if (!desc || !(dq > 0)) return;
+
+        let priority = 'Medium';
+        let section = '';
+        let machine = '';
+        let remark = '';
+
+        const prM = rest.match(/\b(Urgent|High|Medium|Low)\b/i);
+        if (prM) {
+          const pRaw = prM[1].toLowerCase();
+          priority = pRaw.charAt(0).toUpperCase() + pRaw.slice(1);
+          const beforePr = rest.slice(0, prM.index).replace(/^-\s*/, '').trim();
+          let afterPr = rest.slice(prM.index + prM[0].length).trim();
+
+          const cleanedSec = beforePr.replace(/^Section\s+/i, '').replace(/\s+/g, ' ').trim();
+          section = cleanedSec || headerDept || 'General / Workshop';
+          machine = cleanedSec;
+
+          afterPr = afterPr
+            .replace(/^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4}\s*/i, '')
+            .replace(/^\d{1,2}[\s\-\/](?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s\-\/,]+\d{2,4}\s*/i, '')
+            .replace(/^\d{4}-\d{2}-\d{2}\s*/, '')
+            .replace(/^\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{2,4}\s*/, '')
+            .replace(/^\(Overdue[^)]*\)\s*/i, '')
+            .trim();
+          remark = afterPr;
+        } else {
+          section = headerDept || 'General / Workshop';
+          remark = rest.replace(/\(Overdue[^)]*\)/ig, '').replace(/\s+/g, ' ').trim();
+        }
+
+        storeItems.push({
+          dmNo: headerDmNo || itemCode,
+          dmDate: headerDate || todayStr,
+          section: section || 'General / Workshop',
+          machine: machine,
+          demandBy: headerDemandBy || '',
+          desc: desc,
+          unit: unit,
+          demandQty: dq,
+          receivedQty: 0,
+          remainingQty: dq,
+          priority: priority,
+          remark: remark,
+          status: 'PENDING'
+        });
+      });
+
+      if (storeItems.length) return storeItems;
+    }
+
+    // Pass 2: Legacy tabular / OCR demand line parser
     const items = [];
     let curSec = 'General / Workshop';
     const knownSecRe = /(Press\s*&?\s*Hydraulic|Forming|Defi\s*#?\s*1\s*,?\s*2?|Chipper|Dryer\s*#?\s*1\s*,?\s*2?|Boiler|Thermal\s*Oil|Sanding|Workshop|General\s*\/\s*Workshop|Cooling|Glue\s*Kitchen|Wood\s*Yard)/i;
-    const skipLineRe = /^(KMI\s+MDF|Mechanical\s+(?:Store\s+)?Demand|Store\s+Demand\s+Report|Sr\.?\s+DM|Page\s+\d+|Total\s|Grand\s+Total|Prepared\s+By|Approved\s+By|Date\s*:|Printed\s+On|Pending\s+Items|Remaining\s+Items)/i;
-    const months = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
-    const unitTokenRe = /^(nos?|pcs?|pc|sets?|set|kg|kgs|ltr|ltrs|liters?|m|mtr|mtrs|meter|meters|ft|rft|mm|inch|in|pkt|pkts|box|boxes|roll|rolls|bag|bags|pair|pairs|unit|units|btl|tin|drum|sheet|sheets|ea|each)$/i;
+    const skipLineRe = /^(KMI\s+MDF|Mechanical\s+(?:Store\s+)?Demand|Store\s+Demand\s+Report|Demand\s+Report|Generated\s+by|Site\s*:|Unit\s*:|Demand\s+Type\s*:|Book\s+No\s*:|Sr\.?\s+DM|Page\s+\d+|Total\s|Grand\s+Total|Prepared\s+By|HOD\s*:|GM\/PM\s*:|Approved\s+By|Date\s*:|Printed\s+On|Pending\s+Items|Remaining\s+Items)/i;
 
     lines.forEach(line => {
       if (skipLineRe.test(line)) return;
-      // Section header line (no numbers at start/end, mentions Section or known area)
       if (!/^\d+\s+/.test(line) && (knownSecRe.test(line) || /\bSection\b/i.test(line)) && line.length <= 60 && !/\b(PENDING|PARTIAL|RECEIVED)\b/i.test(line)) {
         curSec = line.replace(/[:\-]+$/, '').trim();
         return;
       }
 
-      // Parse tabular / OCR demand line
-      // Example formats:
-      // 1  9967  2026-12-10  Hydraulic Seal Kit  4 Nos  1 Nos  3 Nos  Press #1
-      // 9967 | 12-12-2026 | Bearing 6205 | 4 | Nos | 0 | 4
       let work = line.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
-      let dmNo = '', dmDate = todayStr, priority = 'Medium', machine = '';
+      let dmNo = '', dmDate = headerDate || todayStr, priority = 'Medium', machine = '';
 
-      // Extract status keyword if present
       work = work.replace(/\b(PENDING|PARTIAL|RECEIVED)\b/gi, ' ').replace(/\s+/g, ' ').trim();
       const prM = work.match(/\b(High|Urgent|Medium|Low)\b/i);
       if (prM) {
@@ -28120,19 +28294,21 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         work = work.replace(prM[0], ' ').replace(/\s+/g, ' ').trim();
       }
 
-      // Extract date
       const isoM = work.match(/\b(\d{4}-\d{2}-\d{2})\b/);
       const dmyM = work.match(/\b(\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{2,4})\b/);
       const monM = work.match(/\b(\d{1,2})[\s\-\/](Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s\-\/](\d{2,4})\b/i);
+      const monMDY = work.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2}),?\s+(\d{4})\b/i);
       if (isoM) { dmDate = isoM[1]; work = work.replace(isoM[0], ' ').trim(); }
       else if (dmyM) { dmDate = normalizeMechImportDate(dmyM[1]); work = work.replace(dmyM[0], ' ').trim(); }
       else if (monM) {
         const yy = monM[3].length === 2 ? ('20' + monM[3]) : monM[3];
         dmDate = yy + '-' + months[monM[2].slice(0, 3).toLowerCase()] + '-' + monM[1].padStart(2, '0');
         work = work.replace(monM[0], ' ').trim();
+      } else if (monMDY) {
+        dmDate = monMDY[3] + '-' + months[monMDY[1].slice(0, 3).toLowerCase()] + '-' + monMDY[2].padStart(2, '0');
+        work = work.replace(monMDY[0], ' ').trim();
       }
 
-      // Strip leading Sr# (1..3 digits) and capture optional DM# (3..7 digits or DM-123)
       work = work.replace(/^\d{1,3}[\.\)]\s+/, '').trim();
       const leadNums = work.match(/^(?:(\d{1,3})\s+)?(?:DM[-\s#]*)?(\d{3,7})\b\s*(.*)$/i);
       if (leadNums) {
@@ -28143,26 +28319,22 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (srOnly && srOnly[2].length > 3) work = srOnly[2].trim();
       }
 
-      // Extract trailing quantities (up to 3 qty/unit pairs at the end, optionally followed by machine name)
       const tokens = work.split(/\s+/).filter(Boolean);
       if (tokens.length < 2) return;
 
       const qtyPairs = [];
       const tailWords = [];
       let idx = tokens.length - 1;
-      // Collect trailing non-numeric machine/remark words if they follow numbers
       while (idx >= 0 && isNaN(Number(tokens[idx].replace(/,/g, ''))) && !unitTokenRe.test(tokens[idx])) {
         tailWords.unshift(tokens[idx]);
         idx--;
         if (tailWords.length > 4) break;
       }
       if (idx < 0) {
-        // No numbers found before tailWords -> reset
         idx = tokens.length - 1;
         tailWords.length = 0;
       }
 
-      // Walk backwards collecting up to 3 [qty, optional unit] pairs
       while (idx >= 0 && qtyPairs.length < 3) {
         let u = '';
         if (unitTokenRe.test(tokens[idx]) && idx > 0 && !isNaN(Number(tokens[idx - 1].replace(/,/g, '')))) {
@@ -28193,16 +28365,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const st = rem <= 0 && dq > 0 ? 'RECEIVED' : (rq > 0 && rem > 0 ? 'PARTIAL' : 'PENDING');
 
       items.push({
-        dmNo: dmNo,
+        dmNo: dmNo || headerDmNo,
         dmDate: dmDate,
         section: curSec,
         machine: machine,
+        demandBy: headerDemandBy || '',
         desc: desc,
         unit: unit,
         demandQty: dq,
         receivedQty: rq,
         remainingQty: rem,
         priority: priority,
+        remark: '',
         status: st
       });
     });
@@ -28232,6 +28406,60 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return rows;
   }
 
+  let _mechPendingImportFile = null;
+
+  function onMechImportFileSelected(evt) {
+    const file = evt && evt.target && evt.target.files && evt.target.files[0];
+    if (!file) return;
+    _mechPendingImportFile = file;
+    const bar = document.getElementById('mechImportBar');
+    const nameEl = document.getElementById('mechImportFileName');
+    const statusEl = document.getElementById('mechImportStatus');
+    if (nameEl) nameEl.textContent = file.name || 'Selected file';
+    if (statusEl) statusEl.textContent = 'Ready — click Fetch Demands to import.';
+    if (bar) bar.style.display = 'flex';
+    if (typeof KMIToast === 'function') KMIToast('📎 Selected ' + file.name + ' — click ⚡ Fetch Demands to import.');
+  }
+
+  function clearMechImportFile() {
+    _mechPendingImportFile = null;
+    const inp = document.getElementById('mechExcelImportInput');
+    if (inp) inp.value = '';
+    const bar = document.getElementById('mechImportBar');
+    const nameEl = document.getElementById('mechImportFileName');
+    const statusEl = document.getElementById('mechImportStatus');
+    if (nameEl) nameEl.textContent = 'No file selected';
+    if (statusEl) statusEl.textContent = '';
+    if (bar) bar.style.display = 'none';
+  }
+
+  async function fetchSelectedMechImport() {
+    if (typeof getModulePerm === 'function' && getModulePerm('viewMechDemands') !== 'write') {
+      return KMIToast('🔒 Read-Only Access: Cannot import demands.');
+    }
+    const inp = document.getElementById('mechExcelImportInput');
+    let file = _mechPendingImportFile || (inp && inp.files && inp.files[0]) || null;
+    if (!file && typeof _mechDraftFile !== 'undefined' && _mechDraftFile) {
+      file = _mechDraftFile;
+    }
+    if (!file) {
+      if (typeof KMIToast === 'function') KMIToast('⚠️ Please select an Excel, PDF, or JPEG file first.');
+      if (inp) inp.click();
+      return;
+    }
+    const statusEl = document.getElementById('mechImportStatus');
+    const btn = document.getElementById('mechFetchImportBtn');
+    const prevBtnTxt = btn ? btn.textContent : '';
+    if (statusEl) statusEl.textContent = '⏳ Fetching demands...';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Fetching...'; }
+    try {
+      await importMechDemandsExcel({ target: { files: [file], value: '' } });
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = prevBtnTxt || '⚡ Fetch Demands'; }
+      clearMechImportFile();
+    }
+  }
+
   async function importMechDemandsExcel(evt) {
     if (typeof getModulePerm === 'function' && getModulePerm('viewMechDemands') !== 'write') {
       if (evt && evt.target) evt.target.value = '';
@@ -28251,10 +28479,36 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         KMIToast('⏳ Reading ' + file.name + '...');
         let rawText = '';
         if (isPdf) {
+          let pdfErrMsg = '';
+          let pdfBuf = null;
           try {
-            rawText = await extractPdfTextResilient(file, null, 8);
-          } catch (pdfErr) {
-            try { rawText = await extractRawPdfTextFallback(await file.arrayBuffer()); } catch (e2) { rawText = ''; }
+            pdfBuf = (file && typeof file.arrayBuffer === 'function')
+              ? await file.arrayBuffer()
+              : await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error || new Error('FileReader error')); fr.readAsArrayBuffer(file); });
+          } catch (bErr) {
+            pdfErrMsg = bErr && bErr.message ? bErr.message : 'read error';
+          }
+          // Fast 100% offline extraction first (handles uncompressed & deflate text PDFs instantaneously)
+          if (pdfBuf && pdfBuf.byteLength > 0) {
+            try {
+              const fastTxt = await extractRawPdfTextFallback(pdfBuf);
+              if (fastTxt && fastTxt.trim().length >= 25) rawText = fastTxt;
+            } catch (fErr) {
+              pdfErrMsg = fErr && fErr.message ? fErr.message : 'fallback error';
+            }
+          }
+          // Only invoke PDF.js / OCR if fast offline extraction returned insufficient text
+          if (!rawText || rawText.trim().length < 25) {
+            try {
+              const resTxt = await extractPdfTextResilient(file, null, 8);
+              if (resTxt && resTxt.trim()) rawText = resTxt;
+            } catch (pdfErr) {
+              if (!pdfErrMsg) pdfErrMsg = pdfErr && pdfErr.message ? pdfErr.message : 'pdf parse error';
+            }
+          }
+          if ((!rawText || !rawText.trim()) && pdfErrMsg) {
+            KMIToast('⚠️ Could not read ' + file.name + ' (' + pdfErrMsg + ').');
+            return;
           }
         } else {
           try {
@@ -28275,6 +28529,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             dmDate: it.dmDate || todayStr,
             section: it.section || 'General / Workshop',
             machine: it.machine || '',
+            demandBy: it.demandBy || '',
             desc: it.desc,
             unit: it.unit || '',
             demandQty: it.demandQty,
@@ -28282,7 +28537,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             remainingQty: it.remainingQty,
             priority: it.priority || 'Medium',
             status: it.status || 'PENDING',
-            remark: '',
+            remark: it.remark || '',
             recRemark: '',
             recDate: it.receivedQty > 0 ? (it.dmDate || todayStr) : '',
             image: '',
