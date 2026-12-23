@@ -43,7 +43,7 @@
     top: 0;
     z-index: 1000;
     background: var(--surface-1);
-    backdrop-filter: blur(18px);
+    backdrop-filter: none;
     border-bottom: 1px solid var(--border-1);
     padding: 8px 16px;
     display: flex;
@@ -179,7 +179,7 @@
     border-radius: 16px;
     padding: 14px 16px;
     box-shadow: var(--shadow-3d);
-    backdrop-filter: blur(14px);
+    backdrop-filter: none;
     transition: border-color 0.2s ease;
   }
 
@@ -217,7 +217,7 @@
     .prio-select { cursor: pointer; appearance: auto; font-family: inherit; min-height: 24px !important; padding: 2px 6px !important; width: auto !important; border-radius: 999px !important; font-size: 10.5px !important; font-weight: 800 !important; }
     .mech-thumb { width: 42px; height: 42px; object-fit: cover; border-radius: 7px; border: 1px solid var(--border-accent); cursor: pointer; transition: transform 0.15s ease; }
     .mech-thumb:hover { transform: scale(1.08); }
-    .mech-modal-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.82); backdrop-filter: blur(6px); z-index: 99998; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .mech-modal-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.82); backdrop-filter: none; z-index: 99998; display: none; align-items: center; justify-content: center; padding: 16px; }
     .mech-modal-backdrop.open { display: flex; }
     .mech-modal-box { background: var(--surface-1); border: 1px solid var(--border-accent); border-radius: 16px; max-width: 720px; width: 100%; max-height: 90vh; overflow: auto; padding: 16px; box-shadow: var(--shadow-3d); }
     .tbl-box { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -281,7 +281,7 @@
   .hud-pill {
     pointer-events: auto;
     background: rgba(5, 10, 22, 0.78);
-    backdrop-filter: blur(8px);
+    backdrop-filter: none;
     border: 1px solid rgba(56, 189, 248, 0.4);
     color: #f8fafc;
     padding: 4px 10px;
@@ -301,7 +301,7 @@
     justify-content: space-between;
     align-items: center;
     background: rgba(5, 10, 22, 0.82);
-    backdrop-filter: blur(10px);
+    backdrop-filter: none;
     border: 1px solid rgba(148, 163, 184, 0.25);
     border-radius: 11px;
     padding: 7px 11px;
@@ -434,7 +434,7 @@
   .belt-cell { background: var(--surface-2); border: 1px solid var(--border-1); border-radius: 7px; padding: 5px; text-align: center; cursor: pointer; font-size: 10.5px; }
   .belt-cell strong { display: block; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
 
-  .modal-bg { position: fixed; inset: 0; background: rgba(3, 7, 18, 0.88); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(3, 7, 18, 0.88); backdrop-filter: none; display: none; align-items: center; justify-content: center; z-index: 9999; padding: 14px; }
   .modal-card { background: var(--surface-2); border: 1px solid var(--border-accent); border-radius: 16px; padding: 18px; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-3d); }
 
   .avatar-ring { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: #1e293b; }
@@ -791,7 +791,7 @@
     flex-direction: column;
     background: var(--sidebar-bg);
     border-right: 1px solid var(--border-1);
-    backdrop-filter: blur(20px);
+    backdrop-filter: none;
     z-index: 1050;
     transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow: 4px 0 28px rgba(0, 0, 0, 0.28);
@@ -810,7 +810,7 @@
     position: fixed;
     inset: 0;
     background: rgba(2, 6, 23, 0.65);
-    backdrop-filter: blur(4px);
+    backdrop-filter: none;
     z-index: 1040;
   }
 
@@ -1154,7 +1154,7 @@
     margin: 10px 16px 0;
     border-radius: 14px;
     background: var(--surface-1);
-    backdrop-filter: blur(18px);
+    backdrop-filter: none;
     border: 1px solid var(--border-1);
     padding: 8px 14px;
     box-shadow: var(--shadow-3d);
@@ -1562,8 +1562,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   /* MODERN UI: GLASSMORPHISM, COMPACT DENSITY, TICKER, MOBILE */
   /* ========================================================= */
   .card-3d, .kpi-tile, .kpi-card {
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     box-shadow: 0 8px 28px rgba(2, 6, 23, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
   .tbl-box {
@@ -1575,7 +1575,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     top: 0;
     z-index: 3;
     background: var(--surface-2);
-    backdrop-filter: blur(8px);
+    backdrop-filter: none;
   }
   .pill-running, .pill-hold, .pill-oos {
     display: inline-flex; align-items: center; gap: 4px;
@@ -1601,7 +1601,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     background: linear-gradient(90deg, rgba(245,158,11,0.14), rgba(244,63,94,0.10), rgba(56,189,248,0.12));
     border: 1px solid rgba(245,158,11,0.35);
     border-radius: 12px; padding: 7px 12px; margin-bottom: 12px;
-    overflow: hidden; backdrop-filter: blur(10px);
+    overflow: hidden; backdrop-filter: none;
   }
   .alerts-ticker-label {
     font-size: 10.5px; font-weight: 900; color: #f59e0b;
@@ -1631,8 +1631,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     .kmi-main { padding-bottom: 72px !important; }
     #mobileBottomNav {
       display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9500;
-      background: rgba(10, 15, 30, 0.92); backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(10, 15, 30, 0.92); backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       border-top: 1px solid rgba(56,189,248,0.28);
       padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
       justify-content: space-around; align-items: center;
@@ -1703,8 +1703,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     position: fixed;
     inset: 0;
     background: rgba(2, 6, 23, 0.58);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     z-index: 9800;
   }
   #erpDrawerBackdrop.open { display: block; }
@@ -1715,8 +1715,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     bottom: 0;
     width: min(460px, 95vw);
     background: var(--surface-1);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     border-left: 1px solid var(--border-accent);
     box-shadow: -16px 0 42px rgba(0, 0, 0, 0.48);
     z-index: 9850;
@@ -2369,7 +2369,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     background: rgba(2, 6, 23, 0.82);
     color: #e2e8f0;
     border: 1px solid rgba(56, 189, 248, 0.34);
-    backdrop-filter: blur(6px);
+    backdrop-filter: none;
   }
 
   /* Compact Pill Sync Banner */
@@ -3153,7 +3153,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     border-radius: 12px;
     background: var(--surface-2);
     border: 1px solid var(--border-1);
-    backdrop-filter: blur(14px);
+    backdrop-filter: none;
   }
   .sidebar-profile-theme-drawer.open { display: block; }
 
@@ -3175,8 +3175,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     padding: 6px 8px;
     border-radius: 18px;
     background: rgba(10, 16, 30, 0.84);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: none saturate(160%);
+    -webkit-backdrop-filter: none saturate(160%);
     border: 1px solid rgba(56, 189, 248, 0.32);
     box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     max-width: calc(100vw - 20px);
@@ -3394,8 +3394,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     padding: 5px 6px !important;
     border-radius: 999px !important;
     background: rgba(6, 14, 26, 0.72) !important;
-    backdrop-filter: blur(24px) saturate(185%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+    backdrop-filter: none saturate(185%) !important;
+    -webkit-backdrop-filter: none saturate(185%) !important;
     border: 1px solid rgba(148, 226, 255, 0.22) !important;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.05) inset !important;
     max-width: calc(100vw - 20px) !important;
@@ -3470,8 +3470,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
      ===================================================================== */
   .kmi-sidebar {
     background: linear-gradient(180deg, rgba(6, 14, 27, 0.86) 0%, rgba(4, 10, 20, 0.92) 100%) !important;
-    backdrop-filter: blur(28px) saturate(185%) !important;
-    -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
+    backdrop-filter: none saturate(185%) !important;
+    -webkit-backdrop-filter: none saturate(185%) !important;
     border-right: 1px solid rgba(148, 226, 255, 0.14) !important;
     box-shadow: 12px 0 40px rgba(0, 0, 0, 0.48) !important;
   }
@@ -3564,8 +3564,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     .sidebar-backdrop {
       background: rgba(2, 6, 16, 0.56) !important;
-      backdrop-filter: blur(6px) !important;
-      -webkit-backdrop-filter: blur(6px) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
       z-index: 10040 !important;
     }
   }
@@ -3581,16 +3581,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       padding: 8px 11px !important;
       border-radius: 16px !important;
       background: rgba(8, 18, 34, 0.78) !important;
-      backdrop-filter: blur(22px) saturate(175%) !important;
-      -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+      backdrop-filter: none saturate(175%) !important;
+      -webkit-backdrop-filter: none saturate(175%) !important;
       border: 1px solid rgba(148, 226, 255, 0.16) !important;
     }
 
     /* Sleek modern frosted mobile bottom navigation bar */
     #mobileBottomNav {
       background: rgba(5, 12, 24, 0.86) !important;
-      backdrop-filter: blur(26px) saturate(185%) !important;
-      -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+      backdrop-filter: none saturate(185%) !important;
+      -webkit-backdrop-filter: none saturate(185%) !important;
       border-top: 1px solid rgba(148, 226, 255, 0.16) !important;
       box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.48) !important;
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) !important;
@@ -4618,8 +4618,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     max-width: calc(100vw - 24px);
     border-radius: 14px;
     background: rgba(8, 18, 34, 0.90);
-    backdrop-filter: blur(22px) saturate(180%);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: none saturate(180%);
+    -webkit-backdrop-filter: none saturate(180%);
     border: 1px solid rgba(34, 211, 238, 0.45);
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.50);
     color: #f8fafc;
@@ -5896,6 +5896,109 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   html:not([data-theme="kmi"]):not([data-theme="white"]) .kpi-24h-bar {
     background: rgba(148, 163, 184, 0.18) !important;
   }
+
+  /* =========================================================
+     ULTRA-FAST ON-CLICK ENGINE — CSS CONTAINMENT & 60FPS SCROLL
+     Browser skips layout/paint for all 39 hidden ERP modules
+     ========================================================= */
+  .view-pane:not(.active) {
+    display: none !important;
+    content-visibility: hidden !important;
+    contain: strict !important;
+  }
+  .view-pane.active {
+    content-visibility: visible !important;
+  }
+  .card-3d, .kpi-tile, .kpi-24h, .ai-col-card, .sub-strip-card, .quick-act-tile {
+    contain: layout style;
+  }
+  table tbody tr {
+    contain: layout style;
+  }
+  *, *::before, *::after {
+    scroll-behavior: auto;
+  }
+  .view-pane, .table-wrap, .sidebar-nav {
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Crisp subtle shadows only (replaces heavy multi-layer GPU shadows) */
+  html[data-theme="kmi"] .card-3d,
+  html[data-theme="kmi"] .kpi-tile,
+  html[data-theme="kmi"] .kpi-24h,
+  html[data-theme="kmi"] .ai-col-card {
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05) !important;
+  }
+  html[data-theme="kmi"] .card-3d:hover,
+  html[data-theme="kmi"] .kpi-24h:hover,
+  html[data-theme="kmi"] .ai-col-card:hover {
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.09) !important;
+  }
+
+  /* =========================================================
+     BRIGHT, CRISP INLINE PANELS & SHIFT-LEAD BOXES (KMI THEME)
+     Eliminates murky rgba(15,23,42,0.35) dark overlays
+     ========================================================= */
+  html[data-theme="kmi"] [style*="rgba(15,23,42,0.2"],
+  html[data-theme="kmi"] [style*="rgba(15,23,42,0.3"],
+  html[data-theme="kmi"] [style*="rgba(15,23,42,0.4"],
+  html[data-theme="kmi"] [style*="rgba(15,23,42,0.5"],
+  html[data-theme="kmi"] [style*="rgba(15,23,42,0.6"],
+  html[data-theme="kmi"] [style*="rgba(15, 23, 42, 0.2"],
+  html[data-theme="kmi"] [style*="rgba(15, 23, 42, 0.3"],
+  html[data-theme="kmi"] [style*="rgba(15, 23, 42, 0.4"],
+  html[data-theme="kmi"] [style*="rgba(15, 23, 42, 0.5"],
+  html[data-theme="kmi"] [style*="rgba(15, 23, 42, 0.6"],
+  html[data-theme="kmi"] [style*="rgba(30,41,59,0."],
+  html[data-theme="kmi"] [style*="rgba(30, 41, 59, 0."] {
+    background: #F1F5F9 !important;
+    border-color: #CBD5E1 !important;
+    color: #0F172A !important;
+  }
+  html[data-theme="kmi"] .shift-lead-box {
+    background: #F8FAFC !important;
+    border: 1.5px solid #CBD5E1 !important;
+    border-radius: 10px !important;
+    padding: 8px 10px !important;
+    color: #0F172A !important;
+  }
+  html[data-theme="kmi"] .shift-lead-box strong {
+    color: #163A8C !important;
+    font-weight: 800 !important;
+  }
+  html[data-theme="kmi"] .shift-lead-box button:not(.btn-primary):not(.active) {
+    background: #FFFFFF !important;
+    color: #1E293B !important;
+    border: 1px solid #94A3B8 !important;
+    font-weight: 700 !important;
+  }
+  html[data-theme="kmi"] .shift-lead-box button:not(.btn-primary):not(.active):hover {
+    background: #EFF6FF !important;
+    border-color: #163A8C !important;
+    color: #163A8C !important;
+  }
+  html[data-theme="kmi"] .shift-lead-box button.btn-primary,
+  html[data-theme="kmi"] .shift-lead-box button.active {
+    background: #163A8C !important;
+    color: #FFFFFF !important;
+    border: 1px solid #163A8C !important;
+    font-weight: 800 !important;
+  }
+  /* Ensure headings & section labels inside cards never look washed out */
+  html[data-theme="kmi"] [style*="color:var(--text-2)"] {
+    color: #334155 !important;
+  }
+  html[data-theme="kmi"] [style*="color:var(--amber)"] {
+    color: #B45309 !important;
+  }
+  html[data-theme="kmi"] [style*="color:var(--accent)"] {
+    color: #163A8C !important;
+  }
+  html[data-theme="kmi"] [style*="color:var(--emerald)"] {
+    color: #047857 !important;
+  }
+  html[data-theme="kmi"] [style*="color:var(--rose)"] {
+    color: #B91C1C !important;
+  }
 </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6795,7 +6898,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div class="twin-stage">
       <!-- MAIN STAGE: PLANT OVERVIEW / PICTURE SLIDESHOW (ADMIN SELECTABLE) -->
       <div class="webgl-wrap" id="dashStageWrap">
-        <div id="dashStageAdminBar" style="display:none; position:absolute; top:8px; right:8px; z-index:25; background:rgba(3,7,18,0.85); backdrop-filter:blur(8px); border:1px solid rgba(56,189,248,0.45); border-radius:999px; padding:3px 8px; align-items:center; gap:5px; max-width:calc(100% - 16px);">
+        <div id="dashStageAdminBar" style="display:none; position:absolute; top:8px; right:8px; z-index:25; background:rgba(3,7,18,0.85); backdrop-filter: none; border:1px solid rgba(56,189,248,0.45); border-radius:999px; padding:3px 8px; align-items:center; gap:5px; max-width:calc(100% - 16px);">
           <span style="font-size:10px; font-weight:800; color:#38bdf8; white-space:nowrap;">Admin Display:</span>
           <select id="dashStageModeSel" onchange="setDashStageMode(this.value)" style="width:auto; min-height:24px; padding:2px 6px; font-size:11px; border-radius:999px; background:#0f172a; color:#f8fafc; border:1px solid rgba(148,163,184,0.35);">
             <option value="plant">🏭 KMI MDF Plant</option>
@@ -11537,6 +11640,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof Chart === 'undefined') return;
     const cfg = KMI_THEMES[themeId] || KMI_THEMES.glass;
     const isLight = (themeId === 'white' || themeId === 'kmi');
+    Chart.defaults.animation = false;
+    Chart.defaults.animations = false;
+    if (Chart.defaults.transitions && Chart.defaults.transitions.active && Chart.defaults.transitions.active.animation) {
+      Chart.defaults.transitions.active.animation.duration = 0;
+    }
     Chart.defaults.font.family = cfg.font;
     Chart.defaults.font.size = 11.5;
     Chart.defaults.color = isLight ? '#18181b' : (themeId === 'black' ? '#e4e4e7' : '#cbd5e1');
@@ -11758,7 +11866,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
   }
   updateTopLiveClock();
-  setInterval(updateTopLiveClock, 15000);
+  setInterval(function() { if (!document.hidden) updateTopLiveClock(); }, 30000);
 
   function switchView(viewId, btn) {
     if (typeof canAccessModule === 'function' && !canAccessModule(viewId)) {
@@ -25575,8 +25683,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   applySidebarUserPhoto();
   sendOnlinePresencePing();
   fetchOnlineUsers();
-  setInterval(sendOnlinePresencePing, 8000);
-  setInterval(fetchOnlineUsers, 8000);
+  setInterval(function() { if (!document.hidden && navigator.onLine !== false) sendOnlinePresencePing(); }, 60000);
+  setInterval(function() { if (!document.hidden && navigator.onLine !== false) fetchOnlineUsers(); }, 60000);
 
   // Hydrate large (>150KB) text datasets from IndexedDB into RAM on boot
   window._kmiKvHydratedPromise = Promise.race([
@@ -34425,7 +34533,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 </nav>
 
 <!-- ONE-CLICK WHATSAPP SHIFT SUMMARY MODAL -->
-<div id="waShiftSummaryModal" class="no-print" style="display:none; position:fixed; inset:0; z-index:99995; background:rgba(2,6,23,0.78); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:16px;">
+<div id="waShiftSummaryModal" class="no-print" style="display:none; position:fixed; inset:0; z-index:99995; background:rgba(2,6,23,0.78); backdrop-filter: none; align-items:center; justify-content:center; padding:16px;">
   <div class="card-3d" style="width:100%; max-width:540px; border-top:3px solid #10b981;">
     <div class="card-header">
       <h2>📲 WhatsApp Shift Management Summary</h2>
@@ -37982,7 +38090,7 @@ setInterval(function() {
 <style>
   #kmiReportPreviewModal {
     position: fixed; inset: 0; z-index: 99990;
-    background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(8px);
+    background: rgba(2, 6, 23, 0.82); backdrop-filter: none;
     display: none; flex-direction: column; padding: 10px;
   }
   #kmiReportPreviewModal.open { display: flex; }
@@ -38046,7 +38154,7 @@ setInterval(function() {
   .mmd-urdu { font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', sans-serif; font-size: 14px; direction: rtl; display: inline-block; }
   .mmd-item-modal {
     position: fixed; inset: 0; z-index: 99985;
-    background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(6px);
+    background: rgba(2, 6, 23, 0.78); backdrop-filter: none;
     display: none; align-items: center; justify-content: center; padding: 12px;
   }
   .mmd-item-modal.open { display: flex; }
@@ -41475,5 +41583,13 @@ setInterval(function() {
 })();
 </script>
 
+<script>
+  window.addEventListener('DOMContentLoaded', function() {
+    if (typeof Chart !== 'undefined' && Chart.defaults) {
+      Chart.defaults.animation = false;
+      Chart.defaults.animations = false;
+    }
+  });
+</script>
 </body>
 </html>
