@@ -6808,6 +6808,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Department / Line</label><select id="fwDept"><option value="MDF-1" selected>MDF-1</option><option value="MDF-2">MDF-2</option><option value="Chipper Yard">Chipper Yard</option><option value="QC Lab">QC Lab</option></select></div>
         <div class="f-group"><label>Shift</label><select id="fwShift"><option value="Day">Day Shift</option><option value="Night">Night Shift</option><option value="General">General</option></select></div>
         <div class="f-group"><label>Lab Analyst</label><input type="text" id="fwAnalyst" placeholder="Inspector Name"></div>
+        <div class="f-group"><label>Oven Temp (°C)</label><input type="text" id="fwOvenTemp" value="105°C" placeholder="e.g. 105°C"></div>
+        <div class="f-group"><label>Drying Duration</label><input type="text" id="fwDryingTime" value="16 Hrs" placeholder="e.g. 16 Hrs"></div>
         <div class="f-group"><label>Remarks / Lot Note</label><input type="text" id="fwRemarks" placeholder="Optional notes"></div>
         <div class="f-group"><label>Test Category</label><select id="fwTestMode" onchange="toggleQcBrandField('fwTestMode','fwBrandWrap')"><option value="Regular Production">1. Regular Production</option><option value="Trial Production">2. Trial Production</option><option value="Other Brand Board">3. Other Brand Board</option></select></div>
         <div class="f-group" id="fwBrandWrap" style="display:none;"><label>Manual Brand Name *</label><input type="text" id="fwBrandName" placeholder="Enter Brand Name"></div>
@@ -7318,8 +7320,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div class="card-3d no-print">
       <div class="card-header">
         <h2>🛠️ 12. Maintenance Work Order & Fault Management</h2>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
           <span class="badge b-amber" id="woEditModeBadge" style="display:none;">Editing Work Order</span>
+          <button type="button" class="btn-outline btn-xs" onclick="exportAllWorkOrdersReport('pdf')">📄 Download Report PDF</button>
+          <button type="button" class="btn-outline btn-xs" onclick="exportAllWorkOrdersReport('jpeg')">🖼 Report JPEG</button>
+          <button type="button" class="btn-success btn-xs" onclick="exportAllWorkOrdersReport('whatsapp')">📲 Share WhatsApp</button>
           <button type="button" class="btn-xs" onclick="resetWorkOrderForm()">+ Clear / New</button>
         </div>
       </div>
@@ -7370,8 +7375,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Due Date</label><input type="date" id="woDueDate"></div>
       </div>
 
+      <div class="field-grid" style="margin-bottom:10px;">
+        <div class="f-group" style="grid-column: span 2;"><label>Fault Description & Required Action *</label><input type="text" id="woTaskDesc" dir="auto" style="unicode-bidi:plaintext;" placeholder="Describe fault and corrective action"></div>
+        <div class="f-group" style="grid-column: span 2;"><label>Action Taken / Technician Remarks / Spare Parts Used</label><input type="text" id="woTechRemarks" dir="auto" style="unicode-bidi:plaintext;" placeholder="Optional completion notes, parts replaced, remarks..."></div>
+      </div>
       <div class="field-grid">
-        <div class="f-group" style="grid-column: span 3;"><label>Fault Description & Required Action *</label><input type="text" id="woTaskDesc" dir="auto" style="unicode-bidi:plaintext;" placeholder="Describe fault and corrective action"></div>
+        <div class="f-group"><label>Prepared By</label><input type="text" id="woPreparedBy" value="Maintenance Coordinator" placeholder="Maintenance Coordinator"></div>
+        <div class="f-group"><label>Verified By</label><input type="text" id="woVerifiedBy" value="Shift Engineer" placeholder="Shift Engineer"></div>
+        <div class="f-group"><label>Approved By</label><input type="text" id="woApprovedBy" value="Maintenance Manager" placeholder="Maintenance Manager"></div>
         <div class="f-group"><label>Save Work Order</label><button type="button" class="btn-primary" onclick="saveWorkOrder()">✔ Save / Update Work Order</button></div>
       </div>
     </div>
@@ -13793,6 +13804,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('editFwId').value = '';
     document.getElementById('fwEditModeBadge').style.display = 'none';
     document.getElementById('fwAnalyst').value = '';
+    if (document.getElementById('fwOvenTemp')) document.getElementById('fwOvenTemp').value = '105°C';
+    if (document.getElementById('fwDryingTime')) document.getElementById('fwDryingTime').value = '16 Hrs';
     document.getElementById('fwRemarks').value = '';
     document.getElementById('fwSampleBody').innerHTML = '';
     addWoodSampleRow('Sufaida');
@@ -13810,6 +13823,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       dept: document.getElementById('fwDept').value,
       shift: document.getElementById('fwShift').value,
       analyst: document.getElementById('fwAnalyst').value.trim(),
+      ovenTemp: (document.getElementById('fwOvenTemp') && document.getElementById('fwOvenTemp').value.trim()) || '105°C',
+      dryingTime: (document.getElementById('fwDryingTime') && document.getElementById('fwDryingTime').value.trim()) || '16 Hrs',
       remarks: document.getElementById('fwRemarks').value.trim(),
       testMode: (document.getElementById('fwTestMode') && document.getElementById('fwTestMode').value) || 'Regular Production',
       brandName: (document.getElementById('fwBrandName') && document.getElementById('fwBrandName').value.trim()) || '',
@@ -13844,6 +13859,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('fwDept').value = r.dept || 'MDF-1';
     document.getElementById('fwShift').value = r.shift || 'Day';
     document.getElementById('fwAnalyst').value = r.analyst || '';
+    if (document.getElementById('fwOvenTemp')) document.getElementById('fwOvenTemp').value = r.ovenTemp || '105°C';
+    if (document.getElementById('fwDryingTime')) document.getElementById('fwDryingTime').value = r.dryingTime || '16 Hrs';
     document.getElementById('fwRemarks').value = r.remarks || '';
     if (document.getElementById('fwTestMode')) document.getElementById('fwTestMode').value = r.testMode || 'Regular Production';
     if (document.getElementById('fwBrandName')) document.getElementById('fwBrandName').value = r.brandName || '';
@@ -13918,7 +13935,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           const totS = r.totalSamples || (Array.isArray(r.samples) ? r.samples.length : 1);
           const avgV = Number(r.overallAvg || r.avg || r.moist || 0).toFixed(2);
           const _tmFw = r.testMode && r.testMode !== 'Regular Production' ? ('<br><span class="badge b-amber">' + escapeHtml(r.testMode === 'Other Brand Board' && r.brandName ? r.brandName : r.testMode) + '</span>') : '';
-          return '<tr><td><strong>' + escapeHtml(dt) + '</strong>' + _tmFw + '</td><td>' + escapeHtml(r.dept || 'MDF-1') + ' / ' + escapeHtml(r.shift || 'Day') + '</td><td style="text-align:left;">' + escapeHtml(bd) + '</td><td>' + totS + '</td><td style="color:var(--accent);font-weight:700;">' + avgV + '%</td><td>' + escapeHtml((r.analyst || '-') + (r.remarks ? ' • ' + r.remarks : '')) + '</td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editWoodMoistRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteWoodMoistRecord(\'' + r.id + '\')">🗑</button></td></tr>';
+          const _ot = (r.ovenTemp || '105°C') + ' / ' + (r.dryingTime || '16 Hrs');
+          return '<tr><td><strong>' + escapeHtml(dt) + '</strong>' + _tmFw + '</td><td>' + escapeHtml(r.dept || 'MDF-1') + ' / ' + escapeHtml(r.shift || 'Day') + '<br><span style="font-size:10px;color:var(--text-2);">' + escapeHtml(_ot) + '</span></td><td style="text-align:left;">' + escapeHtml(bd) + '</td><td>' + totS + '</td><td style="color:var(--accent);font-weight:700;">' + avgV + '%</td><td>' + escapeHtml((r.analyst || '-') + (r.remarks ? ' • ' + r.remarks : '')) + '</td><td class="no-print" style="white-space:nowrap;"><button type="button" class="btn-success btn-xs" title="Share WhatsApp" onclick="shareWoodMoistReport(\'' + r.id + '\', \'whatsapp\')">📲</button> <button type="button" class="btn-outline btn-xs" title="Download JPEG" onclick="shareWoodMoistReport(\'' + r.id + '\', \'jpeg\')">🖼</button> <button type="button" class="btn-outline btn-xs" title="Download PDF" onclick="shareWoodMoistReport(\'' + r.id + '\', \'pdf\')">📄</button> <button type="button" class="btn-primary btn-xs" onclick="editWoodMoistRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteWoodMoistRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
       : '<tr><td colspan="7">No wood moisture reports found for this period.</td></tr>';
 
@@ -16906,6 +16924,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('woMachine').value = '';
     document.getElementById('woLocation').value = '';
     document.getElementById('woTaskDesc').value = '';
+    if (document.getElementById('woTechRemarks')) document.getElementById('woTechRemarks').value = '';
+    if (document.getElementById('woPreparedBy')) document.getElementById('woPreparedBy').value = 'Maintenance Coordinator';
+    if (document.getElementById('woVerifiedBy')) document.getElementById('woVerifiedBy').value = 'Shift Engineer';
+    if (document.getElementById('woApprovedBy')) document.getElementById('woApprovedBy').value = 'Maintenance Manager';
   }
 
   function saveWorkOrder() {
@@ -16931,6 +16953,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       assignee: document.getElementById('woAssignee').value.trim() || 'Shift Duty Team',
       priority: document.getElementById('woPriority').value,
       task: task,
+      techRemarks: (document.getElementById('woTechRemarks') && document.getElementById('woTechRemarks').value.trim()) || '',
+      preparedBy: (document.getElementById('woPreparedBy') && document.getElementById('woPreparedBy').value.trim()) || 'Maintenance Coordinator',
+      verifiedBy: (document.getElementById('woVerifiedBy') && document.getElementById('woVerifiedBy').value.trim()) || 'Shift Engineer',
+      approvedBy: (document.getElementById('woApprovedBy') && document.getElementById('woApprovedBy').value.trim()) || 'Maintenance Manager',
       status: existing ? existing.status : 'OPEN',
       updatedAt: Math.max(Date.now(), Number(existing && existing.updatedAt || 0) + 1)
     };
@@ -16972,6 +16998,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('woAssignee').value = w.assignee || '';
     document.getElementById('woPriority').value = w.priority || 'MEDIUM';
     document.getElementById('woTaskDesc').value = w.task || '';
+    if (document.getElementById('woTechRemarks')) document.getElementById('woTechRemarks').value = w.techRemarks || '';
+    if (document.getElementById('woPreparedBy')) document.getElementById('woPreparedBy').value = w.preparedBy || 'Maintenance Coordinator';
+    if (document.getElementById('woVerifiedBy')) document.getElementById('woVerifiedBy').value = w.verifiedBy || 'Shift Engineer';
+    if (document.getElementById('woApprovedBy')) document.getElementById('woApprovedBy').value = w.approvedBy || 'Maintenance Manager';
     switchView('viewMaint');
   }
 
@@ -17042,7 +17072,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '<div style="font-size:10.5px; color:var(--text-2); margin-bottom:8px;">Dept: <strong style="color:var(--rose);">' + escapeHtml(w.faultDept) + '</strong> • Team: <strong style="color:var(--emerald);">' + escapeHtml(w.assignDept) + '</strong></div>' +
         '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;" class="no-print">' +
         '<span style="font-size:10px; color:var(--text-3);">Due: ' + escapeHtml(w.dueDate) + '</span>' +
-        '<div style="display:flex; gap:4px; align-items:center;">' + statusSel + '<button type="button" class="btn-primary btn-xs" onclick="editWorkOrder(\'' + escapeHtml(w.id) + '\')">✏</button><button type="button" class="btn-danger btn-xs" onclick="deleteWorkOrder(\'' + escapeHtml(w.id) + '\')">🗑</button></div>' +
+        '<div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">' + statusSel + '<button type="button" class="btn-success btn-xs" title="Share Work Order on WhatsApp" onclick="shareSingleWorkOrder(\'' + escapeHtml(w.id) + '\', \'whatsapp\')">📲</button><button type="button" class="btn-outline btn-xs" title="Download Work Order PDF" onclick="shareSingleWorkOrder(\'' + escapeHtml(w.id) + '\', \'pdf\')">📄</button><button type="button" class="btn-outline btn-xs" title="Download Work Order JPEG" onclick="shareSingleWorkOrder(\'' + escapeHtml(w.id) + '\', \'jpeg\')">🖼</button><button type="button" class="btn-primary btn-xs" onclick="editWorkOrder(\'' + escapeHtml(w.id) + '\')">✏</button><button type="button" class="btn-danger btn-xs" onclick="deleteWorkOrder(\'' + escapeHtml(w.id) + '\')">🗑</button></div>' +
         '</div></div>';
     }
 
@@ -19247,6 +19277,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       : '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:16px;">No wood moisture reports found for selected period.</td></tr>';
 
     wrap.innerHTML =
+      '<div class="no-print" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-bottom:8px;">' +
+        '<button type="button" class="btn-primary btn-xs" onclick="exportFreshWoodReport(\'print\')">🖨 Print Report</button>' +
+        '<button type="button" class="btn-outline btn-xs" onclick="exportFreshWoodReport(\'pdf\')">📄 Download PDF</button>' +
+        '<button type="button" class="btn-outline btn-xs" onclick="exportFreshWoodReport(\'jpeg\')">🖼 Download JPEG</button>' +
+        '<button type="button" class="btn-success btn-xs" onclick="exportFreshWoodReport(\'whatsapp\')">📲 Share WhatsApp</button>' +
+      '</div>' +
       '<div class="fw-exec-sheet">' +
         '<div class="fw-exec-hdr">' +
           '<div class="fw-exec-hdr-left">' +
@@ -19495,10 +19531,585 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return { pages: [canvas], title: 'Fresh Wood Chip Moisture Report', baseName: baseName };
   }
 
+  async function exportFreshWoodReport(mode, explicitRec) {
+    if (explicitRec) {
+      _lastWoodReportData = _getWoodReportViewData([explicitRec], { label: explicitRec.date || 'Report' }, (explicitRec.shift || 'Day') + ' Shift');
+    }
+    const res = await buildFreshWoodReportCanvases();
+    const canvas = res.pages[0];
+    const data = _lastWoodReportData || {};
+    const fnameBase = res.baseName || 'KMI_Fresh_Wood_Report';
+    const dataUrlJpg = canvas.toDataURL('image/jpeg', 0.94);
+
+    if (mode === 'jpeg') {
+      const a = document.createElement('a');
+      a.href = dataUrlJpg;
+      a.download = fnameBase + '.jpg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (typeof KMIToast === 'function') KMIToast('🖼 Downloaded ' + fnameBase + '.jpg');
+      return;
+    }
+
+    if (mode === 'print') {
+      const w = window.open('', '_blank', 'width=960,height=1000');
+      if (!w) { window.print(); return; }
+      w.document.write(
+        '<!doctype html><html><head><meta charset="utf-8"><title>' + escapeHtml(res.title) + '</title>' +
+        '<style>@page{size:A4 portrait;margin:0;}html,body{margin:0;padding:0;background:#fff;text-align:center;}img{width:100%;max-width:210mm;height:auto;display:block;margin:0 auto;}</style>' +
+        '</head><body><img src="' + dataUrlJpg + '" onload="setTimeout(function(){window.focus();window.print();},150);"></body></html>'
+      );
+      w.document.close();
+      return;
+    }
+
+    if (mode === 'pdf') {
+      try {
+        if (typeof window.jspdf === 'undefined' && typeof loadJsPdfLib === 'function') await loadJsPdfLib();
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          pdf.addImage(dataUrlJpg, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+          pdf.save(fnameBase + '.pdf');
+          if (typeof KMIToast === 'function') KMIToast('📄 Downloaded ' + fnameBase + '.pdf');
+          return;
+        }
+      } catch (e) {}
+      // Clean fallback to A4 exact-image print dialog (Save as PDF)
+      exportFreshWoodReport('print');
+      return;
+    }
+
+    if (mode === 'whatsapp') {
+      const waText = '*🌲 KMI FRESH WOOD REPORT*\n' +
+        'Date: *' + (data.dateFmt || '-') + '* | Dept: *' + (data.dept || 'MDF-1') + '* | Shift: *' + (data.shiftFull || '-') + '*\n' +
+        'Analyst: *' + (data.analyst || '-') + '* | Oven: *' + (data.ovenTemp || '105°C') + ' / ' + (data.dryingTime || '16 Hrs') + '*\n' +
+        'Samples: *' + (data.totalSamples || 0) + '* | Avg Moisture: *' + Number(data.overallAvg || 0).toFixed(2) + '%* (Target < 50% ' + (data.isOk ? 'OK' : 'HIGH') + ')';
+      try {
+        const blob = await new Promise(function(resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.94); });
+        if (blob && navigator.canShare && typeof File !== 'undefined') {
+          const f = new File([blob], fnameBase + '.jpg', { type: 'image/jpeg' });
+          if (navigator.canShare({ files: [f] })) {
+            await navigator.share({ files: [f], title: res.title, text: waText });
+            return;
+          }
+        }
+      } catch (e) {}
+      // Fallback: download JPEG + open WhatsApp Web with formatted summary
+      const a = document.createElement('a');
+      a.href = dataUrlJpg;
+      a.download = fnameBase + '.jpg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.open('https://wa.me/?text=' + encodeURIComponent(waText), '_blank');
+      if (typeof KMIToast === 'function') KMIToast('📲 JPEG downloaded & WhatsApp opened — attach the image to share.');
+    }
+  }
+
+  async function shareWoodMoistReport(id, mode) {
+    const rec = (woodRecords || []).find(function(r) { return String(r.id) === String(id); });
+    if (!rec) return KMIToast('Report record not found.');
+    await exportFreshWoodReport(mode || 'whatsapp', rec);
+  }
+
+  // ===== EXECUTIVE MAINTENANCE WORK ORDER & SUMMARY REPORT RENDERERS =====
+  function _woRR(ctx, x, y, w, h, r, fill, stroke, lw) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+  }
+
+  function _woPrioColors(pr) {
+    const p = String(pr || 'MEDIUM').toUpperCase();
+    if (p === 'CRITICAL') return { bg: '#dc2626', fg: '#ffffff', text: '#dc2626', sub: 'Immediate Attention' };
+    if (p === 'HIGH') return { bg: '#ea580c', fg: '#ffffff', text: '#d97706', sub: 'Prompt Action Required' };
+    if (p === 'LOW') return { bg: '#059669', fg: '#ffffff', text: '#059669', sub: 'Routine Maintenance' };
+    return { bg: '#0284c7', fg: '#ffffff', text: '#0284c7', sub: 'Scheduled Maintenance' };
+  }
+
+  function _woStatusColors(st) {
+    const s = String(st || 'OPEN').toUpperCase().replace(/_/g, ' ');
+    if (s === 'COMPLETED') return { bg: '#16a34a', fg: '#ffffff', text: '#15803d', pillBg: '#dcfce7', sub: 'Job Completed', label: 'COMPLETED' };
+    if (s === 'IN PROGRESS') return { bg: '#2563eb', fg: '#ffffff', text: '#1d4ed8', pillBg: '#dbeafe', sub: 'Currently Active', label: 'IN PROGRESS' };
+    return { bg: '#d97706', fg: '#ffffff', text: '#b45309', pillBg: '#fef3c7', sub: 'Pending Execution', label: 'OPEN' };
+  }
+
+  function _woDrawSignatures(ctx, W, H, pad, prep, ver, app, footerTxt) {
+    const sy = H - 146;
+    _woRR(ctx, pad, sy, W - pad * 2, 74, 10, '#f1f5f9', '#cbd5e1', 1.4);
+    const cols = [
+      ['PREPARED BY:', prep || 'Maintenance Coordinator'],
+      ['VERIFIED BY:', ver || 'Shift Engineer'],
+      ['APPROVED BY:', app || 'Maintenance Manager']
+    ];
+    const cw = (W - pad * 2) / 3;
+    cols.forEach(function(c, i) {
+      const cx = pad + i * cw + cw / 2;
+      if (i > 0) {
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(pad + i * cw, sy + 14); ctx.lineTo(pad + i * cw, sy + 60); ctx.stroke();
+      }
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 13px Arial, sans-serif';
+      const w1 = ctx.measureText(c[0]).width;
+      ctx.fillText(c[0], cx - w1 / 2, sy + 28);
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 17px Arial, sans-serif';
+      const w2 = ctx.measureText(c[1]).width;
+      ctx.fillText(c[1], cx - w2 / 2, sy + 54);
+    });
+    ctx.fillStyle = '#334155'; ctx.font = '13px Arial, sans-serif';
+    const fw = ctx.measureText(footerTxt).width;
+    ctx.fillText(footerTxt, (W - fw) / 2, H - 36);
+  }
+
+  async function buildIndividualWorkOrderCanvas(wo) {
+    const W = 1240, H = 1754, pad = 42;
+    const canvas = document.createElement('canvas');
+    const _dpi = 2; canvas.width = W * _dpi; canvas.height = H * _dpi;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(_dpi, _dpi);
+
+    const woNo = (typeof getDisplayWoNo === 'function' ? getDisplayWoNo(wo) : '') || wo.woNo || 'WO';
+    const dt = wo.date || wo.dueDate || '';
+    const stInfo = _woStatusColors(wo.status);
+    const prInfo = _woPrioColors(wo.priority);
+    const assignee = wo.assignee || 'Shift Duty';
+
+    // Page Background
+    ctx.fillStyle = '#eef3f8';
+    ctx.fillRect(0, 0, W, H);
+    // White inner card frame
+    _woRR(ctx, 20, 20, W - 40, H - 40, 20, '#f8fafc', '#cbd5e1', 1.5);
+
+    // Navy Header Banner
+    ctx.save();
+    _woRR(ctx, 20, 20, W - 40, 198, 20, '#123254', null);
+    ctx.fillStyle = '#123254';
+    ctx.fillRect(20, 180, W - 40, 38);
+    ctx.restore();
+
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px Arial, sans-serif';
+    ctx.fillText('MAINTENANCE', pad + 12, 86);
+    ctx.fillText('WORK ORDER', pad + 12, 134);
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 20px Arial, sans-serif';
+    ctx.fillText('MAINTENANCE DEPARTMENT • SOP: KMI-MNT-001', pad + 12, 168);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '15px Arial, sans-serif';
+    ctx.fillText('STANDARD OPERATING PROCEDURE • ASSET & EQUIPMENT RELIABILITY PROTOCOL', pad + 12, 194);
+
+    // Right Logo Pill + WO ID / DATE Pill
+    _woRR(ctx, W - 515, 76, 178, 82, 10, '#ffffff', null);
+    if (typeof drawKmiCanvasHeaderLogo === 'function') {
+      await drawKmiCanvasHeaderLogo(ctx, W - 505, 84, 158, 66);
+    } else {
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 26px Arial, sans-serif'; ctx.fillText('KMI Group', W - 492, 126);
+    }
+
+    _woRR(ctx, W - 320, 76, 266, 82, 10, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.45)', 1.5);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '14px Arial, sans-serif';
+    ctx.fillText('WO ID:', W - 302, 106);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 21px Arial, sans-serif';
+    ctx.fillText(String(woNo).slice(0, 12), W - 302, 136);
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.moveTo(W - 186, 90); ctx.lineTo(W - 186, 144); ctx.stroke();
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '14px Arial, sans-serif';
+    ctx.fillText('DATE:', W - 170, 106);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 21px Arial, sans-serif';
+    ctx.fillText(String(dt).slice(0, 10), W - 170, 136);
+
+    // Status Strip
+    let y = 248;
+    _woRR(ctx, pad, y, W - pad * 2, 76, 10, '#f1f5f9', '#cbd5e1', 1.4);
+    const sCols = [['STATUS:', stInfo.label], ['PRIORITY:', String(wo.priority || 'MEDIUM').toUpperCase()], ['ASSIGNEE:', assignee.toUpperCase()]];
+    sCols.forEach(function(sc, i) {
+      const sx = pad + 26 + i * ((W - pad * 2) / 3);
+      if (i > 0) { ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(pad + i * ((W - pad * 2) / 3), y + 16); ctx.lineTo(pad + i * ((W - pad * 2) / 3), y + 60); ctx.stroke(); }
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 14px Arial, sans-serif'; ctx.fillText(sc[0], sx, y + 30);
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 21px Arial, sans-serif'; ctx.fillText(String(sc[1]).slice(0, 20), sx, y + 58);
+    });
+
+    // Section Banner Helper
+    const drawSecBar = (by, txt) => {
+      _woRR(ctx, pad, by, W - pad * 2, 52, 8, '#163a5f', null);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px Arial, sans-serif';
+      ctx.fillText(txt, pad + 22, by + 34);
+    };
+
+    // WORK ORDER OVERVIEW & CLASSIFICATION
+    y += 108;
+    drawSecBar(y, 'WORK ORDER OVERVIEW & CLASSIFICATION');
+    y += 68;
+    const gap = 18;
+    const cw = (W - pad * 2 - gap * 2) / 3;
+    const ch = 138;
+    const cards = [
+      { lbl: 'WORK ORDER ID', val: woNo, sub: 'Issue Date: ' + (dt || '-'), color: '#0f2947' },
+      { lbl: 'TARGET MACHINE', val: wo.machine || '-', sub: wo.location || 'Production Line', color: '#0f2947' },
+      { lbl: 'FAULT DEPARTMENT', val: wo.faultDept || '-', sub: 'Assigned Trade', color: '#0f2947' },
+      { lbl: 'PRIORITY LEVEL', val: String(wo.priority || 'MEDIUM').toUpperCase(), sub: prInfo.sub, color: prInfo.text, badge: String(wo.priority || 'MEDIUM').toUpperCase(), bBg: prInfo.bg, bFg: prInfo.fg },
+      { lbl: 'ASSIGNED TO', val: assignee, sub: wo.assignDept || 'Maintenance Team', color: '#0f2947' },
+      { lbl: 'CURRENT STATUS', val: stInfo.label, sub: stInfo.sub, color: stInfo.text, badge: stInfo.label, bBg: stInfo.bg, bFg: stInfo.fg }
+    ];
+    cards.forEach(function(c, idx) {
+      const col = idx % 3, row = Math.floor(idx / 3);
+      const cx = pad + col * (cw + gap), cy = y + row * (ch + gap);
+      _woRR(ctx, cx, cy, cw, ch, 12, '#ffffff', '#cbd5e1', 1.4);
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 16px Arial, sans-serif';
+      ctx.fillText(c.lbl, cx + 22, cy + 36);
+      if (c.badge) {
+        ctx.font = 'bold 13px Arial, sans-serif';
+        const bw = Math.max(70, ctx.measureText(c.badge).width + 24);
+        _woRR(ctx, cx + cw - bw - 16, cy + 16, bw, 28, 6, c.bBg, null);
+        ctx.fillStyle = c.bFg;
+        ctx.fillText(c.badge, cx + cw - bw - 4, cy + 35);
+      }
+      ctx.fillStyle = c.color; ctx.font = 'bold 31px Arial, sans-serif';
+      ctx.fillText(String(c.val).slice(0, 16), cx + 22, cy + 84);
+      ctx.fillStyle = '#475569'; ctx.font = '16px Arial, sans-serif';
+      ctx.fillText(String(c.sub).slice(0, 28), cx + 22, cy + 114);
+    });
+
+    // TASK & FAULT SPECIFICATION
+    y += ch * 2 + gap + 44;
+    drawSecBar(y, 'TASK & FAULT SPECIFICATION');
+    y += 68;
+    const tW = W - pad * 2;
+    const col1W = Math.round(tW * 0.34);
+    const specRows = [
+      ['Machine / Equipment', wo.machine || '-'],
+      ['Fault Department', wo.faultDept || '-'],
+      ['Reported Task / Issue', wo.task || '-'],
+      ['Scheduled Date', wo.dueDate || dt || '-'],
+      ['Work Order Status', stInfo.label]
+    ];
+    ctx.fillStyle = '#143356';
+    ctx.fillRect(pad, y, tW, 50);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial, sans-serif';
+    ctx.fillText('FIELD', pad + 18, y + 32);
+    ctx.fillText('SPECIFICATION / DETAILS', pad + col1W + 18, y + 32);
+    y += 50;
+    specRows.forEach(function(r, idx) {
+      const rH = 56;
+      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f1f5f9';
+      ctx.fillRect(pad, y, tW, rH);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
+      ctx.strokeRect(pad, y, tW, rH);
+      ctx.beginPath(); ctx.moveTo(pad + col1W, y); ctx.lineTo(pad + col1W, y + rH); ctx.stroke();
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 18px Arial, sans-serif';
+      ctx.fillText(r[0], pad + 18, y + 35);
+      ctx.fillStyle = '#1e293b'; ctx.font = '19px "Noto Nastaliq Urdu", Arial, sans-serif';
+      ctx.fillText(String(r[1]).slice(0, 56), pad + col1W + 18, y + 35);
+      y += rH;
+    });
+
+    // ACTION TAKEN & TECHNICIAN REMARKS
+    y += 42;
+    drawSecBar(y, 'ACTION TAKEN & TECHNICIAN REMARKS');
+    y += 68;
+    _woRR(ctx, pad, y, tW, 240, 12, '#ffffff', '#cbd5e1', 1.5);
+    ctx.fillStyle = '#0f2947'; ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.fillText('Technician Notes / Spare Parts Used / Completion Remarks:', pad + 24, y + 40);
+    const notesTxt = String(wo.techRemarks || '').trim();
+    if (notesTxt) {
+      ctx.fillStyle = '#1e293b'; ctx.font = '19px "Noto Nastaliq Urdu", Arial, sans-serif';
+      const words = notesTxt.split(/\s+/);
+      let line = '', ly = y + 84;
+      words.forEach(function(wd) {
+        const test = line ? (line + ' ' + wd) : wd;
+        if (ctx.measureText(test).width > tW - 60 && line) {
+          ctx.fillText(line, pad + 24, ly);
+          line = wd; ly += 38;
+        } else line = test;
+      });
+      if (line && ly < y + 225) ctx.fillText(line, pad + 24, ly);
+    }
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
+    for (let li = 0; li < 4; li++) {
+      const ly = y + 88 + li * 40;
+      ctx.beginPath(); ctx.moveTo(pad + 24, ly); ctx.lineTo(W - pad - 24, ly); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Subtle KMI Watermark + Signature Strip + Footer
+    if (typeof drawKmiCanvasWatermark === 'function') await drawKmiCanvasWatermark(ctx, W, H, false);
+    _woDrawSignatures(ctx, W, H, pad, wo.preparedBy, wo.verifiedBy, wo.approvedBy, 'KMI Group Maintenance & Reliability • Individual Maintenance Work Order • Document Ref: KMI-MNT-001-REV01');
+    return { pages: [canvas], title: 'Work Order ' + woNo, baseName: 'KMI_WorkOrder_' + String(woNo).replace(/[^a-z0-9_-]+/gi, '_') };
+  }
+
+  async function buildExecWorkOrdersReportCanvases(list, periodLabel) {
+    const W = 1240, H = 1754, pad = 42;
+    const rows = Array.isArray(list) ? list : [];
+    const perPage = 18;
+    const totalPages = Math.max(1, Math.ceil(rows.length / perPage));
+    const openC = rows.filter(function(w) { return String(w.status || 'OPEN').toUpperCase() === 'OPEN'; }).length;
+    const progC = rows.filter(function(w) { return String(w.status || '').toUpperCase() === 'IN_PROGRESS' || String(w.status || '').toUpperCase() === 'IN PROGRESS'; }).length;
+    const doneC = rows.filter(function(w) { return String(w.status || '').toUpperCase() === 'COMPLETED'; }).length;
+    const critC = rows.filter(function(w) { return String(w.priority || '').toUpperCase() === 'CRITICAL'; }).length;
+    const highC = rows.filter(function(w) { return String(w.priority || '').toUpperCase() === 'HIGH'; }).length;
+    const medC = rows.filter(function(w) { return String(w.priority || 'MEDIUM').toUpperCase() === 'MEDIUM'; }).length;
+    const lowC = rows.filter(function(w) { return String(w.priority || '').toUpperCase() === 'LOW'; }).length;
+
+    const deptMap = {};
+    rows.forEach(function(w) { const d = w.faultDept || 'General'; deptMap[d] = (deptMap[d] || 0) + 1; });
+    const deptPairs = Object.entries(deptMap).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 7);
+
+    const pages = [];
+    for (let pIdx = 0; pIdx < totalPages; pIdx++) {
+      const chunk = rows.slice(pIdx * perPage, (pIdx + 1) * perPage);
+      const canvas = document.createElement('canvas');
+      const _dpi = 2; canvas.width = W * _dpi; canvas.height = H * _dpi;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(_dpi, _dpi);
+
+      ctx.fillStyle = '#eef3f8';
+      ctx.fillRect(0, 0, W, H);
+      _woRR(ctx, 20, 20, W - 40, H - 40, 20, '#f8fafc', '#cbd5e1', 1.5);
+
+      // Navy Header
+      ctx.save();
+      _woRR(ctx, 20, 20, W - 40, 198, 20, '#123254', null);
+      ctx.fillStyle = '#123254'; ctx.fillRect(20, 180, W - 40, 38);
+      ctx.restore();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 42px Arial, sans-serif';
+      ctx.fillText('MAINTENANCE WORK', pad + 12, 86);
+      ctx.fillText('ORDERS REPORT', pad + 12, 134);
+      ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.fillText('MAINTENANCE DEPARTMENT • SOP: KMI-MNT-001', pad + 12, 168);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '15px Arial, sans-serif';
+      ctx.fillText('STANDARD OPERATING PROCEDURE • ASSET & EQUIPMENT RELIABILITY PROTOCOL', pad + 12, 194);
+
+      _woRR(ctx, W - 515, 76, 178, 82, 10, '#ffffff', null);
+      if (typeof drawKmiCanvasHeaderLogo === 'function') {
+        await drawKmiCanvasHeaderLogo(ctx, W - 505, 84, 158, 66);
+      } else {
+        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 26px Arial, sans-serif'; ctx.fillText('KMI Group', W - 492, 126);
+      }
+
+      _woRR(ctx, W - 320, 76, 266, 82, 10, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.45)', 1.5);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '14px Arial, sans-serif'; ctx.fillText('PERIOD:', W - 302, 106);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px Arial, sans-serif'; ctx.fillText(String(periodLabel || 'All').slice(0, 10), W - 302, 136);
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.moveTo(W - 186, 90); ctx.lineTo(W - 186, 144); ctx.stroke();
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '14px Arial, sans-serif'; ctx.fillText('GENERATED:', W - 170, 106);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 19px Arial, sans-serif'; ctx.fillText(new Date().toLocaleDateString(), W - 170, 136);
+
+      let y = 242;
+      // Filter Strip
+      _woRR(ctx, pad, y, W - pad * 2, 70, 10, '#f1f5f9', '#cbd5e1', 1.4);
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 13px Arial, sans-serif';
+      ctx.fillText('SHIFT FILTER:', pad + 24, y + 26);
+      ctx.fillText('TOTAL WORK ORDERS:', pad + 320, y + 26);
+      ctx.fillText('STATUS:', pad + 610, y + 26);
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.fillText('ALL SHIFTS', pad + 24, y + 52);
+      ctx.fillText(String(rows.length), pad + 320, y + 52);
+      ctx.font = 'bold 18px Arial, sans-serif';
+      ctx.fillText(openC + ' OPEN • ' + progC + ' IN PROGRESS • ' + doneC + ' COMPLETED', pad + 610, y + 52);
+      y += 96;
+
+      if (pIdx === 0) {
+        // 2x3 Summary KPIs
+        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 21px Arial, sans-serif';
+        ctx.fillText('WORK ORDERS SUMMARY & METRICS', pad, y);
+        y += 14;
+        const gap = 16, kw = (W - pad * 2 - gap * 2) / 3, kh = 104;
+        const kDefs = [
+          ['TOTAL WORK ORDERS', String(rows.length), 'Period: ' + (periodLabel || 'All'), '#0f2947'],
+          ['OPEN ORDERS', String(openC), rows.length ? Math.round((openC / rows.length) * 100) + '% Pending Action' : '0% Pending', '#dc2626'],
+          ['IN PROGRESS / COMPLETED', progC + ' / ' + doneC, 'Active & Closed', '#0f2947'],
+          ['CRITICAL PRIORITY', String(critC), 'Immediate Attention', '#dc2626'],
+          ['HIGH PRIORITY', String(highC), 'Scheduled Maintenance', '#d97706'],
+          ['MEDIUM / LOW PRIORITY', medC + ' / ' + lowC, medC + ' Medium • ' + lowC + ' Low', '#0f2947']
+        ];
+        kDefs.forEach(function(k, i) {
+          const col = i % 3, row = Math.floor(i / 3);
+          const kx = pad + col * (kw + gap), ky = y + row * (kh + gap);
+          _woRR(ctx, kx, ky, kw, kh, 10, '#ffffff', '#cbd5e1', 1.4);
+          ctx.fillStyle = k[3] === '#0f2947' ? '#0f2947' : k[3]; ctx.font = 'bold 14px Arial, sans-serif'; ctx.fillText(k[0], kx + 18, ky + 28);
+          ctx.fillStyle = k[3]; ctx.font = 'bold 34px Arial, sans-serif'; ctx.fillText(k[1], kx + 18, ky + 68);
+          ctx.fillStyle = '#475569'; ctx.font = '14px Arial, sans-serif'; ctx.fillText(k[2], kx + 18, ky + 90);
+        });
+        y += kh * 2 + gap + 36;
+
+        // Horizontal Bar Chart: WORK ORDERS BY FAULT DEPARTMENT
+        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 21px Arial, sans-serif';
+        ctx.fillText('WORK ORDERS BY FAULT DEPARTMENT', pad, y);
+        y += 14;
+        const chH = 190;
+        _woRR(ctx, pad, y, W - pad * 2, chH, 10, '#ffffff', '#cbd5e1', 1.4);
+        const maxCnt = deptPairs.length ? deptPairs[0][1] : 1;
+        const barColors = ['#143c61', '#3b7ea1', '#5fa4be', '#7ab8cc', '#94a3b8', '#94a3b8', '#94a3b8'];
+        deptPairs.forEach(function(dp, idx) {
+          const by = y + 20 + idx * 24;
+          const labelW = 165;
+          const maxBW = W - pad * 2 - labelW - 72;
+          const bw = Math.max(8, (dp[1] / maxCnt) * maxBW);
+          ctx.fillStyle = '#334155'; ctx.font = 'bold 14px Arial, sans-serif';
+          const lbl = String(dp[0]).slice(0, 18);
+          ctx.fillText(lbl, pad + labelW - 14 - ctx.measureText(lbl).width, by + 13);
+          ctx.fillStyle = barColors[idx] || '#64748b';
+          ctx.fillRect(pad + labelW, by, bw, 16);
+          ctx.fillStyle = '#0f2947'; ctx.font = 'bold 15px Arial, sans-serif';
+          ctx.fillText(String(dp[1]), pad + labelW + bw + 8, by + 13);
+        });
+        y += chH + 34;
+      }
+
+      // Log Table
+      const firstNo = chunk.length ? (getDisplayWoNo(chunk[0]) || ('#' + (pIdx * perPage + 1))) : '-';
+      const lastNo = chunk.length ? (getDisplayWoNo(chunk[chunk.length - 1]) || ('#' + (pIdx * perPage + chunk.length))) : '-';
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.fillText('MAINTENANCE WORK ORDERS LOG (PART ' + (pIdx + 1) + ': ' + firstNo + ' TO ' + lastNo + ')', pad, y);
+      y += 12;
+
+      const tW = W - pad * 2;
+      const colWidths = [105, 118, 155, 145, 108, 128, 115, tW - 874];
+      const headers = ['WO ID', 'DATE', 'MACHINE', 'FAULT DEPT', 'PRIORITY', 'ASSIGNEE', 'STATUS', 'TASK'];
+      ctx.fillStyle = '#143356';
+      ctx.fillRect(pad, y, tW, 38);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px Arial, sans-serif';
+      let cx = pad;
+      headers.forEach(function(h, i) { ctx.fillText(h, cx + 8, y + 24); cx += colWidths[i]; });
+      y += 38;
+
+      const rH = pIdx === 0 ? 36 : 50;
+      chunk.forEach(function(w, ri) {
+        ctx.fillStyle = ri % 2 === 0 ? '#ffffff' : '#f8fafc';
+        ctx.fillRect(pad, y, tW, rH);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+        ctx.strokeRect(pad, y, tW, rH);
+        const pr = _woPrioColors(w.priority);
+        const st = _woStatusColors(w.status);
+        let x = pad;
+        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 13px Arial, sans-serif';
+        ctx.fillText(String(getDisplayWoNo(w) || '-').slice(0, 12), x + 8, y + rH * 0.62); x += colWidths[0];
+        ctx.fillStyle = '#334155'; ctx.font = '13px Arial, sans-serif';
+        ctx.fillText(String(w.date || '-').slice(0, 10), x + 8, y + rH * 0.62); x += colWidths[1];
+        ctx.fillText(String(w.machine || '-').slice(0, 17), x + 8, y + rH * 0.62); x += colWidths[2];
+        ctx.fillText(String(w.faultDept || '-').slice(0, 15), x + 8, y + rH * 0.62); x += colWidths[3];
+        // Priority pill
+        _woRR(ctx, x + 8, y + (rH - 22) / 2, 86, 22, 5, pr.bg, null);
+        ctx.fillStyle = pr.fg; ctx.font = 'bold 11px Arial, sans-serif';
+        const pt = String(w.priority || 'MEDIUM').toUpperCase();
+        ctx.fillText(pt, x + 8 + (86 - ctx.measureText(pt).width) / 2, y + (rH - 22) / 2 + 15);
+        x += colWidths[4];
+        ctx.fillStyle = '#334155'; ctx.font = '13px Arial, sans-serif';
+        ctx.fillText(String(w.assignee || 'Shift Duty').slice(0, 14), x + 8, y + rH * 0.62); x += colWidths[5];
+        // Status pill
+        _woRR(ctx, x + 8, y + (rH - 22) / 2, 96, 22, 5, st.pillBg, st.text, 0.8);
+        ctx.fillStyle = st.text; ctx.font = 'bold 10.5px Arial, sans-serif';
+        ctx.fillText(st.label, x + 8 + (96 - ctx.measureText(st.label).width) / 2, y + (rH - 22) / 2 + 15);
+        x += colWidths[6];
+        ctx.fillStyle = '#1e293b'; ctx.font = '14px "Noto Nastaliq Urdu", Arial, sans-serif';
+        ctx.fillText(String(w.task || '-').slice(0, 26), x + 8, y + rH * 0.62);
+        y += rH;
+      });
+
+      if (typeof drawKmiCanvasWatermark === 'function') await drawKmiCanvasWatermark(ctx, W, H, false);
+      _woDrawSignatures(ctx, W, H, pad, 'Maintenance Coordinator', 'Shift Engineer', 'Maintenance Manager', 'KMI Group Maintenance & Reliability • Executive Work Order Report • Page ' + (pIdx + 1) + ' of ' + totalPages);
+      pages.push(canvas);
+    }
+
+    return { pages: pages, title: 'Maintenance Work Orders Report', baseName: 'KMI_Work_Orders_Report_' + String(periodLabel || 'all').replace(/[^a-z0-9_-]+/gi, '_') };
+  }
+
+  async function _deliverWorkOrderCanvases(res, mode, waText) {
+    const pages = res.pages || [];
+    if (!pages.length) return;
+    const fnameBase = res.baseName || 'KMI_Work_Order';
+
+    if (mode === 'jpeg') {
+      pages.forEach(function(cv, i) {
+        const a = document.createElement('a');
+        a.href = cv.toDataURL('image/jpeg', 0.94);
+        a.download = fnameBase + (pages.length > 1 ? '_P' + (i + 1) : '') + '.jpg';
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+      if (typeof KMIToast === 'function') KMIToast('🖼 Downloaded ' + pages.length + ' JPEG page(s).');
+      return;
+    }
+
+    if (mode === 'pdf') {
+      try {
+        if (typeof window.jspdf === 'undefined' && typeof loadJsPdfLib === 'function') await loadJsPdfLib();
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          pages.forEach(function(cv, i) {
+            if (i > 0) pdf.addPage('a4', 'portrait');
+            pdf.addImage(cv.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+          });
+          pdf.save(fnameBase + '.pdf');
+          if (typeof KMIToast === 'function') KMIToast('📄 Downloaded ' + fnameBase + '.pdf');
+          return;
+        }
+      } catch (e) {}
+      // Clean exact-image print fallback
+      const w = window.open('', '_blank', 'width=960,height=1000');
+      if (!w) { window.print(); return; }
+      const imgs = pages.map(function(cv) { return '<img src="' + cv.toDataURL('image/jpeg', 0.94) + '" style="width:100%;max-width:210mm;display:block;margin:0 auto;page-break-after:always;">'; }).join('');
+      w.document.write('<!doctype html><html><head><title>' + escapeHtml(res.title) + '</title><style>@page{size:A4 portrait;margin:0;}html,body{margin:0;padding:0;background:#fff;}</style></head><body>' + imgs + '<script>setTimeout(function(){window.focus();window.print();},250);<\/script></body></html>');
+      w.document.close();
+      return;
+    }
+
+    if (mode === 'whatsapp') {
+      try {
+        const files = [];
+        for (let i = 0; i < pages.length; i++) {
+          const blob = await new Promise(function(resolve) { pages[i].toBlob(resolve, 'image/jpeg', 0.94); });
+          if (blob) files.push(new File([blob], fnameBase + (pages.length > 1 ? '_P' + (i + 1) : '') + '.jpg', { type: 'image/jpeg' }));
+        }
+        if (files.length && navigator.canShare && navigator.canShare({ files: files })) {
+          await navigator.share({ files: files, title: res.title, text: waText });
+          return;
+        }
+      } catch (e) {}
+      pages.forEach(function(cv, i) {
+        const a = document.createElement('a');
+        a.href = cv.toDataURL('image/jpeg', 0.94);
+        a.download = fnameBase + (pages.length > 1 ? '_P' + (i + 1) : '') + '.jpg';
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+      window.open('https://wa.me/?text=' + encodeURIComponent(waText), '_blank');
+      if (typeof KMIToast === 'function') KMIToast('📲 JPEG downloaded & WhatsApp opened — attach the image to share.');
+    }
+  }
+
+  async function shareSingleWorkOrder(id, mode) {
+    const wo = (workOrders || []).find(function(x) { return String(x.id) === String(id); });
+    if (!wo) return KMIToast('Work Order not found.');
+    const res = await buildIndividualWorkOrderCanvas(wo);
+    const woNo = (typeof getDisplayWoNo === 'function' ? getDisplayWoNo(wo) : '') || wo.woNo || 'WO';
+    const waText = '*🛠️ KMI MAINTENANCE WORK ORDER*\n' +
+      'WO ID: *' + woNo + '* | Date: *' + (wo.date || '-') + '*\n' +
+      'Machine: *' + (wo.machine || '-') + '* | Dept: *' + (wo.faultDept || '-') + '*\n' +
+      'Priority: *' + (wo.priority || 'MEDIUM') + '* | Status: *' + String(wo.status || 'OPEN').replace(/_/g, ' ') + '*\n' +
+      'Task: ' + (wo.task || '-') + (wo.techRemarks ? ('\nRemarks: ' + wo.techRemarks) : '');
+    await _deliverWorkOrderCanvases(res, mode || 'whatsapp', waText);
+  }
+
+  async function exportAllWorkOrdersReport(mode) {
+    const list = Array.isArray(workOrders) ? workOrders.slice() : [];
+    if (!list.length) return KMIToast('No Work Orders available to export.');
+    const period = (document.getElementById('reportMonth') && document.getElementById('reportMonth').value) || todayStr.slice(0, 7);
+    const res = await buildExecWorkOrdersReportCanvases(list, period);
+    const openC = list.filter(function(w) { return String(w.status || 'OPEN').toUpperCase() === 'OPEN'; }).length;
+    const progC = list.filter(function(w) { return String(w.status || '').toUpperCase().indexOf('PROGRESS') !== -1; }).length;
+    const doneC = list.filter(function(w) { return String(w.status || '').toUpperCase() === 'COMPLETED'; }).length;
+    const waText = '*🛠️ KMI MAINTENANCE WORK ORDERS REPORT (' + period + ')*\nTotal: *' + list.length + '* | Open: *' + openC + '* | In Progress: *' + progC + '* | Completed: *' + doneC + '*';
+    await _deliverWorkOrderCanvases(res, mode || 'pdf', waText);
+  }
+
   async function buildConsolidatedReportCanvases() {
     if (!lastReportShareText) renderConsolidatedReport();
     if (activeConsolidatedType === 'wood' || (activeConsolidatedType === 'qc' && typeof repQcTypeFilter !== 'undefined' && repQcTypeFilter === 'wood')) {
       return await buildFreshWoodReportCanvases();
+    }
+    if (activeConsolidatedType === 'workorders') {
+      const boundsWo = (typeof getConsolidatedDateBounds === 'function') ? getConsolidatedDateBounds() : { start: '0000-00-00', end: '9999-12-31', label: 'All' };
+      const fWo = (workOrders || []).filter(function(w) {
+        const dt = w.date || '';
+        return dt >= boundsWo.start && dt <= boundsWo.end;
+      });
+      return await buildExecWorkOrdersReportCanvases(fWo, boundsWo.label || todayStr.slice(0, 7));
     }
     const title = (document.getElementById('repActiveTitle') && document.getElementById('repActiveTitle').value) || 'KMI Consolidated Report';
     const rangeLbl = (document.getElementById('repDateRangeBadge') && document.getElementById('repDateRangeBadge').textContent) || '';
@@ -38554,6 +39165,11 @@ setInterval(function() {
   };
 
   window.printReportPreviewModal = function() {
+    const _isWoodActive = (typeof activeConsolidatedType !== 'undefined' && (activeConsolidatedType === 'wood' || (activeConsolidatedType === 'qc' && typeof repQcTypeFilter !== 'undefined' && repQcTypeFilter === 'wood')));
+    if (_isWoodActive && typeof exportFreshWoodReport === 'function') {
+      exportFreshWoodReport('print');
+      return;
+    }
     const paper = document.getElementById('krpPaper');
     if (!paper) return;
     const isIso = paper.classList.contains('iso-exact-pdf-mode');
@@ -38588,6 +39204,11 @@ setInterval(function() {
   };
 
   window.previewActiveConsolidatedReport = function() {
+    const _isWoodActive = (typeof activeConsolidatedType !== 'undefined' && (activeConsolidatedType === 'wood' || (activeConsolidatedType === 'qc' && typeof repQcTypeFilter !== 'undefined' && repQcTypeFilter === 'wood')));
+    if (_isWoodActive && typeof exportFreshWoodReport === 'function') {
+      exportFreshWoodReport('print');
+      return;
+    }
     const ss = document.getElementById('sectionSummaryPanel');
     if (ss && ss.style.display && ss.style.display !== 'none') {
       previewSectionSummaryReport();
