@@ -7158,10 +7158,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div class="grid-3">
       <div class="card-3d">
         <div class="card-header">
-          <h2>📊 Daily Production m³ (Actual vs Target)</h2>
-          <span class="badge b-cyan" id="chartProdMonthBadge">All Months</span>
+          <h2>✅ Daily Quality % (Day-by-Day)</h2>
+          <span class="badge b-green" id="chartProdMonthBadge">Current Month</span>
         </div>
-        <div class="chart-wrap"><canvas id="dailyProdChart"></canvas></div>
+        <div class="chart-wrap"><canvas id="dailyQualityPctChart"></canvas></div>
       </div>
       <div class="card-3d">
         <div class="card-header">
@@ -7181,7 +7181,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     <div class="grid-3">
       <div class="card-3d">
-        <div class="card-header"><h2>⚡ Day vs Night Shift Efficiency %</h2></div>
+        <div class="card-header"><h2>⚡ Daily Running Efficiency % vs 92% Target</h2><span class="badge b-cyan">Target: 92%</span></div>
         <div class="chart-wrap"><canvas id="shiftEffChart"></canvas></div>
       </div>
       <div class="card-3d">
@@ -11058,7 +11058,21 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
               <div id="msgActiveStatus" style="font-size:10.5px; color:var(--text-2);">Tap any user from Online / All Users</div>
             </div>
           </div>
-          <button type="button" class="btn-xs" id="msgRefreshChatBtn" style="display:none;" onclick="loadActiveConversation(true)">↻ Sync</button>
+          <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
+            <button type="button" class="btn-primary btn-xs" id="msgManageMembersBtn" style="display:none;" onclick="toggleManageGrpBox()">👥 Members</button>
+            <button type="button" class="btn-xs" id="msgRefreshChatBtn" style="display:none;" onclick="loadActiveConversation(true)">↻ Sync</button>
+          </div>
+        </div>
+        <div class="msg-new-grp-box" id="msgManageGrpBox" style="background:rgba(16,185,129,0.06);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:11.5px; color:#059669;" id="msgManageGrpTitle">Manage Group Members (Admin)</strong>
+            <button type="button" class="btn-xs" onclick="toggleManageGrpBox(false)">✕</button>
+          </div>
+          <div class="msg-grp-members-list" id="msgManageGrpMembers"></div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-success btn-xs" style="flex:1;" onclick="saveManagedGroupMembers()">✔ Save Members</button>
+            <button type="button" class="btn-danger btn-xs" onclick="deleteMessengerGroup()">🗑 Delete Group</button>
+          </div>
         </div>
         <div class="msg-thread-body" id="msgThreadBody">
           <div style="margin:auto; text-align:center; color:var(--text-3); font-size:12.5px; max-width:260px;">
@@ -13078,35 +13092,94 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return Number(m3.toFixed(2));
     });
 
+    const _nowDt = new Date();
+    const _curYmFallback = _nowDt.getFullYear() + '-' + String(_nowDt.getMonth() + 1).padStart(2, '0');
+    const _qMonthSel = ((document.getElementById('reportMonth') || {}).value || '').trim();
+    const _qMonth = _qMonthSel || _curYmFallback;
+    const _qBadge = document.getElementById('chartProdMonthBadge');
+    if (_qBadge) _qBadge.textContent = _qMonth;
+    const _qParts = _qMonth.split('-');
+    const _qYr = Number(_qParts[0]) || _nowDt.getFullYear();
+    const _qMo = Number(_qParts[1]) || (_nowDt.getMonth() + 1);
+    const _daysInQMo = new Date(_qYr, _qMo, 0).getDate();
+    const _qualByDay = {};
+    (typeof sortRecords !== 'undefined' && Array.isArray(sortRecords) ? sortRecords : []).forEach(function(sr) {
+      if (!sr || !sr.date || String(sr.date).indexOf(_qMonth) !== 0) return;
+      const dNum = Number(String(sr.date).slice(8, 10));
+      if (!(dNum >= 1 && dNum <= _daysInQMo)) return;
+      if (!_qualByDay[dNum]) _qualByDay[dNum] = { ag: 0, tot: 0 };
+      ['day', 'night'].forEach(function(sh) {
+        (sr[sh] || []).forEach(function(row) {
+          const araw = Number(row.araw || 0), al = Number(row.al || 0), sl = Number(row.sl || 0);
+          const sb = Number(row.sb || 0), b = Number(row.b || 0), c = Number(row.c || 0), burst = Number(row.burst || 0);
+          const tot = Number(row.totPcs || (araw + al + sl + sb + b + c + burst) || 0);
+          const ag = Number(row.aGradePcs || (araw + al + sl) || 0);
+          _qualByDay[dNum].ag += ag;
+          _qualByDay[dNum].tot += tot;
+        });
+      });
+    });
+    const _qLabels = [];
+    const _qVals = [];
+    const _qCounts = [];
+    for (let _d = 1; _d <= _daysInQMo; _d++) {
+      _qLabels.push(String(_d).padStart(2, '0'));
+      const entry = _qualByDay[_d];
+      if (entry && entry.tot > 0) {
+        _qVals.push(Number(((entry.ag / entry.tot) * 100).toFixed(1)));
+        _qCounts.push(entry.ag + '/' + entry.tot + ' pcs');
+      } else {
+        _qVals.push(null);
+        _qCounts.push('No sorting data');
+      }
+    }
+    const _qTargetPct = 85;
     if (chartDailyProd) chartDailyProd.destroy();
-    chartDailyProd = new Chart(document.getElementById('dailyProdChart'), {
+    chartDailyProd = new Chart(document.getElementById('dailyQualityPctChart'), {
       type: 'bar',
       data: {
-        labels: labels.length ? labels : ['No Data'],
+        labels: _qLabels,
         datasets: [
           {
-            label: 'Actual Volume (m³)',
-            data: vols.length ? vols : [],
-            backgroundColor: vols.map(function(v) { return v >= dailyTargetM3 ? 'rgba(16,185,129,0.82)' : 'rgba(56,189,248,0.8)'; }),
-            borderRadius: 6
+            label: 'Daily Quality % (A-Grade)',
+            data: _qVals,
+            backgroundColor: _qVals.map(function(v) {
+              if (v === null) return 'rgba(148,163,184,0.2)';
+              if (v >= _qTargetPct) return 'rgba(16,185,129,0.85)';
+              if (v >= 75) return 'rgba(245,158,11,0.85)';
+              return 'rgba(244,63,94,0.85)';
+            }),
+            borderRadius: 4
           },
           {
-            label: 'Target (' + dailyTargetM3 + ' m³)',
-            data: sorted.map(function() { return dailyTargetM3; }),
+            label: 'Quality Target (' + _qTargetPct + '%)',
+            data: _qLabels.map(function() { return _qTargetPct; }),
             type: 'line',
-            borderColor: '#f59e0b',
-                        borderDash: new Array(6, 4),
-
+            borderColor: '#0E4BA8',
+            borderDash: [6, 4],
             pointRadius: 0,
-            pointRadius: 0,
-            borderWidth: 2
+            borderWidth: 2,
+            fill: false
           }
         ]
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: cc.text, font: { size: 11 } } } },
-        scales: { x: { ticks: { color: cc.text }, grid: { color: cc.grid } }, y: { ticks: { color: cc.text }, grid: { color: cc.grid } } }
+        plugins: {
+          legend: { labels: { color: cc.text, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              afterLabel: function(ctx) {
+                if (ctx.datasetIndex === 0 && _qCounts[ctx.dataIndex]) return _qCounts[ctx.dataIndex];
+                return '';
+              }
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { color: cc.text, font: { size: 10 }, maxRotation: 0, autoSkip: true }, grid: { color: cc.grid } },
+          y: { min: 0, max: 100, ticks: { color: cc.text, callback: function(v){ return v + '%'; } }, grid: { color: cc.grid } }
+        }
       }
     });
 
@@ -13163,18 +13236,23 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
 
     const shiftMins = SHIFT_HRS * 60;
-    const effTargetPct = 85;
+    const effTargetPct = 92;
     const dayEffData = sorted.map(function(r) { return Number((((r.day && r.day.runMins ? r.day.runMins : 0) / shiftMins) * 100).toFixed(1)); });
     const nightEffData = sorted.map(function(r) { return Number((((r.night && r.night.runMins ? r.night.runMins : 0) / shiftMins) * 100).toFixed(1)); });
+    const dailyRunEffData = sorted.map(function(r) {
+      const totRun = Number((r.day && r.day.runMins) || 0) + Number((r.night && r.night.runMins) || 0);
+      return Number(((totRun / (shiftMins * 2)) * 100).toFixed(1));
+    });
     if (chartShiftEff) chartShiftEff.destroy();
     chartShiftEff = new Chart(document.getElementById('shiftEffChart'), {
       type: 'line',
       data: {
         labels: labels.length ? labels : ['No Data'],
         datasets: [
-          { label: 'Day Eff %', data: dayEffData, borderColor: '#f59e0b', pointBackgroundColor: dayEffData.map(function(v){ return v >= effTargetPct ? '#10b981' : '#f43f5e'; }), pointRadius: 4, tension: 0.35 },
-          { label: 'Night Eff %', data: nightEffData, borderColor: '#38bdf8', pointBackgroundColor: nightEffData.map(function(v){ return v >= effTargetPct ? '#10b981' : '#f43f5e'; }), pointRadius: 4, tension: 0.35 },
-          { label: 'Target Eff (85%)', data: (labels.length ? labels : ['No Data']).map(function() { return effTargetPct; }), borderColor: '#10b981', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false }
+          { label: 'Daily Running Eff %', data: dailyRunEffData, borderColor: '#0E4BA8', backgroundColor: 'rgba(14,75,168,0.12)', pointBackgroundColor: dailyRunEffData.map(function(v){ return v >= effTargetPct ? '#10b981' : '#f43f5e'; }), pointRadius: 4, borderWidth: 2.5, fill: true, tension: 0.35 },
+          { label: 'Day Eff %', data: dayEffData, borderColor: '#f59e0b', pointBackgroundColor: dayEffData.map(function(v){ return v >= effTargetPct ? '#10b981' : '#f43f5e'; }), pointRadius: 3, borderWidth: 1.5, tension: 0.35 },
+          { label: 'Night Eff %', data: nightEffData, borderColor: '#38bdf8', pointBackgroundColor: nightEffData.map(function(v){ return v >= effTargetPct ? '#10b981' : '#f43f5e'; }), pointRadius: 3, borderWidth: 1.5, tension: 0.35 },
+          { label: 'Target Running Eff (92%)', data: (labels.length ? labels : ['No Data']).map(function() { return effTargetPct; }), borderColor: '#10b981', borderDash: [6, 4], borderWidth: 2.5, pointRadius: 0, fill: false }
         ]
       },
       options: {
@@ -26758,9 +26836,82 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         _msgGroupsList = msgEnsureDefaultGroup(_msgGroupsList);
       });
   }
+  window.toggleManageGrpBox = function(show) {
+    const box = document.getElementById('msgManageGrpBox');
+    if (!box) return;
+    if (!isAdminUser() || !_msgActiveIsGroup || _msgActivePeerKey === 'grp_all_users') {
+      box.style.display = 'none';
+      return;
+    }
+    const open = (typeof show === 'boolean') ? show : (box.style.display !== 'block');
+    box.style.display = open ? 'block' : 'none';
+    if (open) {
+      const grp = _msgActivePeerInfo || {};
+      const t = document.getElementById('msgManageGrpTitle');
+      if (t) t.textContent = 'Manage Members: ' + (grp.name || 'Group');
+      const curMem = Array.isArray(grp.members) ? grp.members.map(msgNormKey) : [];
+      const mList = document.getElementById('msgManageGrpMembers');
+      if (mList) {
+        const peers = msgBuildDirectory();
+        mList.innerHTML = peers.length ? peers.map(function(p) {
+          const chk = curMem.indexOf(p.key) !== -1 ? ' checked' : '';
+          return '<label class="msg-grp-mem-row"><input type="checkbox" class="msg-mgr-chk" value="' + escapeHtml(p.key) + '"' + chk + '><span>' + (p.online ? '🟢 ' : '⚪ ') + escapeHtml(p.displayName) + '</span></label>';
+        }).join('') : '<div style="font-size:11px;color:var(--text-3);">No other users found.</div>';
+      }
+    }
+  };
+  window.saveManagedGroupMembers = function() {
+    if (!isAdminUser()) return KMIToast('🔒 Admin Only');
+    if (!_msgActiveIsGroup || !_msgActivePeerKey || _msgActivePeerKey === 'grp_all_users') return;
+    const grp = _msgActivePeerInfo || {};
+    const myK = msgMyKey();
+    const members = [myK];
+    Array.from(document.querySelectorAll('#msgManageGrpMembers .msg-mgr-chk:checked')).forEach(function(c) {
+      if (members.indexOf(c.value) === -1) members.push(c.value);
+    });
+    const updated = Object.assign({}, grp, { members: members, updatedAt: Date.now() });
+    fetch(BASE_DB + 'kmi_chat_groups/' + encodeURIComponent(_msgActivePeerKey) + '.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updated)
+    }).then(function() {
+      _msgActivePeerInfo = updated;
+      toggleManageGrpBox(false);
+      return fetchMessengerGroups();
+    }).then(function() {
+      openMessengerGroup(_msgActivePeerKey);
+      if (typeof recordAuditLog === 'function') recordAuditLog('RBAC / Users', 'UPDATE', 'Chat Group: ' + (updated.name || _msgActivePeerKey), null, { members: members.length });
+      KMIToast('✔ Group members updated (' + members.length + ' total)');
+    }).catch(function() { KMIToast('Could not update group members.'); });
+  };
+  window.deleteMessengerGroup = function() {
+    if (!isAdminUser()) return KMIToast('🔒 Admin Only');
+    if (!_msgActiveIsGroup || !_msgActivePeerKey || _msgActivePeerKey === 'grp_all_users') return;
+    const gId = _msgActivePeerKey;
+    const gName = (_msgActivePeerInfo && _msgActivePeerInfo.name) || gId;
+    if (!confirm('Delete group "' + gName + '"?')) return;
+    fetch(BASE_DB + 'kmi_chat_groups/' + encodeURIComponent(gId) + '.json', {
+      method: 'DELETE'
+    }).then(function() {
+      toggleManageGrpBox(false);
+      _msgActivePeerKey = '';
+      _msgActivePeerInfo = null;
+      _msgActiveIsGroup = false;
+      closeMessengerChatPane();
+      return fetchMessengerGroups();
+    }).then(function() {
+      renderMessengerUserList();
+      if (typeof recordAuditLog === 'function') recordAuditLog('RBAC / Users', 'DELETE', 'Chat Group: ' + gName, { id: gId }, null);
+      KMIToast('🗑 Group deleted');
+    }).catch(function() { KMIToast('Could not delete group.'); });
+  };
   window.toggleNewGroupBox = function(show) {
     const box = document.getElementById('msgNewGroupBox');
     if (!box) return;
+    if (show !== false && !isAdminUser()) {
+      box.style.display = 'none';
+      return KMIToast('🔒 Only Admin can create chat groups.');
+    }
     const open = (typeof show === 'boolean') ? show : (box.style.display !== 'block');
     box.style.display = open ? 'block' : 'none';
     if (open) {
@@ -26774,6 +26925,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
   };
   window.createMessengerGroup = function() {
+    if (!isAdminUser()) return KMIToast('🔒 Only Admin can create chat groups.');
     const nameEl = document.getElementById('msgNewGrpName');
     const name = nameEl ? nameEl.value.trim() : '';
     if (!name) return KMIToast('Enter a group name');
@@ -27072,7 +27224,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (q && String(g.name || '').toLowerCase().indexOf(q) === -1) return false;
         return true;
       });
-      const createBtnHtml = '<button type="button" class="btn-primary btn-xs" style="width:100%; margin-bottom:6px;" onclick="toggleNewGroupBox()">+ New Group Chat</button>';
+      const createBtnHtml = isAdminUser()
+        ? '<button type="button" class="btn-primary btn-xs" style="width:100%; margin-bottom:6px;" onclick="toggleNewGroupBox()">+ New Group Chat (Admin)</button>'
+        : '<div style="font-size:10.5px; color:var(--text-3); padding:2px 4px 6px; text-align:center;">Groups created by Admin appear here</div>';
       if (!grps.length) {
         listEl.innerHTML = createBtnHtml + '<div style="font-size:12px; color:var(--text-3); padding:12px; text-align:center;">No matching groups.</div>';
         return;
@@ -27150,6 +27304,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (stEl) stEl.innerHTML = '<span style="color:#059669; font-weight:800;">👥 GROUP</span> • ' + escapeHtml(memLbl);
     if (avEl) avEl.innerHTML = '👥';
     if (refBtn) refBtn.style.display = 'inline-flex';
+    const mgrBtn = document.getElementById('msgManageMembersBtn');
+    if (mgrBtn) mgrBtn.style.display = (isAdminUser() && grp.id !== 'grp_all_users') ? 'inline-flex' : 'none';
+    toggleManageGrpBox(false);
     if (att) att.disabled = false;
     const micG = document.getElementById('msgMicBtn');
     if (micG) micG.disabled = false;
@@ -27181,6 +27338,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       avEl.innerHTML = (pic ? '<img src="' + pic + '" alt="">' : escapeHtml((peer.displayName || 'U').slice(0, 1).toUpperCase())) + '<span class="msg-status-dot' + (peer.online ? ' online' : '') + '"></span>';
     }
     if (refBtn) refBtn.style.display = 'inline-flex';
+    const mgrBtnU = document.getElementById('msgManageMembersBtn');
+    if (mgrBtnU) mgrBtnU.style.display = 'none';
+    toggleManageGrpBox(false);
     const attBtn = document.getElementById('msgAttachBtn');
     if (attBtn) attBtn.disabled = false;
     const micU = document.getElementById('msgMicBtn');
