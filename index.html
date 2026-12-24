@@ -6539,7 +6539,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <button type="button" class="dock-tab sidebar-item" data-view="viewProdEntry" onclick="switchView('viewProdEntry', this)"><span class="sidebar-item-label">1. Production &amp; Stoppage</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewSorting" onclick="switchView('viewSorting', this)"><span class="sidebar-item-label">2. Shift Sorting</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewParams" onclick="switchView('viewParams', this)"><span class="sidebar-item-label">9. Process &amp; PLC Params</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewSanding" onclick="switchView('viewSanding', this)"><span class="sidebar-item-label">10. Sanding Wastage</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewOeeCost" onclick="switchView('viewOeeCost', this)"><span class="sidebar-item-label">14. OEE &amp; Cost/Board</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewShiftHandover" onclick="switchView('viewShiftHandover', this)"><span class="sidebar-item-label">15. Shift Handover</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewShiftLeaderboard" onclick="switchView('viewShiftLeaderboard', this)"><span class="sidebar-item-label">🏆 16. Shift Leaderboard</span></button>
@@ -6558,6 +6557,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <button type="button" class="dock-tab sidebar-item" data-view="viewQcMech" onclick="switchView('viewQcMech', this)"><span class="sidebar-item-label">4. QC Mechanical</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewQcPhys" onclick="switchView('viewQcPhys', this)"><span class="sidebar-item-label">5. QC Physical &amp; Surface</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewWoodMoist" onclick="switchView('viewWoodMoist', this)"><span class="sidebar-item-label">6. Wood Moisture</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewSanding" onclick="switchView('viewSanding', this)"><span class="sidebar-item-label">10. Sanding Wastage</span></button>
         </div>
       </div>
 
@@ -7008,6 +7008,26 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="kpi-spark" id="sparkSortAGrade"></div>
       </div>
     </div>
+    <!-- DAILY CBM GRAPH REPORT (MONTHLY DAY-BY-DAY VS DAILY TARGET) -->
+    <div class="card-3d no-print" id="dashDailyCbmCard" style="margin-bottom:10px; padding:10px 12px;">
+      <div class="card-header" style="margin-bottom:8px; padding-bottom:6px; border-bottom:2px solid #FFD12B; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">
+        <h2 style="font-size:13.5px; margin:0;">📊 Daily CBM Graph Report — Monthly Day-by-Day vs Target</h2>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span class="ai-pill ai-pill-cyan" id="dailyCbmSummaryBadge">TARGET: — m³</span>
+          <button type="button" class="btn-xs" onclick="toggleDailyCbmTable()">📋 Show / Hide Table</button>
+        </div>
+      </div>
+      <div style="position:relative; width:100%; height:190px;">
+        <canvas id="dailyCbmChart"></canvas>
+      </div>
+      <div id="dailyCbmTableWrap" class="tbl-box" style="display:none; margin-top:8px; max-height:240px; overflow:auto;">
+        <table style="width:100%; font-size:11px;">
+          <thead><tr><th>Date</th><th>Boards</th><th>Daily CBM (m³)</th><th>Target (m³)</th><th>Variance</th><th>Achievement %</th></tr></thead>
+          <tbody id="dailyCbmTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
 
     <!-- SMART AI COMMAND ROW: SHIFT GAUGES + MACHINE LIVE PIPELINE + QUICK ACTIONS -->
     <div class="smart-cmd-row">
@@ -9027,6 +9047,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
           <span class="ai-pill ai-pill-cyan" id="isoHubTotalPill">7 ISO FORMS • 0 SAVED</span>
+          <button type="button" class="btn-xs" onclick="syncIsoReportsCloud(true)">☁ Sync ISO Cloud</button>
         </div>
       </div>
     </div>
@@ -10113,7 +10134,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <section id="viewHubMechanical" class="view-pane">
     <div class="card-3d" style="margin-bottom:14px;">
       <div class="card-header" style="margin-bottom:0; padding-bottom:0; border-bottom:none;">
-        <h2>⚙️ MECHANICAL ENGINEERING &amp; DEMANDS HUB</h2>
+        <h2>⚙️ MECHANICAL AND ENGINEERING DEPARTMENT</h2>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <span class="ai-pill ai-pill-cyan" id="hubMechPill">DEMANDS FOLLOW UP LIVE</span>
           <button type="button" class="btn-primary btn-xs" onclick="switchView('viewMechDemands')">📋 Open Demands Follow up</button>
@@ -10244,11 +10265,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <div class="f-group">
             <label>Priority *</label>
             <select id="mechPriority" onchange="onMechPriorityChange()">
-              <option value="Urgent">🔴 Urgent (Daily Reminder)</option>
+              <option value="Urgent">🔴 Urgent</option>
               <option value="High">🟠 High</option>
               <option value="Medium" selected>🔵 Medium</option>
               <option value="Low">🟢 Low</option>
             </select>
+          </div>
+          <div class="f-group">
+            <label>Approval Status *</label>
+            <select id="mechApprovalStatus">
+              <option value="Approved" selected>✔ Approved</option>
+              <option value="Not Approved">✖ Not Approved</option>
+            </select>
+          </div>
+          <div class="f-group" style="grid-column:1 / -1; background:#F8FAFC; border:1px dashed #0E4BA8; border-radius:8px; padding:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <label style="color:#0E4BA8; font-weight:800; margin:0;">➕ Additional Items Under Same Demand No (Optional)</label>
+              <button type="button" class="btn-primary btn-xs" onclick="addMechExtraItemRow()">+ Add Item</button>
+            </div>
+            <div id="mechExtraItemsWrap" style="display:flex; flex-direction:column; gap:6px;"></div>
           </div>
           <div class="f-group">
             <label>Reminder Interval (Custom)</label>
@@ -25076,17 +25111,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             ]
           }),
           renderAiColumnCard({
-            target: 'viewSanding', permId: 'viewSanding',
-            title: '10. Sanding Wastage', pillClass: 'ai-pill-green',
-            pillText: 'CALIBRATION: ACTIVE',
-            svg: 'sanding', sparkColor: '#38bdf8',
-            kpis: [
-              { l: 'Dust Avg %:', v: sandAvg.toFixed(2) + '%' },
-              { l: 'Sanding Logs:', v: fSand.length + ' shifts' },
-              { l: '5-Head Status:', v: 'Operational' }
-            ]
-          }),
-          renderAiColumnCard({
             target: 'viewOeeCost', permId: 'viewOeeCost',
             title: '14. OEE & Cost / Board', pillClass: 'ai-pill-cyan',
             pillText: 'LIVE UNIT ECONOMICS',
@@ -25138,52 +25162,39 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const latestPow = fPow && fPow.length ? fPow[0] : (powderState.records && powderState.records.length ? powderState.records[0] : null);
         const lScrew = latestPow ? (Number(latestPow.dayScrewFreq || latestPow.nightScrewFreq || 0) || 0) : 0;
         const lPump = latestPow ? (Number(latestPow.dayPumpFreq || latestPow.nightPumpFreq || 0) || 0) : 0;
-        const totalGlueTons = ((mGlueKg || prodGlueKg) / 1000).toFixed(2);
+        const totalGlueKg = (mGlueKg || prodGlueKg || 0);
+        const totalGlueTons = (totalGlueKg / 1000).toFixed(2);
         const kwhPerBd = mBds > 0 ? (mPowerKwh / mBds).toFixed(2) : '0.00';
-        gCons.innerHTML =
-          '<div class="ai-col-card" onclick="if(!event.target.closest(\'.sim3d-boost-btn, button\'))focusConsumptionStream(\'caco3\')">' +
-            '<div class="ai-col-head">' +
-              '<div class="ai-col-title">All Consumption Summary (Powder, Glue, Wood &amp; Electricity)</div>' +
-              '<span class="ai-pill ai-pill-green">P1: ' + p1Bal + ' | P2: ' + p2Bal + ' BAGS • ' + fPow.length + ' LOGS</span>' +
+        const powTotalKg = (mPowKg || 0);
+        const isKmiC = (document.documentElement.getAttribute('data-theme') || 'kmi') === 'kmi';
+        const mkConsCard = function(stream, title, pillCls, pillTxt, y1l, y1v, y2l, y2v, dVal, dLbl, dPct, col, stats) {
+          return '<div class="ai-col-card kmi-ref-card hub-tile" onclick="focusConsumptionStream(\'' + stream + '\')">' +
+            '<div class="ai-col-head"><div class="kmi-head-left"><div class="ai-col-title">' + escapeHtml(title) + '</div></div><span class="ai-pill ' + pillCls + '">' + escapeHtml(pillTxt) + '</span></div>' +
+            '<div class="kmi-yellow-band">' +
+              '<div class="kmi-yb-item"><span class="kmi-yb-lbl">' + escapeHtml(y1l) + ':</span><strong class="kmi-yb-val">' + escapeHtml(y1v) + '</strong></div>' +
+              '<span class="kmi-yb-dot">•</span>' +
+              '<div class="kmi-yb-item"><span class="kmi-yb-lbl">' + escapeHtml(y2l) + ':</span><strong class="kmi-yb-val">' + escapeHtml(y2v) + '</strong></div>' +
             '</div>' +
-            buildLive3DStage('unifiedConsumption', 'Unified Consumption Hub', [
-              { l: 'Glue', v: glueAvgBd.toFixed(2) + ' kg/bd' },
-              { l: 'CaCO₃', v: powAvgBd.toFixed(2) + ' kg/bd' }
-            ]) +
-            '<div class="ai-kpi-block cons-4zone-grid">' +
-              '<div class="dt-stat-box" style="background:rgba(14,165,233,0.08); border-color:rgba(56,189,248,0.28);">' +
-                '<div class="ai-kpi-heading" style="color:var(--accent);">🧪 Reactor #1 • Glue</div>' +
-                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Avg/Bd:</span><span class="ai-kpi-val">' + glueAvgBd.toFixed(2) + ' kg</span></div>' +
-                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Total:</span><span class="ai-kpi-val">' + totalGlueTons + ' T</span></div>' +
-              '</div>' +
-              '<div class="dt-stat-box" style="background:rgba(16,185,129,0.08); border-color:rgba(16,185,129,0.28);">' +
-                '<div class="ai-kpi-heading" style="color:var(--emerald);">⚪ Silo #1 • CaCO₃</div>' +
-                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Avg/Bd:</span><span class="ai-kpi-val">' + powAvgBd.toFixed(2) + ' kg</span></div>' +
-                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Stock:</span><span class="ai-kpi-val">' + (p1Bal + p2Bal) + ' Bags</span></div>' +
-                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Freq:</span><span class="ai-kpi-val">' + lScrew + ' / ' + lPump + ' Hz</span></div>' +
-              '</div>' +
-              '<div class="dt-stat-box" style="background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.28);">' +
-                '<div class="ai-kpi-heading" style="color:var(--amber);">🪵 Refiner • Wood</div>' +
-                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Total:</span><span class="ai-kpi-val">' + (cmdHubWoodKg / 1000).toFixed(1) + ' T</span></div>' +
-                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Rate:</span><span class="ai-kpi-val">' + woodKgPerM3.toFixed(1) + ' kg/m³</span></div>' +
-                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Boards:</span><span class="ai-kpi-val">' + totBoards.toLocaleString() + ' pcs</span></div>' +
-              '</div>' +
-              '<div class="dt-stat-box" style="background:rgba(139,92,246,0.08); border-color:rgba(167,139,250,0.28);">' +
-                '<div class="ai-kpi-heading" style="color:var(--accent-2);">⚡ Substation • Power</div>' +
-                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Total:</span><span class="ai-kpi-val">' + mPowerKwh.toLocaleString() + ' kWh</span></div>' +
-                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Per Bd:</span><span class="ai-kpi-val">' + kwhPerBd + ' kWh</span></div>' +
-                '<div class="ai-kpi-row"><span class="ai-kpi-lbl">Daily Avg:</span><span class="ai-kpi-val">' + kwhAvgDay.toFixed(0) + ' kWh</span></div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="ai-kpi-foot" style="padding:0 14px 10px;">' +
-              '<div><div class="ai-kpi-lbl" style="font-size:11px;">Data Entry Source:</div><div class="ai-kpi-val" style="text-align:left; font-size:12px;">Powder Consumption Module (' + fPow.length + ' Shift Logs) • ' + escapeHtml(thickChipsTxt) + '</div></div>' +
-              '<div style="display:flex; align-items:center; gap:8px;">' +
-                '<button type="button" class="btn-success btn-xs" onclick="event.stopPropagation(); sharePowderReportWhatsApp();">📲 Share JPEG</button>' +
-                makeSparkSvg('#10b981') +
-              '</div>' +
-            '</div>' +
-            '<div class="ai-col-cta"><span>Open Powder Consumption Input &amp; Stock</span><span>↓</span></div>' +
-          '</div>';
+            '<div class="kmi-ref-body">' +
+              _kmiDonutSvg(dVal, dLbl, dPct, col) +
+              '<div class="kmi-ref-grid">' + stats.map(function(t) { return '<div class="kmi-ref-stat"><span class="kmi-ref-stat-lbl">' + escapeHtml(t.l) + '</span><strong class="kmi-ref-stat-val">' + escapeHtml(t.v) + '</strong></div>'; }).join('') + '</div>' +
+              '<div class="kmi-ref-side"><div class="kmi-ref-trend"><span class="kmi-ref-trend-lbl">Trend Line</span>' + makeSparkSvg(col) + '</div><div class="ai-col-cta kmi-ref-cta">Open Input ↓</div></div>' +
+            '</div></div>';
+        };
+        gCons.innerHTML = [
+          mkConsCard('electricity', '⚡ Electricity Consumption', 'ai-pill-cyan', fPow.length + ' LOGS',
+            'Total Power', mPowerKwh.toLocaleString() + ' kWh', 'Per Board', kwhPerBd + ' kWh',
+            kwhPerBd, 'kWh/Bd', Math.min(100, Number(kwhPerBd) > 0 ? 72 : 0), '#0E4BA8',
+            [{ l: 'Total kWh', v: mPowerKwh.toLocaleString() }, { l: 'Per Board', v: kwhPerBd + ' kWh' }, { l: 'Daily Avg', v: kwhAvgDay.toFixed(0) + ' kWh' }, { l: 'Boards', v: totBoards.toLocaleString() }]),
+          mkConsCard('caco3', '⚪ Calcium Carbonate Consumption', 'ai-pill-green', (p1Bal + p2Bal) + ' BAGS STOCK',
+            'Avg / Board', powAvgBd.toFixed(2) + ' kg', 'Stock Balance', (p1Bal + p2Bal) + ' Bags',
+            powAvgBd.toFixed(1), 'kg/Bd', Math.min(100, powAvgBd > 0 ? 76 : 0), '#059669',
+            [{ l: 'Avg / Board', v: powAvgBd.toFixed(2) + ' kg' }, { l: 'P1 / P2 Stock', v: p1Bal + ' / ' + p2Bal }, { l: 'Total Used', v: (powTotalKg / 1000).toFixed(2) + ' T' }, { l: 'Freq (Hz)', v: lScrew + ' / ' + lPump }]),
+          mkConsCard('glue', '🧪 Glue Consumption', 'ai-pill-amber', fPow.length + ' LOGS',
+            'Avg / Board', glueAvgBd.toFixed(2) + ' kg', 'Total Glue', totalGlueTons + ' T',
+            glueAvgBd.toFixed(1), 'kg/Bd', Math.min(100, glueAvgBd > 0 ? 74 : 0), '#d97706',
+            [{ l: 'Avg / Board', v: glueAvgBd.toFixed(2) + ' kg' }, { l: 'Total (Tons)', v: totalGlueTons + ' T' }, { l: 'Total (kg)', v: Math.round(totalGlueKg).toLocaleString() }, { l: 'Wood Rate', v: woodKgPerM3.toFixed(1) + ' kg/m³' }])
+        ].join('');
       }
 
       // 4. QC LAB SECTION HUB
@@ -25222,6 +25233,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
               { l: 'Avg Moisture:', v: avgMoist ? avgMoist.toFixed(2) + '%' : '—' },
               { l: 'Saved Reports:', v: String(woodSrc.length) },
               { l: 'Target Range:', v: '8% – 11%' }
+            ]
+          }),
+          renderAiColumnCard({
+            target: 'viewSanding', permId: 'viewSanding',
+            title: '10. Sanding Wastage', pillClass: 'ai-pill-green',
+            pillText: 'CALIBRATION: ACTIVE',
+            svg: 'sanding', sparkColor: '#38bdf8',
+            kpis: [
+              { l: 'Dust Avg %:', v: sandAvg.toFixed(2) + '%' },
+              { l: 'Sanding Logs:', v: fSand.length + ' shifts' },
+              { l: '5-Head Status:', v: 'Operational' }
             ]
           })
         ].join('');
@@ -25372,7 +25394,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         { target: 'viewProdEntry', permId: 'viewProdEntry', title: '1. Production & Stoppage', sub: 'Board Pressing & Faults', live: 'Boards: ' + totBoards, svg: 'press' },
         { target: 'viewSorting', permId: 'viewSorting', title: '2. Shift Sorting', sub: 'Monthly Avg: ' + sortMonthlyAvgPcs.toFixed(0) + '/day', live: 'A-Grade: ' + aPct.toFixed(1) + '%', svg: 'sorting' },
         { target: 'viewParams', permId: 'viewParams', title: '9. Process & PLC Params', sub: lpMeta, live: 'Line: ' + lpLine + ' | Oil: ' + lpOil + '°C', svg: 'params' },
-        { target: 'viewSanding', permId: 'viewSanding', title: '10. Sanding Wastage', sub: '5-Head & Dust %', live: 'Dust: ' + sandAvg.toFixed(2) + '%', svg: 'sanding' },
         { target: 'viewOeeCost', permId: 'viewOeeCost', title: '14. OEE & Cost/Board', sub: 'Live Unit Economics', live: 'OEE: ' + avgOee.toFixed(1) + '%', svg: 'oee' },
         { target: 'viewShiftHandover', permId: 'viewShiftHandover', title: '15. Shift Handover', sub: 'Day ↔ Night Logs', live: 'Day Shift / Night Shift', svg: 'handover' },
         { target: 'viewShiftLeaderboard', permId: 'viewShiftLeaderboard', title: '16. Shift Leaderboard', sub: '2-Shift Rankings', live: 'A-Grade: ' + aPct.toFixed(1) + '%', svg: 'leaderboard' }
@@ -25385,7 +25406,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const qcStripItems = [
         { target: 'viewQcMech', permId: 'viewQcMech', title: '4. QC Mechanical', sub: 'Density, BS & IB', live: (avgDens ? avgDens.toFixed(1) : '—') + ' kg/m³ (' + qc1Src.length + ')', svg: 'qc' },
         { target: 'viewQcPhys', permId: 'viewQcPhys', title: '5. QC Physical & Surface', sub: 'Screw, Swell & Absorb', live: 'Swell 2h: ' + (avgTs2 ? avgTs2.toFixed(2) + '%' : '—') + ' (' + qc2Src.length + ')', svg: 'qcPhys' },
-        { target: 'viewWoodMoist', permId: 'viewWoodMoist', title: '6. Wood Moisture', sub: 'Oven 105°C Samples', live: (avgMoist ? avgMoist.toFixed(2) : '—') + '% Avg (' + woodSrc.length + ')', svg: 'moisture' }
+        { target: 'viewWoodMoist', permId: 'viewWoodMoist', title: '6. Wood Moisture', sub: 'Oven 105°C Samples', live: (avgMoist ? avgMoist.toFixed(2) : '—') + '% Avg (' + woodSrc.length + ')', svg: 'moisture' },
+        { target: 'viewSanding', permId: 'viewSanding', title: '10. Sanding Wastage', sub: '5-Head & Dust %', live: 'Dust: ' + sandAvg.toFixed(2) + '%', svg: 'sanding' },
       ];
       renderSubStrip('subStripQc1', qcStripItems, 'viewQcMech');
       renderSubStrip('subStripQc2', qcStripItems, 'viewQcPhys');
@@ -29988,6 +30010,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const demandQty = Number(document.getElementById('mechDemandQty').value || 0);
     const unit = (document.getElementById('mechUnit') && document.getElementById('mechUnit').value.trim()) || '';
     const priority = document.getElementById('mechPriority').value || 'Medium';
+    const approvalStatus = (document.getElementById('mechApprovalStatus') && document.getElementById('mechApprovalStatus').value) || 'Approved';
     const remark = document.getElementById('mechRemark').value.trim();
     const cloudUrl = (document.getElementById('mechCloudUrl') && document.getElementById('mechCloudUrl').value.trim()) || '';
     if (cloudUrl && typeof _mdParseCloudUrl === 'function' && !_mdParseCloudUrl(cloudUrl)) {
@@ -30012,7 +30035,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         mechDemands[idx] = Object.assign({}, cur, {
           dmNo: dmNo, dmDate: dmDate, section: section, machine: machine, demandBy: demandBy,
           desc: desc, unit: unit, demandQty: demandQty, remainingQty: remQty,
-          priority: priority, status: status, remark: remark, cloudUrl: cloudUrl,
+          priority: priority, approvalStatus: approvalStatus, status: status, remark: remark, cloudUrl: cloudUrl,
           reminderHrs: reminderHrs, hasImg: !!(_mechDraftImage || cur.hasImg || cur.image),
           imgVer: _mechDraftImage ? now : (cur.imgVer || cur.updatedAt || now),
           updatedAt: now
@@ -30030,7 +30053,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         id: 'md_' + now + '_' + Math.floor(Math.random() * 1000),
         dmNo: dmNo, dmDate: dmDate, section: section, machine: machine, demandBy: demandBy,
         desc: desc, unit: unit, demandQty: demandQty, receivedQty: 0, remainingQty: demandQty,
-        priority: priority, status: 'PENDING', remark: remark, cloudUrl: cloudUrl,
+        priority: priority, approvalStatus: approvalStatus, status: 'PENDING', remark: remark, cloudUrl: cloudUrl,
         recRemark: '', recDate: '', hasImg: !!_mechDraftImage,
         image: (_mechDraftImage && _mechDraftImage.length <= 180000) ? _mechDraftImage : '',
         imgVer: _mechDraftImage ? now : 0,
@@ -30041,8 +30064,29 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         mediaCacheSet('md_' + rec.id, now, _mechDraftImage);
         uploadSplitMediaNode('md_' + rec.id, now, URL_MECH_IMG_BASE + encodeURIComponent(rec.id) + '.json', _mechDraftImage);
       }
+      const extraRows = Array.from(document.querySelectorAll('#mechExtraItemsWrap .mech-extra-item-row'));
+      let extraSaved = 0;
+      extraRows.forEach(function(row, idx) {
+        const ed = (row.querySelector('.mei-desc') ? row.querySelector('.mei-desc').value.trim() : '');
+        const eq = Number(row.querySelector('.mei-qty') ? row.querySelector('.mei-qty').value : 0);
+        const eu = (row.querySelector('.mei-unit') ? row.querySelector('.mei-unit').value.trim() : '') || unit;
+        if (ed && eq > 0) {
+          mechDemands.unshift({
+            id: 'md_' + (now + idx + 1) + '_' + Math.floor(Math.random() * 1000),
+            dmNo: dmNo, dmDate: dmDate, section: section, machine: machine, demandBy: demandBy,
+            desc: ed, unit: eu, demandQty: eq, receivedQty: 0, remainingQty: eq,
+            priority: priority, approvalStatus: approvalStatus, status: 'PENDING',
+            remark: remark, cloudUrl: cloudUrl, recRemark: '', recDate: '',
+            hasImg: false, image: '', imgVer: 0, reminderHrs: reminderHrs,
+            history: [], createdBy: activeUserName || 'admin', updatedAt: now
+          });
+          extraSaved++;
+        }
+      });
       mechDemands.unshift(rec);
-      KMIToast('✔ Mechanical Demand #' + dmNo + ' saved!');
+      const wrapEx = document.getElementById('mechExtraItemsWrap');
+      if (wrapEx) wrapEx.innerHTML = '';
+      KMIToast('✔ Mechanical Demand #' + dmNo + ' saved (' + (1 + extraSaved) + ' item' + (extraSaved ? 's' : '') + ', ' + approvalStatus + ')!');
     }
 
     store.set(KEY_MECH_DEMANDS, JSON.stringify(mechDemands));
@@ -41739,6 +41783,130 @@ setInterval(function() {
   }
 </style>
 
+<style id="kmiMobileCardsFix">
+  /* Ensure ALL hub grids always render visible & crisp */
+  #hubTechDataGrid,
+  #hubMaintGrid,
+  #hubConsumptionGrid,
+  #hubQcLabGrid,
+  #hubStaffGrid,
+  #hubSandingGrid,
+  #hubMechanicalGrid,
+  #hubProductionGrid {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    contain: none !important;
+    content-visibility: visible !important;
+  }
+  #hubConsumptionGrid {
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .ai-col-card .ai-col-head {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  @media (max-width: 720px) {
+    /* Force ALL module hub grids to clean full-width 1 card per row on phones */
+    html[data-theme="kmi"] .ai-col-grid,
+    html[data-theme="kmi"] .ai-col-grid-3,
+    html[data-theme="kmi"] #hubConsumptionGrid,
+    html[data-theme="kmi"] #hubQcLabGrid,
+    html[data-theme="kmi"] #hubStaffGrid,
+    html[data-theme="kmi"] #hubTechDataGrid,
+    html[data-theme="kmi"] #hubSandingGrid,
+    html[data-theme="kmi"] #hubMechanicalGrid,
+    html[data-theme="kmi"] #hubProductionGrid,
+    html[data-theme="kmi"] #hubMaintGrid {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 10px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+    html[data-theme="kmi"] .ai-col-card.kmi-ref-card {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+    html[data-theme="kmi"] .ai-col-card.kmi-ref-card .ai-col-head {
+      padding: 10px 12px !important;
+      width: 100% !important;
+      justify-content: space-between !important;
+    }
+    html[data-theme="kmi"] .kmi-yellow-band {
+      margin: 8px 10px !important;
+      padding: 8px 10px !important;
+    }
+    html[data-theme="kmi"] .kmi-yb-val {
+      font-size: 14.5px !important;
+    }
+    html[data-theme="kmi"] .kmi-ref-body {
+      padding: 0 10px 10px !important;
+      grid-template-columns: 62px minmax(0, 1fr) !important;
+      gap: 7px !important;
+    }
+    html[data-theme="kmi"] .kmi-ref-stat-lbl {
+      white-space: normal !important;
+      word-break: break-word !important;
+    }
+    html[data-theme="kmi"] .kmi-ref-stat-val {
+      word-break: normal !important;
+      overflow-wrap: break-word !important;
+      font-size: 12px !important;
+    }
+    html[data-theme="kmi"] .kmi-ref-side {
+      grid-column: 1 / -1 !important;
+      flex-direction: row !important;
+      gap: 6px !important;
+    }
+    html[data-theme="kmi"] .kmi-ref-cta {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 36px !important;
+      font-size: 11px !important;
+    }
+    /* Fix Maintenance showing all 3 cards cleanly on mobile */
+    #hubMaintGrid > .ai-col-card {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      width: 100% !important;
+    }
+  }
+</style>
+
+<style id="kmiHideDemandReminders">
+  #mechReminderCard {
+    display: none !important;
+  }
+  /* Hide the 5th KPI card ("Due Reminders") on top of Demand Input */
+  #viewMechDemands .kpi-grid-5 > .kpi-card:nth-child(5) {
+    display: none !important;
+  }
+  #viewMechDemands .kpi-grid-5 {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+  @media (max-width: 720px) {
+    #viewMechDemands .kpi-grid-5 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .mech-extra-item-row {
+      grid-template-columns: 1fr 1fr !important;
+    }
+  }
+</style>
+
 <script>
 (function() {
   const ISO_KEY = 'kmi_iso_reports_v1';
@@ -41767,10 +41935,62 @@ setInterval(function() {
     } catch (e) { return []; }
   }
 
+  const ISO_CLOUD_URL = (typeof BASE_DB !== 'undefined' ? BASE_DB : atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20v")) + 'kmi_iso_reports_data.json';
+  let _isoSyncBusy = false;
+  function _isoMergeArrays(localArr, cloudArr) {
+    const map = {};
+    (Array.isArray(cloudArr) ? cloudArr : []).forEach(function(r) {
+      if (!r || !r.id) return;
+      map[String(r.id)] = r;
+    });
+    (Array.isArray(localArr) ? localArr : []).forEach(function(r) {
+      if (!r || !r.id) return;
+      const k = String(r.id);
+      const ex = map[k];
+      const rt = Number(r.updatedAt || r.savedAt || 0);
+      const et = ex ? Number(ex.updatedAt || ex.savedAt || 0) : -1;
+      if (!ex || rt >= et) map[k] = r;
+    });
+    return Object.keys(map).map(function(k) { return map[k]; })
+      .sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || Number(b.updatedAt || b.savedAt || 0) - Number(a.updatedAt || a.savedAt || 0); });
+  }
+  function _isoPushCloud(arr) {
+    if (navigator.onLine === false) return;
+    try {
+      fetch(ISO_CLOUD_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Array.isArray(arr) ? arr : [])
+      }).catch(function() {});
+    } catch (e) {}
+  }
+  window.syncIsoReportsCloud = function(manual) {
+    if (_isoSyncBusy || navigator.onLine === false) return;
+    _isoSyncBusy = true;
+    fetch(ISO_CLOUD_URL, { cache: 'no-store' })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(cloudData) {
+        const localArr = _isoLoadAll();
+        const cloudArr = Array.isArray(cloudData) ? cloudData : (cloudData && typeof cloudData === 'object' ? Object.values(cloudData) : []);
+        const merged = _isoMergeArrays(localArr, cloudArr);
+        try { localStorage.setItem(ISO_KEY, JSON.stringify(merged)); } catch (e) {}
+        if (merged.length > cloudArr.length) _isoPushCloud(merged);
+        if (typeof window.renderIsoReportsHub === 'function') {
+          try { window.renderIsoReportsHub(true); } catch (e) {}
+        }
+        if (manual && typeof KMIToast === 'function') {
+          KMIToast('☁ ISO Reports synced: ' + merged.length + ' total report(s).');
+        }
+      })
+      .catch(function() {})
+      .finally(function() { _isoSyncBusy = false; });
+  };
+
   function _isoSaveAll(arr) {
     try { localStorage.setItem(ISO_KEY, JSON.stringify(arr)); } catch (e) {
       if (typeof KMIToast === 'function') KMIToast('Storage limit reached while saving ISO report.');
     }
+    _isoPushCloud(arr);
   }
 
   function _isoTodayStr() {
@@ -42110,7 +42330,8 @@ setInterval(function() {
     }).join('');
   }
 
-  window.renderIsoReportsHub = function() {
+  window.renderIsoReportsHub = function(skipSync) {
+    if (!skipSync && typeof window.syncIsoReportsCloud === 'function') window.syncIsoReportsCloud(false);
     const grid = document.getElementById('hubIsoReportsGrid');
     const pill = document.getElementById('isoHubTotalPill');
     const navBadge = document.getElementById('isoNavBadge');
@@ -42141,7 +42362,9 @@ setInterval(function() {
     }).join('');
   };
 
+  setTimeout(function() { if (typeof window.syncIsoReportsCloud === 'function') window.syncIsoReportsCloud(false); }, 1800);
   window.openIsoReportModule = function(viewId) {
+    if (typeof window.syncIsoReportsCloud === 'function') window.syncIsoReportsCloud(false);
     const item = ISO_LIST.find(function(x) { return x.viewId === viewId; });
     if (!item) return;
     _isoRenderSheet(item.code);
@@ -43076,6 +43299,155 @@ setInterval(function() {
     if (typeof Chart !== 'undefined' && Chart.defaults) {
       Chart.defaults.animation = false;
       Chart.defaults.animations = false;
+    }
+  });
+</script>
+
+<script id="kmiEnhancementsBundle">
+  // ── Multi-item Demand Row Helper ──
+  window.addMechExtraItemRow = function() {
+    const wrap = document.getElementById('mechExtraItemsWrap');
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'mech-extra-item-row';
+    row.style.cssText = 'display:grid; grid-template-columns: minmax(140px,2fr) 90px 90px 32px; gap:6px; align-items:center;';
+    row.innerHTML =
+      '<input type="text" class="mei-desc" placeholder="Item description *" style="min-height:32px; padding:4px 8px;">' +
+      '<input type="number" class="mei-qty" min="0.01" step="any" placeholder="Qty *" style="min-height:32px; padding:4px 8px;">' +
+      '<input type="text" class="mei-unit" placeholder="Unit" style="min-height:32px; padding:4px 8px;">' +
+      '<button type="button" class="btn-danger btn-xs" title="Remove item" onclick="this.parentElement.remove()" style="min-height:30px; padding:2px 6px;">✕</button>';
+    wrap.appendChild(row);
+    const inp = row.querySelector('.mei-desc');
+    if (inp) inp.focus();
+  };
+
+  // ── Daily CBM Graph Report (Day-by-Day vs Daily Target) ──
+  let _dailyCbmChartInst = null;
+  window.toggleDailyCbmTable = function() {
+    const el = document.getElementById('dailyCbmTableWrap');
+    if (el) el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+  };
+  window.renderDailyCbmReport = function() {
+    const canvas = document.getElementById('dailyCbmChart');
+    if (!canvas) return;
+    const monthInp = document.getElementById('globalMonthFilter');
+    const activeMonth = (monthInp && monthInp.value) ? monthInp.value : '';
+    const target = Number((typeof dailyTargetM3 !== 'undefined' && dailyTargetM3) ? dailyTargetM3 : (document.getElementById('cfgDailyTargetM3') ? document.getElementById('cfgDailyTargetM3').value : 180)) || 180;
+    const badge = document.getElementById('dailyCbmSummaryBadge');
+    if (badge) badge.textContent = 'DAILY TARGET: ' + target + ' m³';
+
+    const recs = (typeof prodRecords !== 'undefined' && Array.isArray(prodRecords)) ? prodRecords : [];
+    const byDate = {};
+    recs.forEach(function(r) {
+      if (!r || !r.date) return;
+      if (activeMonth && String(r.date).indexOf(activeMonth) !== 0) return;
+      if (!byDate[r.date]) byDate[r.date] = { m3: 0, bds: 0 };
+      const m3 = Number(r.totalM3 || r.m3 || r.volumeM3 || 0);
+      const bds = Number(r.totalBoards || r.boards || 0);
+      byDate[r.date].m3 += isFinite(m3) ? m3 : 0;
+      byDate[r.date].bds += isFinite(bds) ? bds : 0;
+    });
+    const dates = Object.keys(byDate).sort();
+    const vals = dates.map(function(d) { return Number(byDate[d].m3.toFixed(2)); });
+    const tArr = dates.map(function() { return target; });
+
+    const tb = document.getElementById('dailyCbmTableBody');
+    if (tb) {
+      tb.innerHTML = dates.length
+        ? dates.map(function(d) {
+            const m3 = byDate[d].m3;
+            const diff = m3 - target;
+            const pct = target > 0 ? (m3 / target) * 100 : 0;
+            const col = diff >= 0 ? '#059669' : '#DC2626';
+            return '<tr><td><strong>' + d + '</strong></td><td>' + byDate[d].bds.toLocaleString() + '</td><td><strong>' + m3.toFixed(2) + '</strong></td><td>' + target + '</td><td style="color:' + col + '; font-weight:700;">' + (diff >= 0 ? '+' : '') + diff.toFixed(2) + '</td><td style="color:' + col + '; font-weight:700;">' + pct.toFixed(1) + '%</td></tr>';
+          }).join('')
+        : '<tr><td colspan="6" style="text-align:center; padding:10px; color:#64748B;">No daily production records for selected month.</td></tr>';
+    }
+
+    if (typeof Chart === 'undefined') return;
+    if (_dailyCbmChartInst) { try { _dailyCbmChartInst.destroy(); } catch (e) {} }
+    _dailyCbmChartInst = new Chart(canvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: dates.map(function(d) { return d.slice(5); }),
+        datasets: [
+          {
+            label: 'Daily CBM (m³)',
+            data: vals,
+            backgroundColor: vals.map(function(v) { return v >= target ? '#0E4BA8' : '#F59E0B'; }),
+            borderRadius: 4,
+            maxBarThickness: 28
+          },
+          {
+            label: 'Daily Target (' + target + ' m³)',
+            data: tArr,
+            type: 'line',
+            borderColor: '#DC2626',
+            borderWidth: 2,
+            borderDash: [5, 4],
+            pointRadius: 0,
+            fill: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 10.5 } } } },
+        scales: { y: { beginAtZero: true }, x: { ticks: { font: { size: 10 } } } }
+      }
+    });
+  };
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(window.renderDailyCbmReport, 900);
+  });
+  const _origRenderProdDash = window.renderProdModule;
+  if (typeof _origRenderProdDash === 'function') {
+    window.renderProdModule = function() {
+      const r = _origRenderProdDash.apply(this, arguments);
+      setTimeout(window.renderDailyCbmReport, 40);
+      return r;
+    };
+  }
+
+  // ── Desktop Enter Key Navigation: Go to Cell Beneath / Next Input ──
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (window.innerWidth < 768) return;
+    const el = e.target;
+    if (!el || el.tagName !== 'INPUT') return;
+    const type = String(el.type || 'text').toLowerCase();
+    if (type === 'checkbox' || type === 'radio' || type === 'button' || type === 'submit' || type === 'file') return;
+
+    // Inside a table: move to the SAME column in the row directly beneath
+    const td = el.closest('td');
+    const tr = td ? td.closest('tr') : null;
+    if (td && tr && tr.parentElement) {
+      const colIdx = Array.prototype.indexOf.call(tr.children, td);
+      let nextTr = tr.nextElementSibling;
+      while (nextTr) {
+        const nextCell = nextTr.children[colIdx];
+        const nextInp = nextCell ? nextCell.querySelector('input:not([type="hidden"]):not([disabled]):not([readonly]), select:not([disabled])') : null;
+        if (nextInp) {
+          e.preventDefault();
+          nextInp.focus();
+          if (typeof nextInp.select === 'function') nextInp.select();
+          return;
+        }
+        nextTr = nextTr.nextElementSibling;
+      }
+    }
+
+    // Outside table: jump cleanly to next visible input in the same card/form
+    const scope = el.closest('.card-3d, .view-pane.active, form') || document;
+    const list = Array.prototype.slice.call(scope.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([disabled]), select:not([disabled])'))
+      .filter(function(x) { return x.offsetParent !== null; });
+    const idx = list.indexOf(el);
+    if (idx >= 0 && idx + 1 < list.length) {
+      e.preventDefault();
+      list[idx + 1].focus();
+      if (typeof list[idx + 1].select === 'function') list[idx + 1].select();
     }
   });
 </script>
