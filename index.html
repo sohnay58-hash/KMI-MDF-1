@@ -9094,6 +9094,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <button type="button" class="btn-primary btn-xs" onclick="isoExportExcel('PRD-003')">📊 Export Excel</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPrintReport('PRD-003')">🖨 Print / PDF</button>
         <button type="button" class="btn-success btn-xs" onclick="isoShareReport(\'PRD-003\')">📤 Share</button>
+        <button type="button" class="btn-success btn-xs" onclick="isoShareReportJpeg(\'PRD-003\')">📲 WhatsApp JPEG</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPreviewReport('PRD-003')">👁 Preview Report</button>
       </div>
     </div>
@@ -9157,6 +9158,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <button type="button" class="btn-primary btn-xs" onclick="isoExportExcel('PRD-005')">📊 Export Excel</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPrintReport('PRD-005')">🖨 Print / PDF</button>
         <button type="button" class="btn-success btn-xs" onclick="isoShareReport(\'PRD-005\')">📤 Share</button>
+        <button type="button" class="btn-success btn-xs" onclick="isoShareReportJpeg(\'PRD-005\')">📲 WhatsApp JPEG</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPreviewReport('PRD-005')">👁 Preview Report</button>
       </div>
     </div>
@@ -9220,6 +9222,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <button type="button" class="btn-primary btn-xs" onclick="isoExportExcel('PRD-006')">📊 Export Excel</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPrintReport('PRD-006')">🖨 Print / PDF</button>
         <button type="button" class="btn-success btn-xs" onclick="isoShareReport(\'PRD-006\')">📤 Share</button>
+        <button type="button" class="btn-success btn-xs" onclick="isoShareReportJpeg(\'PRD-006\')">📲 WhatsApp JPEG</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPreviewReport('PRD-006')">👁 Preview Report</button>
       </div>
     </div>
@@ -9283,6 +9286,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <button type="button" class="btn-primary btn-xs" onclick="isoExportExcel('PRD-008')">📊 Export Excel</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPrintReport('PRD-008')">🖨 Print / PDF</button>
         <button type="button" class="btn-success btn-xs" onclick="isoShareReport(\'PRD-008\')">📤 Share</button>
+        <button type="button" class="btn-success btn-xs" onclick="isoShareReportJpeg(\'PRD-008\')">📲 WhatsApp JPEG</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPreviewReport('PRD-008')">👁 Preview Report</button>
       </div>
     </div>
@@ -9346,6 +9350,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <button type="button" class="btn-primary btn-xs" onclick="isoExportExcel('PRD-004')">📊 Export Excel</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPrintReport('PRD-004')">🖨 Print / PDF</button>
         <button type="button" class="btn-success btn-xs" onclick="isoShareReport(\'PRD-004\')">📤 Share</button>
+        <button type="button" class="btn-success btn-xs" onclick="isoShareReportJpeg(\'PRD-004\')">📲 WhatsApp JPEG</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPreviewReport('PRD-004')">👁 Preview Report</button>
       </div>
     </div>
@@ -9409,6 +9414,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <button type="button" class="btn-primary btn-xs" onclick="isoExportExcel('PRD-009')">📊 Export Excel</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPrintReport('PRD-009')">🖨 Print / PDF</button>
         <button type="button" class="btn-success btn-xs" onclick="isoShareReport(\'PRD-009\')">📤 Share</button>
+        <button type="button" class="btn-success btn-xs" onclick="isoShareReportJpeg(\'PRD-009\')">📲 WhatsApp JPEG</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPreviewReport('PRD-009')">👁 Preview Report</button>
       </div>
     </div>
@@ -9472,6 +9478,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <button type="button" class="btn-primary btn-xs" onclick="isoExportExcel('PRD-010')">📊 Export Excel</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPrintReport('PRD-010')">🖨 Print / PDF</button>
         <button type="button" class="btn-success btn-xs" onclick="isoShareReport(\'PRD-010\')">📤 Share</button>
+        <button type="button" class="btn-success btn-xs" onclick="isoShareReportJpeg(\'PRD-010\')">📲 WhatsApp JPEG</button>
         <button type="button" class="btn-amber btn-xs" onclick="isoPreviewReport('PRD-010')">👁 Preview Report</button>
       </div>
     </div>
@@ -42401,6 +42408,7 @@ setInterval(function() {
         '<td>' + _isoEsc(r.savedAt || '-') + '</td>' +
         '<td>' + filledCnt + ' cells</td>' +
         '<td class="no-print" style="white-space:nowrap;">' +
+          '<button type="button" class="btn-success btn-xs" onclick="isoShareReportJpeg(\'' + code + '\',\'' + _isoEsc(r.id) + '\')">📲 WhatsApp JPEG</button> ' +
           '<button type="button" class="btn-primary btn-xs" onclick="isoLoadReport(\'' + code + '\',\'' + _isoEsc(r.id) + '\')">📂 Load</button> ' +
           '<button type="button" class="btn-danger btn-xs" onclick="isoDeleteReport(\'' + code + '\',\'' + _isoEsc(r.id) + '\')">✕</button>' +
         '</td>' +
@@ -42533,6 +42541,101 @@ setInterval(function() {
         // Strip ERP report header banner completely so preview & print match exact A4 PDF
         paper.innerHTML = htmlStr;
       }
+    }
+  };
+
+  let _isoH2cPromise = null;
+  function _isoEnsureHtml2Canvas() {
+    if (typeof window.html2canvas === 'function') return Promise.resolve(window.html2canvas);
+    if (_isoH2cPromise) return _isoH2cPromise;
+    _isoH2cPromise = new Promise(function(resolve, reject) {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+      s.async = true;
+      s.onload = function() {
+        if (typeof window.html2canvas === 'function') resolve(window.html2canvas);
+        else reject(new Error('html2canvas unavailable'));
+      };
+      s.onerror = function() { reject(new Error('Could not load JPEG renderer (check internet)')); };
+      document.head.appendChild(s);
+    });
+    return _isoH2cPromise;
+  }
+
+  window.isoShareReportJpeg = async function(code, id) {
+    const tpl = ISO_TEMPLATES[code];
+    if (!tpl) return;
+    let rec = null;
+    if (id) {
+      rec = _isoLoadAll().find(function(r) { return String(r.id) === String(id); });
+      if (!rec) {
+        if (typeof KMIToast === 'function') KMIToast('⚠ Saved report not found.');
+        return;
+      }
+    }
+    const st = _isoEnsureState(code);
+    const sheetIdx = rec ? Math.max(0, tpl.sheets.findIndex(function(s) { return s.name === rec.sheet; })) : st.sheetIdx;
+    const sh = tpl.sheets[sheetIdx] || tpl.sheets[0];
+    const sk = sh.name;
+    const dateStr = (rec && rec.date) ? rec.date : (st.date || _isoTodayStr());
+    const valuesObj = rec ? (rec.values || {}) : (st.drafts[sk] || {});
+    const orient = (sh && sh.orient === 'landscape') ? 'landscape' : 'portrait';
+
+    if (typeof KMIToast === 'function') KMIToast('⏳ Generating JPEG for KMI-' + code + ' (' + dateStr + ')...');
+    let wrap = null;
+    try {
+      const h2c = await _isoEnsureHtml2Canvas();
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, new Promise(function(r) { setTimeout(r, 1500); })]);
+      }
+      wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;left:-14000px;top:0;z-index:-1;background:#ffffff;color:#000000;padding:18px;box-sizing:border-box;width:' + (orient === 'landscape' ? '1122px' : '794px') + ';font-family:Arial,sans-serif;';
+      const styleTag = document.createElement('style');
+      styleTag.textContent =
+        'table.iso-paper-table{border-collapse:collapse!important;table-layout:fixed!important;width:100%!important;border:none!important;background:#fff!important;}' +
+        'table.iso-paper-table td{padding:2px 3px;vertical-align:middle;line-height:1.18;word-wrap:break-word;color:#000!important;}' +
+        'table.iso-paper-table td.iso-ur,table.iso-paper-table td.iso-ur *{font-family:"Jameel Noori Nastaleeq","Noto Nastaliq Urdu",serif!important;direction:rtl!important;font-weight:400!important;line-height:1.55!important;letter-spacing:0!important;}' +
+        'table.iso-paper-table td.iso-title-line{font-size:23px!important;line-height:1.65!important;text-align:center!important;}' +
+        'table.iso-paper-table td.iso-meta-line{font-size:15px!important;line-height:1.6!important;}' +
+        'table.iso-paper-table td.iso-meta-line .iso-meta-val{font-family:Arial,Helvetica,sans-serif!important;direction:ltr;unicode-bidi:isolate;display:inline-block;min-width:68px;text-align:center;font-size:12.5px;font-weight:600;padding:0 4px;}' +
+        'table.iso-paper-table td.iso-logo-cell img{max-height:48px;width:auto;}' +
+        '.iso-rot-90{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;margin:0 auto;}';
+      wrap.appendChild(styleTag);
+      const inner = document.createElement('div');
+      inner.innerHTML = _isoBuildTableHtml(code, sheetIdx, valuesObj, true);
+      wrap.appendChild(inner);
+      document.body.appendChild(wrap);
+
+      await new Promise(function(r) { setTimeout(r, 120); });
+      const canvas = await h2c(wrap, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+      const blob = await new Promise(function(resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.92); });
+      if (!blob) throw new Error('JPEG encoding failed');
+
+      const fname = 'KMI-' + code + '_' + String(sk).replace(/[^A-Za-z0-9_-]/g, '_') + '_' + dateStr + '.jpg';
+      const file = (typeof File !== 'undefined') ? new File([blob], fname, { type: 'image/jpeg' }) : null;
+      const caption = 'KMI-MDF-1 ISO Report\n' + tpl.label + ' (KMI-' + code + ')\nSheet: ' + sk + ' • Date: ' + dateStr;
+
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: 'KMI-' + code + ' ' + tpl.label, text: caption, files: [file] });
+        if (typeof KMIToast === 'function') KMIToast('📲 Shared JPEG: ' + fname);
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+      if (typeof KMIToast === 'function') KMIToast('📥 JPEG downloaded (' + fname + ') — attach it on WhatsApp!');
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      _isoH2cPromise = null;
+      if (typeof KMIToast === 'function') KMIToast('⚠ JPEG share unavailable: ' + (err && err.message ? err.message : 'Error'));
+    } finally {
+      if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
     }
   };
 
