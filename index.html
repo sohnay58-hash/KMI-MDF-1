@@ -9048,6 +9048,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
           <span class="ai-pill ai-pill-cyan" id="isoHubTotalPill">7 ISO FORMS • 0 SAVED</span>
           <button type="button" class="btn-xs" onclick="syncIsoReportsCloud(true)">☁ Sync ISO Cloud</button>
+          <button type="button" class="btn-xs" onclick="isoExportJson()">📤 Export ISO</button>
+          <button type="button" class="btn-xs" onclick="document.getElementById('isoImportFile').click()">📥 Import ISO</button>
+          <input type="file" id="isoImportFile" accept=".json,application/json" style="display:none;" onchange="isoImportJson(this)">
         </div>
       </div>
     </div>
@@ -41937,53 +41940,128 @@ setInterval(function() {
 
   const ISO_CLOUD_URL = (typeof BASE_DB !== 'undefined' ? BASE_DB : atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20v")) + 'kmi_iso_reports_data.json';
   let _isoSyncBusy = false;
+  function _isoTs(r) {
+    if (!r) return 0;
+    const u = Number(r.updatedAt);
+    if (isFinite(u) && u > 0) return u;
+    const s = Number(r.savedAt);
+    if (isFinite(s) && s > 0) return s;
+    const p = Date.parse(String(r.savedAt || ''));
+    return isFinite(p) ? p : 0;
+  }
+  function _isoRecKey(r, idx) {
+    if (!r) return '';
+    if (r.id) return String(r.id);
+    return 'LEGACY-' + String(r.code || '') + '-' + String(r.sheet || '') + '-' + String(r.date || '') + '-' + String(r.savedAt || idx || 0);
+  }
   function _isoMergeArrays(localArr, cloudArr) {
     const map = {};
-    (Array.isArray(cloudArr) ? cloudArr : []).forEach(function(r) {
-      if (!r || !r.id) return;
-      map[String(r.id)] = r;
+    (Array.isArray(cloudArr) ? cloudArr : []).forEach(function(r, i) {
+      if (!r || typeof r !== 'object') return;
+      const k = _isoRecKey(r, i);
+      if (!r.id) r = Object.assign({ id: k }, r);
+      map[k] = r;
     });
-    (Array.isArray(localArr) ? localArr : []).forEach(function(r) {
-      if (!r || !r.id) return;
-      const k = String(r.id);
+    (Array.isArray(localArr) ? localArr : []).forEach(function(r, i) {
+      if (!r || typeof r !== 'object') return;
+      const k = _isoRecKey(r, i);
+      if (!r.id) r = Object.assign({ id: k }, r);
       const ex = map[k];
-      const rt = Number(r.updatedAt || r.savedAt || 0);
-      const et = ex ? Number(ex.updatedAt || ex.savedAt || 0) : -1;
+      const rt = _isoTs(r);
+      const et = ex ? _isoTs(ex) : -1;
       if (!ex || rt >= et) map[k] = r;
     });
     return Object.keys(map).map(function(k) { return map[k]; })
-      .sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || Number(b.updatedAt || b.savedAt || 0) - Number(a.updatedAt || a.savedAt || 0); });
+      .sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (_isoTs(b) - _isoTs(a)); });
   }
-  function _isoPushCloud(arr) {
-    if (navigator.onLine === false) return;
+  function _isoPushCloud(arr, notify) {
+    if (navigator.onLine === false) return Promise.resolve(false);
     try {
-      fetch(ISO_CLOUD_URL, {
+      return fetch(ISO_CLOUD_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Array.isArray(arr) ? arr : [])
-      }).catch(function() {});
-    } catch (e) {}
+      }).then(function(res) {
+        if (!res.ok) {
+          if (notify && typeof KMIToast === 'function') KMIToast('⚠ ISO Cloud upload blocked (HTTP ' + res.status + '). Check Firebase rules.');
+          return false;
+        }
+        return true;
+      }).catch(function(err) {
+        if (notify && typeof KMIToast === 'function') KMIToast('⚠ ISO Cloud upload failed: ' + (err && err.message ? err.message : 'Network error'));
+        return false;
+      });
+    } catch (e) {
+      return Promise.resolve(false);
+    }
   }
   window.syncIsoReportsCloud = function(manual) {
-    if (_isoSyncBusy || navigator.onLine === false) return;
+    if (_isoSyncBusy) return;
+    if (navigator.onLine === false) {
+      if (manual && typeof KMIToast === 'function') KMIToast('⚠ Offline — showing local ISO reports only.');
+      return;
+    }
     _isoSyncBusy = true;
     fetch(ISO_CLOUD_URL, { cache: 'no-store' })
-      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
       .then(function(cloudData) {
         const localArr = _isoLoadAll();
         const cloudArr = Array.isArray(cloudData) ? cloudData : (cloudData && typeof cloudData === 'object' ? Object.values(cloudData) : []);
         const merged = _isoMergeArrays(localArr, cloudArr);
         try { localStorage.setItem(ISO_KEY, JSON.stringify(merged)); } catch (e) {}
-        if (merged.length > cloudArr.length) _isoPushCloud(merged);
+        if (merged.length > cloudArr.length) _isoPushCloud(merged, manual);
         if (typeof window.renderIsoReportsHub === 'function') {
           try { window.renderIsoReportsHub(true); } catch (e) {}
         }
         if (manual && typeof KMIToast === 'function') {
-          KMIToast('☁ ISO Reports synced: ' + merged.length + ' total report(s).');
+          KMIToast('☁ ISO synced — Local: ' + localArr.length + ', Cloud: ' + cloudArr.length + ', Total: ' + merged.length);
         }
       })
-      .catch(function() {})
+      .catch(function(err) {
+        if (manual && typeof KMIToast === 'function') {
+          KMIToast('⚠ ISO Cloud sync error: ' + (err && err.message ? err.message : 'Network error'));
+        }
+      })
       .finally(function() { _isoSyncBusy = false; });
+  };
+  window.isoExportJson = function() {
+    const arr = _isoLoadAll();
+    const blob = new Blob([JSON.stringify(arr, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'kmi_iso_reports_backup_' + _isoTodayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+    if (typeof KMIToast === 'function') KMIToast('📤 Exported ' + arr.length + ' ISO report(s).');
+  };
+  window.isoImportJson = function(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function() {
+      try {
+        const parsed = JSON.parse(String(reader.result || '[]'));
+        const imported = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.kmi_iso_reports_v1) ? parsed.kmi_iso_reports_v1 : []);
+        if (!imported.length) {
+          if (typeof KMIToast === 'function') KMIToast('⚠ No ISO reports found in selected file.');
+          return;
+        }
+        const merged = _isoMergeArrays(_isoLoadAll(), imported);
+        _isoSaveAll(merged);
+        if (typeof window.renderIsoReportsHub === 'function') window.renderIsoReportsHub(true);
+        if (typeof KMIToast === 'function') KMIToast('📥 Imported! Total ISO reports: ' + merged.length + ' (uploading to cloud)');
+      } catch (e) {
+        if (typeof KMIToast === 'function') KMIToast('⚠ Invalid ISO JSON backup file.');
+      } finally {
+        input.value = '';
+      }
+    };
+    reader.readAsText(file);
   };
 
   function _isoSaveAll(arr) {
@@ -42405,13 +42483,14 @@ setInterval(function() {
       date: dateVal,
       savedBy: who.trim(),
       savedAt: new Date().toLocaleString(),
+      updatedAt: Date.now(),
       values: vals
     };
     const all = _isoLoadAll();
     all.push(rec);
     _isoSaveAll(all);
     _isoRenderLedger(code);
-    if (typeof window.renderIsoReportsHub === 'function') window.renderIsoReportsHub();
+    if (typeof window.renderIsoReportsHub === 'function') window.renderIsoReportsHub(true);
     if (typeof KMIToast === 'function') KMIToast('✓ Saved KMI-' + code + ' (' + sk + ') — ' + dateVal);
   };
 
@@ -42436,7 +42515,7 @@ setInterval(function() {
     const all = _isoLoadAll().filter(function(r) { return r.id !== id; });
     _isoSaveAll(all);
     _isoRenderLedger(code);
-    if (typeof window.renderIsoReportsHub === 'function') window.renderIsoReportsHub();
+    if (typeof window.renderIsoReportsHub === 'function') window.renderIsoReportsHub(true);
   };
 
   window.isoPreviewReport = function(code) {
