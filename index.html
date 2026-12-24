@@ -39206,10 +39206,15 @@ function renderMechDrawingsList() {
   const fsec = (document.getElementById('mdFilterSection') || {}).value || 'ALL';
   const ft = (document.getElementById('mdFilterFileType') || {}).value || 'ALL';
 
-  const totalBadge = document.getElementById('mdTotalBadge');
-  if (totalBadge) totalBadge.textContent = mechDrawings.length + ' Drawing' + (mechDrawings.length === 1 ? '' : 's');
+  const _isMmdAutoJpeg = function(d) {
+    return !!(d && String(d.id || '').indexOf('md_pic_') === 0);
+  };
+  const drawingOnlyList = mechDrawings.filter(function(d) { return !_isMmdAutoJpeg(d); });
 
-  const filtered = mechDrawings.filter(function(d) {
+  const totalBadge = document.getElementById('mdTotalBadge');
+  if (totalBadge) totalBadge.textContent = drawingOnlyList.length + ' Drawing' + (drawingOnlyList.length === 1 ? '' : 's');
+
+  const filtered = drawingOnlyList.filter(function(d) {
     if (fp !== 'ALL' && d.plant !== fp) return false;
     if (fs !== 'ALL' && d.site !== fs) return false;
     if (fd !== 'ALL' && d.dept !== fd) return false;
@@ -39230,7 +39235,7 @@ function renderMechDrawingsList() {
 
   if (!filtered.length) {
     grid.innerHTML = '<div style="grid-column:1/-1; padding:26px; text-align:center; border-radius:10px; border:1px dashed rgba(148,163,184,0.28); color:var(--text-3); font-size:12.5px;">' +
-      (mechDrawings.length ? 'No mechanical drawings match your active filters.' : 'No mechanical drawings uploaded yet. Select Plant, Site, Department &amp; Section above and upload a PDF or JPEG drawing.') +
+      (drawingOnlyList.length ? 'No mechanical drawings match your active filters.' : 'No mechanical drawings uploaded yet. Select Plant, Site, Department &amp; Section above and upload a PDF or JPEG drawing.') +
       '</div>';
     return;
   }
@@ -40825,7 +40830,11 @@ setInterval(function() {
     if (_cleanedRtdbUrl > 0 && typeof _persistMechDrawings === 'function') _persistMechDrawings(true);
     const _delSeedMap = (typeof getDeletedIdsMap === 'function') ? getDeletedIdsMap() : {};
     (MMD_SEED_PAYLOAD.drawings || []).forEach(function(dm) {
-      if (dm && dm.id && _delSeedMap[String(dm.id)]) return;
+      if (!dm || !dm.id) return;
+      // Keep auto-extracted Machine Data JPEGs (md_pic_*) inside Machine Mechanical Data only;
+      // do not seed them into the Mechanical Drawings archive (user-uploaded images stay allowed).
+      if (String(dm.id).indexOf('md_pic_') === 0) return;
+      if (_delSeedMap[String(dm.id)]) return;
       const nk = (dm.fileName + '|' + dm.machine).toLowerCase();
       if (!byId[dm.id] && !byName[nk]) {
         mechDrawings.push({
