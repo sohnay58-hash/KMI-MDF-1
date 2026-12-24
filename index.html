@@ -7653,7 +7653,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <option value="night">Night Shift Report</option>
           <option value="both">Day &amp; Night Shift Report</option>
         </select>
-        <button type="button" class="btn-primary" onclick="sharePowderReportWhatsApp()">📲 Share Powder Report (WhatsApp JPEG)</button>
+        <button type="button" class="btn-primary" onclick="sharePowderReportWhatsApp()">📲 Share JPEG (WhatsApp)</button>
+        <button type="button" class="btn-secondary" onclick="exportPowderUsedReport('jpg_download')">🖼 Download JPEG</button>
+        <button type="button" class="btn-info" style="background:#0f4c81; color:#fff; border:none;" onclick="exportPowderUsedReport('pdf_share')">📄 Share PDF</button>
+        <button type="button" class="btn-secondary" onclick="exportPowderUsedReport('pdf_download')">⬇ Download PDF</button>
       </div>
     </div>
 
@@ -13903,7 +13906,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           if (glueKg > 0 && bds > 0) mGlueBds += bds;
           if (r.dayWater > 0) { wSum += Number(r.dayWater); wCnt++; }
           if (r.nightWater > 0) { wSum += Number(r.nightWater); wCnt++; }
-          return '<tr><td><strong>' + r.date + '</strong></td><td>' + escapeHtml(r.powderType) + '</td><td>' + dp + '</td><td>' + np + '</td><td><strong>' + bds + '</strong></td><td>' + bags + '</td><td>' + powBd.toFixed(2) + '</td><td>' + glueBd.toFixed(2) + '</td><td>' + woodBd.toFixed(2) + '</td><td>' + (r.powerKwh || '-') + '</td><td class="no-print"><button type="button" class="btn-success btn-xs" title="Share Powder Report JPEG on WhatsApp" onclick="sharePowderReportWhatsApp(\'' + r.id + '\')">📲</button>' + (typeof getModulePerm === 'function' && getModulePerm('viewPowder') === 'write' ? ' <button type="button" class="btn-primary btn-xs" onclick="editPowderRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deletePowderRecord(\'' + r.id + '\')">🗑</button>' : '') + '</td></tr>';
+          return '<tr><td><strong>' + r.date + '</strong></td><td>' + escapeHtml(r.powderType) + '</td><td>' + dp + '</td><td>' + np + '</td><td><strong>' + bds + '</strong></td><td>' + bags + '</td><td>' + powBd.toFixed(2) + '</td><td>' + glueBd.toFixed(2) + '</td><td>' + woodBd.toFixed(2) + '</td><td>' + (r.powerKwh || '-') + '</td><td class="no-print"><button type="button" class="btn-success btn-xs" title="Share Powder Report JPEG on WhatsApp" onclick="sharePowderReportWhatsApp(\'' + r.id + '\')">📲</button> <button type="button" class="btn-primary btn-xs" title="Download Powder Report JPEG" onclick="exportPowderUsedReport(\'jpg_download\', \'' + r.id + '\')">🖼</button> <button type="button" class="btn-warning btn-xs" title="Download Powder Report PDF" onclick="exportPowderUsedReport(\'pdf_download\', \'' + r.id + '\')">📄</button>' + (typeof getModulePerm === 'function' && getModulePerm('viewPowder') === 'write' ? ' <button type="button" class="btn-primary btn-xs" onclick="editPowderRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deletePowderRecord(\'' + r.id + '\')">🗑</button>' : '') + '</td></tr>';
         }).join('')
       : '<tr><td colspan="11">No consumption records for selected month.</td></tr>';
 
@@ -14065,231 +14068,438 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function buildPowderUsedReportCanvas(data) {
-    const W = 1000, H = 1140;
+    // Exact A4 portrait proportion matching executive Powder Used Report template
+    const W = 1050, H = 1485;
     const canvas = document.createElement('canvas');
-    const _dpi = 3; canvas.width = W * _dpi; canvas.height = H * _dpi;
-    const ctx = canvas.getContext('2d'); ctx.scale(_dpi, _dpi); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    const _dpi = 3;
+    canvas.width = W * _dpi;
+    canvas.height = H * _dpi;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(_dpi, _dpi);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
-    ctx.fillStyle = '#eef3f9';
+    const shiftFullLabel = data.shiftMode === 'day' ? 'DAY SHIFT' : (data.shiftMode === 'night' ? 'NIGHT SHIFT' : 'DAY & NIGHT');
+    const padX = 56;
+    const innerW = W - padX * 2;
+
+    // Soft outer backdrop
+    ctx.fillStyle = '#eef2f6';
     ctx.fillRect(0, 0, W, H);
 
-    _drawKmiRoundedRect(ctx, 26, 26, W - 52, H - 52, 22);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
+    // Outer white rounded sheet card
+    const sheetX = 24, sheetY = 24, sheetW = W - 48, sheetH = H - 48;
     ctx.save();
-    _drawKmiRoundedRect(ctx, 26, 26, W - 52, H - 52, 22);
-    ctx.clip();
-
-    const hdrGrad = ctx.createLinearGradient(26, 26, W - 26, 178);
-    hdrGrad.addColorStop(0, '#092d5e');
-    hdrGrad.addColorStop(1, '#0d4488');
-    ctx.fillStyle = hdrGrad;
-    ctx.fillRect(26, 26, W - 52, 152);
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.10)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 4;
+    _drawKmiRoundedRect(ctx, sheetX, sheetY, sheetW, sheetH, 20);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
     ctx.restore();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'left';
-    ctx.font = '800 36px "Plus Jakarta Sans", Arial, sans-serif';
-    ctx.fillText('POWDER USED', 60, 82);
-    ctx.fillText('REPORT', 60, 122);
-    ctx.fillStyle = '#dbeafe';
-    ctx.font = '600 17px "Plus Jakarta Sans", Arial, sans-serif';
-    ctx.fillText('PRODUCTION & GLUE DEPARTMENT', 60, 154);
-
-    if (typeof drawKmiCanvasHeaderLogo === 'function') {
-      await drawKmiCanvasHeaderLogo(ctx, 594, 58, 168, 66);
-    }
-
-    _drawKmiRoundedRect(ctx, 778, 58, 168, 66, 12);
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(147,197,253,0.55)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = '#bfdbfe';
-    ctx.font = '700 13px "Plus Jakarta Sans", Arial, sans-serif';
-    ctx.fillText('SHIFT', 796, 82);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 ' + (data.shiftBadge.length > 6 ? '18px' : '24px') + ' "Plus Jakarta Sans", Arial, sans-serif';
-    ctx.fillText(data.shiftBadge, 796, 110);
-
-    _drawKmiRoundedRect(ctx, 58, 200, W - 116, 54, 12);
-    ctx.fillStyle = '#edf3fc';
-    ctx.fill();
-    ctx.strokeStyle = '#c8d9ee';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    ctx.fillStyle = '#0f294a';
-    ctx.font = '800 17px "Plus Jakarta Sans", Arial, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('DATE:  ' + data.dateDMY, 82, 233);
-    ctx.textAlign = 'center';
-    ctx.fillText('TIME:  ' + data.timeStr, W / 2 - 20, 233);
-    ctx.textAlign = 'right';
-    ctx.fillText(data.shiftReportLabel, W - 82, 233);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#0f294a';
-    ctx.font = '800 19px "Plus Jakarta Sans", Arial, sans-serif';
-    ctx.fillText('PRODUCTION & CONSUMPTION', 58, 294);
-
-    const tblX = 58, tblY = 312, tblW = W - 116, tblH = 380;
-    _drawKmiRoundedRect(ctx, tblX, tblY, tblW, tblH, 14);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-    ctx.strokeStyle = '#cbd5e1';
+    _drawKmiRoundedRect(ctx, sheetX, sheetY, sheetW, sheetH, 20);
+    ctx.strokeStyle = '#d3dce8';
     ctx.lineWidth = 1.6;
     ctx.stroke();
 
+    // Header Navy Gradient Banner (clipped to top corners)
+    const hdrH = 178;
     ctx.save();
-    _drawKmiRoundedRect(ctx, tblX, tblY, tblW, tblH, 14);
+    _drawKmiRoundedRect(ctx, sheetX, sheetY, sheetW, sheetH, 20);
     ctx.clip();
+    const hdrGrad = ctx.createLinearGradient(sheetX, sheetY, sheetX + sheetW, sheetY + hdrH);
+    hdrGrad.addColorStop(0, '#072448');
+    hdrGrad.addColorStop(0.55, '#0e3c72');
+    hdrGrad.addColorStop(1, '#082c56');
+    ctx.fillStyle = hdrGrad;
+    ctx.fillRect(sheetX, sheetY, sheetW, hdrH);
 
-    ctx.fillStyle = '#0a3368';
-    ctx.fillRect(tblX, tblY, tblW, 60);
+    // Subtle diagonal light sheen on header
+    const sheen = ctx.createLinearGradient(sheetX, sheetY, sheetX + 420, sheetY + hdrH);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.06)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(sheetX, sheetY, sheetW, hdrH);
+
+    // Subtle divider line above PRODUCTION DEPARTMENT
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(sheetX + 32, sheetY + 132);
+    ctx.lineTo(sheetX + sheetW - 32, sheetY + 132);
+    ctx.stroke();
+    ctx.restore();
+
+    // Header Title (Left)
     ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'left';
+    ctx.font = '800 40px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('POWDER USED', sheetX + 34, sheetY + 62);
+    ctx.fillText('REPORT', sheetX + 34, sheetY + 106);
+
+    ctx.fillStyle = '#e2ebf7';
+    ctx.font = '600 18px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('PRODUCTION DEPARTMENT', sheetX + 34, sheetY + 158);
+
+    // KMI Group Logo Box (Right-Center)
+    const shiftBoxW = 192, shiftBoxH = 74;
+    const shiftBoxX = sheetX + sheetW - 32 - shiftBoxW;
+    const shiftBoxY = sheetY + 34;
+    const logoW = 166, logoH = 74;
+    const logoX = shiftBoxX - 18 - logoW;
+    const logoY = shiftBoxY;
+
+    if (typeof drawKmiCanvasHeaderLogo === 'function') {
+      await drawKmiCanvasHeaderLogo(ctx, logoX, logoY, logoW, logoH);
+    }
+
+    // Shift Badge Pill (Top-Right)
+    _drawKmiRoundedRect(ctx, shiftBoxX, shiftBoxY, shiftBoxW, shiftBoxH, 12);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(226, 235, 247, 0.42)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.textAlign = 'left';
+    ctx.font = '600 13px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('SHIFT:', shiftBoxX + 18, shiftBoxY + 28);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 ' + (shiftFullLabel.length > 10 ? '20px' : '22px') + ' "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText(shiftFullLabel, shiftBoxX + 18, shiftBoxY + 56);
+
+    // Meta Summary Bar (DATE | TOTAL PRESS | SHIFT)
+    const metaY = 232, metaH = 58;
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.05)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 2;
+    _drawKmiRoundedRect(ctx, padX, metaY, innerW, metaH, 12);
+    ctx.fillStyle = '#f9fbfd';
+    ctx.fill();
+    ctx.restore();
+    _drawKmiRoundedRect(ctx, padX, metaY, innerW, metaH, 12);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f294a';
     ctx.font = '800 19px "Plus Jakarta Sans", Arial, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('METRIC', tblX + 26, tblY + 37);
+    ctx.fillText('DATE:  ' + data.dateDMY, padX + 26, metaY + 36);
+    ctx.textAlign = 'center';
+    ctx.fillText('TOTAL PRESS:  ' + Number(data.totalPress).toLocaleString(), W / 2, metaY + 36);
     ctx.textAlign = 'right';
-    ctx.fillText('VALUE', tblX + tblW - 26, tblY + 37);
+    ctx.fillText(shiftFullLabel, padX + innerW - 26, metaY + 36);
 
-    const rows = [
-      ['Total Press', Number(data.totalPress).toLocaleString()],
-      ['Total Board', Number(data.totalBoards).toLocaleString()],
-      ['Total Volume', data.totalM3.toFixed(2) + ' m\u00B3'],
-      ['Total Bags Used', Number(data.totalBags).toLocaleString()],
-      ['Total Used', Number(data.totalUsedKg).toLocaleString() + ' kg']
+    // 4 KPI Cards Row
+    const kpiY = 316, kpiH = 132, kpiGap = 16;
+    const kpiW = (innerW - kpiGap * 3) / 4;
+    const kpiCards = [
+      {
+        title: 'TOTAL USED KG',
+        value: Number(data.totalUsedKg).toLocaleString() + ' kg',
+        sub: 'Total Bags Used: ' + Number(data.totalBags).toLocaleString(),
+        valColor: '#0f294a'
+      },
+      {
+        title: 'TOTAL BOARDS',
+        value: Number(data.totalBoards).toLocaleString(),
+        sub: 'Total Volume: ' + data.totalM3.toFixed(2) + ' m\u00B3',
+        valColor: '#0e3c72'
+      },
+      {
+        title: 'KG PER SHEET',
+        value: data.kgPerSheet.toFixed(2) + ' kg',
+        sub: 'Per Board Consumption',
+        valColor: '#0e3c72'
+      },
+      {
+        title: 'KG PER M\u00B3',
+        value: data.kgPerM3.toFixed(2) + ' kg',
+        sub: 'Volumetric Consumption',
+        valColor: '#b45309'
+      }
     ];
-    const rowH = 64;
-    rows.forEach(function(rw, idx) {
-      const ry = tblY + 60 + idx * rowH;
+
+    kpiCards.forEach(function(c, i) {
+      const kx = padX + i * (kpiW + kpiGap);
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.04)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+      _drawKmiRoundedRect(ctx, kx, kpiY, kpiW, kpiH, 14);
+      ctx.fillStyle = '#fafcff';
+      ctx.fill();
+      ctx.restore();
+      _drawKmiRoundedRect(ctx, kx, kpiY, kpiW, kpiH, 14);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#475569';
+      ctx.font = '700 13px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(c.title, kx + 18, kpiY + 32);
+
+      ctx.fillStyle = c.valColor;
+      const vSize = c.value.length > 9 ? 29 : 34;
+      ctx.font = '800 ' + vSize + 'px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(c.value, kx + 18, kpiY + 80);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 13.5px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(c.sub, kx + 18, kpiY + 110);
+    });
+
+    // Helper for rounded navy table header pill
+    function drawNavyTblHeader(y, h, cols) {
+      _drawKmiRoundedRect(ctx, padX, y, innerW, h, 11);
+      ctx.fillStyle = '#092e5b';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 16px "Plus Jakarta Sans", Arial, sans-serif';
+      cols.forEach(function(col) {
+        ctx.textAlign = col.align || 'left';
+        ctx.fillText(col.label, col.x, y + Math.round(h / 2) + 6);
+      });
+    }
+
+    // Section 1: PRODUCTION & CONSUMPTION SUMMARY
+    const sec1TitleY = 508;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 20px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('PRODUCTION & CONSUMPTION SUMMARY', padX, sec1TitleY);
+
+    const t1Y = 524, t1HdrH = 52, t1RowH = 62;
+    const t1Rows = [
+      ['Total Press', Number(data.totalPress).toLocaleString(), 'Presses'],
+      ['Total Board', Number(data.totalBoards).toLocaleString(), 'Sheets'],
+      ['Total Volume', data.totalM3.toFixed(2), 'm\u00B3'],
+      ['Total Bag Used', Number(data.totalBags).toLocaleString(), 'Bags'],
+      ['Total Used KG', Number(data.totalUsedKg).toLocaleString(), 'kg'],
+      ['Kg Per Sheet', data.kgPerSheet.toFixed(2), 'kg/sheet'],
+      ['Kg Per m\u00B3', data.kgPerM3.toFixed(2), 'kg/m\u00B3']
+    ];
+    const col1X = padX + 26;
+    const col2X = padX + 435;
+    const col3X = padX + 670;
+
+    drawNavyTblHeader(t1Y, t1HdrH, [
+      { label: 'PARAMETER', x: col1X, align: 'left' },
+      { label: 'VALUE', x: col2X, align: 'left' },
+      { label: 'UNIT / NOTES', x: col3X, align: 'left' }
+    ]);
+
+    const t1BodyY = t1Y + t1HdrH;
+    const t1BodyH = t1Rows.length * t1RowH;
+
+    // Alternating subtle row backgrounds
+    t1Rows.forEach(function(rw, idx) {
+      const ry = t1BodyY + idx * t1RowH;
       if (idx % 2 === 1) {
-        ctx.fillStyle = '#f3f7fd';
-        ctx.fillRect(tblX, ry, tblW, rowH);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(padX, ry, innerW, t1RowH);
       }
       ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(tblX, ry + rowH);
-      ctx.lineTo(tblX + tblW, ry + rowH);
+      ctx.moveTo(padX, ry + t1RowH);
+      ctx.lineTo(padX + innerW, ry + t1RowH);
       ctx.stroke();
     });
 
+    // Diagonal KMI Group Watermark behind Section 1 & top of Section 2 (matching reference)
     try {
       if (!_kmiWatermarkImgCache && typeof loadImgForCanvas === 'function') {
         _kmiWatermarkImgCache = await loadImgForCanvas(KMI_LOGO_WATERMARK);
       }
       if (_kmiWatermarkImgCache) {
         ctx.save();
-        ctx.globalAlpha = 0.08;
-        ctx.translate(tblX + tblW / 2, tblY + 60 + (tblH - 60) / 2);
-        ctx.rotate(-0.26);
-        const wmW = 420;
+        ctx.globalAlpha = 0.085;
+        ctx.translate(W / 2, t1BodyY + t1BodyH * 0.72);
+        ctx.rotate(-0.24);
+        const wmW = 540;
         const wmH = wmW * (_kmiWatermarkImgCache.height / Math.max(1, _kmiWatermarkImgCache.width));
         ctx.drawImage(_kmiWatermarkImgCache, -wmW / 2, -wmH / 2, wmW, wmH);
         ctx.restore();
       }
     } catch (e) {}
 
-    rows.forEach(function(rw, idx) {
-      const ry = tblY + 60 + idx * rowH;
+    // Section 1 text drawn crisply above watermark
+    t1Rows.forEach(function(rw, idx) {
+      const ry = t1BodyY + idx * t1RowH + 38;
+      ctx.textAlign = 'left';
       ctx.fillStyle = '#1e293b';
-      ctx.font = '600 20px "Plus Jakarta Sans", Arial, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(rw[0], tblX + 26, ry + 40);
+      ctx.font = '500 20px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(rw[0], col1X, ry);
 
-      ctx.fillStyle = '#092d5e';
-      ctx.font = '800 22px "Plus Jakarta Sans", Arial, sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(rw[1], tblX + tblW - 26, ry + 40);
-    });
-    ctx.restore();
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#0f294a';
-    ctx.font = '800 19px "Plus Jakarta Sans", Arial, sans-serif';
-    ctx.fillText('CONSUMPTION SUMMARY', 58, 734);
-
-    const sumW = (tblW - 22) / 2;
-    const sumY = 752, sumH = 112;
-    [
-      { lbl: 'KG PER SHEET', val: data.kgPerSheet.toFixed(2) + ' kg', x: tblX },
-      { lbl: 'KG PER M\u00B3', val: data.kgPerM3.toFixed(2) + ' kg', x: tblX + sumW + 22 }
-    ].forEach(function(card) {
-      _drawKmiRoundedRect(ctx, card.x, sumY, sumW, sumH, 14);
-      ctx.fillStyle = '#edf3fc';
-      ctx.fill();
-      ctx.strokeStyle = '#c8d9ee';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 20px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(rw[1], col2X, ry);
 
       ctx.fillStyle = '#334155';
-      ctx.font = '700 15px "Plus Jakarta Sans", Arial, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(card.lbl, card.x + 22, sumY + 36);
-
-      ctx.fillStyle = '#092d5e';
-      ctx.font = '800 32px "Plus Jakarta Sans", Arial, sans-serif';
-      ctx.fillText(card.val, card.x + 22, sumY + 84);
+      ctx.font = '500 20px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(rw[2], col3X, ry);
     });
 
-    _drawKmiRoundedRect(ctx, tblX, 896, tblW, 44, 12);
-    ctx.fillStyle = '#0a3368';
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 17px "Plus Jakarta Sans", Arial, sans-serif';
+    // Section 2: OPERATIONAL PARAMETERS
+    const sec2TitleY = t1BodyY + t1BodyH + 54;
     ctx.textAlign = 'left';
-    ctx.fillText('DOSING PARAMETERS', tblX + 22, 924);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 20px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('OPERATIONAL PARAMETERS', padX, sec2TitleY);
 
-    const dosW = (tblW - 32) / 3;
-    const dosY = 958, dosH = 118;
-    [
-      { lbl: 'SCREW FREQUENCY', val: data.screwFreqText, x: tblX },
-      { lbl: 'FEEDING PUMP FRQ', val: data.pumpFreqText, x: tblX + dosW + 16 },
-      { lbl: 'WATER PER MINUTE', val: data.waterText, x: tblX + (dosW + 16) * 2 }
-    ].forEach(function(card) {
-      _drawKmiRoundedRect(ctx, card.x, dosY, dosW, dosH, 14);
-      ctx.fillStyle = '#edf3fc';
-      ctx.fill();
-      ctx.strokeStyle = '#c8d9ee';
-      ctx.lineWidth = 1.5;
+    const t2Y = sec2TitleY + 16, t2HdrH = 52, t2RowH = 66;
+    const t2Col2X = padX + 615;
+    const t2Rows = [
+      ['Screw Frequency (Frq)', data.screwFreqText],
+      ['Feeding Pump Frequency (Frq)', data.pumpFreqText],
+      ['Water Per Minute', data.waterText]
+    ];
+
+    drawNavyTblHeader(t2Y, t2HdrH, [
+      { label: 'PARAMETER', x: col1X, align: 'left' },
+      { label: 'MEASURED VALUE', x: t2Col2X, align: 'left' }
+    ]);
+
+    const t2BodyY = t2Y + t2HdrH;
+    t2Rows.forEach(function(rw, idx) {
+      const ry = t2BodyY + idx * t2RowH;
+      if (idx % 2 === 1) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(padX, ry, innerW, t2RowH);
+      }
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(padX, ry + t2RowH);
+      ctx.lineTo(padX + innerW, ry + t2RowH);
       ctx.stroke();
 
-      ctx.fillStyle = '#334155';
-      ctx.font = '700 14px "Plus Jakarta Sans", Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(card.lbl, card.x + dosW / 2, dosY + 38);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '500 20px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(rw[0], col1X, ry + 41);
 
-      ctx.fillStyle = '#092d5e';
-      ctx.font = '800 ' + (card.val.length > 10 ? '22px' : '28px') + ' "Plus Jakarta Sans", Arial, sans-serif';
-      ctx.fillText(card.val, card.x + dosW / 2, dosY + 86);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 20px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(rw[1], t2Col2X, ry + 41);
     });
+
+    // Subtle footer metadata
+    const ftrY = H - 64;
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padX, ftrY - 18);
+    ctx.lineTo(padX + innerW, ftrY - 18);
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '500 13px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('KMI-MDF-1 ERP  \u2022  Powder Type: ' + (data.powderType || 'Calcium Carbonate'), padX, ftrY + 4);
+    ctx.textAlign = 'right';
+    ctx.fillText('Generated: ' + data.dateDMY + '  ' + data.timeStr, padX + innerW, ftrY + 4);
 
     return canvas;
   }
 
-  async function sharePowderReportWhatsApp(recordId, explicitShiftMode) {
-    const data = getPowderReportPayload(recordId, explicitShiftMode);
-    if (!data) {
-      if (typeof KMIToast === 'function') KMIToast('Enter 1 or 2 shift data (or save a record) first.');
-      return;
-    }
-    if (typeof KMIToast === 'function') KMIToast('🖼 Generating Powder Used Report JPEG...');
-    const canvas = await buildPowderUsedReportCanvas(data);
-    const txt = '*KMI POWDER USED REPORT (' + data.shiftReportLabel + ')*\n' +
+  function _buildPowderWhatsAppText(data) {
+    return '*KMI POWDER USED REPORT (' + data.shiftReportLabel + ')*\n' +
       'Date: *' + data.dateDMY + '* | Time: *' + data.timeStr + '*\n' +
       'Total Press: *' + data.totalPress + '* | Boards: *' + data.totalBoards.toLocaleString() + '* | Volume: *' + data.totalM3.toFixed(2) + ' m\u00B3*\n' +
       'Bags Used: *' + data.totalBags + '* (' + data.totalUsedKg.toLocaleString() + ' kg)\n' +
       'Kg/Sheet: *' + data.kgPerSheet.toFixed(2) + ' kg* | Kg/m\u00B3: *' + data.kgPerM3.toFixed(2) + ' kg*\n' +
       'Screw: *' + data.screwFreqText + '* | Pump: *' + data.pumpFreqText + '* | Water: *' + data.waterText + '*';
+  }
+
+  async function exportPowderUsedReport(mode, recordId, explicitShiftMode) {
+    const data = getPowderReportPayload(recordId, explicitShiftMode);
+    if (!data) {
+      if (typeof KMIToast === 'function') KMIToast('Enter 1 or 2 shift data (or save a record) first.');
+      return;
+    }
+    const action = mode || 'jpg_share';
     const baseName = 'KMI_Powder_Used_' + data.shiftMode.toUpperCase() + '_' + data.date;
-    return shareOrDownloadJpegPages([canvas], baseName, 'Powder Used Report • ' + data.shiftReportLabel, txt);
+    const title = 'Powder Used Report \u2022 ' + data.shiftReportLabel;
+    const txt = _buildPowderWhatsAppText(data);
+
+    if (typeof KMIToast === 'function') {
+      KMIToast((action.indexOf('pdf') === 0 ? '📄 Generating Powder Used Report PDF...' : '🖼 Generating Powder Used Report JPEG...'));
+    }
+
+    const canvas = await buildPowderUsedReportCanvas(data);
+
+    if (action === 'jpg_download') {
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = baseName + '.jpg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (typeof KMIToast === 'function') KMIToast('🖼 Downloaded ' + baseName + '.jpg');
+      return true;
+    }
+
+    if (action === 'jpg_share') {
+      return shareOrDownloadJpegPages([canvas], baseName, title, txt);
+    }
+
+    if (action === 'pdf_download' || action === 'pdf_share') {
+      const dataUrlJpg = canvas.toDataURL('image/jpeg', 0.94);
+      try {
+        if (typeof window.jspdf === 'undefined' && typeof loadJsPdfLib === 'function') {
+          await loadJsPdfLib();
+        }
+      } catch (e) {}
+
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        pdf.addImage(dataUrlJpg, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+
+        if (action === 'pdf_download') {
+          pdf.save(baseName + '.pdf');
+          if (typeof KMIToast === 'function') KMIToast('📄 Downloaded ' + baseName + '.pdf');
+          return true;
+        }
+
+        // Share PDF via Web Share API on mobile / supported browsers
+        try {
+          const pdfBlob = pdf.output('blob');
+          if (pdfBlob && navigator.canShare && typeof File !== 'undefined') {
+            const pdfFile = new File([pdfBlob], baseName + '.pdf', { type: 'application/pdf' });
+            if (navigator.canShare({ files: [pdfFile] })) {
+              await navigator.share({ files: [pdfFile], title: title, text: txt });
+              return true;
+            }
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return false;
+        }
+
+        // Fallback: download PDF and open WhatsApp Web
+        pdf.save(baseName + '.pdf');
+        if (typeof KMIToast === 'function') KMIToast('📄 PDF downloaded — attach ' + baseName + '.pdf in WhatsApp!');
+        window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+        return false;
+      }
+
+      // If jsPDF unavailable, fallback cleanly to JPEG download/share
+      if (typeof KMIToast === 'function') KMIToast('⚠️ PDF library unavailable — exporting JPEG instead.');
+      return action === 'pdf_download'
+        ? exportPowderUsedReport('jpg_download', recordId, explicitShiftMode)
+        : shareOrDownloadJpegPages([canvas], baseName, title, txt);
+    }
+  }
+
+  async function sharePowderReportWhatsApp(recordId, explicitShiftMode) {
+    return exportPowderUsedReport('jpg_share', recordId, explicitShiftMode);
   }
 
   // =========================================================
