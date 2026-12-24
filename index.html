@@ -41608,6 +41608,137 @@ setInterval(function() {
   }
 </style>
 
+<style id="kmiDashSleekTiles">
+  /* ── Compact Plant Target Control + Monthly OEE / Open WOs / Plant Strength ── */
+  #viewDashboard .twin-stage > .card-3d {
+    padding: 9px 12px !important;
+    margin-bottom: 8px !important;
+  }
+  #viewDashboard .twin-stage > .card-3d .card-header {
+    padding-bottom: 6px !important;
+    margin-bottom: 8px !important;
+  }
+  #viewDashboard .twin-stage > .card-3d .card-header h2 {
+    font-size: 13.5px !important;
+  }
+  #viewDashboard .twin-stage .field-grid {
+    margin-bottom: 8px !important;
+    gap: 8px !important;
+  }
+  #viewDashboard .twin-stage input[type="number"] {
+    min-height: 30px !important;
+    padding: 4px 9px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+  }
+  #viewDashboard .summary-strip {
+    gap: 7px !important;
+    margin-top: 0 !important;
+  }
+  #viewDashboard .summary-strip > div {
+    padding: 5px 10px !important;
+    border-radius: 7px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    min-height: 0 !important;
+  }
+  #viewDashboard .summary-strip > div > span {
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+  }
+  #viewDashboard .summary-strip > div > strong {
+    font-size: 14px !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+  }
+
+  /* ── Sleek & Short Last 24 Hr Summary Tiles ── */
+  #viewDashboard .kpi-grid-3-24h {
+    gap: 7px !important;
+    margin-bottom: 8px !important;
+  }
+  #viewDashboard .kpi-tile.kpi-24h {
+    padding: 5px 10px !important;
+    border-radius: 8px !important;
+    gap: 1px !important;
+  }
+  #viewDashboard .kpi-tile.kpi-24h .lbl {
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+  }
+  #viewDashboard .kpi-tile.kpi-24h .kpi-24h-tag {
+    font-size: 8px !important;
+    padding: 1px 5px !important;
+  }
+  #viewDashboard .kpi-tile.kpi-24h .val {
+    font-size: 14.5px !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+  }
+  #viewDashboard .kpi-tile.kpi-24h .sub {
+    font-size: 8.8px !important;
+    line-height: 1.15 !important;
+  }
+  #viewDashboard .kpi-tile.kpi-24h .kpi-24h-bar {
+    height: 3px !important;
+    margin-top: 3px !important;
+  }
+
+  /* ── Sleek & Short Monthly 6-Tile Row ── */
+  #viewDashboard .kpi-grid-5 {
+    gap: 7px !important;
+    margin-bottom: 10px !important;
+  }
+  #viewDashboard .kpi-grid-5 > .kpi-tile {
+    padding: 6px 9px !important;
+    border-radius: 8px !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1px !important;
+  }
+  #viewDashboard .kpi-grid-5 > .kpi-tile .lbl {
+    font-size: 8.8px !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0.02em !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #viewDashboard .kpi-grid-5 > .kpi-tile .val {
+    font-size: 14.5px !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+    font-weight: 900 !important;
+  }
+  #viewDashboard .kpi-grid-5 > .kpi-tile .sub {
+    font-size: 8.8px !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  @media (max-width: 720px) {
+    #viewDashboard .summary-strip > div {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 2px !important;
+      padding: 5px 8px !important;
+    }
+    #viewDashboard .kpi-grid-5 > .kpi-tile .lbl,
+    #viewDashboard .kpi-grid-5 > .kpi-tile .sub {
+      white-space: normal !important;
+    }
+  }
+</style>
+
 <script>
 (function() {
   const ISO_KEY = 'kmi_iso_reports_v1';
