@@ -6481,7 +6481,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-          <button type="button" id="sidebarOnlineBadge" class="btn-xs" style="display:none; padding:2px 6px; font-size:9.5px; border-radius:999px; background:rgba(16,185,129,0.16); color:var(--emerald); border:1px solid rgba(16,185,129,0.4);" onclick="switchView('viewAdmin')" title="View Online Users">🟢 1</button>
+          <button type="button" id="sidebarOnlineBadge" class="btn-xs" style="display:none; padding:2px 6px; font-size:9.5px; border-radius:999px; background:rgba(16,185,129,0.16); color:var(--emerald); border:1px solid rgba(16,185,129,0.4);" onclick="switchView('viewMessenger')" title="View Online Users &amp; Chat">🟢 1</button>
         </div>
       </div>
 
@@ -6619,6 +6619,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
       <button type="button" class="dock-tab sidebar-item" data-view="viewReports" onclick="switchView('viewReports', this)"><span class="sidebar-item-label">📄 13. Downloads &amp; Reports</span></button>
       <button type="button" class="dock-tab sidebar-item" id="navAdminBtn" style="display:none;" data-view="viewAdmin" onclick="switchView('viewAdmin', this)"><span class="sidebar-item-label">🛡️ Admin RBAC</span></button>
+      <button type="button" class="dock-tab sidebar-item" id="navMessengerBtn" data-view="viewMessenger" onclick="switchView('viewMessenger', this)"><span class="sidebar-item-label">💬 Messenger &amp; Online</span><span class="msg-nav-unread" id="sidebarMsgUnreadBadge">0</span></button>
       <button type="button" class="dock-tab sidebar-item" data-view="viewAllModules" onclick="switchView('viewAllModules', this)"><span class="sidebar-item-label">📱 All Modules Hub</span></button>
     </nav>
 
@@ -6674,6 +6675,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <span id="offlineSyncBadge" onclick="flushOfflineSyncQueue(true)" title="Offline Cache &amp; Auto-Sync Status" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; font-size:10.5px; font-weight:800; background:rgba(16,185,129,0.12); color:#10b981; border:1px solid rgba(16,185,129,0.35); cursor:pointer;">🟢 Online</span>
 
           <button type="button" class="btn-primary" onclick="printCurrentView()">🖨 Print</button>
+          <button type="button" id="headerMessengerBtn" class="btn-xs" onclick="switchView('viewMessenger')" title="Team Messenger &amp; Online Users" style="display:inline-flex; align-items:center; gap:5px; font-weight:800;">💬 Chat <span id="headerMsgUnreadCount" style="display:none; background:#EF4444; color:#fff; border-radius:999px; padding:1px 6px; font-size:10px; font-weight:800;">0</span></button>
           <button type="button" id="aiCopilotBtn" onclick="openAiCopilotDrawer()" title="AI Plant Diagnostics & Live Insights">✨ AI Copilot</button>
           <button type="button" class="btn-success" onclick="openWhatsAppSummaryModal()" title="One-Click WhatsApp Shift Management Summary">📲 Shift Summary</button>
           <button type="button" class="btn-xs" onclick="shareCurrentViewWhatsApp()" title="Quick Share Current View">📲 WhatsApp</button>
@@ -6703,7 +6705,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     </div>
   </div>
   <div style="display:flex; flex-wrap:wrap; gap:6px; padding:7px 8px; margin-bottom:8px; border-radius:9px; background:var(--surface-2); border:1px solid var(--border-1); align-items:center;">
-    <button type="button" id="notifEnableToggleBtn" class="btn-xs" onclick="toggleNotifEnabled()" title="Turn Mobile Status Bar Notifications ON or OFF">🔔 Alerts: ON</button>
+    <button type="button" id="notifEnableToggleBtn" class="btn-xs" onclick="toggleNotifEnabled()" title="Turn General ERP Status Bar Notifications ON or OFF">🔔 Alerts: ON</button>
+    <button type="button" id="chatNotifToggleBtn" class="btn-xs" onclick="toggleChatNotifEnabled()" title="Turn Chat Message Status Bar Notifications ON or OFF separately">💬 Chat Alerts: ON</button>
     <button type="button" id="notifSoundToggleBtn" class="btn-xs" onclick="toggleNotifSound()" title="Mute or Unmute Notification Sound">🔊 Sound: ON</button>
     <button type="button" class="btn-xs btn-primary" onclick="testPlantNotification()" title="Send a Test Mobile Status Bar Notification">▶ Test</button>
     <button type="button" id="notifPushSetupBtn" class="btn-xs btn-success" onclick="enableKmiBackgroundPush()" title="Enable Mobile Status Bar Push Notifications even when app is closed or logged out">📲 Enable Push</button>
@@ -10917,8 +10920,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
               <option value="none">Entry Only — Block Editing / Deleting Old Reports</option>
             </select>
             <div class="rbac-click-group" data-for="admPermEditOld" id="rbacEditOldBtns">
-              <button type="button" class="rbac-chip" data-val="allow" onclick="setRbacChip('admPermEditOld','allow',this)">✔ Allow Edit &amp; Delete</button>
-              <button type="button" class="rbac-chip" data-val="none" onclick="setRbacChip('admPermEditOld','none',this)">🔒 Entry Only (No Edit Old)</button>
+              <label class="rbac-chk-btn" data-val="allow"><input type="checkbox" class="rbac-chk-input" data-for="admPermEditOld" data-val="allow" onchange="setRbacChip('admPermEditOld','allow',this)"><span>✔ Allow Edit &amp; Delete</span></label>
+              <label class="rbac-chk-btn" data-val="none"><input type="checkbox" class="rbac-chk-input" data-for="admPermEditOld" data-val="none" onchange="setRbacChip('admPermEditOld','none',this)"><span>🔒 Entry Only (No Edit Old)</span></label>
             </div>
           </div>
         </div>
@@ -10941,9 +10944,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <h2>🕵️ Admin Activity &amp; Audit Log — Every User Action Across All Modules</h2>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
           <span class="badge b-amber" id="auditCountBadge">0 Logs</span>
+          <button type="button" class="btn-primary btn-xs" onclick="refreshAuditLogsCloud()">↻ Refresh Logs</button>
           <button type="button" class="btn-xs" onclick="exportAuditTrailCSV()">📄 Export CSV</button>
           <button type="button" class="btn-danger btn-xs" onclick="clearAuditTrailConfirm()">🗑 Clear Logs</button>
         </div>
+      </div>
+      <div id="auditUserSummaryGrid" class="audit-user-summary-grid">
+        <div style="font-size:11px; color:var(--text-3);">Activity summary by user will appear here once logs sync.</div>
       </div>
       <div class="field-grid" style="margin-bottom:10px;">
         <div class="f-group">
@@ -10971,6 +10978,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <option value="Sanding Wastage">Sanding Wastage</option>
             <option value="Maintenance WOs">Maintenance WOs</option>
             <option value="Shift Handover">Shift Handover</option>
+            <option value="RBAC / Users">RBAC / Users</option>
             <option value="Auth / Access">Auth / Access</option>
           </select>
         </div>
@@ -10983,6 +10991,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <option value="DELETE">DELETE</option>
             <option value="VIEW">VIEW</option>
             <option value="LOGIN">LOGIN</option>
+            <option value="LOGOUT">LOGOUT</option>
             <option value="SIGNOFF">SIGNOFF</option>
           </select>
         </div>
@@ -11001,6 +11010,114 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   </section>
 
   <!-- ========================================================= -->
+  <!-- ========================================================= -->
+  <!-- VIEW: TEAM MESSENGER & LIVE ONLINE USERS (ALL USERS)      -->
+  <!-- ========================================================= -->
+  <section id="viewMessenger" class="view-pane">
+    <div class="msg-shell" id="msgShell">
+      <!-- LEFT: ONLINE / ALL USERS LIST -->
+      <div class="msg-sidebar-card">
+        <div class="msg-panel-head">
+          <div style="font-size:13px; font-weight:800; color:var(--text-1);">💬 Online Users &amp; Chat</div>
+          <div style="display:flex; gap:5px; align-items:center;">
+            <span class="badge b-green" id="msgOnlineCountBadge">0 Online</span>
+            <button type="button" class="btn-xs" id="msgNotifHeaderBtn" onclick="toggleChatNotifEnabled()" title="Chat Notifications ON/OFF (separate from app alerts)">🔔</button>
+            <button type="button" class="btn-xs" onclick="refreshMessengerAll(true)" title="Refresh Online Users &amp; Messages">↻</button>
+          </div>
+        </div>
+        <div class="msg-tabs">
+          <button type="button" class="msg-tab-btn active" id="msgTabOnline" onclick="setMsgListTab('online')">🟢 Online</button>
+          <button type="button" class="msg-tab-btn" id="msgTabAll" onclick="setMsgListTab('all')">👤 Users</button>
+          <button type="button" class="msg-tab-btn" id="msgTabGroups" onclick="setMsgListTab('groups')">👥 Groups</button>
+        </div>
+        <div class="msg-new-grp-box" id="msgNewGroupBox">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:11.5px; color:#0E4BA8;">Create Group Chat</strong>
+            <button type="button" class="btn-xs" onclick="toggleNewGroupBox(false)">✕</button>
+          </div>
+          <input type="text" id="msgNewGrpName" placeholder="Group name (e.g. Shift A Team)" style="width:100%; padding:6px 8px; border-radius:7px; border:1px solid var(--border-1); font-size:12px;">
+          <div class="msg-grp-members-list" id="msgNewGrpMembers"></div>
+          <button type="button" class="btn-primary btn-xs" style="width:100%;" onclick="createMessengerGroup()">✔ Create Group</button>
+        </div>
+        <div class="msg-user-search">
+          <input type="text" id="msgUserSearchInput" placeholder="Search user name or role..." oninput="renderMessengerUserList()">
+        </div>
+        <div class="msg-user-list" id="msgUserList">
+          <div style="font-size:12px; color:var(--text-3); padding:12px; text-align:center;">Loading users...</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: ACTIVE CHAT BOX -->
+      <div class="msg-chat-card">
+        <div class="msg-panel-head" id="msgChatHeader">
+          <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+            <button type="button" class="btn-xs msg-back-btn" onclick="closeMessengerChatPane()">← Users</button>
+            <div class="msg-avatar" id="msgActiveAvatar" style="width:34px; height:34px; font-size:13px;">💬</div>
+            <div style="min-width:0;">
+              <div id="msgActiveName" style="font-size:13px; font-weight:800; color:var(--text-1); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Select a user to start chatting</div>
+              <div id="msgActiveStatus" style="font-size:10.5px; color:var(--text-2);">Tap any user from Online / All Users</div>
+            </div>
+          </div>
+          <button type="button" class="btn-xs" id="msgRefreshChatBtn" style="display:none;" onclick="loadActiveConversation(true)">↻ Sync</button>
+        </div>
+        <div class="msg-thread-body" id="msgThreadBody">
+          <div style="margin:auto; text-align:center; color:var(--text-3); font-size:12.5px; max-width:260px;">
+            <div style="font-size:34px; margin-bottom:8px;">💬</div>
+            <strong>Team Messenger Ready</strong><br>
+            Select any online or offline user to open their message box and send instant messages.
+          </div>
+        </div>
+        <div class="msg-img-preview-bar" id="msgImgPreviewBar">
+          <img id="msgImgPreviewEl" src="" alt="Preview">
+          <div style="flex:1; min-width:0; font-size:11.5px; color:var(--text-2);">
+            <strong style="color:var(--text-1);">Picture ready to send</strong><br>
+            <span id="msgImgPreviewMeta">Add a caption or tap Send ➤</span>
+          </div>
+          <button type="button" class="btn-danger btn-xs" onclick="clearPendingMsgImage()">✕ Remove</button>
+        </div>
+        <div class="msg-voice-bar" id="msgVoiceRecBar">
+          <span>🔴 Recording</span>
+          <span id="msgVoiceTimer" style="font-variant-numeric:tabular-nums;">0:00</span>
+          <span style="flex:1;"></span>
+          <button type="button" class="btn-danger btn-xs" onclick="cancelMsgVoiceRec()">✕ Cancel</button>
+          <button type="button" class="btn-primary btn-xs" onclick="stopMsgVoiceRec()">⏹ Done</button>
+        </div>
+        <div class="msg-img-preview-bar" id="msgVoicePreviewBar" style="background:rgba(16,185,129,0.08);">
+          <div style="font-size:20px;">🎤</div>
+          <div style="flex:1; min-width:0; font-size:11.5px; color:var(--text-2);">
+            <strong style="color:var(--text-1);">Voice message ready</strong> (<span id="msgVoicePrevMeta">0:00</span>)
+            <audio id="msgVoicePreviewAudio" controls style="width:100%; height:28px; margin-top:3px;"></audio>
+          </div>
+          <button type="button" class="btn-danger btn-xs" onclick="clearPendingMsgVoice()">✕</button>
+        </div>
+        <div class="msg-compose-bar">
+          <input type="file" id="msgImgInput" accept="image/*" style="display:none;" onchange="handleMsgImagePick(this)">
+          <button type="button" class="msg-attach-btn" id="msgAttachBtn" title="Attach Picture" onclick="if(!this.disabled) document.getElementById('msgImgInput').click();" disabled>📷</button>
+          <button type="button" class="msg-mic-btn" id="msgMicBtn" title="Record Voice Message" onclick="toggleMsgVoiceRec()" disabled>🎤</button>
+          <input type="text" id="msgComposeInput" placeholder="Select a user or group first..." disabled onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessengerMessage();}">
+          <button type="button" id="msgSendBtn" onclick="sendMessengerMessage()" disabled>Send ➤</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="msgImgLightbox" class="no-print" onclick="if(event.target===this) this.style.display='none';">
+    <img id="msgImgLightboxEl" src="" alt="Full picture">
+    <div class="msg-lb-bar">
+      <button type="button" class="btn-primary btn-xs" id="msgLbDownloadBtn" onclick="downloadLightboxImg()">⬇ Download</button>
+      <button type="button" class="btn-danger btn-xs" onclick="document.getElementById('msgImgLightbox').style.display='none';">✕ Close</button>
+    </div>
+  </div>
+
+  <div id="msgNotifBanner" class="no-print" onclick="openMsgNotifBannerSender()">
+    <div style="font-size:22px; flex-shrink:0;">💬</div>
+    <div style="min-width:0; flex:1;">
+      <div class="mnb-title" id="msgNotifBannerTitle">New Message</div>
+      <div class="mnb-text" id="msgNotifBannerText">...</div>
+    </div>
+    <button type="button" class="mnb-close" onclick="event.stopPropagation(); document.getElementById('msgNotifBanner').style.display='none';">✕</button>
+  </div>
+
   <!-- VIEW 14: OEE & COST-PER-BOARD CALCULATOR                  -->
   <!-- ========================================================= -->
   <section id="viewOeeCost" class="view-pane">
@@ -12020,6 +12137,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     viewMaint: 'MAINTENANCE & WORK ORDERS',
     viewReports: 'DOWNLOADS & REPORTS',
     viewAdmin: 'ADMIN & RBAC CONTROL',
+    viewMessenger: 'TEAM MESSENGER & ONLINE USERS',
     viewAllModules: 'PLANT MODULES OVERVIEW',
     viewHubProduction: 'PRODUCTION MANAGEMENT HUB',
     viewHubQcLab: 'QC LAB & QUALITY ANALYTICS',
@@ -12372,6 +12490,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof applyModulePermissions === 'function') applyModulePermissions();
     if (typeof updateHomeAdminUI === 'function') updateHomeAdminUI();
     if (typeof resetIdleLockTimer === 'function') resetIdleLockTimer();
+    if (typeof recordAuditLog === 'function') recordAuditLog('Auth / Access', 'LOGIN', activeUserName + ' (' + (found.r || 'input') + ')', null, { role: found.r || 'input', designation: found.desig || '-' });
     const bioChk = document.getElementById('authEnableBio');
     if (bioChk && bioChk.checked) {
       bioChk.checked = false;
@@ -12380,6 +12499,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function erpLogout() {
+    if (typeof recordAuditLog === 'function' && activeUserName) recordAuditLog('Auth / Access', 'LOGOUT', activeUserName, null, { role: activeUserRole || 'input' });
     if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
     if (typeof syncAllCloud === 'function') syncAllCloud(false);
     store.del(KEY_SAVED_AUTH);
@@ -13352,6 +13472,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     store.set(KEY_SORT, JSON.stringify(sortRecords));
     resetSortForm();
     renderAllModules();
+    if (typeof recordAuditLog === 'function') recordAuditLog('Shift Sorting', editId ? 'UPDATE' : 'CREATE', date || 'Sorting Entry', null, rec);
     publishActivity('viewSorting', '2. Shift Sorting', editId ? 'updated' : 'added', date);
     pushProdSortCloud();
   }
@@ -13377,6 +13498,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function deleteSortRecord(id) {
     if (!guardOldReportEdit()) return;
     if (false && !('Delete this sorting record?')) return;
+    const _oldSort = sortRecords.find(function(r) { return String(r.id) === String(id); });
+    if (typeof recordAuditLog === 'function' && _oldSort) recordAuditLog('Shift Sorting', 'DELETE', _oldSort.date || id, _oldSort, null);
     markRecordDeleted(id);
     sortRecords = sortRecords.filter(function(r) { return String(r.id) !== String(id); });
     store.set(KEY_SORT, JSON.stringify(sortRecords));
@@ -13532,7 +13655,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const note = document.getElementById('invNote').value.trim();
     if (!date || isNaN(bags) || bags <= 0) return KMIToast('Enter valid date and bags received.');
     powderState.inventory = powderState.inventory || [];
-    powderState.inventory.push({ id: String(Date.now()), date: date, powderType: powderType, bags: bags, note: note, updatedAt: Date.now() });
+    const _invRec = { id: String(Date.now()), date: date, powderType: powderType, bags: bags, note: note, updatedAt: Date.now() };
+    powderState.inventory.push(_invRec);
+    if (typeof recordAuditLog === 'function') recordAuditLog('Consumption', 'CREATE', date + ' • ' + powderType + ' (' + bags + ' bags)', null, _invRec);
     powderState.inventory.sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
     store.set(KEY_POWDER, JSON.stringify(powderState));
     document.getElementById('invBags').value = '';
@@ -13544,6 +13669,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function deleteInventory(id) {
     if (false && !('Delete this stock receipt?')) return;
+    const _oldInv = (powderState.inventory || []).find(function(x) { return String(x.id) === String(id); });
+    if (typeof recordAuditLog === 'function' && _oldInv) recordAuditLog('Consumption', 'DELETE', _oldInv.date || id, _oldInv, null);
     markRecordDeleted(id);
     powderState.inventory = (powderState.inventory || []).filter(function(x) { return String(x.id) !== String(id); });
     store.set(KEY_POWDER, JSON.stringify(powderState));
@@ -13636,6 +13763,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function deletePowderRecord(id) {
     if (!guardOldReportEdit()) return;
     if (false && !('Delete this consumption record?')) return;
+    const _oldPow = (powderState.records || []).find(function(x) { return String(x.id) === String(id); });
+    if (typeof recordAuditLog === 'function' && _oldPow) recordAuditLog('Consumption', 'DELETE', _oldPow.date || id, _oldPow, null);
     markRecordDeleted(id);
     powderState.records = (powderState.records || []).filter(function(x) { return String(x.id) !== String(id); });
     store.set(KEY_POWDER, JSON.stringify(powderState));
@@ -17126,6 +17255,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function deleteParamRecord(id) {
     if (!guardOldReportEdit()) return;
     if (false && !('Delete parameter version?')) return;
+    const _oldPar = paramRecords.find(function(r) { return String(r.id) === String(id); });
+    if (typeof recordAuditLog === 'function' && _oldPar) recordAuditLog('Process & PLC Params', 'DELETE', _oldPar.date || id, _oldPar, null);
     markRecordDeleted(id);
     paramRecords = paramRecords.filter(function(r) { return String(r.id) !== String(id); });
     store.set(KEY_PARAM, JSON.stringify(paramRecords));
@@ -17388,6 +17519,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function deleteSandingRecord(id) {
     if (!guardOldReportEdit()) return;
+    const _oldSnd = sandingRecords.find(function(r) { return String(r.id) === String(id); });
+    if (typeof recordAuditLog === 'function' && _oldSnd) recordAuditLog('Sanding Wastage', 'DELETE', _oldSnd.date || id, _oldSnd, null);
     markRecordDeleted(id);
     sandingRecords = sandingRecords.filter(function(r) { return String(r.id) !== String(id); });
     store.set(KEY_SANDING, JSON.stringify(sandingRecords));
@@ -18231,6 +18364,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function deleteWorkOrder(id) {
     if (!guardOldReportEdit()) return;
     if (false && !('Delete this Work Order?')) return;
+    const _oldWo = workOrders.find(function(x) { return String(x.id) === String(id); });
+    if (typeof recordAuditLog === 'function' && _oldWo) recordAuditLog('Maintenance WOs', 'DELETE', _oldWo.machine || id, _oldWo, null);
     markRecordDeleted(id);
     workOrders = workOrders.filter(function(x) { return String(x.id) !== String(id); });
     store.set(KEY_WO, JSON.stringify(workOrders));
@@ -22614,12 +22749,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         btn.classList.toggle('active', isAct);
         btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
       });
+      box.querySelectorAll('.rbac-chk-btn').forEach(function(lbl) {
+        const isAct = lbl.getAttribute('data-val') === val;
+        lbl.classList.toggle('active', isAct);
+        const chk = lbl.querySelector('input[type="checkbox"]');
+        if (chk) chk.checked = isAct;
+      });
     });
   }
-  window.setRbacChip = function(selIdOrMod, val, btn) {
+  window.setRbacChip = function(selIdOrMod, val, el) {
     let sel = document.getElementById(selIdOrMod);
-    if (!sel && btn && btn.closest('.rbac-card, .f-group')) {
-      sel = btn.closest('.rbac-card, .f-group').querySelector('.adm-perm-sel');
+    if (!sel && el && el.closest && el.closest('.rbac-card, .f-group')) {
+      sel = el.closest('.rbac-card, .f-group').querySelector('.adm-perm-sel');
     }
     if (!sel) sel = document.querySelector('#admInlinePermBox .adm-perm-sel[data-mod="' + selIdOrMod + '"]');
     if (!sel) return;
@@ -22664,11 +22805,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           ? '<option value="read"' + (val !== 'write' ? ' selected' : '') + '>View Only (Read)</option><option value="write"' + (val === 'write' ? ' selected' : '') + '>Read &amp; Upload Media</option>'
           : '<option value="write"' + (val === 'write' ? ' selected' : '') + '>Read &amp; Write</option><option value="read"' + (val === 'read' ? ' selected' : '') + '>Read-Only</option><option value="none"' + (val === 'none' ? ' selected' : '') + '>Hidden</option>';
         const chips = m.homeOnlyRW
-          ? '<button type="button" class="rbac-chip' + (val !== 'write' ? ' active' : '') + '" data-val="read" onclick="setRbacChip(\'' + m.id + '\',\'read\',this)">Read</button>' +
-            '<button type="button" class="rbac-chip' + (val === 'write' ? ' active' : '') + '" data-val="write" onclick="setRbacChip(\'' + m.id + '\',\'write\',this)">Upload</button>'
-          : '<button type="button" class="rbac-chip' + (val === 'write' ? ' active' : '') + '" data-val="write" onclick="setRbacChip(\'' + m.id + '\',\'write\',this)">R&amp;W</button>' +
-            '<button type="button" class="rbac-chip' + (val === 'read' ? ' active' : '') + '" data-val="read" onclick="setRbacChip(\'' + m.id + '\',\'read\',this)">Read</button>' +
-            '<button type="button" class="rbac-chip' + (val === 'none' ? ' active' : '') + '" data-val="none" onclick="setRbacChip(\'' + m.id + '\',\'none\',this)">Hide</button>';
+          ? '<label class="rbac-chk-btn' + (val !== 'write' ? ' active' : '') + '" data-val="read"><input type="checkbox" class="rbac-chk-input"' + (val !== 'write' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'read\',this)"><span>Read</span></label>' +
+            '<label class="rbac-chk-btn' + (val === 'write' ? ' active' : '') + '" data-val="write"><input type="checkbox" class="rbac-chk-input"' + (val === 'write' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'write\',this)"><span>Upload</span></label>'
+          : '<label class="rbac-chk-btn' + (val === 'write' ? ' active' : '') + '" data-val="write"><input type="checkbox" class="rbac-chk-input"' + (val === 'write' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'write\',this)"><span>R&amp;W</span></label>' +
+            '<label class="rbac-chk-btn' + (val === 'read' ? ' active' : '') + '" data-val="read"><input type="checkbox" class="rbac-chk-input"' + (val === 'read' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'read\',this)"><span>Read</span></label>' +
+            '<label class="rbac-chk-btn' + (val === 'none' ? ' active' : '') + '" data-val="none"><input type="checkbox" class="rbac-chk-input"' + (val === 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'none\',this)"><span>Hide</span></label>';
         return '<div class="f-group rbac-card"><label>' + m.label + '</label><select class="adm-perm-sel" data-mod="' + m.id + '" style="display:none;">' + opts + '</select><div class="rbac-click-group">' + chips + '</div></div>';
       }).join('');
     }
@@ -22679,8 +22820,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           '<option value="read"' + (val !== 'none' ? ' selected' : '') + '>Allow (View / Print / Share)</option>' +
           '<option value="none"' + (val === 'none' ? ' selected' : '') + '>Hidden</option>' +
           '</select><div class="rbac-click-group">' +
-          '<button type="button" class="rbac-chip' + (val !== 'none' ? ' active' : '') + '" data-val="read" onclick="setRbacChip(\'' + r.id + '\',\'read\',this)">Allow</button>' +
-          '<button type="button" class="rbac-chip' + (val === 'none' ? ' active' : '') + '" data-val="none" onclick="setRbacChip(\'' + r.id + '\',\'none\',this)">Hide</button>' +
+          '<label class="rbac-chk-btn' + (val !== 'none' ? ' active' : '') + '" data-val="read"><input type="checkbox" class="rbac-chk-input"' + (val !== 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + r.id + '\',\'read\',this)"><span>Allow</span></label>' +
+          '<label class="rbac-chk-btn' + (val === 'none' ? ' active' : '') + '" data-val="none"><input type="checkbox" class="rbac-chk-input"' + (val === 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + r.id + '\',\'none\',this)"><span>Hide</span></label>' +
           '</div></div>';
       }).join('');
     }
@@ -22734,6 +22875,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     renderAdmPermDropdowns({}, 'input');
     toggleAdmPermEditorVisibility();
     renderAdminUsers();
+    if (typeof recordAuditLog === 'function') recordAuditLog('RBAC / Users', prevUser.u ? 'UPDATE' : 'CREATE', u + ' (' + r + ')', prevUser.u ? { role: prevUser.r, desig: prevUser.desig || '' } : null, { role: r, desig: desig || '' });
     putCloudJson('users', URL_USERS, usersList)
       .then(function() { setCloudIndicator('Users Synced', '#10b981'); });
     KMIToast('✔ Saved user & individual module/report permissions!');
@@ -22757,6 +22899,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (String(u).toLowerCase() === 'admin') return KMIToast('Main admin account cannot be deleted.');
     usersList = usersList.filter(function(x) { return x.u !== u; });
     store.set(KEY_USERS, JSON.stringify(usersList));
+    if (typeof recordAuditLog === 'function') recordAuditLog('RBAC / Users', 'DELETE', u, { user: u }, null);
     renderAdminUsers();
     putCloudJson('users', URL_USERS, usersList);
   }
@@ -23616,7 +23759,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return Promise.all([
       getJson(URL_PROD_SORT), getJson(URL_POWDER), getJson(URL_QC1), getJson(URL_QC2),
       getJson(URL_WOOD), getJson(URL_SANDING), getJson(URL_PARAM), getJson(URL_USERS),
-      getJson(URL_WO), getJson(URL_LABOUR), getJson(URL_STAFF), getJson(URL_MECH_DEMANDS), getJson(URL_VIBRATION), getJson(URL_ELEC_MOTORS), getJson(URL_MECH_DRAWINGS)
+      getJson(URL_WO), getJson(URL_LABOUR), getJson(URL_STAFF), getJson(URL_MECH_DEMANDS), getJson(URL_VIBRATION), getJson(URL_ELEC_MOTORS), getJson(URL_MECH_DRAWINGS), getJson(URL_AUDIT)
     ]).then(async function(res) {
       const dirtyAfterFetch = getDirtyClouds();
       const dirtyNow = getDirtyClouds();
@@ -23823,6 +23966,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (mdDirty) needPush.push(function() { return pushMechDrawingsCloud(); });
       } else if ((dirtyBefore.mechdrawings || dirtyAfterFetch.mechdrawings || (_pushInFlight['mechdrawings'] || 0) > 0) || (mechDrawings && mechDrawings.length)) {
         needPush.push(function() { return pushMechDrawingsCloud(); });
+      }
+      if (res[15] !== null && res[15] !== undefined && typeof mergeAuditLogs === 'function') {
+        const rAud = normalizeArrayResponse(res[15]);
+        if (rAud.length) {
+          auditTrailLogs = mergeAuditLogs(auditTrailLogs, rAud);
+          store.set(KEY_AUDIT, JSON.stringify(auditTrailLogs));
+          if (typeof renderAuditTrailTable === 'function') renderAuditTrailTable();
+        }
       }
 
       const runThrottledPushes = async function(tasks, limit) {
@@ -24146,6 +24297,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     viewElecMotors: function() { if (typeof renderElecMotorsModule === 'function') renderElecMotorsModule(); },
     viewMechDrawings: function() { if (typeof renderMechDrawingsModule === 'function') renderMechDrawingsModule(); },
     viewAdmin: function() { renderAdminUsers(); if (typeof renderAuditTrailTable === 'function') renderAuditTrailTable(); },
+    viewMessenger: function() { if (typeof refreshMessengerAll === 'function') refreshMessengerAll(true); },
     viewOeeCost: function() { if (typeof renderOeeCostModule === 'function') renderOeeCostModule(); },
     viewShiftHandover: function() { if (typeof renderShiftHandoverModule === 'function') renderShiftHandoverModule(); },
     viewShiftLeaderboard: function() { if (typeof renderShiftLeaderboard === 'function') renderShiftLeaderboard(); },
@@ -26388,24 +26540,34 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }).catch(function() {});
   }
 
+  window._kmiOnlineUsersMap = window._kmiOnlineUsersMap || {};
   function fetchOnlineUsers() {
     const isAdm = (typeof isAdminUser === 'function' && isAdminUser()) || activeUserRole === 'admin';
     const badge = document.getElementById('sidebarOnlineBadge');
-    if (badge) badge.style.display = isAdm ? 'inline-flex' : 'none';
-    if (!isAdm) return;
-    fetch(URL_ONLINE_USERS + '?t=' + Date.now(), { cache: 'no-store' })
+    if (badge) badge.style.display = 'inline-flex';
+    return fetch(URL_ONLINE_USERS + '?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r) { return r.ok ? r.json() : null; })
       .then(function(remote) {
         const now = Date.now();
         const online = [];
+        const oMap = {};
         if (remote && typeof remote === 'object') {
           Object.values(remote).forEach(function(item) {
-            if (item && item.u && (now - Number(item.ts || 0)) < 45000) {
-              online.push(item);
+            if (item && item.u) {
+              const uk = String(item.u || '').toLowerCase().replace(/[.#$/\[\]]/g, '_');
+              oMap[uk] = item;
+              if ((now - Number(item.ts || 0)) < 95000) {
+                online.push(item);
+              }
             }
           });
         }
+        window._kmiOnlineUsersMap = oMap;
         if (badge) badge.textContent = '🟢 ' + online.length;
+        const msgCntB = document.getElementById('msgOnlineCountBadge');
+        if (msgCntB) msgCntB.textContent = online.length + ' Online';
+        if (typeof renderMessengerUserList === 'function') renderMessengerUserList();
+        if (!isAdm) return;
         const cntB = document.getElementById('admOnlineCountBadge');
         if (cntB) cntB.textContent = online.length + ' Online';
         const grid = document.getElementById('admOnlineUsersGrid');
@@ -26432,8 +26594,913 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   applySidebarUserPhoto();
   sendOnlinePresencePing();
   fetchOnlineUsers();
-  setInterval(function() { if (!document.hidden && navigator.onLine !== false) sendOnlinePresencePing(); }, 60000);
-  setInterval(function() { if (!document.hidden && navigator.onLine !== false) fetchOnlineUsers(); }, 60000);
+  setInterval(function() { if (!document.hidden && navigator.onLine !== false) sendOnlinePresencePing(); }, 30000);
+  setInterval(function() { if (!document.hidden && navigator.onLine !== false) fetchOnlineUsers(); }, 30000);
+
+  // =========================================================
+  // TEAM MESSENGER (ALL USERS, ONLINE STATUS, NOTIFICATIONS)
+  // =========================================================
+  const URL_CHAT_MSGS_BASE = BASE_DB + 'kmi_chat_messages/';
+  const URL_CHAT_INBOX_BASE = BASE_DB + 'kmi_chat_inbox/';
+  const URL_CHAT_GROUPS = BASE_DB + 'kmi_chat_groups.json';
+  const URL_CHAT_MEDIA_BASE = BASE_DB + 'kmi_chat_media/';
+  const KEY_MSG_SEEN = 'kmi_msg_seen_v1';
+  let _msgListTab = 'online';
+  let _msgActivePeerKey = '';
+  let _msgActivePeerInfo = null;
+  let _msgActiveIsGroup = false;
+  let _msgGroupsList = [];
+  let _msgPendingImgData = '';
+  let _msgPendingThumbData = '';
+  let _msgPendingImgName = '';
+  let _msgPendingImgKB = 0;
+  let _msgPendingVoiceData = '';
+  let _msgPendingVoiceMime = 'audio/webm';
+  let _msgPendingVoiceDur = '0:00';
+  let _msgPendingVoiceKB = 0;
+  let _msgMediaRecorder = null;
+  let _msgRecStream = null;
+  let _msgRecChunks = [];
+  let _msgRecStartTs = 0;
+  let _msgRecTimerInt = null;
+  let _msgRecCancelled = false;
+  let _msgDownloadedCache = {};
+  let _msgLbCurrentSrc = '';
+  let _msgLbCurrentName = 'KMI_Chat_Photo.jpg';
+  let _msgInboxMap = {};
+  let _msgNotifBannerSenderKey = '';
+  let _msgNotifHideTimer = null;
+  let _msgFirstPollDone = false;
+  let _msgAudioCtx = null;
+
+  function msgNormKey(raw) {
+    return String(raw || '').trim().toLowerCase().replace(/[.#$/\[\]]/g, '_');
+  }
+  function msgMyKey() {
+    return msgNormKey(activeUserBaseName || activeUserName || 'admin');
+  }
+  function msgConvId(a, b) {
+    return [msgNormKey(a), msgNormKey(b)].sort().join('__');
+  }
+  function msgGetSeenMap() {
+    try { return JSON.parse(store.get(KEY_MSG_SEEN) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function msgSetSeen(peerKey, ts) {
+    const m = msgGetSeenMap();
+    const cur = Number(m[peerKey] || 0);
+    if (Number(ts || 0) > cur) {
+      m[peerKey] = Number(ts || 0);
+      store.set(KEY_MSG_SEEN, JSON.stringify(m));
+    }
+  }
+  function msgPlayChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!_msgAudioCtx) _msgAudioCtx = new AC();
+      const ctx = _msgAudioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(784, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1046, ctx.currentTime + 0.11);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.23);
+    } catch (e) {}
+  }
+  function msgBuildDirectory() {
+    const myK = msgMyKey();
+    const oMap = window._kmiOnlineUsersMap || {};
+    const now = Date.now();
+    const dir = {};
+    (Array.isArray(usersList) ? usersList : []).forEach(function(u) {
+      if (!u || !u.u) return;
+      const k = msgNormKey(u.u);
+      if (k === myK) return;
+      const pres = oMap[k] || null;
+      const isOnline = !!(pres && (now - Number(pres.ts || 0)) < 95000);
+      dir[k] = {
+        key: k,
+        u: u.u,
+        displayName: (u.customU && u.customU.trim()) ? u.customU.trim() : u.u,
+        desig: u.desig || (pres && pres.desig) || '',
+        role: u.r || 'input',
+        online: isOnline,
+        lastTs: pres ? Number(pres.ts || 0) : 0,
+        view: pres ? (pres.view || '') : ''
+      };
+    });
+    Object.keys(oMap).forEach(function(k) {
+      if (k === myK || dir[k]) return;
+      const pres = oMap[k];
+      if (!pres || !pres.u) return;
+      dir[k] = {
+        key: k,
+        u: pres.u,
+        displayName: (pres.customU && pres.customU.trim()) ? pres.customU.trim() : pres.u,
+        desig: pres.desig || '',
+        role: pres.r || 'input',
+        online: (now - Number(pres.ts || 0)) < 95000,
+        lastTs: Number(pres.ts || 0),
+        view: pres.view || ''
+      };
+    });
+    return Object.keys(dir).map(function(k) { return dir[k]; }).sort(function(a, b) {
+      if (a.online !== b.online) return a.online ? -1 : 1;
+      const ia = _msgInboxMap[a.key] ? Number(_msgInboxMap[a.key].ts || 0) : 0;
+      const ib = _msgInboxMap[b.key] ? Number(_msgInboxMap[b.key].ts || 0) : 0;
+      if (ia !== ib) return ib - ia;
+      return a.displayName.localeCompare(b.displayName);
+    });
+  }
+  function msgCountUnread() {
+    const seen = msgGetSeenMap();
+    let total = 0;
+    Object.keys(_msgInboxMap || {}).forEach(function(peerK) {
+      const it = _msgInboxMap[peerK];
+      if (!it || !it.ts) return;
+      if (Number(it.ts) > Number(seen[peerK] || 0)) total++;
+    });
+    return total;
+  }
+  function msgUpdateBadges() {
+    const cnt = msgCountUnread();
+    const sb = document.getElementById('sidebarMsgUnreadBadge');
+    if (sb) { sb.textContent = cnt; sb.style.display = cnt > 0 ? 'inline-flex' : 'none'; }
+    const hb = document.getElementById('headerMsgUnreadCount');
+    if (hb) { hb.textContent = cnt; hb.style.display = cnt > 0 ? 'inline-block' : 'none'; }
+  }
+  function msgEnsureDefaultGroup(arr) {
+    const out = Array.isArray(arr) ? arr.slice() : [];
+    const hasDef = out.some(function(g) { return g && g.id === 'grp_all_users'; });
+    if (!hasDef) {
+      out.unshift({ id: 'grp_all_users', name: 'All Plant Team', members: ['*'], createdBy: 'admin', createdAt: 0 });
+    }
+    return out;
+  }
+  function fetchMessengerGroups() {
+    return fetch(URL_CHAT_GROUPS + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(remote) {
+        const list = [];
+        if (remote && typeof remote === 'object') {
+          Object.values(remote).forEach(function(g) {
+            if (g && g.id && g.name) list.push(g);
+          });
+        }
+        _msgGroupsList = msgEnsureDefaultGroup(list);
+      }).catch(function() {
+        _msgGroupsList = msgEnsureDefaultGroup(_msgGroupsList);
+      });
+  }
+  window.toggleNewGroupBox = function(show) {
+    const box = document.getElementById('msgNewGroupBox');
+    if (!box) return;
+    const open = (typeof show === 'boolean') ? show : (box.style.display !== 'block');
+    box.style.display = open ? 'block' : 'none';
+    if (open) {
+      const mList = document.getElementById('msgNewGrpMembers');
+      if (mList) {
+        const peers = msgBuildDirectory();
+        mList.innerHTML = peers.length ? peers.map(function(p) {
+          return '<label class="msg-grp-mem-row"><input type="checkbox" class="msg-grp-chk" value="' + escapeHtml(p.key) + '"><span>' + (p.online ? '🟢 ' : '⚪ ') + escapeHtml(p.displayName) + '</span></label>';
+        }).join('') : '<div style="font-size:11px;color:var(--text-3);">No other users found.</div>';
+      }
+    }
+  };
+  window.createMessengerGroup = function() {
+    const nameEl = document.getElementById('msgNewGrpName');
+    const name = nameEl ? nameEl.value.trim() : '';
+    if (!name) return KMIToast('Enter a group name');
+    const chks = Array.from(document.querySelectorAll('#msgNewGrpMembers .msg-grp-chk:checked'));
+    if (!chks.length) return KMIToast('Select at least 1 member');
+    const myK = msgMyKey();
+    const members = [myK];
+    chks.forEach(function(c) { if (members.indexOf(c.value) === -1) members.push(c.value); });
+    const grpId = 'grp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const grp = { id: grpId, name: name, members: members, createdBy: activeUserName || myK, createdAt: Date.now() };
+    fetch(BASE_DB + 'kmi_chat_groups/' + encodeURIComponent(grpId) + '.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(grp)
+    }).then(function() {
+      if (nameEl) nameEl.value = '';
+      toggleNewGroupBox(false);
+      return fetchMessengerGroups();
+    }).then(function() {
+      setMsgListTab('groups');
+      openMessengerGroup(grpId);
+      KMIToast('✔ Group "' + name + '" created');
+    }).catch(function() { KMIToast('Could not create group — check internet.'); });
+  };
+  function fmtVoiceDur(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return m + ':' + (rem < 10 ? '0' : '') + rem;
+  }
+  window.clearPendingMsgVoice = function() {
+    _msgPendingVoiceData = '';
+    _msgPendingVoiceDur = '0:00';
+    _msgPendingVoiceKB = 0;
+    const bar = document.getElementById('msgVoicePreviewBar');
+    if (bar) bar.style.display = 'none';
+    const aud = document.getElementById('msgVoicePreviewAudio');
+    if (aud) { try { aud.pause(); aud.src = ''; } catch (e) {} }
+  };
+  function stopMsgRecTracks() {
+    if (_msgRecTimerInt) { clearInterval(_msgRecTimerInt); _msgRecTimerInt = null; }
+    if (_msgRecStream) {
+      try { _msgRecStream.getTracks().forEach(function(t) { t.stop(); }); } catch (e) {}
+      _msgRecStream = null;
+    }
+    const rb = document.getElementById('msgVoiceRecBar');
+    if (rb) rb.style.display = 'none';
+    const mb = document.getElementById('msgMicBtn');
+    if (mb) mb.classList.remove('recording');
+  }
+  window.cancelMsgVoiceRec = function() {
+    _msgRecCancelled = true;
+    try { if (_msgMediaRecorder && _msgMediaRecorder.state !== 'inactive') _msgMediaRecorder.stop(); } catch (e) {}
+    stopMsgRecTracks();
+    clearPendingMsgVoice();
+  };
+  window.stopMsgVoiceRec = function() {
+    _msgRecCancelled = false;
+    try { if (_msgMediaRecorder && _msgMediaRecorder.state !== 'inactive') _msgMediaRecorder.stop(); } catch (e) {}
+  };
+  window.toggleMsgVoiceRec = function() {
+    if (!_msgActivePeerKey) return KMIToast('Select a user or group first');
+    if (_msgMediaRecorder && _msgMediaRecorder.state === 'recording') {
+      stopMsgVoiceRec();
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      return KMIToast('Voice recording is not supported in this browser.');
+    }
+    clearPendingMsgVoice();
+    _msgRecCancelled = false;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+      _msgRecStream = stream;
+      _msgRecChunks = [];
+      let mime = 'audio/webm';
+      if (MediaRecorder.isTypeSupported && !MediaRecorder.isTypeSupported(mime)) {
+        if (MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4';
+        else if (MediaRecorder.isTypeSupported('audio/ogg')) mime = 'audio/ogg';
+        else mime = '';
+      }
+      _msgMediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      _msgPendingVoiceMime = _msgMediaRecorder.mimeType || mime || 'audio/webm';
+      _msgMediaRecorder.ondataavailable = function(ev) {
+        if (ev.data && ev.data.size > 0) _msgRecChunks.push(ev.data);
+      };
+      _msgMediaRecorder.onstop = function() {
+        const durStr = fmtVoiceDur(Date.now() - _msgRecStartTs);
+        stopMsgRecTracks();
+        if (_msgRecCancelled || !_msgRecChunks.length) return;
+        const blob = new Blob(_msgRecChunks, { type: _msgPendingVoiceMime });
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const dataUrl = ev.target.result || '';
+          if (dataUrl.length > 650000) {
+            return KMIToast('Voice note too long — please record a shorter clip.');
+          }
+          _msgPendingVoiceData = dataUrl;
+          _msgPendingVoiceDur = durStr;
+          _msgPendingVoiceKB = Math.max(1, Math.round(blob.size / 1024));
+          const pBar = document.getElementById('msgVoicePreviewBar');
+          const pMeta = document.getElementById('msgVoicePrevMeta');
+          const pAud = document.getElementById('msgVoicePreviewAudio');
+          if (pMeta) pMeta.textContent = durStr + ' • ~' + _msgPendingVoiceKB + ' KB';
+          if (pAud) pAud.src = dataUrl;
+          if (pBar) pBar.style.display = 'flex';
+        };
+        reader.readAsDataURL(blob);
+      };
+      _msgRecStartTs = Date.now();
+      _msgMediaRecorder.start();
+      const rb = document.getElementById('msgVoiceRecBar');
+      const mb = document.getElementById('msgMicBtn');
+      const tm = document.getElementById('msgVoiceTimer');
+      if (rb) rb.style.display = 'flex';
+      if (mb) mb.classList.add('recording');
+      if (tm) tm.textContent = '0:00';
+      _msgRecTimerInt = setInterval(function() {
+        if (tm) tm.textContent = fmtVoiceDur(Date.now() - _msgRecStartTs);
+        if ((Date.now() - _msgRecStartTs) >= 60000) stopMsgVoiceRec();
+      }, 400);
+    }).catch(function() {
+      KMIToast('Microphone permission denied — allow mic access to record voice messages.');
+    });
+  };
+  window.fetchCloudChatVoice = function(voiceId, fileName, autoDownload, btnEl, slotId) {
+    if (!voiceId) return Promise.resolve('');
+    const renderPlayer = function(dataUrl) {
+      const slot = slotId ? document.getElementById(slotId) : null;
+      if (slot) {
+        slot.innerHTML = '<audio controls autoplay src="' + dataUrl + '"></audio>';
+      }
+      if (autoDownload) triggerDataUrlDownload(dataUrl, fileName || 'KMI_Voice.webm');
+    };
+    const cached = _msgDownloadedCache[voiceId];
+    if (cached) {
+      renderPlayer(cached);
+      return Promise.resolve(cached);
+    }
+    const prevTxt = btnEl ? btnEl.textContent : '';
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ Loading...'; }
+    return fetch(URL_CHAT_MEDIA_BASE + encodeURIComponent(voiceId) + '.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(obj) {
+        const dataUrl = (obj && obj.data) ? obj.data : (typeof obj === 'string' ? obj : '');
+        if (!dataUrl) {
+          if (typeof KMIToast === 'function') KMIToast('Voice message not found in cloud.');
+          return '';
+        }
+        _msgDownloadedCache[voiceId] = dataUrl;
+        renderPlayer(dataUrl);
+        return dataUrl;
+      }).catch(function() {
+        if (typeof KMIToast === 'function') KMIToast('Could not load voice message — check internet.');
+        return '';
+      }).finally(function() {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = _msgDownloadedCache[voiceId] ? '▶ Play' : prevTxt; }
+      });
+  };
+  window.clearPendingMsgImage = function() {
+    _msgPendingImgData = '';
+    _msgPendingThumbData = '';
+    _msgPendingImgName = '';
+    _msgPendingImgKB = 0;
+    const inp = document.getElementById('msgImgInput');
+    if (inp) inp.value = '';
+    const bar = document.getElementById('msgImgPreviewBar');
+    if (bar) bar.style.display = 'none';
+  };
+  window.handleMsgImagePick = function(inputEl) {
+    const file = inputEl && inputEl.files ? inputEl.files[0] : null;
+    if (!file) return;
+    if (!/^image\//.test(file.type || '')) {
+      inputEl.value = '';
+      return KMIToast('Please choose an image file.');
+    }
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        // Full image stored in separate Cloud node (kmi_chat_media/<id>)
+        const maxSide = 1280;
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w >= h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
+          else { w = Math.round(w * (maxSide / h)); h = maxSide; }
+        }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        let fullUrl = cv.toDataURL('image/jpeg', 0.78);
+        if (fullUrl.length > 550000) fullUrl = cv.toDataURL('image/jpeg', 0.58);
+
+        // Tiny thumbnail stored with message for instant zero-lag loading
+        const tMax = 160;
+        let tw = img.width, th = img.height;
+        if (tw > tMax || th > tMax) {
+          if (tw >= th) { th = Math.round(th * (tMax / tw)); tw = tMax; }
+          else { tw = Math.round(tw * (tMax / th)); th = tMax; }
+        }
+        const tcv = document.createElement('canvas');
+        tcv.width = tw; tcv.height = th;
+        tcv.getContext('2d').drawImage(img, 0, 0, tw, th);
+        const thumbUrl = tcv.toDataURL('image/jpeg', 0.52);
+
+        _msgPendingImgData = fullUrl;
+        _msgPendingThumbData = thumbUrl;
+        _msgPendingImgName = (file.name || ('KMI_Photo_' + Date.now() + '.jpg')).replace(/[^a-zA-Z0-9._-]/g, '_');
+        _msgPendingImgKB = Math.max(1, Math.round(fullUrl.length * 0.75 / 1024));
+
+        const bar = document.getElementById('msgImgPreviewBar');
+        const prev = document.getElementById('msgImgPreviewEl');
+        const meta = document.getElementById('msgImgPreviewMeta');
+        if (prev) prev.src = thumbUrl;
+        if (meta) meta.textContent = 'Cloud upload: ~' + _msgPendingImgKB + ' KB • Thumbnail preview in chat';
+        if (bar) bar.style.display = 'flex';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+  function triggerDataUrlDownload(dataUrl, fileName) {
+    try {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = fileName || 'KMI_Chat_Photo.jpg';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (e) {}
+  }
+  window.downloadLightboxImg = function() {
+    if (_msgLbCurrentSrc) triggerDataUrlDownload(_msgLbCurrentSrc, _msgLbCurrentName);
+  };
+  window.openMsgImgZoom = function(src, fileName) {
+    _msgLbCurrentSrc = src || '';
+    _msgLbCurrentName = fileName || 'KMI_Chat_Photo.jpg';
+    const lb = document.getElementById('msgImgLightbox');
+    const el = document.getElementById('msgImgLightboxEl');
+    if (el) el.src = src;
+    if (lb) lb.style.display = 'flex';
+  };
+  window.fetchCloudChatMedia = function(imgId, fileName, autoDownload, btnEl) {
+    if (!imgId) return Promise.resolve('');
+    const cached = _msgDownloadedCache[imgId];
+    if (cached) {
+      if (autoDownload) triggerDataUrlDownload(cached, fileName);
+      openMsgImgZoom(cached, fileName);
+      return Promise.resolve(cached);
+    }
+    const prevTxt = btnEl ? btnEl.textContent : '';
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ Loading...'; }
+    return fetch(URL_CHAT_MEDIA_BASE + encodeURIComponent(imgId) + '.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(obj) {
+        const dataUrl = (obj && obj.data) ? obj.data : (typeof obj === 'string' ? obj : '');
+        if (!dataUrl) {
+          if (typeof KMIToast === 'function') KMIToast('Cloud attachment not found.');
+          return '';
+        }
+        _msgDownloadedCache[imgId] = dataUrl;
+        if (autoDownload) {
+          triggerDataUrlDownload(dataUrl, fileName);
+          if (typeof KMIToast === 'function') KMIToast('✔ Downloaded ' + (fileName || 'photo'));
+        }
+        openMsgImgZoom(dataUrl, fileName);
+        return dataUrl;
+      }).catch(function() {
+        if (typeof KMIToast === 'function') KMIToast('Download failed — check internet.');
+        return '';
+      }).finally(function() {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = _msgDownloadedCache[imgId] ? '👁 View' : prevTxt; }
+      });
+  };
+  window.setMsgListTab = function(tab) {
+    _msgListTab = (tab === 'all' || tab === 'groups') ? tab : 'online';
+    const tOn = document.getElementById('msgTabOnline');
+    const tAll = document.getElementById('msgTabAll');
+    const tGrp = document.getElementById('msgTabGroups');
+    if (tOn) tOn.classList.toggle('active', _msgListTab === 'online');
+    if (tAll) tAll.classList.toggle('active', _msgListTab === 'all');
+    if (tGrp) tGrp.classList.toggle('active', _msgListTab === 'groups');
+    if (_msgListTab !== 'groups') toggleNewGroupBox(false);
+    renderMessengerUserList();
+  };
+  window.renderMessengerUserList = function() {
+    const listEl = document.getElementById('msgUserList');
+    if (!listEl) return;
+    const q = ((document.getElementById('msgUserSearchInput') || {}).value || '').trim().toLowerCase();
+    const seen = msgGetSeenMap();
+    if (_msgListTab === 'groups') {
+      const myK = msgMyKey();
+      const grps = msgEnsureDefaultGroup(_msgGroupsList).filter(function(g) {
+        const mem = Array.isArray(g.members) ? g.members : ['*'];
+        const isMem = mem.indexOf('*') !== -1 || mem.indexOf(myK) !== -1 || isAdminUser();
+        if (!isMem) return false;
+        if (q && String(g.name || '').toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      const createBtnHtml = '<button type="button" class="btn-primary btn-xs" style="width:100%; margin-bottom:6px;" onclick="toggleNewGroupBox()">+ New Group Chat</button>';
+      if (!grps.length) {
+        listEl.innerHTML = createBtnHtml + '<div style="font-size:12px; color:var(--text-3); padding:12px; text-align:center;">No matching groups.</div>';
+        return;
+      }
+      listEl.innerHTML = createBtnHtml + grps.map(function(g) {
+        const inbox = _msgInboxMap[g.id];
+        const hasUnread = !!(inbox && Number(inbox.ts || 0) > Number(seen[g.id] || 0));
+        const memCount = (Array.isArray(g.members) && g.members.indexOf('*') !== -1) ? 'Everyone' : ((g.members || []).length + ' members');
+        const preview = inbox && inbox.text ? String(inbox.text).slice(0, 32) : memCount;
+        const safeId = escapeHtml(g.id).replace(/'/g, '&#39;');
+        return '<div class="msg-user-item' + (_msgActiveIsGroup && _msgActivePeerKey === g.id ? ' active' : '') + '" onclick="openMessengerGroup(\'' + safeId + '\')">' +
+          '<div class="msg-avatar" style="background:rgba(16,185,129,0.16); color:#059669;">👥</div>' +
+          '<div style="min-width:0; flex:1;">' +
+            '<div style="font-size:12.5px; font-weight:800; color:var(--text-1); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(g.name) + '</div>' +
+            '<div style="font-size:10.5px; color:' + (hasUnread ? '#0E4BA8' : 'var(--text-3)') + '; font-weight:' + (hasUnread ? '800' : '600') + '; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(preview) + '</div>' +
+          '</div>' +
+          (hasUnread ? '<span class="msg-unread-pill">NEW</span>' : '') +
+        '</div>';
+      }).join('');
+      return;
+    }
+    const allPeers = msgBuildDirectory();
+    const filtered = allPeers.filter(function(p) {
+      if (_msgListTab === 'online' && !p.online) return false;
+      if (q) {
+        const hay = [p.displayName, p.u, p.desig, p.role].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    if (!filtered.length) {
+      listEl.innerHTML = '<div style="font-size:12px; color:var(--text-3); padding:16px; text-align:center;">' +
+        (_msgListTab === 'online' ? 'No other users online right now.<br><button type="button" class="btn-xs" style="margin-top:8px;" onclick="setMsgListTab(\'all\')">Show All Users</button>' : 'No matching users found.') +
+        '</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(function(p) {
+      const pic = (typeof userPhotosMap !== 'undefined' && (userPhotosMap[p.key] || userPhotosMap[msgNormKey(p.displayName)])) || '';
+      const inbox = _msgInboxMap[p.key];
+      const hasUnread = !!(inbox && Number(inbox.ts || 0) > Number(seen[p.key] || 0));
+      const preview = inbox && inbox.text ? String(inbox.text).slice(0, 34) : (p.online ? ('● Online' + (p.desig ? ' • ' + p.desig : '')) : (p.desig || String(p.role || 'user').toUpperCase()));
+      const safeKey = escapeHtml(p.key).replace(/'/g, '&#39;');
+      const initials = escapeHtml((p.displayName || 'U').slice(0, 1).toUpperCase());
+      return '<div class="msg-user-item' + (_msgActivePeerKey === p.key ? ' active' : '') + '" onclick="openMessengerChat(\'' + safeKey + '\')">' +
+        '<div class="msg-avatar">' + (pic ? '<img src="' + pic + '" alt="">' : initials) + '<span class="msg-status-dot' + (p.online ? ' online' : '') + '"></span></div>' +
+        '<div style="min-width:0; flex:1;">' +
+          '<div style="font-size:12.5px; font-weight:800; color:var(--text-1); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(p.displayName) + '</div>' +
+          '<div style="font-size:10.5px; color:' + (hasUnread ? '#0E4BA8' : (p.online ? '#059669' : 'var(--text-3)')) + '; font-weight:' + (hasUnread ? '800' : '600') + '; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(preview) + '</div>' +
+        '</div>' +
+        (hasUnread ? '<span class="msg-unread-pill">NEW</span>' : '') +
+      '</div>';
+    }).join('');
+  };
+  window.closeMessengerChatPane = function() {
+    const sh = document.getElementById('msgShell');
+    if (sh) sh.classList.remove('chat-open');
+  };
+  window.openMessengerGroup = function(grpId) {
+    const grps = msgEnsureDefaultGroup(_msgGroupsList);
+    const grp = grps.find(function(g) { return g.id === grpId; }) || { id: grpId, name: 'Group Chat', members: ['*'] };
+    _msgActiveIsGroup = true;
+    _msgActivePeerKey = grp.id;
+    _msgActivePeerInfo = grp;
+    const sh = document.getElementById('msgShell');
+    if (sh) sh.classList.add('chat-open');
+    const nameEl = document.getElementById('msgActiveName');
+    const stEl = document.getElementById('msgActiveStatus');
+    const avEl = document.getElementById('msgActiveAvatar');
+    const refBtn = document.getElementById('msgRefreshChatBtn');
+    const inp = document.getElementById('msgComposeInput');
+    const snd = document.getElementById('msgSendBtn');
+    const att = document.getElementById('msgAttachBtn');
+    const memLbl = (Array.isArray(grp.members) && grp.members.indexOf('*') !== -1) ? 'All Plant Users' : ((grp.members || []).length + ' members');
+    if (nameEl) nameEl.textContent = grp.name;
+    if (stEl) stEl.innerHTML = '<span style="color:#059669; font-weight:800;">👥 GROUP</span> • ' + escapeHtml(memLbl);
+    if (avEl) avEl.innerHTML = '👥';
+    if (refBtn) refBtn.style.display = 'inline-flex';
+    if (att) att.disabled = false;
+    const micG = document.getElementById('msgMicBtn');
+    if (micG) micG.disabled = false;
+    if (inp) { inp.disabled = false; inp.placeholder = 'Message ' + grp.name + '...'; setTimeout(function() { inp.focus(); }, 60); }
+    if (snd) snd.disabled = false;
+    if (_msgInboxMap[grp.id] && _msgInboxMap[grp.id].ts) msgSetSeen(grp.id, _msgInboxMap[grp.id].ts);
+    msgUpdateBadges();
+    renderMessengerUserList();
+    loadActiveConversation(false);
+  };
+  window.openMessengerChat = function(peerKey) {
+    _msgActiveIsGroup = false;
+    const allPeers = msgBuildDirectory();
+    const peer = allPeers.find(function(p) { return p.key === peerKey; }) || { key: peerKey, u: peerKey, displayName: peerKey, online: false, desig: '', role: 'user' };
+    _msgActivePeerKey = peer.key;
+    _msgActivePeerInfo = peer;
+    const sh = document.getElementById('msgShell');
+    if (sh) sh.classList.add('chat-open');
+    const nameEl = document.getElementById('msgActiveName');
+    const stEl = document.getElementById('msgActiveStatus');
+    const avEl = document.getElementById('msgActiveAvatar');
+    const refBtn = document.getElementById('msgRefreshChatBtn');
+    const inp = document.getElementById('msgComposeInput');
+    const snd = document.getElementById('msgSendBtn');
+    if (nameEl) nameEl.textContent = peer.displayName;
+    if (stEl) stEl.innerHTML = peer.online ? '<span style="color:#10B981; font-weight:800;">● ONLINE</span>' + (peer.desig ? (' • ' + escapeHtml(peer.desig)) : '') : ('Offline' + (peer.desig ? (' • ' + escapeHtml(peer.desig)) : ''));
+    if (avEl) {
+      const pic = (typeof userPhotosMap !== 'undefined' && userPhotosMap[peer.key]) || '';
+      avEl.innerHTML = (pic ? '<img src="' + pic + '" alt="">' : escapeHtml((peer.displayName || 'U').slice(0, 1).toUpperCase())) + '<span class="msg-status-dot' + (peer.online ? ' online' : '') + '"></span>';
+    }
+    if (refBtn) refBtn.style.display = 'inline-flex';
+    const attBtn = document.getElementById('msgAttachBtn');
+    if (attBtn) attBtn.disabled = false;
+    const micU = document.getElementById('msgMicBtn');
+    if (micU) micU.disabled = false;
+    if (inp) { inp.disabled = false; inp.placeholder = 'Type message to ' + peer.displayName + '...'; setTimeout(function() { inp.focus(); }, 60); }
+    if (snd) snd.disabled = false;
+    if (_msgInboxMap[peer.key] && _msgInboxMap[peer.key].ts) {
+      msgSetSeen(peer.key, _msgInboxMap[peer.key].ts);
+    }
+    msgUpdateBadges();
+    renderMessengerUserList();
+    loadActiveConversation(false);
+  };
+  window.loadActiveConversation = function(showToast) {
+    if (!_msgActivePeerKey) return Promise.resolve();
+    const convId = _msgActiveIsGroup ? _msgActivePeerKey : msgConvId(msgMyKey(), _msgActivePeerKey);
+    const body = document.getElementById('msgThreadBody');
+    return fetch(URL_CHAT_MSGS_BASE + encodeURIComponent(convId) + '.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(data) {
+        const msgs = [];
+        if (data && typeof data === 'object') {
+          Object.values(data).forEach(function(m) {
+            if (m && (m.text !== undefined || m.img || m.imgId || m.voiceId)) msgs.push(m);
+          });
+        }
+        msgs.sort(function(a, b) { return Number(a.ts || 0) - Number(b.ts || 0); });
+        if (body) {
+          if (!msgs.length) {
+            const targetName = (_msgActivePeerInfo && (_msgActivePeerInfo.name || _msgActivePeerInfo.displayName)) || _msgActivePeerKey;
+            body.innerHTML = '<div style="margin:auto; text-align:center; color:var(--text-3); font-size:12px;">No messages yet. Say hello or attach a picture in <strong>' + escapeHtml(targetName) + '</strong>!</div>';
+          } else {
+            const myK = msgMyKey();
+            body.innerHTML = msgs.slice(-120).map(function(m) {
+              const mine = msgNormKey(m.from) === myK;
+              const tStr = m.timeStr || (m.ts ? new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+              let imgHtml = '';
+              if (m.imgId) {
+                const fName = escapeHtml(m.imgName || ('KMI_Photo_' + (m.ts || '') + '.jpg')).replace(/'/g, '&#39;');
+                const safeId = escapeHtml(m.imgId).replace(/'/g, '&#39;');
+                const sizeLbl = m.imgKB ? (m.imgKB + ' KB') : 'Cloud';
+                const isDl = !!_msgDownloadedCache[m.imgId];
+                const thumbSrc = m.thumb || m.img || '';
+                imgHtml = '<div class="msg-media-card">' +
+                  (thumbSrc ? ('<img class="msg-bubble-img" src="' + thumbSrc + '" alt="Thumbnail" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',false,null)">') : '') +
+                  '<div class="msg-media-meta"><span>☁ ' + escapeHtml(sizeLbl) + '</span><span>' + (isDl ? 'Saved' : 'Tap to load') + '</span></div>' +
+                  '<div class="msg-media-actions">' +
+                    '<button type="button" class="msg-media-btn" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',true,this)">⬇ Download</button>' +
+                    '<button type="button" class="msg-media-btn" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',false,this)">👁 View</button>' +
+                  '</div>' +
+                '</div>';
+              } else if (m.img) {
+                imgHtml = '<img class="msg-bubble-img" src="' + m.img + '" alt="Photo" onclick="openMsgImgZoom(this.src,\'KMI_Photo.jpg\')">';
+              }
+              const senderTag = (!mine && _msgActiveIsGroup) ? ('<div class="msg-sender-tag">' + escapeHtml(m.displayFrom || m.from) + '</div>') : '';
+              let voiceHtml = '';
+              if (m.voiceId) {
+                const vSafe = escapeHtml(m.voiceId).replace(/'/g, '&#39;');
+                const vFile = escapeHtml(m.voiceName || ('KMI_Voice_' + (m.ts || '') + '.webm')).replace(/'/g, '&#39;');
+                const vSlot = 'vslot_' + vSafe.replace(/[^a-zA-Z0-9_]/g, '_');
+                const vCached = _msgDownloadedCache[m.voiceId];
+                voiceHtml = '<div class="msg-voice-card">' +
+                  '<div class="msg-media-meta"><span>🎤 Voice • ' + escapeHtml(m.voiceDur || '0:00') + '</span><span>☁ ' + escapeHtml((m.voiceKB || '?') + ' KB') + '</span></div>' +
+                  '<div class="msg-media-actions">' +
+                    '<button type="button" class="msg-media-btn" onclick="fetchCloudChatVoice(\'' + vSafe + '\',\'' + vFile + '\',false,this,\'' + vSlot + '\')">▶ Play</button>' +
+                    '<button type="button" class="msg-media-btn" onclick="fetchCloudChatVoice(\'' + vSafe + '\',\'' + vFile + '\',true,this,\'' + vSlot + '\')">⬇ Save</button>' +
+                  '</div>' +
+                  '<div id="' + vSlot + '">' + (vCached ? ('<audio controls src="' + vCached + '"></audio>') : '') + '</div>' +
+                '</div>';
+              }
+              const txtHtml = m.text ? ('<div>' + escapeHtml(m.text) + '</div>') : '';
+              return '<div class="msg-bubble-row ' + (mine ? 'mine' : 'theirs') + '">' +
+                '<div class="msg-bubble">' + senderTag + imgHtml + voiceHtml + txtHtml + '</div>' +
+                '<div class="msg-meta-time">' + (mine ? 'You' : escapeHtml(m.displayFrom || m.from)) + ' • ' + escapeHtml(tStr) + '</div>' +
+              '</div>';
+            }).join('');
+            body.scrollTop = body.scrollHeight;
+          }
+          const latest = msgs.length ? msgs[msgs.length - 1] : null;
+          if (latest && latest.ts) {
+            msgSetSeen(_msgActivePeerKey, latest.ts);
+            msgUpdateBadges();
+            renderMessengerUserList();
+          }
+        }
+        if (showToast && typeof KMIToast === 'function') KMIToast('✔ Chat synced');
+      }).catch(function() {});
+  };
+  window.sendMessengerMessage = function() {
+    if (!_msgActivePeerKey) return KMIToast('Select a user or group first');
+    const inp = document.getElementById('msgComposeInput');
+    const text = inp ? inp.value.trim() : '';
+    const imgData = _msgPendingImgData || '';
+    const thumbData = _msgPendingThumbData || '';
+    const imgName = _msgPendingImgName || ('KMI_Photo_' + Date.now() + '.jpg');
+    const imgKB = _msgPendingImgKB || 0;
+    const voiceData = _msgPendingVoiceData || '';
+    const voiceDur = _msgPendingVoiceDur || '0:00';
+    const voiceKB = _msgPendingVoiceKB || 0;
+    const voiceMime = _msgPendingVoiceMime || 'audio/webm';
+    if (!text && !imgData && !voiceData) return;
+    if (inp) inp.value = '';
+    clearPendingMsgImage();
+    clearPendingMsgVoice();
+    const myK = msgMyKey();
+    const isGrp = !!_msgActiveIsGroup;
+    const convId = isGrp ? _msgActivePeerKey : msgConvId(myK, _msgActivePeerKey);
+    const ts = Date.now();
+    const previewTxt = text || (voiceData ? ('🎤 Voice (' + voiceDur + ')') : '📷 Cloud Photo');
+    const imgId = imgData ? ('m_' + ts + '_' + Math.random().toString(36).slice(2, 6)) : '';
+    const voiceId = voiceData ? ('v_' + ts + '_' + Math.random().toString(36).slice(2, 6)) : '';
+    const ext = voiceMime.indexOf('mp4') !== -1 ? 'm4a' : (voiceMime.indexOf('ogg') !== -1 ? 'ogg' : 'webm');
+    const voiceName = 'KMI_Voice_' + ts + '.' + ext;
+    const payload = {
+      from: activeUserBaseName || activeUserName || 'admin',
+      displayFrom: activeUserName || 'admin',
+      to: isGrp ? _msgActivePeerKey : ((_msgActivePeerInfo && _msgActivePeerInfo.u) || _msgActivePeerKey),
+      isGroup: isGrp,
+      text: text,
+      imgId: imgId,
+      thumb: thumbData || '',
+      imgName: imgId ? imgName : '',
+      imgKB: imgId ? imgKB : 0,
+      voiceId: voiceId,
+      voiceDur: voiceId ? voiceDur : '',
+      voiceKB: voiceId ? voiceKB : 0,
+      voiceName: voiceId ? voiceName : '',
+      ts: ts,
+      timeStr: new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+    const uploads = [];
+    if (imgId) {
+      KMIToast('☁ Uploading picture to cloud...');
+      uploads.push(fetch(URL_CHAT_MEDIA_BASE + encodeURIComponent(imgId) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: imgId, name: imgName, kb: imgKB, ts: ts, data: imgData })
+      }).then(function(r) {
+        if (!r.ok) throw new Error('img upload failed');
+        _msgDownloadedCache[imgId] = imgData;
+      }));
+    }
+    if (voiceId) {
+      KMIToast('☁ Uploading voice message to cloud...');
+      uploads.push(fetch(URL_CHAT_MEDIA_BASE + encodeURIComponent(voiceId) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: voiceId, name: voiceName, mime: voiceMime, kb: voiceKB, dur: voiceDur, ts: ts, data: voiceData })
+      }).then(function(r) {
+        if (!r.ok) throw new Error('voice upload failed');
+        _msgDownloadedCache[voiceId] = voiceData;
+      }));
+    }
+    const uploadCloudFirst = uploads.length ? Promise.all(uploads) : Promise.resolve();
+    uploadCloudFirst.then(function() {
+      return fetch(URL_CHAT_MSGS_BASE + encodeURIComponent(convId) + '.json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function() {
+      if (isGrp) {
+        const grp = _msgActivePeerInfo || {};
+        const memRaw = Array.isArray(grp.members) ? grp.members : ['*'];
+        const recipients = (memRaw.indexOf('*') !== -1)
+          ? msgBuildDirectory().map(function(p) { return p.key; })
+          : memRaw.filter(function(k) { return msgNormKey(k) !== myK; });
+        const inboxBody = JSON.stringify({
+          from: payload.from,
+          displayFrom: (grp.name || 'Group') + ' • ' + payload.displayFrom,
+          text: previewTxt,
+          ts: ts,
+          convId: convId,
+          isGroup: true,
+          groupId: convId
+        });
+        return Promise.all(recipients.map(function(rk) {
+          return fetch(URL_CHAT_INBOX_BASE + encodeURIComponent(msgNormKey(rk)) + '/' + encodeURIComponent(convId) + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: inboxBody
+          }).catch(function() {});
+        }));
+      }
+      return fetch(URL_CHAT_INBOX_BASE + encodeURIComponent(_msgActivePeerKey) + '/' + encodeURIComponent(myK) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: payload.from, displayFrom: payload.displayFrom, text: previewTxt, ts: ts, convId: convId, isGroup: false })
+      });
+    }).then(function() {
+      loadActiveConversation(false);
+    });
+    }).catch(function() {
+      if (typeof KMIToast === 'function') KMIToast('Could not send message — check internet.');
+    });
+  };
+  const KEY_CHAT_NOTIF_ENABLED = 'kmi_chat_notif_enabled_v1';
+  window.isChatNotifEnabled = function() {
+    return store.get(KEY_CHAT_NOTIF_ENABLED) !== 'off';
+  };
+  window.syncChatNotifUI = function() {
+    const on = isChatNotifEnabled();
+    const pBtn = document.getElementById('chatNotifToggleBtn');
+    if (pBtn) {
+      pBtn.textContent = on ? '💬 Chat Alerts: ON' : '💬 Chat Alerts: OFF';
+      pBtn.style.opacity = on ? '1' : '0.68';
+    }
+    const hBtn = document.getElementById('msgNotifHeaderBtn');
+    if (hBtn) {
+      hBtn.textContent = on ? '🔔' : '🔕';
+      hBtn.title = on ? 'Chat Notifications: ON (tap to turn OFF)' : 'Chat Notifications: OFF (tap to turn ON)';
+    }
+  };
+  window.toggleChatNotifEnabled = function() {
+    const next = isChatNotifEnabled() ? 'off' : 'on';
+    store.set(KEY_CHAT_NOTIF_ENABLED, next);
+    if (next === 'on') {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+        Notification.requestPermission().then(function() { syncChatNotifUI(); }).catch(function() {});
+      }
+      if (typeof KMIToast === 'function') KMIToast('💬 Chat Status Bar Notifications ON');
+    } else {
+      if (typeof KMIToast === 'function') KMIToast('🔕 Chat Notifications OFF (other app alerts unchanged)');
+    }
+    syncChatNotifUI();
+  };
+  function sendMobileChatStatusBarNotif(senderKey, senderName, text) {
+    if (!isChatNotifEnabled()) return;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const title = 'KMI Chat • ' + senderName;
+    const nOpts = {
+      body: text || 'New message',
+      tag: 'kmi-chat-' + senderKey,
+      renotify: true,
+      vibrate: [200, 80, 200],
+      data: { view: 'viewMessenger', senderKey: senderKey }
+    };
+    try {
+      if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function(reg) {
+          if (reg && typeof reg.showNotification === 'function') {
+            return reg.showNotification(title, nOpts);
+          }
+          new Notification(title, nOpts);
+        }).catch(function() {
+          try { new Notification(title, nOpts); } catch (e2) {}
+        });
+      } else {
+        new Notification(title, nOpts);
+      }
+    } catch (e) {}
+  }
+  function showMsgNotifBanner(senderKey, senderName, text) {
+    if (!isChatNotifEnabled()) return;
+    _msgNotifBannerSenderKey = senderKey;
+    const b = document.getElementById('msgNotifBanner');
+    const t = document.getElementById('msgNotifBannerTitle');
+    const x = document.getElementById('msgNotifBannerText');
+    if (t) t.textContent = 'New message from ' + senderName;
+    if (x) x.textContent = text;
+    if (b) b.style.display = 'flex';
+    if (_msgNotifHideTimer) clearTimeout(_msgNotifHideTimer);
+    _msgNotifHideTimer = setTimeout(function() { if (b) b.style.display = 'none'; }, 7000);
+    msgPlayChime();
+    sendMobileChatStatusBarNotif(senderKey, senderName, text);
+  }
+  setTimeout(syncChatNotifUI, 300);
+  window.openMsgNotifBannerSender = function() {
+    const b = document.getElementById('msgNotifBanner');
+    if (b) b.style.display = 'none';
+    switchView('viewMessenger');
+    if (_msgNotifBannerSenderKey) {
+      if (String(_msgNotifBannerSenderKey).indexOf('grp_') === 0) openMessengerGroup(_msgNotifBannerSenderKey);
+      else openMessengerChat(_msgNotifBannerSenderKey);
+    }
+  };
+  function pollMessengerInbox() {
+    if (!activeUserName || navigator.onLine === false) return Promise.resolve();
+    const myK = msgMyKey();
+    if (!myK) return Promise.resolve();
+    return fetch(URL_CHAT_INBOX_BASE + encodeURIComponent(myK) + '.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(remote) {
+        const seen = msgGetSeenMap();
+        const prevInbox = _msgInboxMap || {};
+        _msgInboxMap = (remote && typeof remote === 'object') ? remote : {};
+        Object.keys(_msgInboxMap).forEach(function(peerK) {
+          const it = _msgInboxMap[peerK];
+          if (!it || !it.ts) return;
+          const prevTs = prevInbox[peerK] ? Number(prevInbox[peerK].ts || 0) : Number(seen[peerK] || 0);
+          const isNew = Number(it.ts) > prevTs && Number(it.ts) > Number(seen[peerK] || 0);
+          const msgPane = document.getElementById('viewMessenger');
+          const viewingThisPeer = msgPane && msgPane.classList.contains('active') && _msgActivePeerKey === peerK;
+          if (viewingThisPeer && Number(it.ts) > Number(seen[peerK] || 0)) {
+            loadActiveConversation(false);
+          } else if (isNew && _msgFirstPollDone) {
+            const sName = it.displayFrom || it.from || peerK;
+            if (isChatNotifEnabled()) {
+              showMsgNotifBanner(peerK, sName, it.text || '');
+              if (typeof KMIToast === 'function') KMIToast('💬 ' + sName + ': ' + String(it.text || '').slice(0, 40));
+            }
+          }
+        });
+        _msgFirstPollDone = true;
+        msgUpdateBadges();
+        const msgPane = document.getElementById('viewMessenger');
+        if (msgPane && msgPane.classList.contains('active')) {
+          renderMessengerUserList();
+        }
+      }).catch(function() {});
+  }
+  window.refreshMessengerAll = function(manual) {
+    sendOnlinePresencePing();
+    Promise.all([fetchOnlineUsers(), fetchMessengerGroups(), pollMessengerInbox()]).then(function() {
+      renderMessengerUserList();
+      if (_msgActivePeerKey) loadActiveConversation(false);
+      if (manual && typeof KMIToast === 'function') KMIToast('✔ Online users & messages updated');
+    });
+  };
+  setTimeout(pollMessengerInbox, 2500);
+  setInterval(function() { if (!document.hidden && navigator.onLine !== false) pollMessengerInbox(); }, 6000);
 
   // Hydrate large (>150KB) text datasets from IndexedDB into RAM on boot
   window._kmiKvHydratedPromise = Promise.race([
@@ -30751,6 +31818,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     markRecordDeleted(id);
     mediaCacheDel('md_' + id);
     fetch(URL_MECH_IMG_BASE + encodeURIComponent(id) + '.json', { method: 'DELETE' }).catch(function() {});
+    const _oldDm = mechDemands.find(function(x) { return String(x.id) === String(id); });
+    if (typeof recordAuditLog === 'function' && _oldDm) recordAuditLog('Mechanical Demands', 'DELETE', 'DM# ' + (_oldDm.dmNo || id), _oldDm, null);
     mechDemands = mechDemands.filter(function(x) { return String(x.id) !== String(id); });
     store.set(KEY_MECH_DEMANDS, JSON.stringify(mechDemands));
     pushMechDemandsCloud();
@@ -34151,34 +35220,76 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     return diffs.slice(0, 8);
   }
+  function mergeAuditLogs(localArr, remoteArr) {
+    const map = {};
+    const addItem = function(item) {
+      if (!item || typeof item !== 'object') return;
+      const key = item.id || (String(item.ts || '') + '|' + String(item.user || '') + '|' + String(item.module || '') + '|' + String(item.action || '') + '|' + String(item.target || ''));
+      if (!map[key] || Number(item.ts || 0) >= Number(map[key].ts || 0)) {
+        map[key] = item;
+      }
+    };
+    (Array.isArray(remoteArr) ? remoteArr : []).forEach(addItem);
+    (Array.isArray(localArr) ? localArr : []).forEach(addItem);
+    return Object.keys(map).map(function(k) { return map[k]; })
+      .sort(function(a, b) { return Number(b.ts || 0) - Number(a.ts || 0); })
+      .slice(0, 600);
+  }
+  window.refreshAuditLogsCloud = async function() {
+    if (typeof KMIToast === 'function') KMIToast('Syncing all users activity logs...');
+    try {
+      const remote = await fetchJsonWithTimeout(URL_AUDIT, 12000);
+      const rAud = normalizeArrayResponse(remote);
+      if (rAud.length) {
+        auditTrailLogs = mergeAuditLogs(auditTrailLogs, rAud);
+        store.set(KEY_AUDIT, JSON.stringify(auditTrailLogs));
+      }
+      if (typeof renderAuditTrailTable === 'function') renderAuditTrailTable();
+      if (typeof KMIToast === 'function') KMIToast('✔ Activity logs synced (' + (auditTrailLogs ? auditTrailLogs.length : 0) + ' total)');
+    } catch (e) {
+      if (typeof KMIToast === 'function') KMIToast('Could not refresh audit logs right now.');
+    }
+  };
   function pushAuditCloud(skipEnqueue) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       _lastQueueErrors['audit'] = 'offline';
-      // audit log is best-effort; never block status bar queue
       return Promise.resolve(false);
     }
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, 20000) : null;
-    const opts = {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(auditTrailLogs.slice(0, skipEnqueue ? 80 : 120))
+    const doPut = function(payloadArr) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, 20000) : null;
+      const opts = {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payloadArr.slice(0, skipEnqueue ? 120 : 250))
+      };
+      if (ctrl) opts.signal = ctrl.signal;
+      return Promise.race([
+        fetch(URL_AUDIT, opts).then(function(r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          if (typeof removeFromOfflineQueue === 'function') removeFromOfflineQueue('audit');
+          return true;
+        }),
+        new Promise(function(_, reject) { setTimeout(function() { reject(new Error('timeout')); }, 20500); })
+      ]).catch(function(err) {
+        _lastQueueErrors['audit'] = (err && err.message) ? err.message : 'network error';
+        return false;
+      }).finally(function() {
+        if (timer) clearTimeout(timer);
+      });
     };
-    if (ctrl) opts.signal = ctrl.signal;
-    return Promise.race([
-      fetch(URL_AUDIT, opts).then(function(r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        if (typeof removeFromOfflineQueue === 'function') removeFromOfflineQueue('audit');
-        return true;
-      }),
-      new Promise(function(_, reject) { setTimeout(function() { reject(new Error('timeout')); }, 20500); })
-    ]).catch(function(err) {
-      _lastQueueErrors['audit'] = (err && err.message) ? err.message : 'network error';
-      // audit log is best-effort; never block status bar queue
-      return false;
-    }).finally(function() {
-      if (timer) clearTimeout(timer);
-    });
+    return fetchJsonWithTimeout(URL_AUDIT, 6000)
+      .then(function(remote) {
+        const rAud = normalizeArrayResponse(remote);
+        const merged = mergeAuditLogs(auditTrailLogs, rAud);
+        auditTrailLogs = merged;
+        store.set(KEY_AUDIT, JSON.stringify(auditTrailLogs));
+        if (typeof renderAuditTrailTable === 'function') renderAuditTrailTable();
+        return doPut(merged);
+      })
+      .catch(function() {
+        return doPut(auditTrailLogs);
+      });
   }
   function recordAuditLog(moduleName, action, recordLabel, oldObj, newObj) {
     const entry = {
@@ -34231,6 +35342,41 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       }
       return true;
     });
+    const sumGrid = document.getElementById('auditUserSummaryGrid');
+    if (sumGrid) {
+      const byUser = {};
+      (auditTrailLogs || []).forEach(function(a) {
+        const uKey = String(a.displayUser || a.user || 'unknown').trim();
+        if (!byUser[uKey]) {
+          byUser[uKey] = { name: uKey, total: 0, create: 0, update: 0, del: 0, login: 0, lastTs: 0, lastTime: '-', lastMod: '-' };
+        }
+        const st = byUser[uKey];
+        st.total++;
+        if (a.action === 'CREATE') st.create++;
+        else if (a.action === 'UPDATE' || a.action === 'SIGNOFF') st.update++;
+        else if (a.action === 'DELETE') st.del++;
+        else if (a.action === 'LOGIN' || a.action === 'LOGOUT') st.login++;
+        const tsNum = Number(a.ts || 0);
+        if (tsNum >= st.lastTs) {
+          st.lastTs = tsNum;
+          st.lastTime = a.timeStr || (tsNum ? new Date(tsNum).toLocaleString() : '-');
+          st.lastMod = a.module || '-';
+        }
+      });
+      const uStats = Object.keys(byUser).map(function(k) { return byUser[k]; }).sort(function(a, b) { return b.lastTs - a.lastTs; });
+      if (!uStats.length) {
+        sumGrid.innerHTML = '<div style="font-size:11px; color:var(--text-3);">No user activity recorded yet.</div>';
+      } else {
+        sumGrid.innerHTML = uStats.map(function(st) {
+          const isSel = userF && userF === st.name;
+          const safeArg = escapeHtml(st.name).replace(/'/g, '&#39;');
+          return '<div class="audit-user-card' + (isSel ? ' active' : '') + '" onclick="(function(){const s=document.getElementById(\'auditFilterUser\'); if(!s) return; s.value = (s.value === \'' + safeArg + '\' ? \'\' : \'' + safeArg + '\'); renderAuditTrailTable();})()">' +
+            '<div class="auc-name"><span>👤 ' + escapeHtml(st.name) + '</span><span class="badge b-cyan">' + st.total + '</span></div>' +
+            '<div class="auc-meta">C:' + st.create + ' • U:' + st.update + ' • D:' + st.del + (st.login ? (' • L:' + st.login) : '') + '<br>Last: ' + escapeHtml(st.lastMod) + '<br>' + escapeHtml(st.lastTime) + '</div>' +
+          '</div>';
+        }).join('');
+      }
+    }
     if (badge) badge.textContent = list.length + ' Logs';
     if (!list.length) {
       tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-3);">No audit entries recorded yet. Edits and deletions in Production, QC, Attendance, and Shift Handover appear here.</td></tr>';
@@ -41740,88 +42886,682 @@ setInterval(function() {
 </style>
 
 <style id="kmiRbacAndRefCards">
-  /* ── RBAC Click Boxes (KMI & Black themes) ── */
-  .rbac-card {
+  /* ── RBAC Click & Checkbox Buttons (beats global theme button !important rules) ── */
+  #admInlinePermBox .rbac-card {
     background: #FFFFFF;
     border: 1.5px solid #CBD5E1;
-    border-radius: 9px;
-    padding: 8px 10px;
+    border-radius: 10px;
+    padding: 9px 10px;
     gap: 6px;
+    display: flex;
+    flex-direction: column;
   }
-  .rbac-card > label {
+  #admInlinePermBox .rbac-card > label {
     font-size: 10.5px !important;
     font-weight: 800 !important;
     color: #0F172A !important;
     line-height: 1.25 !important;
+    margin-bottom: 2px;
   }
-  .rbac-click-group {
+  #admInlinePermBox .rbac-click-group {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 5px;
     margin-top: 2px;
+    position: relative;
+    z-index: 2;
   }
-  .rbac-chip {
+  html #admInlinePermBox .rbac-click-group button.rbac-chip,
+  html[data-theme] #admInlinePermBox .rbac-click-group button.rbac-chip,
+  #admInlinePermBox .rbac-click-group label.rbac-chk-btn {
     flex: 1 1 auto;
-    min-height: 28px;
-    padding: 4px 8px !important;
-    border-radius: 6px !important;
+    min-height: 30px;
+    padding: 5px 8px !important;
+    border-radius: 7px !important;
     font-size: 10.5px !important;
     font-weight: 800 !important;
     cursor: pointer !important;
-    border: 1px solid #CBD5E1 !important;
+    border: 1.5px solid #CBD5E1 !important;
     background: #F8FAFC !important;
-    color: #475569 !important;
+    color: #334155 !important;
     box-shadow: none !important;
-    line-height: 1.1 !important;
-    transition: background-color 0.1s ease, color 0.1s ease, border-color 0.1s ease !important;
+    line-height: 1.15 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    user-select: none !important;
+    pointer-events: auto !important;
+    touch-action: manipulation;
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, transform 0.08s ease !important;
   }
-  .rbac-chip:hover {
+  html #admInlinePermBox .rbac-click-group button.rbac-chip:active,
+  #admInlinePermBox .rbac-click-group label.rbac-chk-btn:active {
+    transform: scale(0.96) !important;
+  }
+  html #admInlinePermBox .rbac-click-group button.rbac-chip:hover,
+  html[data-theme] #admInlinePermBox .rbac-click-group button.rbac-chip:hover,
+  #admInlinePermBox .rbac-click-group label.rbac-chk-btn:hover {
     border-color: #0E4BA8 !important;
     color: #0E4BA8 !important;
+    background: #EFF6FF !important;
   }
-  .rbac-chip.active[data-val="write"],
-  .rbac-chip.active[data-val="allow"] {
+  #admInlinePermBox .rbac-chk-btn input[type="checkbox"] {
+    width: 14px !important;
+    height: 14px !important;
+    min-width: 14px !important;
+    min-height: 14px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    cursor: pointer !important;
+    accent-color: #0E4BA8 !important;
+    flex-shrink: 0;
+  }
+  html #admInlinePermBox .rbac-click-group button.rbac-chip.active[data-val="write"],
+  html[data-theme] #admInlinePermBox .rbac-click-group button.rbac-chip.active[data-val="write"],
+  html #admInlinePermBox .rbac-click-group button.rbac-chip.active[data-val="allow"],
+  html[data-theme] #admInlinePermBox .rbac-click-group button.rbac-chip.active[data-val="allow"],
+  #admInlinePermBox .rbac-click-group label.rbac-chk-btn.active[data-val="write"],
+  #admInlinePermBox .rbac-click-group label.rbac-chk-btn.active[data-val="allow"] {
     background: #0E4BA8 !important;
     color: #FFFFFF !important;
-    border-color: #0E4BA8 !important;
+    border-color: #0B3A84 !important;
+    box-shadow: 0 2px 6px rgba(14, 75, 168, 0.28) !important;
   }
-  .rbac-chip.active[data-val="read"] {
+  #admInlinePermBox .rbac-click-group label.rbac-chk-btn.active[data-val="write"] input[type="checkbox"],
+  #admInlinePermBox .rbac-click-group label.rbac-chk-btn.active[data-val="allow"] input[type="checkbox"] {
+    accent-color: #FFFFFF !important;
+  }
+  html #admInlinePermBox .rbac-click-group button.rbac-chip.active[data-val="read"],
+  html[data-theme] #admInlinePermBox .rbac-click-group button.rbac-chip.active[data-val="read"],
+  #admInlinePermBox .rbac-click-group label.rbac-chk-btn.active[data-val="read"] {
     background: #FFD12B !important;
     color: #0F2342 !important;
-    border-color: #E5BC1B !important;
+    border-color: #D4AB0F !important;
+    box-shadow: 0 2px 6px rgba(212, 171, 15, 0.28) !important;
   }
-  .rbac-chip.active[data-val="none"] {
-    background: #FEE2E2 !important;
-    color: #991B1B !important;
-    border-color: #FCA5A5 !important;
+  #admInlinePermBox .rbac-click-group label.rbac-chk-btn.active[data-val="read"] input[type="checkbox"] {
+    accent-color: #0F2342 !important;
   }
-  html[data-theme="black"] .rbac-card {
+  html #admInlinePermBox .rbac-click-group button.rbac-chip.active[data-val="none"],
+  html[data-theme] #admInlinePermBox .rbac-click-group button.rbac-chip.active[data-val="none"],
+  #admInlinePermBox .rbac-click-group label.rbac-chk-btn.active[data-val="none"] {
+    background: #DC2626 !important;
+    color: #FFFFFF !important;
+    border-color: #B91C1C !important;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25) !important;
+  }
+  #admInlinePermBox .rbac-click-group label.rbac-chk-btn.active[data-val="none"] input[type="checkbox"] {
+    accent-color: #FFFFFF !important;
+  }
+  html[data-theme="black"] #admInlinePermBox .rbac-card,
+  html[data-theme="glass"] #admInlinePermBox .rbac-card {
+    background: rgba(15, 23, 42, 0.85);
+    border-color: #334155;
+  }
+  html[data-theme="black"] #admInlinePermBox .rbac-card > label,
+  html[data-theme="glass"] #admInlinePermBox .rbac-card > label {
+    color: #F4F4F5 !important;
+  }
+  html[data-theme="black"] #admInlinePermBox .rbac-click-group button.rbac-chip,
+  html[data-theme="black"] #admInlinePermBox .rbac-click-group label.rbac-chk-btn,
+  html[data-theme="glass"] #admInlinePermBox .rbac-click-group button.rbac-chip,
+  html[data-theme="glass"] #admInlinePermBox .rbac-click-group label.rbac-chk-btn {
+    background: #18181B !important;
+    color: #CBD5E1 !important;
+    border-color: #3F3F46 !important;
+  }
+  html[data-theme="black"] #admInlinePermBox .rbac-click-group button.rbac-chip.active[data-val="write"],
+  html[data-theme="black"] #admInlinePermBox .rbac-click-group button.rbac-chip.active[data-val="allow"],
+  html[data-theme="black"] #admInlinePermBox .rbac-click-group label.rbac-chk-btn.active[data-val="write"],
+  html[data-theme="black"] #admInlinePermBox .rbac-click-group label.rbac-chk-btn.active[data-val="allow"] {
+    background: #2563EB !important;
+    color: #FFFFFF !important;
+    border-color: #3B82F6 !important;
+  }
+  html[data-theme="black"] #admInlinePermBox .rbac-click-group button.rbac-chip.active[data-val="read"],
+  html[data-theme="black"] #admInlinePermBox .rbac-click-group label.rbac-chk-btn.active[data-val="read"] {
+    background: #EAB308 !important;
+    color: #09090B !important;
+    border-color: #FACC15 !important;
+  }
+  html[data-theme="black"] #admInlinePermBox .rbac-click-group button.rbac-chip.active[data-val="none"],
+  html[data-theme="black"] #admInlinePermBox .rbac-click-group label.rbac-chk-btn.active[data-val="none"] {
+    background: #B91C1C !important;
+    color: #FFFFFF !important;
+    border-color: #EF4444 !important;
+  }
+  /* ── Admin Per-User Activity Summary Cards ── */
+  .audit-user-summary-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .audit-user-card {
+    background: var(--surface-2, #F8FAFC);
+    border: 1.5px solid var(--border-1, #CBD5E1);
+    border-radius: 10px;
+    padding: 8px 11px;
+    min-width: 155px;
+    flex: 1 1 165px;
+    max-width: 240px;
+    cursor: pointer;
+    transition: border-color 0.12s ease, transform 0.08s ease;
+  }
+  .audit-user-card:hover {
+    border-color: var(--accent, #0E4BA8);
+    transform: translateY(-1px);
+  }
+  .audit-user-card.active {
+    border-color: #0E4BA8;
+    background: rgba(14, 75, 168, 0.09);
+  }
+  .audit-user-card .auc-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-1, #0F172A);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .audit-user-card .auc-meta {
+    font-size: 10px;
+    color: var(--text-2, #475569);
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+
+
+  /* ── Team Messenger & Online Users ── */
+  #viewMessenger .msg-shell {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 12px;
+    min-height: 520px;
+    max-height: calc(100vh - 170px);
+  }
+  #viewMessenger .msg-sidebar-card,
+  #viewMessenger .msg-chat-card {
+    background: var(--surface-1, #FFFFFF);
+    border: 1.5px solid var(--border-1, #CBD5E1);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+  }
+  #viewMessenger .msg-panel-head {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border-1, #E2E8F0);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-2, #F8FAFC);
+    flex-shrink: 0;
+  }
+  #viewMessenger .msg-tabs {
+    display: flex;
+    gap: 5px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-1, #E2E8F0);
+    background: var(--surface-1, #FFFFFF);
+    flex-shrink: 0;
+  }
+  html #viewMessenger .msg-tabs button.msg-tab-btn,
+  html[data-theme] #viewMessenger .msg-tabs button.msg-tab-btn {
+    flex: 1 1 0;
+    padding: 6px 8px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    border-radius: 8px !important;
+    border: 1px solid #CBD5E1 !important;
+    background: #F1F5F9 !important;
+    color: #334155 !important;
+    cursor: pointer !important;
+  }
+  html #viewMessenger .msg-tabs button.msg-tab-btn.active,
+  html[data-theme] #viewMessenger .msg-tabs button.msg-tab-btn.active {
+    background: #0E4BA8 !important;
+    color: #FFFFFF !important;
+    border-color: #0B3A84 !important;
+  }
+  #viewMessenger .msg-user-search {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-1, #E2E8F0);
+    flex-shrink: 0;
+  }
+  #viewMessenger .msg-user-search input {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-1, #CBD5E1);
+    font-size: 12px;
+    background: var(--surface-2, #F8FAFC);
+    color: var(--text-1, #0F172A);
+  }
+  #viewMessenger .msg-user-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  #viewMessenger .msg-user-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    background: var(--surface-2, #F8FAFC);
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+  #viewMessenger .msg-user-item:hover {
+    border-color: #0E4BA8;
+    background: rgba(14, 75, 168, 0.06);
+  }
+  #viewMessenger .msg-user-item.active {
+    border-color: #0E4BA8;
+    background: rgba(14, 75, 168, 0.12);
+  }
+  #viewMessenger .msg-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(14, 75, 168, 0.14);
+    color: #0E4BA8;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  #viewMessenger .msg-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  #viewMessenger .msg-status-dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    background: #94A3B8;
+  }
+  #viewMessenger .msg-status-dot.online {
+    background: #10B981;
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
+  }
+  #viewMessenger .msg-unread-pill {
+    margin-left: auto;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #EF4444;
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #viewMessenger .msg-thread-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--surface-2, #F1F5F9);
+    min-height: 260px;
+  }
+  #viewMessenger .msg-bubble-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 78%;
+  }
+  #viewMessenger .msg-bubble-row.mine {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+  #viewMessenger .msg-bubble-row.theirs {
+    align-self: flex-start;
+    align-items: flex-start;
+  }
+  #viewMessenger .msg-bubble {
+    padding: 8px 12px;
+    border-radius: 13px;
+    font-size: 13px;
+    line-height: 1.4;
+    word-break: break-word;
+    white-space: pre-wrap;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+  #viewMessenger .msg-bubble-row.mine .msg-bubble {
+    background: #0E4BA8;
+    color: #FFFFFF;
+    border-bottom-right-radius: 4px;
+  }
+  #viewMessenger .msg-bubble-row.theirs .msg-bubble {
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-bottom-left-radius: 4px;
+  }
+  #viewMessenger .msg-meta-time {
+    font-size: 9.5px;
+    color: var(--text-3, #64748B);
+    margin-top: 2px;
+    padding: 0 3px;
+  }
+  #viewMessenger .msg-compose-bar {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border-1, #CBD5E1);
+    background: var(--surface-1, #FFFFFF);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  #viewMessenger .msg-compose-bar input[type="text"] {
+    flex: 1 1 auto;
+    min-height: 38px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-1, #CBD5E1);
+    font-size: 13px;
+    background: var(--surface-2, #F8FAFC);
+    color: var(--text-1, #0F172A);
+  }
+  html #viewMessenger .msg-compose-bar button#msgSendBtn,
+  html[data-theme] #viewMessenger .msg-compose-bar button#msgSendBtn {
+    min-height: 38px;
+    padding: 0 16px !important;
+    border-radius: 10px !important;
+    background: #0E4BA8 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #0B3A84 !important;
+    font-weight: 800 !important;
+    font-size: 12.5px !important;
+    cursor: pointer !important;
+    flex-shrink: 0;
+  }
+  #viewMessenger .msg-mic-btn {
+    min-height: 38px;
+    width: 38px;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 16px !important;
+    cursor: pointer !important;
+    border: 1.5px solid #CBD5E1 !important;
+    background: #F8FAFC !important;
+    color: #DC2626 !important;
+    flex-shrink: 0;
+  }
+  #viewMessenger .msg-mic-btn.recording {
+    background: #DC2626 !important;
+    color: #FFFFFF !important;
+    border-color: #B91C1C !important;
+    animation: msgRecPulse 1s infinite;
+  }
+  @keyframes msgRecPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.55); }
+    50% { box-shadow: 0 0 0 6px rgba(220,38,38,0); }
+  }
+  #viewMessenger .msg-voice-bar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-top: 1px solid var(--border-1, #CBD5E1);
+    background: rgba(220, 38, 38, 0.08);
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 800;
+    color: #B91C1C;
+  }
+  #viewMessenger .msg-voice-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 195px;
+    max-width: 240px;
+    margin-bottom: 2px;
+  }
+  #viewMessenger .msg-voice-card audio {
+    width: 100%;
+    height: 32px;
+    margin-top: 2px;
+  }
+  #viewMessenger .msg-attach-btn {
+    min-height: 38px;
+    width: 38px;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 16px !important;
+    cursor: pointer !important;
+    border: 1.5px solid #CBD5E1 !important;
+    background: #F8FAFC !important;
+    color: #0E4BA8 !important;
+    flex-shrink: 0;
+  }
+  #viewMessenger .msg-img-preview-bar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    border-top: 1px solid var(--border-1, #CBD5E1);
+    background: rgba(14, 75, 168, 0.06);
+    flex-shrink: 0;
+  }
+  #viewMessenger .msg-img-preview-bar img {
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1.5px solid #0E4BA8;
+  }
+  #viewMessenger .msg-bubble-img {
+    display: block;
+    width: 150px;
+    height: 112px;
+    border-radius: 8px;
+    cursor: pointer;
+    object-fit: cover;
+    background: rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  #viewMessenger .msg-media-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 4px;
+    max-width: 168px;
+  }
+  #viewMessenger .msg-media-actions {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  #viewMessenger .msg-media-btn {
+    flex: 1 1 auto;
+    padding: 4px 7px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    border-radius: 6px !important;
+    border: 1px solid rgba(255,255,255,0.35) !important;
+    background: rgba(255,255,255,0.18) !important;
+    color: inherit !important;
+    cursor: pointer !important;
+    line-height: 1.1 !important;
+  }
+  #viewMessenger .msg-bubble-row.theirs .msg-media-btn {
+    background: #EFF6FF !important;
+    border-color: #93C5FD !important;
+    color: #0E4BA8 !important;
+  }
+  #viewMessenger .msg-media-meta {
+    font-size: 9.5px;
+    opacity: 0.85;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #msgImgLightbox .msg-lb-bar {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.92);
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  #viewMessenger .msg-sender-tag {
+    font-size: 10px;
+    font-weight: 800;
+    color: #0E4BA8;
+    margin-bottom: 2px;
+  }
+  #viewMessenger .msg-new-grp-box {
+    display: none;
+    padding: 10px;
+    border-bottom: 1px solid var(--border-1, #CBD5E1);
+    background: rgba(14, 75, 168, 0.05);
+    flex-shrink: 0;
+  }
+  #viewMessenger .msg-grp-members-list {
+    max-height: 120px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 6px 0 8px;
+  }
+  #viewMessenger .msg-grp-mem-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-1, #0F172A);
+    cursor: pointer;
+  }
+  #msgImgLightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100001;
+    background: rgba(0, 0, 0, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    cursor: zoom-out;
+  }
+  #msgImgLightbox img {
+    max-width: 96vw;
+    max-height: 90vh;
+    border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  #viewMessenger .msg-back-btn {
+    display: none;
+  }
+  html[data-theme="black"] #viewMessenger .msg-sidebar-card,
+  html[data-theme="black"] #viewMessenger .msg-chat-card {
     background: #0A0A0A;
     border-color: #27272A;
   }
-  html[data-theme="black"] .rbac-card > label {
-    color: #F4F4F5 !important;
+  html[data-theme="black"] #viewMessenger .msg-panel-head,
+  html[data-theme="black"] #viewMessenger .msg-compose-bar {
+    background: #111114;
+    border-color: #27272A;
   }
-  html[data-theme="black"] .rbac-chip {
-    background: #18181B !important;
-    color: #A1A1AA !important;
-    border-color: #3F3F46 !important;
+  html[data-theme="black"] #viewMessenger .msg-thread-body {
+    background: #09090B;
   }
-  html[data-theme="black"] .rbac-chip.active[data-val="write"],
-  html[data-theme="black"] .rbac-chip.active[data-val="allow"] {
-    background: #2563EB !important;
-    color: #FFFFFF !important;
-    border-color: #2563EB !important;
+  html[data-theme="black"] #viewMessenger .msg-bubble-row.theirs .msg-bubble {
+    background: #18181B;
+    color: #F4F4F5;
+    border-color: #3F3F46;
   }
-  html[data-theme="black"] .rbac-chip.active[data-val="read"] {
-    background: #EAB308 !important;
-    color: #09090B !important;
-    border-color: #EAB308 !important;
+  html[data-theme="black"] #viewMessenger .msg-user-item {
+    background: #18181B;
   }
-  html[data-theme="black"] .rbac-chip.active[data-val="none"] {
-    background: #7F1D1D !important;
-    color: #FECACA !important;
-    border-color: #991B1B !important;
+  html[data-theme="black"] #viewMessenger .msg-user-item.active {
+    background: rgba(37, 99, 235, 0.22);
+    border-color: #3B82F6;
+  }
+  /* Floating Incoming Message Notification Banner */
+  #msgNotifBanner {
+    position: fixed;
+    top: 72px;
+    right: 16px;
+    z-index: 99999;
+    max-width: 330px;
+    background: #0F172A;
+    color: #FFFFFF;
+    border: 1.5px solid #3B82F6;
+    border-left: 5px solid #10B981;
+    border-radius: 12px;
+    padding: 10px 13px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+    display: none;
+    cursor: pointer;
+    gap: 10px;
+    align-items: center;
+  }
+  #msgNotifBanner .mnb-title { font-size: 12px; font-weight: 800; color: #38BDF8; }
+  #msgNotifBanner .mnb-text { font-size: 12px; color: #F1F5F9; margin-top: 2px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #msgNotifBanner .mnb-close { background: transparent !important; border: none !important; color: #94A3B8 !important; font-size: 16px; padding: 0 4px !important; cursor: pointer; }
+  .msg-nav-unread {
+    display: none;
+    margin-left: auto;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #EF4444;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    align-items: center;
+    justify-content: center;
+  }
+  @media (max-width: 820px) {
+    #viewMessenger .msg-shell {
+      grid-template-columns: 1fr;
+      max-height: calc(100vh - 150px);
+    }
+    #viewMessenger .msg-shell.chat-open .msg-sidebar-card {
+      display: none;
+    }
+    #viewMessenger .msg-shell:not(.chat-open) .msg-chat-card {
+      display: none;
+    }
+    #viewMessenger .msg-back-btn {
+      display: inline-flex !important;
+    }
   }
 
   /* ── New Reference Cards (Blue Header + Yellow Band + Donut + 2x2 KPIs + Trend/CTA) ── */
