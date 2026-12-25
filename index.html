@@ -8820,15 +8820,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Fault Reported By</label><input type="text" id="woReportedBy" placeholder="e.g. Shift Incharge"></div>
         <div class="f-group">
           <label>Assigned To (Department)</label>
-          <select id="woAssignDept">
-            <option value="Mechanical Department">Mechanical Department</option>
-            <option value="Electrical Department">Electrical Department</option>
-            <option value="PLC & Instrumentation">PLC & Instrumentation</option>
-            <option value="Boiler & Utilities">Boiler & Utilities</option>
-            <option value="Workshop & Fabrication">Workshop & Fabrication</option>
-            <option value="Mechanical & Electrical">Mechanical & Electrical</option>
-            <option value="Production Department">Production Department</option>
-          </select>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <select id="woAssignDept" style="flex:1; min-width:0;">
+              <option value="Mechanical Department">Mechanical Department</option>
+              <option value="Electrical Department">Electrical Department</option>
+              <option value="PLC & Instrumentation">PLC & Instrumentation</option>
+              <option value="Boiler & Utilities">Boiler & Utilities</option>
+              <option value="Workshop & Fabrication">Workshop & Fabrication</option>
+              <option value="Mechanical & Electrical">Mechanical & Electrical</option>
+              <option value="Mechanical & Fabrication">Mechanical & Fabrication</option>
+              <option value="Production Department">Production Department</option>
+            </select>
+            <button type="button" class="btn-xs" title="Add New Department" onclick="addCustomWoDept()">+</button>
+          </div>
         </div>
         <div class="f-group"><label>Responsible Name</label><input type="text" id="woAssignee" placeholder="e.g. Ali Raza / Engineer Name"></div>
         <div class="f-group"><label>Attended &amp; Rectified By</label><input type="text" id="woAttendedBy" placeholder="e.g. Maintenance Engineer"></div>
@@ -8935,6 +8939,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <h2 style="min-width:0; flex:1 1 260px;">📊 14. Department-Wise Consolidated Reports &amp; Interactive Graphs</h2>
         <div style="display:flex; flex-wrap:wrap; gap:6px; max-width:100%; min-width:0;" class="no-print">
           <button type="button" class="btn-amber" onclick="previewActiveConsolidatedReport()">👁 Preview Report</button>
+          <button type="button" class="btn-primary" id="btnEditActiveReport" onclick="editActiveConsolidatedReport()" style="background:linear-gradient(135deg,#0284c7,#0369a1);">✏️ Edit Report</button>
           <button type="button" class="btn-primary" onclick="previewMmdReport()">📑 Machine Full Technical Report</button>
           <button type="button" class="btn-primary" onclick="downloadSelectedReportPDF()">📄 Download PDF</button>
           <button type="button" class="btn-outline" onclick="downloadSelectedReportJPEG()">🖼 Download JPEG</button>
@@ -13443,6 +13448,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     prodRecords.sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
     store.set(KEY_PROD, JSON.stringify(prodRecords));
+    if (typeof syncRepeatedFaultsLive === 'function') syncRepeatedFaultsLive();
     if (typeof recordAuditLog === 'function') recordAuditLog('Production & Stoppage', editId ? 'UPDATE' : 'CREATE', date, oldProdRec, rec);
     resetProdForm();
     renderAllModules();
@@ -19103,24 +19109,69 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
   seedPendingFaultWorkOrders();
 
+  function _getWoSectionVal(w) {
+    if (!w) return '';
+    return String(w.section || w.location || '').trim();
+  }
+
+  function _sortWorkOrdersNewestFirst(list) {
+    return (list || []).slice().sort(function(a, b) {
+      const da = String((a && a.date) || '');
+      const db = String((b && b.date) || '');
+      if (da !== db) return db.localeCompare(da);
+      const ta = Number((a && (a.updatedAt || a.createdAt)) || 0);
+      const tb = Number((b && (b.updatedAt || b.createdAt)) || 0);
+      if (ta !== tb) return tb - ta;
+      const naStr = String((typeof getDisplayWoNo === 'function' ? getDisplayWoNo(a) : (a && a.woNo)) || (a && a.id) || '');
+      const nbStr = String((typeof getDisplayWoNo === 'function' ? getDisplayWoNo(b) : (b && b.woNo)) || (b && b.id) || '');
+      const na = (naStr.match(/(\d+)(?!.*\d)/) || [0, 0])[1];
+      const nb = (nbStr.match(/(\d+)(?!.*\d)/) || [0, 0])[1];
+      return Number(nb) - Number(na);
+    });
+  }
+
   function populateWoShareFilters() {
     const deptSel = document.getElementById('woShareDeptFilter');
     const secSel = document.getElementById('woShareSectionFilter');
     if (deptSel) {
       const prevD = deptSel.value;
-      const depts = Array.from(new Set((workOrders || []).map(function(w) { return String(w.faultDept || '').trim(); }).filter(Boolean))).sort();
+      const deptMap = {};
+      (workOrders || []).forEach(function(w) {
+        [w.faultDept, w.assignDept].forEach(function(raw) {
+          const val = String(raw || '').trim();
+          if (val && !deptMap[val.toLowerCase()]) deptMap[val.toLowerCase()] = val;
+        });
+      });
+      const depts = Object.keys(deptMap).map(function(k) { return deptMap[k]; }).sort();
       deptSel.innerHTML = '<option value="ALL">All Departments (' + depts.length + ')</option>' +
         depts.map(function(d) { return '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + '</option>'; }).join('');
-      if (prevD && (prevD === 'ALL' || depts.indexOf(prevD) >= 0)) deptSel.value = prevD;
+      if (prevD && (prevD === 'ALL' || depts.some(function(d) { return d.toLowerCase() === prevD.toLowerCase(); }))) {
+        const matchD = prevD === 'ALL' ? 'ALL' : depts.find(function(d) { return d.toLowerCase() === prevD.toLowerCase(); });
+        deptSel.value = matchD || 'ALL';
+      }
     }
     if (secSel) {
       const prevS = secSel.value;
-      const secs = Array.from(new Set((workOrders || []).map(function(w) { return String(w.location || '').trim(); }).filter(Boolean))).sort();
+      const secMap = {};
+      (workOrders || []).forEach(function(w) {
+        [w.section, w.location].forEach(function(raw) {
+          const val = String(raw || '').trim();
+          if (val && !secMap[val.toLowerCase()]) secMap[val.toLowerCase()] = val;
+        });
+      });
+      const secs = Object.keys(secMap).map(function(k) { return secMap[k]; }).sort();
       secSel.innerHTML = '<option value="ALL">All Sections (' + secs.length + ')</option>' +
         secs.map(function(s) { return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>'; }).join('');
-      if (prevS && (prevS === 'ALL' || secs.indexOf(prevS) >= 0)) secSel.value = prevS;
+      if (prevS && (prevS === 'ALL' || secs.some(function(s) { return s.toLowerCase() === prevS.toLowerCase(); }))) {
+        const matchS = prevS === 'ALL' ? 'ALL' : secs.find(function(s) { return s.toLowerCase() === prevS.toLowerCase(); });
+        secSel.value = matchS || 'ALL';
+      }
     }
-    updateWoShareFilterCount();
+    const badge = document.getElementById('woShareMatchBadge');
+    if (badge) {
+      const list = getFilteredShareWorkOrders();
+      badge.textContent = list.length + ' Job' + (list.length === 1 ? '' : 's');
+    }
   }
 
   function resetWoShareFilters() {
@@ -19138,21 +19189,34 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const dept = document.getElementById('woShareDeptFilter') ? document.getElementById('woShareDeptFilter').value : 'ALL';
     const sec = document.getElementById('woShareSectionFilter') ? document.getElementById('woShareSectionFilter').value : 'ALL';
     const st = document.getElementById('woShareStatusFilter') ? document.getElementById('woShareStatusFilter').value : 'ALL';
-    return (workOrders || []).filter(function(w) {
+    const filtered = (workOrders || []).filter(function(w) {
       if (dt && String(w.date || '') !== dt) return false;
       if (prio !== 'ALL' && String(w.priority || 'MEDIUM').toUpperCase() !== prio) return false;
-      if (dept !== 'ALL' && String(w.faultDept || '').trim() !== dept) return false;
-      if (sec !== 'ALL' && String(w.location || '').trim() !== sec) return false;
+      if (dept !== 'ALL') {
+        const dLow = dept.toLowerCase();
+        const fLow = String(w.faultDept || '').trim().toLowerCase();
+        const aLow = String(w.assignDept || '').trim().toLowerCase();
+        if (fLow !== dLow && aLow !== dLow) return false;
+      }
+      if (sec !== 'ALL') {
+        const sLow = sec.toLowerCase();
+        const wsLow = String(w.section || '').trim().toLowerCase();
+        const wlLow = String(w.location || '').trim().toLowerCase();
+        if (wsLow !== sLow && wlLow !== sLow) return false;
+      }
       if (st !== 'ALL' && String(w.status || 'OPEN').toUpperCase() !== st) return false;
       return true;
     });
+    return _sortWorkOrdersNewestFirst(filtered);
   }
 
   function updateWoShareFilterCount() {
     const badge = document.getElementById('woShareMatchBadge');
-    if (!badge) return;
-    const list = getFilteredShareWorkOrders();
-    badge.textContent = list.length + ' Job' + (list.length === 1 ? '' : 's');
+    if (badge) {
+      const list = getFilteredShareWorkOrders();
+      badge.textContent = list.length + ' Job' + (list.length === 1 ? '' : 's');
+    }
+    if (typeof renderWorkOrdersModule === 'function') renderWorkOrdersModule(true);
   }
 
   function wrapRtlText(ctx, text, maxW) {
@@ -19543,7 +19607,58 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     renderWoSectionOptions(clean);
     KMIToast('✔ Section "' + clean + '" added!');
   };
-  setTimeout(function() { renderWoSectionOptions(''); }, 300);
+  const KEY_WO_DEPTS = 'kmi_wo_depts_v1';
+  const DEFAULT_WO_DEPTS = [
+    'Mechanical Department',
+    'Electrical Department',
+    'PLC & Instrumentation',
+    'Boiler & Utilities',
+    'Workshop & Fabrication',
+    'Mechanical & Electrical',
+    'Mechanical & Fabrication',
+    'Production Department'
+  ];
+  function getWoDeptsList() {
+    let saved = [];
+    try {
+      const parsed = JSON.parse(store.get(KEY_WO_DEPTS) || '[]');
+      if (Array.isArray(parsed)) saved = parsed;
+    } catch (e) {}
+    const merged = DEFAULT_WO_DEPTS.slice();
+    saved.forEach(function(d) {
+      const clean = String(d || '').trim();
+      if (clean && !merged.some(function(x) { return x.toLowerCase() === clean.toLowerCase(); })) {
+        merged.push(clean);
+      }
+    });
+    return merged;
+  }
+  function renderWoDeptOptions(selectedVal) {
+    const sel = document.getElementById('woAssignDept');
+    if (!sel) return;
+    const prev = selectedVal !== undefined ? String(selectedVal || '') : String(sel.value || '');
+    const list = getWoDeptsList();
+    if (prev && !list.some(function(x) { return x.toLowerCase() === prev.toLowerCase(); })) {
+      list.push(prev);
+    }
+    sel.innerHTML = list.map(function(d) {
+      const isSel = prev && d.toLowerCase() === prev.toLowerCase();
+      return '<option value="' + escapeHtml(d) + '"' + (isSel ? ' selected' : '') + '>' + escapeHtml(d) + '</option>';
+    }).join('');
+  }
+  window.addCustomWoDept = function() {
+    const name = prompt('Enter new Department name:');
+    if (!name || !name.trim()) return;
+    const clean = name.trim();
+    const list = getWoDeptsList();
+    if (!list.some(function(x) { return x.toLowerCase() === clean.toLowerCase(); })) {
+      list.push(clean);
+      store.set(KEY_WO_DEPTS, JSON.stringify(list));
+    }
+    renderWoDeptOptions(clean);
+    KMIToast('✔ Department "' + clean + '" added!');
+  };
+  setTimeout(function() { renderWoSectionOptions(''); renderWoDeptOptions(''); }, 300);
 
   function resetWorkOrderForm() {
     document.getElementById('editWoId').value = '';
@@ -19595,6 +19710,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       verifiedBy: (document.getElementById('woVerifiedBy') && document.getElementById('woVerifiedBy').value.trim()) || 'Shift Engineer',
       approvedBy: (document.getElementById('woApprovedBy') && document.getElementById('woApprovedBy').value.trim()) || 'Maintenance Manager',
       status: existing ? existing.status : 'OPEN',
+      sharedCount: existing ? Number(existing.sharedCount || 0) : 0,
+      lastSharedAt: existing ? Number(existing.lastSharedAt || 0) : 0,
       updatedAt: Math.max(Date.now(), Number(existing && existing.updatedAt || 0) + 1)
     };
 
@@ -19633,7 +19750,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     renderWoSectionOptions(w.section || '');
     if (document.getElementById('woReportedBy')) document.getElementById('woReportedBy').value = w.reportedBy || '';
     if (document.getElementById('woFaultDept')) document.getElementById('woFaultDept').value = w.faultDept || 'Mechanical';
-    document.getElementById('woAssignDept').value = w.assignDept || 'Mechanical Department';
+    if (typeof renderWoDeptOptions === 'function') renderWoDeptOptions(w.assignDept || 'Mechanical Department'); else document.getElementById('woAssignDept').value = w.assignDept || 'Mechanical Department';
     document.getElementById('woAssignee').value = (w.assignee && w.assignee !== 'Shift Duty Team') ? w.assignee : '';
     if (document.getElementById('woAttendedBy')) document.getElementById('woAttendedBy').value = w.attendedBy || '';
     document.getElementById('woPriority').value = w.priority || 'MEDIUM';
@@ -19679,11 +19796,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     pushProdSortCloud();
   }
 
-  function renderWorkOrdersModule() {
+  function renderWorkOrdersModule(skipFilterRebuild) {
     seedPendingFaultWorkOrders();
-    const openList = workOrders.filter(function(w) { return w.status === 'OPEN'; });
-    const progList = workOrders.filter(function(w) { return w.status === 'IN_PROGRESS'; });
-    const doneList = workOrders.filter(function(w) { return w.status === 'COMPLETED'; });
+    if (!skipFilterRebuild) populateWoShareFilters();
+    const visibleWorkOrders = getFilteredShareWorkOrders();
+    const openList = visibleWorkOrders.filter(function(w) { return String(w.status || 'OPEN').toUpperCase() === 'OPEN'; });
+    const progList = visibleWorkOrders.filter(function(w) { return String(w.status || '').toUpperCase() === 'IN_PROGRESS'; });
+    const doneList = visibleWorkOrders.filter(function(w) { return String(w.status || '').toUpperCase() === 'COMPLETED'; });
 
     document.getElementById('woCountOpen').textContent = openList.length;
     document.getElementById('woCountProg').textContent = progList.length;
@@ -19710,19 +19829,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '<strong style="color:var(--accent); font-family:monospace;">' + escapeHtml(getDisplayWoNo(w) || '—') + '</strong>' +
         prioSel +
         '</div>' +
-        '<div style="font-weight:800; margin-bottom:3px;">' + escapeHtml(w.machine) + ' <span style="color:var(--text-2); font-weight:500;">(' + escapeHtml(w.location) + ')</span></div>' +
+        '<div style="font-weight:800; margin-bottom:3px;">' + escapeHtml(w.machine) + ' <span style="color:var(--text-2); font-weight:500;">(' + escapeHtml(_getWoSectionVal(w) || '—') + ')</span></div>' +
         '<div dir="auto" style="font-size:11.5px; margin-bottom:6px; unicode-bidi:plaintext; line-height:1.55;">' + escapeHtml(w.task) + '</div>' +
         '<div style="font-size:10.5px; color:var(--text-2); margin-bottom:8px;">Dept: <strong style="color:var(--rose);">' + escapeHtml(w.faultDept) + '</strong> • Team: <strong style="color:var(--emerald);">' + escapeHtml(w.assignDept) + '</strong></div>' +
         '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;" class="no-print">' +
-        '<span style="font-size:10px; color:var(--text-3);">Due: ' + escapeHtml(w.dueDate) + '</span>' +
-        '<div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">' + statusSel + '<button type="button" class="btn-success btn-xs" title="Share Work Order on WhatsApp" onclick="shareSingleWorkOrder(\'' + escapeHtml(w.id) + '\', \'whatsapp\')">📲</button><button type="button" class="btn-outline btn-xs" title="Download Work Order PDF" onclick="shareSingleWorkOrder(\'' + escapeHtml(w.id) + '\', \'pdf\')">📄</button><button type="button" class="btn-outline btn-xs" title="Download Work Order JPEG" onclick="shareSingleWorkOrder(\'' + escapeHtml(w.id) + '\', \'jpeg\')">🖼</button><button type="button" class="btn-primary btn-xs" onclick="editWorkOrder(\'' + escapeHtml(w.id) + '\')">✏</button><button type="button" class="btn-danger btn-xs" onclick="deleteWorkOrder(\'' + escapeHtml(w.id) + '\')">🗑</button></div>' +
+        '<span style="font-size:10px; color:var(--text-3);">Date: ' + escapeHtml(w.date || '-') + ' • Due: ' + escapeHtml(w.dueDate || '-') + '</span>' +
+        '<div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">' + statusSel + (Number(w.sharedCount || 0) > 0 ? '<button type="button" class="btn-xs" style="background:#f59e0b;color:#111827;border:none;font-weight:700;" title="Shared ' + Number(w.sharedCount) + '×' + (w.lastSharedAt ? (' • Last: ' + new Date(w.lastSharedAt).toLocaleString()) : '') + ' — Click to send Reminder again" onclick="shareSingleWorkOrder(\'' + escapeHtml(w.id) + '\', \'whatsapp\')">🔔 Reminder (' + Number(w.sharedCount) + '×)</button>' : '<button type="button" class="btn-success btn-xs" title="Share Work Order on WhatsApp" onclick="shareSingleWorkOrder(\'' + escapeHtml(w.id) + '\', \'whatsapp\')">📲 Share</button>') + '<button type="button" class="btn-outline btn-xs" title="Download Work Order PDF" onclick="shareSingleWorkOrder(\'' + escapeHtml(w.id) + '\', \'pdf\')">📄</button><button type="button" class="btn-outline btn-xs" title="Download Work Order JPEG" onclick="shareSingleWorkOrder(\'' + escapeHtml(w.id) + '\', \'jpeg\')">🖼</button><button type="button" class="btn-primary btn-xs" onclick="editWorkOrder(\'' + escapeHtml(w.id) + '\')">✏</button><button type="button" class="btn-danger btn-xs" onclick="deleteWorkOrder(\'' + escapeHtml(w.id) + '\')">🗑</button></div>' +
         '</div></div>';
     }
 
     document.getElementById('woColOpen').innerHTML = openList.length ? openList.map(cardHtml).join('') : '<div style="color:var(--text-3); font-size:12px;">No open work orders.</div>';
     document.getElementById('woColProg').innerHTML = progList.length ? progList.map(cardHtml).join('') : '<div style="color:var(--text-3); font-size:12px;">No active jobs.</div>';
     document.getElementById('woColDone').innerHTML = doneList.length ? doneList.map(cardHtml).join('') : '<div style="color:var(--text-3); font-size:12px;">No completed orders yet.</div>';
-    populateWoShareFilters();
+    const _b = document.getElementById('woShareMatchBadge');
+    if (_b) _b.textContent = visibleWorkOrders.length + ' Job' + (visibleWorkOrders.length === 1 ? '' : 's');
   }
 
   // =========================================================
@@ -20179,10 +20299,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '<div><span>Total Unique Faults</span><strong>' + list.length + '</strong></div>' +
         '<div><span>Section Filter</span><strong style="color:var(--amber);">' + escapeHtml(rfSec === 'ALL' ? 'All Sections' : rfSec) + '</strong></div>' +
         '<div><span>Top Fault</span><strong style="color:var(--amber);">' + (list[0] ? escapeHtml(list[0].item) + ' (' + list[0].count + 'x)' : 'None') + '</strong></div>';
-      thead.innerHTML = '<tr><th>Department</th><th>Section</th><th>Fault / Machine</th><th>Occurrences</th><th>Total Downtime</th><th>Last Date</th></tr>';
-      tbody.innerHTML = list.length ? list.map(function(x) {
-        return '<tr><td><span class="badge ' + (x.count >= 2 ? 'b-rose' : 'b-cyan') + '">' + escapeHtml(x.dept) + '</span></td><td>' + (x.section !== '-' ? '<span class="badge b-amber">' + escapeHtml(x.section) + '</span>' : '-') + '</td><td style="text-align:left;font-weight:700;">' + escapeHtml(x.item) + '</td><td><strong>' + x.count + 'x</strong></td><td style="color:var(--rose);">' + fmtMins(x.mins) + '</td><td>' + x.lastDate + '</td></tr>';
-      }).join('') : '<tr><td colspan="6">No repeated faults found in selected period.</td></tr>';
+      window._lastRepeatedFaultsList = list;
+      thead.innerHTML = '<tr><th>Department</th><th>Section</th><th style="min-width:260px;">Fault / Machine (Full Detail)</th><th>Occurrences</th><th>Total Downtime</th><th>Last Date</th><th class="no-print" style="text-align:center;">Edit Fault</th></tr>';
+      tbody.innerHTML = list.length ? list.map(function(x, idx) {
+        return '<tr>' +
+          '<td><span class="badge ' + (x.count >= 2 ? 'b-rose' : 'b-cyan') + '">' + escapeHtml(x.dept) + '</span></td>' +
+          '<td>' + (x.section !== '-' ? '<span class="badge b-amber">' + escapeHtml(x.section) + '</span>' : '-') + '</td>' +
+          '<td dir="auto" style="text-align:left;font-weight:700;white-space:normal;word-break:break-word;line-height:1.45;unicode-bidi:plaintext;">' + escapeHtml(x.item) + '</td>' +
+          '<td><strong>' + x.count + 'x</strong></td>' +
+          '<td style="color:var(--rose);white-space:nowrap;">' + fmtMins(x.mins) + '</td>' +
+          '<td style="white-space:nowrap;">' + x.lastDate + '</td>' +
+          '<td class="no-print" style="text-align:center;white-space:nowrap;"><button type="button" class="btn-primary btn-xs" onclick="event.stopPropagation();openEditFaultModalByIdx(' + idx + ')">✏️ Edit Fault</button></td>' +
+        '</tr>';
+      }).join('') : '<tr><td colspan="7">No repeated faults found in selected period.</td></tr>';
       const top = list.slice(0, 8);
       chartLabels = top.length ? top.map(function(x) { return x.item; }) : ['No Faults'];
       chartDatasets = [{ label: 'Total Downtime (Mins)', data: top.length ? top.map(function(x) { return x.mins; }) : [], backgroundColor: 'rgba(244,63,94,0.82)', borderRadius: 6 }];
@@ -22585,10 +22714,39 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         ctx.fillStyle = c.bFg;
         ctx.fillText(c.badge, cx + cw - bw - 3, cy + 31);
       }
-      ctx.fillStyle = c.color; ctx.font = 'bold 26px Arial, sans-serif';
-      ctx.fillText(String(c.val).slice(0, 20), cx + 20, cy + 74);
-      ctx.fillStyle = '#475569'; ctx.font = '14.5px Arial, sans-serif';
-      ctx.fillText(String(c.sub).slice(0, 34), cx + 20, cy + 102);
+      // Auto-fit card value so long names like "Mechanical & Fabrication" never truncate
+      const maxCardTextW = cw - 36;
+      const valStr = String(c.val == null ? '-' : c.val).trim() || '-';
+      let valSize = 26;
+      ctx.fillStyle = c.color;
+      ctx.font = 'bold ' + valSize + 'px Arial, sans-serif';
+      while (valSize > 14 && ctx.measureText(valStr).width > maxCardTextW) {
+        valSize -= 1;
+        ctx.font = 'bold ' + valSize + 'px Arial, sans-serif';
+      }
+      if (ctx.measureText(valStr).width > maxCardTextW) {
+        const valWords = valStr.split(/\s+/);
+        let l1 = '', l2 = '';
+        for (let wi = 0; wi < valWords.length; wi++) {
+          const cand = l1 ? (l1 + ' ' + valWords[wi]) : valWords[wi];
+          if (ctx.measureText(cand).width <= maxCardTextW || !l1) l1 = cand;
+          else l2 = l2 ? (l2 + ' ' + valWords[wi]) : valWords[wi];
+        }
+        ctx.fillText(l1, cx + 20, cy + 66);
+        if (l2) ctx.fillText(l2, cx + 20, cy + 84);
+      } else {
+        ctx.fillText(valStr, cx + 20, cy + 74);
+      }
+      // Auto-fit card subtitle so "Issue: YYYY-MM-DD | Due: YYYY-MM-DD" never cuts off
+      const subStr = String(c.sub == null ? '' : c.sub).trim();
+      let subSize = 14.5;
+      ctx.fillStyle = '#475569';
+      ctx.font = subSize + 'px Arial, sans-serif';
+      while (subSize > 10.5 && ctx.measureText(subStr).width > maxCardTextW) {
+        subSize -= 0.5;
+        ctx.font = subSize + 'px Arial, sans-serif';
+      }
+      ctx.fillText(subStr, cx + 20, cy + 104);
     });
 
     // RESPONSIBILITY TABLE (Fault Reported By / Assigned To / Attended & Rectified By)
@@ -22597,8 +22755,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     y += ch * 2 + gap + 30;
     const respRows = [
       ['Fault Reported By', reportedByTxt],
-      ['Assigned To', (wo.assignDept || 'Mechanical Department') + (cleanRespName ? (' — ' + cleanRespName) : '')],
-      ['Attended & Rectified By', attendedByTxt]
+      ['Assigned To', (wo.assignDept || 'Mechanical Department') + (cleanRespName ? (' — ' + cleanRespName) : '')]
     ];
     respRows.forEach(function(r, idx) {
       const rH = 44;
@@ -22982,7 +23139,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       'Machine: *' + (wo.machine || '-') + '* | Dept: *' + (wo.faultDept || '-') + '*\n' +
       'Priority: *' + (wo.priority || 'MEDIUM') + '* | Status: *' + String(wo.status || 'OPEN').replace(/_/g, ' ') + '*\n' +
       'Task: ' + (wo.task || '-') + (wo.techRemarks ? ('\nRemarks: ' + wo.techRemarks) : '');
-    await _deliverWorkOrderCanvases(res, mode || 'whatsapp', waText);
+    const shareMode = mode || 'whatsapp';
+    if (shareMode === 'whatsapp') {
+      wo.sharedCount = Number(wo.sharedCount || 0) + 1;
+      wo.lastSharedAt = Date.now();
+      store.set(KEY_WO, JSON.stringify(workOrders));
+      if (typeof renderWorkOrdersModule === 'function') renderWorkOrdersModule(true);
+      if (typeof pushWorkOrdersCloud === 'function') pushWorkOrdersCloud();
+    }
+    await _deliverWorkOrderCanvases(res, shareMode, waText);
   }
 
   async function exportAllWorkOrdersReport(mode) {
@@ -24160,6 +24325,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (activeConsolidatedType === 'mech_demands' && typeof downloadRepMechPDF === 'function') return downloadRepMechPDF();
     if (activeConsolidatedType === 'sanding' && typeof downloadRepSandingPDF === 'function') return downloadRepSandingPDF();
     if (activeConsolidatedType === 'vibration' && typeof downloadRepVibrationPDF === 'function') return downloadRepVibrationPDF();
+    if (activeConsolidatedType === 'repeated_faults' && typeof buildRepeatedFaultsReportCanvases === 'function') {
+      const rfRes = await buildRepeatedFaultsReportCanvases();
+      const rfBlob = buildPdfBlobFromCanvases(rfRes.pages);
+      const rfA = document.createElement('a'); rfA.href = URL.createObjectURL(rfBlob); rfA.download = rfRes.baseName + '.pdf'; rfA.click();
+      if (typeof KMIToast === 'function') KMIToast('📄 Repeated Faults Report PDF downloaded (full fault details).');
+      return;
+    }
     if (activeConsolidatedType === 'shift_log' && typeof buildShiftLogBookCanvases === 'function') {
       const slRes = await buildShiftLogBookCanvases();
       const slBlob = buildPdfBlobFromCanvases(slRes.pages);
@@ -24213,6 +24385,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if ((typeof canAccessModule === 'function' && !canAccessModule('viewReports')) || (typeof getReportPerm === 'function' && getReportPerm(activeConsolidatedType) === 'none')) { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     if (activeConsolidatedType === 'sanding' && typeof downloadRepSandingJPEG === 'function') return downloadRepSandingJPEG();
     if (activeConsolidatedType === 'vibration' && typeof downloadRepVibrationJPEG === 'function') return downloadRepVibrationJPEG();
+    if (activeConsolidatedType === 'repeated_faults' && typeof buildRepeatedFaultsReportCanvases === 'function') {
+      const rfRes = await buildRepeatedFaultsReportCanvases();
+      const rfItems = await canvasesToJpegFiles(rfRes.pages, rfRes.baseName);
+      await triggerSequentialDownloads(rfItems);
+      if (typeof KMIToast === 'function') KMIToast('🖼 Repeated Faults Report JPEG downloaded (full fault details).');
+      return;
+    }
     if (activeConsolidatedType === 'shift_log' && typeof buildShiftLogBookCanvases === 'function') {
       const slRes = await buildShiftLogBookCanvases();
       const slItems = await canvasesToJpegFiles(slRes.pages, slRes.baseName);
@@ -24271,6 +24450,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     if (activeConsolidatedType === 'vibration' && typeof shareRepVibrationWhatsApp === 'function') {
       return shareRepVibrationWhatsApp('jpeg');
+    }
+    if (activeConsolidatedType === 'repeated_faults' && typeof buildRepeatedFaultsReportCanvases === 'function') {
+      const rfRes = await buildRepeatedFaultsReportCanvases();
+      return shareOrDownloadJpegPages(rfRes.pages, rfRes.baseName, rfRes.title, lastReportShareText);
     }
     if (activeConsolidatedType === 'shift_log' && typeof buildShiftLogBookCanvases === 'function') {
       const slRes = await buildShiftLogBookCanvases();
@@ -27221,7 +27404,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
                 '<span>Downtime: <strong style="color:var(--rose);">' + fmtMins(f.mins) + '</strong></span>' +
                 '<span>Last: ' + escapeHtml(f.lastDate || '-') + '</span>' +
               '</div>' +
-              '<button type="button" class="btn-primary btn-xs" onclick="prefillWoFromFault(\'' + escapeHtml(f.dept).replace(/'/g, '') + '\', \'' + escapeHtml(f.reason).replace(/'/g, '') + '\')">+ Create WO</button>' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" class="btn-primary btn-xs" style="flex:1;" onclick="prefillWoFromFault(\'' + escapeHtml(f.dept).replace(/'/g, '') + '\', \'' + escapeHtml(f.reason).replace(/'/g, '') + '\')">+ Create WO</button>' +
+                '<button type="button" class="btn-amber btn-xs" style="flex:1;" onclick="openEditFaultModal(\'' + escapeHtml(f.dept).replace(/\\/g,'').replace(/'/g, '&#39;') + '\', \'\', \'' + escapeHtml(f.reason).replace(/\\/g,'').replace(/'/g, '&#39;') + '\')">✏️ Edit Fault</button>' +
+              '</div>' +
             '</div>';
           }).join('')
         : '<div style="font-size:12px; color:var(--text-2); grid-column:1/-1;">No matching faults found for current filter.</div>';
@@ -38429,6 +38615,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       shiftHandovers.unshift(rec);
     }
     store.set(KEY_HANDOVER, JSON.stringify(shiftHandovers));
+    if (oldHo && typeof syncHandoverFaultEditToProd === 'function') {
+      syncHandoverFaultEditToProd(oldHo, rec);
+    }
+    if (typeof syncRepeatedFaultsLive === 'function') syncRepeatedFaultsLive();
     recordAuditLog('Shift Handover', editId ? 'UPDATE' : 'CREATE', date + ' • ' + rec.shift, oldHo, rec);
     resetShiftHandoverForm();
     renderShiftHandoverModule();
@@ -50510,6 +50700,859 @@ setInterval(function() {
       });
     });
   } catch (e) {}
+})();
+</script>
+
+<script id="kmiReportEditBtnV1">
+(function() {
+  function _resolveReportTargetView(repType) {
+    const t = String(repType || (typeof activeConsolidatedType !== 'undefined' ? activeConsolidatedType : '') || '').toLowerCase();
+    if (t === 'stoppage' || t === 'shift_log') return { view: 'viewShiftHandover', label: 'Shift Log / Stoppage' };
+    if (t === 'repeated_faults' || t === 'workorders') return { view: 'viewMaint', label: 'Work Orders & Faults' };
+    if (t === 'production') return { view: 'viewProdEntry', label: 'Production Entry' };
+    if (t === 'sorting') return { view: 'viewSorting', label: 'Sorting & Grading' };
+    if (t === 'sanding') return { view: 'viewSanding', label: 'Sanding & Dust Weight' };
+    if (t === 'parameters') return { view: 'viewParams', label: 'Parameters' };
+    if (t === 'consumption') return { view: 'viewPowder', label: 'Consumption' };
+    if (t === 'mech_demands') return { view: 'viewMechDemands', label: 'Mechanical Demands' };
+    if (t === 'vibration') return { view: 'viewVibration', label: 'Vibration Analysis' };
+    if (t === 'attendance') {
+      const catEl = document.getElementById('repAttCatFilter');
+      const cat = catEl ? String(catEl.value || '').toUpperCase() : 'BOTH';
+      return { view: (cat === 'STAFF' ? 'viewStaff' : 'viewLabour'), label: 'Attendance' };
+    }
+    if (t === 'qc') {
+      const q = String(window.activeRepQcType || '').toLowerCase();
+      if (q === 'wood' || q === 'moisture') return { view: 'viewWoodMoist', label: 'Wood Moisture Report' };
+      if (q === 'mech' || q === 'mechanical') return { view: 'viewQcMech', label: 'QC Mechanical Test' };
+      if (q === 'thick' || q === 'thickness' || q === 'after_press') return { view: 'viewAfterPressThick', label: 'After-Press Thickness' };
+      if (q === 'powder' || q === 'resin') return { view: 'viewPowder', label: 'Powder / Resin Report' };
+      return { view: 'viewQcPhys', label: 'QC Physical Test' };
+    }
+    return { view: 'viewProdEntry', label: 'Report Module' };
+  }
+
+  window.editActiveConsolidatedReport = function(explicitRepType) {
+    if (typeof guardOldReportEdit === 'function' && !guardOldReportEdit()) return;
+    const target = _resolveReportTargetView(explicitRepType);
+    if (typeof switchView === 'function') {
+      switchView(target.view);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (typeof KMIToast === 'function') {
+        KMIToast('✏️ Opened ' + target.label + ' for editing.');
+      }
+    }
+  };
+
+  function _tryEditByDrawerAttr(onclickStr) {
+    if (!onclickStr) return false;
+    const m = onclickStr.match(/openDetailDrawer\s*\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\)/);
+    if (!m) return false;
+    const kind = m[1], recId = m[2];
+    const fnMap = {
+      wo: 'editWorkOrder',
+      prod: 'editProdRecord',
+      sort: 'editSortRecord',
+      sand: 'editSandingRecord',
+      param: 'editParamRecord',
+      powder: 'editPowderRecord',
+      glue: 'editGlueLog',
+      elec: 'editElecLog',
+      qcphys: 'editQcPhysRecord',
+      qcmech: 'editQcMechRecord',
+      wood: 'editWoodMoistRecord',
+      vib: 'editVibrationReport',
+      mechdem: 'editMechDemand',
+      shift: 'editShiftHandover'
+    };
+    const fnName = fnMap[kind];
+    if (fnName && typeof window[fnName] === 'function') {
+      if (typeof guardOldReportEdit === 'function' && !guardOldReportEdit()) return true;
+      window[fnName](recId);
+      return true;
+    }
+    return false;
+  }
+
+  function _decorateConsolidatedTableRows() {
+    const thead = document.getElementById('repTableHead');
+    const tbody = document.getElementById('repTableBody');
+    if (!thead || !tbody) return;
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    if (!rows.length) return;
+
+    // Ensure EDIT header column exists once
+    if (typeof activeConsolidatedType !== 'undefined' && activeConsolidatedType === 'repeated_faults') return;
+    const headRow = thead.querySelector('tr');
+    if (headRow && !headRow.querySelector('.kmi-rep-edit-th')) {
+      const th = document.createElement('th');
+      th.className = 'kmi-rep-edit-th no-print';
+      th.textContent = 'EDIT';
+      th.style.textAlign = 'center';
+      th.style.whiteSpace = 'nowrap';
+      headRow.appendChild(th);
+    }
+
+    rows.forEach(function(tr) {
+      if (tr.querySelector('.kmi-rep-edit-td')) return;
+      const cells = tr.querySelectorAll('td');
+      if (!cells.length) return;
+      // Skip single-cell empty/colspan message rows
+      if (cells.length === 1 && Number(cells[0].getAttribute('colspan') || 1) > 1) return;
+
+      const rowTxt = (tr.textContent || '').trim().toUpperCase();
+      const td = document.createElement('td');
+      td.className = 'kmi-rep-edit-td no-print';
+      td.style.textAlign = 'center';
+      td.style.whiteSpace = 'nowrap';
+
+      if (rowTxt.indexOf('NO DATA') !== -1 || rowTxt.indexOf('NO RECORDS') !== -1 || rowTxt.indexOf('AVERAGE') === 0 || rowTxt.indexOf('TOTAL') === 0 || rowTxt.indexOf('COMBINED') === 0) {
+        td.textContent = '—';
+        tr.appendChild(td);
+        return;
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-primary btn-xs';
+      btn.textContent = '✏️ Edit';
+      btn.title = 'Edit this report entry';
+      btn.onclick = function(ev) {
+        ev.stopPropagation();
+        const oc = tr.getAttribute('onclick') || '';
+        if (_tryEditByDrawerAttr(oc)) return;
+        window.editActiveConsolidatedReport();
+      };
+      td.appendChild(btn);
+      tr.appendChild(td);
+    });
+  }
+
+  function _initRepEditObserver() {
+    const tbody = document.getElementById('repTableBody');
+    if (!tbody || tbody._kmiEditObsAttached) return;
+    tbody._kmiEditObsAttached = true;
+    const obs = new MutationObserver(function() {
+      if (tbody._kmiEditTimer) clearTimeout(tbody._kmiEditTimer);
+      tbody._kmiEditTimer = setTimeout(_decorateConsolidatedTableRows, 40);
+    });
+    obs.observe(tbody, { childList: true });
+    _decorateConsolidatedTableRows();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', _initRepEditObserver);
+  } else {
+    _initRepEditObserver();
+  }
+  setTimeout(_initRepEditObserver, 600);
+})();
+</script>
+
+<!-- KMI EDIT FAULT & SYNC MODAL -->
+<div id="kmiEditFaultModal" style="display:none; position:fixed; inset:0; z-index:99998; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
+  <div style="width:100%; max-width:560px; background:var(--surface-1,#0f172a); color:var(--text-1,#f8fafc); border:1px solid var(--border-1,rgba(148,163,184,0.3)); border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,0.45); overflow:hidden;">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px; background:linear-gradient(135deg,#0f2947,#1e3a5f); color:#ffffff;">
+      <div>
+        <div style="font-size:15px; font-weight:800;">✏️ Edit Fault &amp; Sync Everywhere</div>
+        <div style="font-size:11px; opacity:0.85;">Auto-updates Production, Stoppage &amp; Shift Log Book</div>
+      </div>
+      <button type="button" onclick="closeEditFaultModal()" style="background:rgba(255,255,255,0.18); color:#fff; border:none; border-radius:8px; width:30px; height:30px; font-size:16px; cursor:pointer;">✕</button>
+    </div>
+    <div style="padding:16px 18px; display:flex; flex-direction:column; gap:12px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="f-group">
+          <label style="font-size:11.5px; font-weight:700; display:block; margin-bottom:4px;">Department</label>
+          <input type="text" id="efNewDept" list="efDeptList" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-1,#475569); background:var(--surface-2,#1e293b); color:var(--text-1,#fff);">
+          <datalist id="efDeptList">
+            <option value="Mechanical"></option>
+            <option value="Electrical"></option>
+            <option value="Instrumentation"></option>
+            <option value="Boiler"></option>
+            <option value="Production"></option>
+            <option value="Glue Kitchen"></option>
+            <option value="Utilities"></option>
+          </datalist>
+        </div>
+        <div class="f-group">
+          <label style="font-size:11.5px; font-weight:700; display:block; margin-bottom:4px;">Section</label>
+          <input type="text" id="efNewSection" list="efSectionList" placeholder="e.g. Hot Press / Dryer" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-1,#475569); background:var(--surface-2,#1e293b); color:var(--text-1,#fff);">
+          <datalist id="efSectionList">
+            <option value="Hot Press"></option>
+            <option value="Dryer"></option>
+            <option value="Forming Line"></option>
+            <option value="Pre-Press"></option>
+            <option value="Defibrator / Refiner"></option>
+            <option value="Glue Kitchen"></option>
+            <option value="Wood Yard & Chipper"></option>
+            <option value="Sanding & Trim Saw"></option>
+            <option value="Boiler & Energy Plant"></option>
+          </datalist>
+        </div>
+      </div>
+      <div class="f-group">
+        <label style="font-size:11.5px; font-weight:700; display:block; margin-bottom:4px;">Full Fault / Machine Description (English or Urdu)</label>
+        <textarea id="efNewDetail" rows="4" dir="auto" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-1,#475569); background:var(--surface-2,#1e293b); color:var(--text-1,#fff); font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',Arial,sans-serif; font-size:15px; line-height:1.65; unicode-bidi:plaintext;"></textarea>
+      </div>
+      <div id="efMatchSummary" style="font-size:11.5px; padding:10px 12px; border-radius:9px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); color:var(--text-2,#cbd5e1); max-height:110px; overflow-y:auto;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+        <button type="button" class="btn-outline btn-xs" onclick="closeEditFaultModal()" style="padding:8px 14px;">Cancel</button>
+        <button type="button" class="btn-primary" onclick="saveEditedFaultEverywhere()" style="padding:8px 16px; background:linear-gradient(135deg,#0284c7,#0369a1);">💾 Save &amp; Sync Everywhere</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="kmiRepeatedFaultsPass15">
+(function() {
+  let _efCtx = null;
+
+  function _rfRR(ctx, x, y, w, h, r, fill, stroke, lw) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+  }
+
+  function _wrapLines(ctx, text, maxW) {
+    const raw = String(text || '-').replace(/\r/g, '');
+    const paras = raw.split('\n');
+    const out = [];
+    paras.forEach(function(p) {
+      const words = p.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) { out.push(''); return; }
+      let cur = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const cand = cur + ' ' + words[i];
+        if (ctx.measureText(cand).width <= maxW) {
+          cur = cand;
+        } else {
+          out.push(cur);
+          cur = words[i];
+        }
+      }
+      if (cur) out.push(cur);
+    });
+    return out.length ? out : ['-'];
+  }
+
+  function _hasUr(s) {
+    return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(String(s || ''));
+  }
+
+  function _fmtHM(mins) {
+    const m = Math.max(0, Math.round(Number(mins) || 0));
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    return h + 'h ' + (rem < 10 ? '0' : '') + rem + 'm';
+  }
+
+  window.openEditFaultModalByIdx = function(idx) {
+    const list = window._lastRepeatedFaultsList || [];
+    const item = list[idx];
+    if (!item) return;
+    window.openEditFaultModal(item.dept, item.section === '-' ? '' : item.section, item.item);
+  };
+
+  window.openEditFaultModal = function(dept, section, detail) {
+    if (typeof guardOldReportEdit === 'function' && !guardOldReportEdit()) return;
+    const oldDept = String(dept || '').trim();
+    const oldSec = String(section || '').trim();
+    const oldDetail = String(detail || '').trim();
+    _efCtx = { oldDept: oldDept, oldSec: oldSec, oldDetail: oldDetail };
+
+    const modal = document.getElementById('kmiEditFaultModal');
+    if (!modal) return;
+    document.getElementById('efNewDept').value = oldDept;
+    document.getElementById('efNewSection').value = oldSec;
+    document.getElementById('efNewDetail').value = oldDetail;
+
+    // Count matching incidents across Production/Stoppage & Shift Handover Log Book
+    const matches = [];
+    (prodRecords || []).forEach(function(r) {
+      ['day', 'night'].forEach(function(sh) {
+        ((r[sh] && r[sh].stops) || []).forEach(function(st) {
+          const d = String(st.dept || '').trim();
+          const s = String(st.section || st.sec || st.area || '').trim();
+          const det = String(st.detail || st.dept || '').trim();
+          if (d.toLowerCase() === oldDept.toLowerCase() &&
+              det.toLowerCase() === oldDetail.toLowerCase() &&
+              (!oldSec || s.toLowerCase() === oldSec.toLowerCase())) {
+            const mins = (Number(st.hrs) || 0) * 60 + (Number(st.mins) || 0);
+            matches.push(r.date + ' (' + sh.toUpperCase() + ') — ' + _fmtHM(mins));
+          }
+        });
+      });
+    });
+
+    let hoCount = 0;
+    if (oldDetail) {
+      (shiftHandovers || []).forEach(function(ho) {
+        const pf = String(ho.pendingFaults || '');
+        const sn = String(ho.safetyNotes || '');
+        if (pf.toLowerCase().indexOf(oldDetail.toLowerCase()) !== -1 ||
+            sn.toLowerCase().indexOf(oldDetail.toLowerCase()) !== -1) {
+          hoCount += 1;
+        }
+      });
+    }
+
+    const sumEl = document.getElementById('efMatchSummary');
+    if (sumEl) {
+      sumEl.innerHTML = '<strong>Linked Records Found:</strong> ' + matches.length + ' Production/Stoppage entr' + (matches.length === 1 ? 'y' : 'ies') +
+        ' • ' + hoCount + ' Shift Log Book entr' + (hoCount === 1 ? 'y' : 'ies') +
+        (matches.length ? ('<div style="margin-top:6px;opacity:0.9;">' + matches.slice(0, 10).map(function(m) { return '• ' + escapeHtml(m); }).join('<br>') + (matches.length > 10 ? ('<br>… +' + (matches.length - 10) + ' more') : '') + '</div>') : '');
+    }
+
+    modal.style.display = 'flex';
+  };
+
+  window.closeEditFaultModal = function() {
+    const modal = document.getElementById('kmiEditFaultModal');
+    if (modal) modal.style.display = 'none';
+    _efCtx = null;
+  };
+
+  window.saveEditedFaultEverywhere = function() {
+    if (!_efCtx) return;
+    const newDept = String(document.getElementById('efNewDept').value || '').trim();
+    const newSec = String(document.getElementById('efNewSection').value || '').trim();
+    const newDetail = String(document.getElementById('efNewDetail').value || '').trim();
+    if (!newDept || !newDetail) {
+      if (typeof KMIToast === 'function') KMIToast('Department and Fault description are required.');
+      return;
+    }
+
+    const oldDeptL = _efCtx.oldDept.toLowerCase();
+    const oldSecL = _efCtx.oldSec.toLowerCase();
+    const oldDetailL = _efCtx.oldDetail.toLowerCase();
+
+    // 1. Update all matching Production & Stoppage entries
+    let prodUpdated = 0;
+    (prodRecords || []).forEach(function(r) {
+      let touched = false;
+      ['day', 'night'].forEach(function(sh) {
+        const stops = (r[sh] && r[sh].stops) || [];
+        stops.forEach(function(st) {
+          const d = String(st.dept || '').trim().toLowerCase();
+          const s = String(st.section || st.sec || st.area || '').trim().toLowerCase();
+          const det = String(st.detail || st.dept || '').trim().toLowerCase();
+          if (d === oldDeptL && det === oldDetailL && (!oldSecL || s === oldSecL)) {
+            st.dept = newDept;
+            st.detail = newDetail;
+            if (newSec) {
+              st.section = newSec;
+              if (st.sec !== undefined) st.sec = newSec;
+              if (st.area !== undefined) st.area = newSec;
+            }
+            touched = true;
+            prodUpdated += 1;
+          }
+        });
+      });
+      if (touched) r.updatedAt = Date.now();
+    });
+
+    if (prodUpdated > 0) {
+      store.set(KEY_PROD, JSON.stringify(prodRecords));
+      if (typeof pushProdSortCloud === 'function') pushProdSortCloud();
+    }
+
+    // 2. Update all matching Shift Log Book / Handover entries
+    let hoUpdated = 0;
+    if (_efCtx.oldDetail) {
+      const escOld = _efCtx.oldDetail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const reOld = new RegExp(escOld, 'gi');
+      (shiftHandovers || []).forEach(function(ho) {
+        let hTouched = false;
+        if (typeof ho.pendingFaults === 'string' && reOld.test(ho.pendingFaults)) {
+          ho.pendingFaults = ho.pendingFaults.replace(reOld, newDetail);
+          hTouched = true;
+        }
+        reOld.lastIndex = 0;
+        if (typeof ho.safetyNotes === 'string' && reOld.test(ho.safetyNotes)) {
+          ho.safetyNotes = ho.safetyNotes.replace(reOld, newDetail);
+          hTouched = true;
+        }
+        reOld.lastIndex = 0;
+        if (hTouched) {
+          ho.updatedAt = Date.now();
+          hoUpdated += 1;
+        }
+      });
+      if (hoUpdated > 0) {
+        store.set(KEY_HANDOVER, JSON.stringify(shiftHandovers));
+        if (typeof pushHandoverCloud === 'function') pushHandoverCloud();
+      }
+    }
+
+    window.closeEditFaultModal();
+
+    // 3. Refresh all related views immediately
+    if (typeof renderConsolidatedReport === 'function') renderConsolidatedReport();
+    if (typeof renderProdModule === 'function') renderProdModule();
+    if (typeof renderShiftHandoverModule === 'function') renderShiftHandoverModule();
+    if (typeof renderMaintRepeatedFaultsList === 'function') renderMaintRepeatedFaultsList();
+    if (typeof refreshSectionHubs === 'function') { try { refreshSectionHubs(); } catch (e) {} }
+
+    if (typeof KMIToast === 'function') {
+      KMIToast('✅ Fault updated! Synced ' + prodUpdated + ' Production/Stoppage & ' + hoUpdated + ' Shift Log Book entries.');
+    }
+  };
+
+  // Dedicated high-resolution Repeated Faults Report Canvas Builder matching reference design (FULL fault detail — NO truncation!)
+  window.buildRepeatedFaultsReportCanvases = async function() {
+    const W = 1240, H = 1754, pad = 42;
+    const tW = W - pad * 2;
+    const bounds = (typeof getPeriodBounds === 'function') ? getPeriodBounds() : { start: '0000-01-01', end: '9999-12-31', label: 'All History' };
+    const sub = (document.getElementById('repSubFilter') && document.getElementById('repSubFilter').value) || 'ALL';
+    const rfShift = (document.getElementById('repStopShiftFilter') && document.getElementById('repStopShiftFilter').value) || 'ALL';
+    const rfSec = (document.getElementById('repStopSectionFilter') && document.getElementById('repStopSectionFilter').value) || 'ALL';
+    const rfShifts = rfShift === 'ALL' ? ['day', 'night'] : [rfShift];
+
+    const fMap = {};
+    const secCount = {};
+    let totalMins = 0;
+
+    (prodRecords || []).filter(function(r) { return r.date >= bounds.start && r.date <= bounds.end; }).forEach(function(r) {
+      rfShifts.forEach(function(sh) {
+        ((r[sh] && r[sh].stops) || []).forEach(function(st) {
+          if (sub !== 'ALL' && st.dept !== sub) return;
+          const stSec = String(st.section || st.sec || st.area || '').trim();
+          if (rfSec !== 'ALL' && stSec !== rfSec) return;
+          const item = (st.detail || st.dept || 'Unspecified').trim();
+          const key = st.dept + '::' + stSec + '::' + item;
+          const mins = (Number(st.hrs) || 0) * 60 + (Number(st.mins) || 0);
+          totalMins += mins;
+          const secLbl = stSec || 'Unspecified';
+          secCount[secLbl] = (secCount[secLbl] || 0) + 1;
+          if (!fMap[key]) fMap[key] = { dept: st.dept || '-', section: stSec || '-', item: item, count: 0, mins: 0, lastDate: r.date };
+          fMap[key].count += 1;
+          fMap[key].mins += mins;
+          if (r.date > fMap[key].lastDate) fMap[key].lastDate = r.date;
+        });
+      });
+    });
+
+    const list = Object.values(fMap).sort(function(a, b) { return b.count - a.count || b.mins - a.mins; });
+    const repOnly = list.filter(function(x) { return x.count >= 2; });
+    const deptBadge = sub === 'ALL' ? 'ALL DEPTS' : sub.toUpperCase();
+    const shiftBadge = rfShift === 'ALL' ? 'ALL SHIFTS' : (rfShift.toUpperCase() + ' SHIFT');
+    const periodLabel = String(bounds.label || '').replace(/^Month:\s*/i, '') || todayStr.slice(0, 7);
+    const genDate = new Date().toLocaleDateString('en-US');
+
+    let logoImg = null;
+    try {
+      if (typeof loadKmiLogoImage === 'function') logoImg = await loadKmiLogoImage();
+    } catch (e) {}
+
+    // Pre-calculate exact wrapped heights for FULL fault details (no truncation!)
+    const colWidths = [150, 165, 535, 105, 115, tW - (150 + 165 + 535 + 105 + 115)];
+    const measureCan = document.createElement('canvas');
+    const mctx = measureCan.getContext('2d');
+    const preparedRows = list.map(function(row) {
+      const isUr = _hasUr(row.item);
+      mctx.font = isUr
+        ? '18px "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", Arial, sans-serif'
+        : '14.5px Arial, sans-serif';
+      const lines = _wrapLines(mctx, row.item, colWidths[2] - 24);
+      const lineH = isUr ? 28 : 20;
+      const rowH = Math.max(32, lines.length * lineH + 14);
+      return { row: row, lines: lines, isUr: isUr, lineH: lineH, rowH: rowH };
+    });
+
+    // Paginate cleanly
+    const pagesRows = [];
+    const firstPageStartY = 890; // below header + meta + KPI + analytics + table header
+    const contPageStartY = 230;  // below compact header + table header
+    const footerReserve = 95;
+    let curPage = [];
+    let curY = firstPageStartY;
+    let pageIdx = 0;
+
+    if (!preparedRows.length) {
+      pagesRows.push([]);
+    } else {
+      preparedRows.forEach(function(pr) {
+        const limitY = H - footerReserve;
+        if (curPage.length && curY + pr.rowH > limitY) {
+          pagesRows.push(curPage);
+          curPage = [];
+          pageIdx += 1;
+          curY = contPageStartY;
+        }
+        curPage.push(pr);
+        curY += pr.rowH;
+      });
+      if (curPage.length) pagesRows.push(curPage);
+    }
+
+    const totalPages = pagesRows.length;
+    const canvases = [];
+
+    for (let p = 0; p < totalPages; p++) {
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, 0, W, H);
+
+      // Diagonal faint watermark
+      ctx.save();
+      ctx.globalAlpha = 0.045;
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(-Math.PI / 7);
+      ctx.fillStyle = '#0f2947';
+      ctx.font = 'bold 120px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('KMI GROUP', 0, 0);
+      ctx.restore();
+
+      // Header Banner
+      const hdrH = 128;
+      const grad = ctx.createLinearGradient(0, 0, W, hdrH);
+      grad.addColorStop(0, '#0b2545');
+      grad.addColorStop(1, '#1d406b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, hdrH);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 31px Arial, sans-serif';
+      ctx.fillText('REPEATED FAULTS & ROOT CAUSE ANALYSIS REPORT', pad, 56);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '18px Arial, sans-serif';
+      ctx.fillText('KMI BOARD PLANT  •  Period: ' + periodLabel + '  |  Page ' + (p + 1) + '/' + totalPages + '  |  Generated: ' + genDate, pad, 92);
+
+      // Logo box + Right Dept/Shift pill
+      const badgeW = 205, badgeH = 74;
+      const badgeX = W - pad - badgeW, badgeY = 27;
+      _rfRR(ctx, badgeX, badgeY, badgeW, badgeH, 10, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.45)', 1.5);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 15px Arial, sans-serif';
+      ctx.fillText('DEPT: ' + deptBadge.slice(0, 14), badgeX + 14, badgeY + 30);
+      ctx.fillText('SHIFT: ' + shiftBadge.slice(0, 13), badgeX + 14, badgeY + 56);
+
+      if (logoImg) {
+        const lw = 148, lh = 74;
+        const lx = badgeX - lw - 16;
+        _rfRR(ctx, lx, badgeY, lw, lh, 10, '#ffffff', null);
+        try {
+          ctx.drawImage(logoImg, lx + 10, badgeY + 8, lw - 20, lh - 16);
+        } catch (e) {}
+      }
+
+      let y = hdrH + 22;
+
+      if (p === 0) {
+        // 3-Column Meta Strip
+        _rfRR(ctx, pad, y, tW, 74, 12, '#ffffff', '#cbd5e1', 1.3);
+        const mCols = [
+          { lbl: 'PLANT:', val: 'KMI Board Plant' },
+          { lbl: 'PERIOD:', val: periodLabel },
+          { lbl: 'GENERATED DATE:', val: genDate }
+        ];
+        mCols.forEach(function(mc, mi) {
+          const mx = pad + 26 + mi * (tW / 3);
+          ctx.fillStyle = '#64748b'; ctx.font = 'bold 14px Arial, sans-serif';
+          ctx.fillText(mc.lbl, mx, y + 27);
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 21px Arial, sans-serif';
+          ctx.fillText(mc.val, mx, y + 56);
+        });
+        y += 94;
+
+        // 4 KPI Cards
+        const kGap = 16;
+        const kW = (tW - kGap * 3) / 4;
+        const kH = 142;
+        const kpis = [
+          { lbl: 'REPEATED FAULTS (>=2X)', val: String(repOnly.length), sub: 'Recurring Issues', pill: repOnly.length ? 'MONITOR' : 'CLEAR', pBg: repOnly.length ? '#fef3c7' : '#dcfce7', pFg: repOnly.length ? '#b45309' : '#166534' },
+          { lbl: 'TOTAL UNIQUE FAULTS', val: String(list.length), sub: 'Logged Incidents', pill: rfSec === 'ALL' ? 'ALL SECTIONS' : rfSec.toUpperCase().slice(0, 14), pBg: '#dbeafe', pFg: '#1d4ed8' },
+          { lbl: 'DEPARTMENT', val: sub === 'ALL' ? 'All Depts' : sub, sub: 'Maintenance Department', pill: 'ACTIVE', pBg: '#dcfce7', pFg: '#15803d' },
+          { lbl: 'TOTAL RECORDED DOWNTIME', val: _fmtHM(totalMins), sub: 'Cumulative Plant Stoppage', pill: deptBadge.slice(0, 14), pBg: '#e2e8f0', pFg: '#334155' }
+        ];
+        kpis.forEach(function(k, ki) {
+          const kx = pad + ki * (kW + kGap);
+          _rfRR(ctx, kx, y, kW, kH, 12, '#ffffff', '#cbd5e1', 1.3);
+          ctx.fillStyle = '#475569'; ctx.font = 'bold 13.5px Arial, sans-serif';
+          ctx.fillText(k.lbl, kx + 20, y + 28);
+          // Auto-fit KPI value
+          let vs = 34;
+          ctx.fillStyle = '#0f2947';
+          ctx.font = 'bold ' + vs + 'px Arial, sans-serif';
+          while (vs > 20 && ctx.measureText(k.val).width > kW - 36) { vs -= 2; ctx.font = 'bold ' + vs + 'px Arial, sans-serif'; }
+          ctx.fillText(k.val, kx + 20, y + 72);
+          ctx.fillStyle = '#64748b'; ctx.font = '14px Arial, sans-serif';
+          ctx.fillText(k.sub, kx + 20, y + 98);
+          ctx.font = 'bold 11.5px Arial, sans-serif';
+          const pw = Math.max(70, ctx.measureText(k.pill).width + 20);
+          _rfRR(ctx, kx + 20, y + 109, pw, 22, 6, k.pBg, null);
+          ctx.fillStyle = k.pFg;
+          ctx.fillText(k.pill, kx + 30, y + 124);
+        });
+        y += kH + 22;
+
+        // Section Bar: Analytics
+        _rfRR(ctx, pad, y, tW, 38, 8, '#0f2947', null);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial, sans-serif';
+        ctx.fillText('REPEATED FAULTS & DOWNTIME ANALYTICS', pad + 18, y + 25);
+        y += 50;
+
+        // Two Charts side by side
+        const chGap = 16;
+        const chW = (tW - chGap) / 2;
+        const chH = 310;
+
+        // Left Chart: Top Faults by Downtime (Hours)
+        _rfRR(ctx, pad, y, chW, chH, 12, '#ffffff', '#cbd5e1', 1.3);
+        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 18px Arial, sans-serif';
+        ctx.fillText('Top Faults by Downtime (Hours)', pad + 20, y + 32);
+        const topByDt = list.slice().sort(function(a, b) { return b.mins - a.mins; }).slice(0, 7);
+        const maxH = Math.max(1, topByDt.length ? topByDt[0].mins / 60 : 1);
+        const barAreaX = pad + 185, barMaxW = chW - 260;
+        topByDt.forEach(function(tf, ti) {
+          const by = y + 54 + ti * 34;
+          const hrs = tf.mins / 60;
+          const bw = Math.max(8, (hrs / maxH) * barMaxW);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#334155'; ctx.font = '12.5px Arial, sans-serif';
+          const shortLbl = tf.item.length > 26 ? tf.item.slice(0, 25) + '…' : tf.item;
+          ctx.fillText(shortLbl, barAreaX - 10, by + 16);
+          ctx.textAlign = 'left';
+          _rfRR(ctx, barAreaX, by + 3, bw, 19, 4, '#b91c1c', null);
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12.5px Arial, sans-serif';
+          ctx.fillText(hrs.toFixed(hrs >= 10 ? 1 : 2) + 'h', barAreaX + bw + 8, by + 17);
+        });
+        if (!topByDt.length) {
+          ctx.textAlign = 'center'; ctx.fillStyle = '#64748b'; ctx.font = '15px Arial, sans-serif';
+          ctx.fillText('No downtime records in selected period', pad + chW / 2, y + chH / 2);
+          ctx.textAlign = 'left';
+        }
+
+        // Right Chart: Fault Distribution by Section
+        const rx = pad + chW + chGap;
+        _rfRR(ctx, rx, y, chW, chH, 12, '#ffffff', '#cbd5e1', 1.3);
+        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 18px Arial, sans-serif';
+        ctx.fillText('Fault Distribution by Section', rx + 20, y + 32);
+        const secEntries = Object.entries(secCount).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 6);
+        const maxSC = Math.max(1, secEntries.length ? secEntries[0][1] : 1);
+        const plotBottom = y + chH - 52, plotH = 190;
+        const slotW = (chW - 56) / Math.max(1, secEntries.length);
+        // baseline
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(rx + 28, plotBottom); ctx.lineTo(rx + chW - 28, plotBottom); ctx.stroke();
+        secEntries.forEach(function(se, si) {
+          const bW = Math.min(58, slotW * 0.62);
+          const bx = rx + 28 + si * slotW + (slotW - bW) / 2;
+          const bh = Math.max(8, (se[1] / maxSC) * plotH);
+          _rfRR(ctx, bx, plotBottom - bh, bW, bh, 4, '#b91c1c', null);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Arial, sans-serif';
+          ctx.fillText(String(se[1]), bx + bW / 2, plotBottom - bh - 7);
+          ctx.fillStyle = '#334155'; ctx.font = '11.5px Arial, sans-serif';
+          const sLbl = se[0].length > 14 ? se[0].slice(0, 13) + '…' : se[0];
+          ctx.fillText(sLbl, bx + bW / 2, plotBottom + 20);
+        });
+        ctx.textAlign = 'left';
+        y += chH + 22;
+      }
+
+      // Section Bar: Detailed Fault & Downtime Log
+      _rfRR(ctx, pad, y, tW, 38, 8, '#0f2947', null);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial, sans-serif';
+      ctx.fillText('DETAILED FAULT & DOWNTIME LOG  (FULL FAULT DESCRIPTIONS — NO TRUNCATION)', pad + 18, y + 25);
+      y += 46;
+
+      // Table Header
+      const headers = ['DEPARTMENT', 'SECTION', 'FAULT / MACHINE (FULL DETAIL)', 'OCCURRENCES', 'TOTAL DOWNTIME', 'LAST DATE'];
+      ctx.fillStyle = '#0f2947';
+      ctx.fillRect(pad, y, tW, 34);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px Arial, sans-serif';
+      let hx = pad;
+      headers.forEach(function(hd, hi) {
+        ctx.textAlign = (hi >= 3) ? 'center' : 'left';
+        ctx.fillText(hd, hi >= 3 ? (hx + colWidths[hi] / 2) : (hx + 10), y + 22);
+        hx += colWidths[hi];
+      });
+      ctx.textAlign = 'left';
+      y += 34;
+
+      // Table Rows (FULL wrapped fault detail)
+      const pRows = pagesRows[p] || [];
+      if (!pRows.length) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(pad, y, tW, 48);
+        ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad, y, tW, 48);
+        ctx.fillStyle = '#64748b'; ctx.font = '15px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No faults found for the selected filters and period.', W / 2, y + 30);
+        ctx.textAlign = 'left';
+      } else {
+        pRows.forEach(function(pr, ri) {
+          const r = pr.row;
+          const isRep = r.count >= 2;
+          ctx.fillStyle = isRep ? '#fef2f2' : (ri % 2 === 0 ? '#ffffff' : '#f8fafc');
+          ctx.fillRect(pad, y, tW, pr.rowH);
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+          ctx.strokeRect(pad, y, tW, pr.rowH);
+
+          let rx = pad;
+          // Dept
+          ctx.fillStyle = isRep ? '#b91c1c' : '#0f172a';
+          ctx.font = 'bold 13.5px Arial, sans-serif';
+          ctx.fillText(String(r.dept), rx + 10, y + 22);
+          rx += colWidths[0];
+
+          // Section
+          ctx.fillStyle = '#334155';
+          ctx.font = '13.5px Arial, sans-serif';
+          ctx.fillText(String(r.section), rx + 10, y + 22);
+          rx += colWidths[1];
+
+          // FULL FAULT / MACHINE (Multi-line wrapped — NEVER truncated!)
+          ctx.fillStyle = '#0f172a';
+          ctx.font = pr.isUr
+            ? '18px "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", Arial, sans-serif'
+            : '14.5px Arial, sans-serif';
+          pr.lines.forEach(function(ln, li) {
+            const ly = y + (pr.isUr ? 25 : 21) + li * pr.lineH;
+            if (pr.isUr) {
+              ctx.textAlign = 'right';
+              ctx.fillText(ln, rx + colWidths[2] - 12, ly);
+              ctx.textAlign = 'left';
+            } else {
+              ctx.fillText(ln, rx + 10, ly);
+            }
+          });
+          rx += colWidths[2];
+
+          // Occurrences
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isRep ? '#b91c1c' : '#0f172a';
+          ctx.font = 'bold 14px Arial, sans-serif';
+          ctx.fillText(r.count + 'x', rx + colWidths[3] / 2, y + 22);
+          rx += colWidths[3];
+
+          // Total Downtime
+          ctx.fillStyle = '#b91c1c';
+          ctx.font = 'bold 14px Arial, sans-serif';
+          ctx.fillText(_fmtHM(r.mins), rx + colWidths[4] / 2, y + 22);
+          rx += colWidths[4];
+
+          // Last Date
+          ctx.fillStyle = '#334155';
+          ctx.font = '13.5px Arial, sans-serif';
+          ctx.fillText(String(r.lastDate || '-'), rx + colWidths[5] / 2, y + 22);
+          ctx.textAlign = 'left';
+
+          y += pr.rowH;
+        });
+      }
+
+      // Footer
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(0, H - 56, W, 56);
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 13.5px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PREPARED BY: Maintenance Coordinator  |  VERIFIED BY: Shift Engineer  |  APPROVED BY: Maintenance Manager  •  KMI Group Repeated Faults & Root Cause Analysis Report', W / 2, H - 23);
+      ctx.textAlign = 'left';
+
+      canvases.push(canvas);
+    }
+
+    return {
+      pages: canvases,
+      title: 'Repeated Faults & Root Cause Analysis Report',
+      baseName: 'KMI_Repeated_Faults_Report_' + todayStr
+    };
+  };
+})();
+</script>
+
+<script id="kmiTwoWayFaultSyncV1">
+(function() {
+  window.syncRepeatedFaultsLive = function() {
+    try {
+      if (typeof refreshSectionHubs === 'function') refreshSectionHubs();
+      if (typeof renderMaintRepeatedFaultsList === 'function') renderMaintRepeatedFaultsList();
+      if (typeof renderConsolidatedReport === 'function') {
+        const repView = document.getElementById('viewReports');
+        if (repView && repView.classList.contains('active')) {
+          renderConsolidatedReport();
+        } else if (typeof activeConsolidatedType !== 'undefined' &&
+          (activeConsolidatedType === 'repeated_faults' || activeConsolidatedType === 'stoppage' || activeConsolidatedType === 'shift_log')) {
+          renderConsolidatedReport();
+        }
+      }
+    } catch (e) {}
+  };
+
+  window.syncHandoverFaultEditToProd = function(oldHo, newHo) {
+    if (!oldHo || !newHo) return 0;
+    const oldTxt = String(oldHo.pendingFaults || '').trim();
+    const newTxt = String(newHo.pendingFaults || '').trim();
+    if (!oldTxt || !newTxt || oldTxt === 'None reported' || oldTxt === newTxt) return 0;
+
+    // Extract line-by-line changed fault descriptions if multi-line, or match whole string
+    const oldLines = oldTxt.split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
+    const newLines = newTxt.split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
+    const replacements = [];
+    if (oldLines.length === newLines.length) {
+      for (let i = 0; i < oldLines.length; i++) {
+        if (oldLines[i] !== newLines[i]) replacements.push([oldLines[i], newLines[i]]);
+      }
+    } else {
+      replacements.push([oldTxt, newTxt]);
+    }
+    if (!replacements.length) return 0;
+
+    const targetDate = String(oldHo.date || newHo.date || '');
+    const shiftRaw = String(oldHo.shift || '').toLowerCase();
+    const shiftsToCheck = shiftRaw.indexOf('night') !== -1 ? ['night'] : (shiftRaw.indexOf('day') !== -1 ? ['day'] : ['day', 'night']);
+
+    let updated = 0;
+    (prodRecords || []).forEach(function(r) {
+      if (targetDate && String(r.date || '') !== targetDate) return;
+      let touched = false;
+      shiftsToCheck.forEach(function(sh) {
+        ((r[sh] && r[sh].stops) || []).forEach(function(st) {
+          const det = String(st.detail || '').trim();
+          if (!det) return;
+          replacements.forEach(function(pair) {
+            if (det.toLowerCase() === pair[0].toLowerCase()) {
+              st.detail = pair[1];
+              touched = true;
+              updated += 1;
+            }
+          });
+        });
+      });
+      if (touched) r.updatedAt = Date.now();
+    });
+
+    if (updated > 0) {
+      store.set(KEY_PROD, JSON.stringify(prodRecords));
+      if (typeof renderProdModule === 'function') renderProdModule();
+      if (typeof pushProdSortCloud === 'function') pushProdSortCloud();
+      if (typeof KMIToast === 'function') {
+        KMIToast('🔄 Synced ' + updated + ' matching fault' + (updated === 1 ? '' : 's') + ' to Stoppage & Repeated Faults!');
+      }
+    }
+    return updated;
+  };
 })();
 </script>
 </body>
