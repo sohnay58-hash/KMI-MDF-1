@@ -14868,7 +14868,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const canvas = await buildPowderUsedReportCanvas(data);
 
     if (action === 'jpg_download') {
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.99);
       const a = document.createElement('a');
       a.href = dataUrl;
       a.download = baseName + '.jpg';
@@ -14884,7 +14884,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
 
     if (action === 'pdf_download' || action === 'pdf_share') {
-      const dataUrlJpg = canvas.toDataURL('image/jpeg', 0.94);
+      const dataUrlJpg = canvas.toDataURL('image/jpeg', 0.99);
       try {
         if (typeof window.jspdf === 'undefined' && typeof loadJsPdfLib === 'function') {
           await loadJsPdfLib();
@@ -16418,7 +16418,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const canvas = await buildAfterPressThickCanvas(rec);
     _aptLastCanvas = canvas;
     const img = document.getElementById('aptReportPreviewImg');
-    if (img) img.src = canvas.toDataURL('image/jpeg', 0.96);
+    if (img) img.src = canvas.toDataURL('image/jpeg', 0.99);
     const modal = document.getElementById('aptReportModal');
     if (modal) modal.style.display = 'flex';
   }
@@ -16443,12 +16443,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       a.click();
       if (mode === 'share') window.open('https://wa.me/?text=' + encodeURIComponent(caption), '_blank');
       else KMIToast('✔ Report JPEG downloaded!');
-    }, 'image/jpeg', 0.98);
+    }, 'image/jpeg', 0.99);
   };
 
   window.printAptReportCanvas = function() {
     if (!_aptLastCanvas) return;
-    const dataUrl = _aptLastCanvas.toDataURL('image/jpeg', 0.98);
+    const dataUrl = _aptLastCanvas.toDataURL('image/jpeg', 0.99);
     const w = window.open('', '_blank');
     if (!w) return KMIToast('Allow pop-ups to print.');
     w.document.write('<html><head><title>After Press Thickness Report</title><style>body{margin:0;text-align:center;}img{max-width:100%;height:auto;}</style></head><body><img src="' + dataUrl + '" onload="window.print()"></body></html>');
@@ -17308,7 +17308,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof drawKmiCanvasWatermark === 'function') await drawKmiCanvasWatermark(ctx, W, H, false);
     ctx.restore();
 
-    const blob = await new Promise(function(res) { canvas.toBlob(res, 'image/jpeg', 0.98); });
+    const blob = await new Promise(function(res) { canvas.toBlob(res, 'image/jpeg', 0.99); });
     const fname = 'KMI_Emp_' + name.replace(/[^a-z0-9]+/gi, '_') + '_' + monthPrefix + '.jpg';
     const file = new File([blob], fname, { type: 'image/jpeg' });
     const msg = '*👤 KMI EMPLOYEE ATTENDANCE SLIP (' + monthName + ' ' + yr + ')*\nName: *' + name + '* (ID: ' + code + ')\nShift: *' + shift + '* | Dept: *' + dept + '*\n✅ Present: *' + pNum + '* | ❌ Absent: *' + aNum + '* | 🟡 Leave: *' + lNum + '* | ⏱ OT: *' + otText + '*';
@@ -20914,17 +20914,41 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     setTimeout(function() { window.print(); }, 200);
   }
 
+  function _ensureHdExportCanvas(src) {
+    try {
+      if (!src || !src.width || !src.height) return src;
+      // Target crisp 2x HD resolution (min 2400px wide, capped at 3200px for mobile RAM safety)
+      if (src.width >= 2200) return src;
+      const scale = Math.min(2.0, Math.max(1.5, 2400 / src.width));
+      const tw = Math.min(3200, Math.round(src.width * scale));
+      const th = Math.round(src.height * (tw / src.width));
+      const hd = document.createElement('canvas');
+      hd.width = tw;
+      hd.height = th;
+      const hctx = hd.getContext('2d');
+      hctx.fillStyle = '#ffffff';
+      hctx.fillRect(0, 0, tw, th);
+      hctx.imageSmoothingEnabled = true;
+      hctx.imageSmoothingQuality = 'high';
+      hctx.drawImage(src, 0, 0, tw, th);
+      return hd;
+    } catch (e) {
+      return src;
+    }
+  }
+
   async function canvasesToJpegFiles(canvases, baseName) {
     const list = Array.isArray(canvases) ? canvases.filter(Boolean) : [];
     const total = list.length;
     const out = [];
     for (let i = 0; i < total; i++) {
+      const hdCanvas = _ensureHdExportCanvas(list[i]);
       let blob = await new Promise(function(res) {
-        try { list[i].toBlob(res, 'image/jpeg', 0.98); } catch (e) { res(null); }
+        try { hdCanvas.toBlob(res, 'image/jpeg', 0.99); } catch (e) { res(null); }
       });
       if (!blob) {
         try {
-          const dataUrl = list[i].toDataURL('image/jpeg', 0.98);
+          const dataUrl = hdCanvas.toDataURL('image/jpeg', 0.99);
           const parts = dataUrl.split(',');
           const bstr = atob(parts[1]);
           const u8 = new Uint8Array(bstr.length);
@@ -22436,7 +22460,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const canvas = res.pages[0];
     const data = _lastWoodReportData || {};
     const fnameBase = res.baseName || 'KMI_Fresh_Wood_Report';
-    const dataUrlJpg = canvas.toDataURL('image/jpeg', 0.94);
+    const dataUrlJpg = canvas.toDataURL('image/jpeg', 0.99);
 
     if (mode === 'jpeg') {
       const a = document.createElement('a');
@@ -22483,7 +22507,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         'Analyst: *' + (data.analyst || '-') + '* | Oven: *' + (data.ovenTemp || '105°C') + ' / ' + (data.dryingTime || '16 Hrs') + '*\n' +
         'Samples: *' + (data.totalSamples || 0) + '* | Avg Moisture: *' + Number(data.overallAvg || 0).toFixed(2) + '%* (Target < 50% ' + (data.isOk ? 'OK' : 'HIGH') + ')';
       try {
-        const blob = await new Promise(function(resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.94); });
+        const blob = await new Promise(function(resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.99); });
         if (blob && navigator.canShare && typeof File !== 'undefined') {
           const f = new File([blob], fnameBase + '.jpg', { type: 'image/jpeg' });
           if (navigator.canShare({ files: [f] })) {
@@ -23074,7 +23098,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (mode === 'jpeg') {
       pages.forEach(function(cv, i) {
         const a = document.createElement('a');
-        a.href = cv.toDataURL('image/jpeg', 0.94);
+        a.href = cv.toDataURL('image/jpeg', 0.99);
         a.download = fnameBase + (pages.length > 1 ? '_P' + (i + 1) : '') + '.jpg';
         document.body.appendChild(a); a.click(); a.remove();
       });
@@ -23089,7 +23113,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
           pages.forEach(function(cv, i) {
             if (i > 0) pdf.addPage('a4', 'portrait');
-            pdf.addImage(cv.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+            pdf.addImage(cv.toDataURL('image/jpeg', 0.99), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
           });
           pdf.save(fnameBase + '.pdf');
           if (typeof KMIToast === 'function') KMIToast('📄 Downloaded ' + fnameBase + '.pdf');
@@ -23099,7 +23123,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       // Clean exact-image print fallback
       const w = window.open('', '_blank', 'width=960,height=1000');
       if (!w) { window.print(); return; }
-      const imgs = pages.map(function(cv) { return '<img src="' + cv.toDataURL('image/jpeg', 0.94) + '" style="width:100%;max-width:210mm;display:block;margin:0 auto;page-break-after:always;">'; }).join('');
+      const imgs = pages.map(function(cv) { return '<img src="' + cv.toDataURL('image/jpeg', 0.99) + '" style="width:100%;max-width:210mm;display:block;margin:0 auto;page-break-after:always;">'; }).join('');
       w.document.write('<!doctype html><html><head><title>' + escapeHtml(res.title) + '</title><style>@page{size:A4 portrait;margin:0;}html,body{margin:0;padding:0;background:#fff;}</style></head><body>' + imgs + '<script>setTimeout(function(){window.focus();window.print();},250);<\/script></body></html>');
       w.document.close();
       return;
@@ -23109,7 +23133,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       try {
         const files = [];
         for (let i = 0; i < pages.length; i++) {
-          const blob = await new Promise(function(resolve) { pages[i].toBlob(resolve, 'image/jpeg', 0.94); });
+          const blob = await new Promise(function(resolve) { pages[i].toBlob(resolve, 'image/jpeg', 0.99); });
           if (blob) files.push(new File([blob], fnameBase + (pages.length > 1 ? '_P' + (i + 1) : '') + '.jpg', { type: 'image/jpeg' }));
         }
         if (files.length && navigator.canShare && navigator.canShare({ files: files })) {
@@ -23119,7 +23143,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       } catch (e) {}
       pages.forEach(function(cv, i) {
         const a = document.createElement('a');
-        a.href = cv.toDataURL('image/jpeg', 0.94);
+        a.href = cv.toDataURL('image/jpeg', 0.99);
         a.download = fnameBase + (pages.length > 1 ? '_P' + (i + 1) : '') + '.jpg';
         document.body.appendChild(a); a.click(); a.remove();
       });
@@ -23601,7 +23625,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const canvas = res && res.canvases && res.canvases[0];
         if (canvas) {
           const fname = 'KMI_Shift_Log_Book_' + (targetDate || 'report').replace(/[^a-z0-9_-]+/gi, '_') + '.jpg';
-          const blob = await new Promise(function(resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.92); });
+          const blob = await new Promise(function(resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.99); });
           if (blob) {
             const file = new File([blob], fname, { type: 'image/jpeg' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -36047,7 +36071,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const imgId = pageId + 1;
       const contId = pageId + 2;
       const pw = 595.28, ph = 841.89;
-      const dataUrl = c.toDataURL('image/jpeg', 0.98);
+      const dataUrl = c.toDataURL('image/jpeg', 0.99);
       const b64 = dataUrl.split(',')[1];
       const bin = atob(b64);
       const imgBytes = new Uint8Array(bin.length);
@@ -36086,7 +36110,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return;
     }
     const imgsHtml = canvases.map(function(c) {
-      const url = c.toDataURL('image/jpeg', 0.98);
+      const url = c.toDataURL('image/jpeg', 0.99);
       return '<div class="pg"><img src="' + url + '"></div>';
     }).join('');
     w.document.write(
@@ -48265,7 +48289,7 @@ setInterval(function() {
 
       await new Promise(function(r) { setTimeout(r, 120); });
       const canvas = await h2c(wrap, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
-      const blob = await new Promise(function(resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.92); });
+      const blob = await new Promise(function(resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.99); });
       if (!blob) throw new Error('JPEG encoding failed');
 
       const fname = 'KMI-' + code + '_' + String(sk).replace(/[^A-Za-z0-9_-]/g, '_') + '_' + dateStr + '.jpg';
@@ -51553,6 +51577,317 @@ setInterval(function() {
     }
     return updated;
   };
+})();
+</script>
+
+<style id="kmiFaultSuggestCss">
+  #kmiFaultSuggestBox {
+    position: fixed;
+    z-index: 999999;
+    display: none;
+    max-height: 250px;
+    overflow-y: auto;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 12px;
+    box-shadow: 0 18px 42px rgba(2, 6, 23, 0.65);
+    padding: 6px;
+    font-family: 'Inter', Arial, sans-serif;
+  }
+  #kmiFaultSuggestBox .kfs-head {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #7dd3fc;
+    padding: 4px 8px 6px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #kmiFaultSuggestBox .kfs-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: background 0.12s ease;
+  }
+  #kmiFaultSuggestBox .kfs-item:hover,
+  #kmiFaultSuggestBox .kfs-item.active {
+    background: rgba(56, 189, 248, 0.18);
+  }
+  #kmiFaultSuggestBox .kfs-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #f1f5f9;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  #kmiFaultSuggestBox .kfs-meta {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 10px;
+  }
+  #kmiFaultSuggestBox .kfs-pill {
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  #kmiFaultSuggestBox .kfs-rep {
+    background: rgba(244, 63, 94, 0.22);
+    color: #fda4af;
+    border: 1px solid rgba(244, 63, 94, 0.35);
+  }
+  #kmiFaultSuggestBox .kfs-once {
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+  }
+  #kmiFaultSuggestBox .kfs-dept {
+    background: rgba(148, 163, 184, 0.16);
+    color: #cbd5e1;
+  }
+</style>
+
+<script id="kmiFaultSuggestV1">
+(function() {
+  const TARGET_SELECTOR = 'textarea.st-detail, input.st-detail, #woTaskDesc, #hoFaults, #efNewDetail';
+  let box = null;
+  let activeEl = null;
+  let activeItems = [];
+  let activeIdx = -1;
+
+  function _ensureBox() {
+    if (box && document.body.contains(box)) return box;
+    box = document.createElement('div');
+    box.id = 'kmiFaultSuggestBox';
+    document.body.appendChild(box);
+    return box;
+  }
+
+  function _buildFaultMemory() {
+    const map = {};
+    function add(text, dept, sec, date) {
+      const clean = String(text || '').trim().replace(/\s+/g, ' ');
+      if (!clean || clean.length < 3 || clean.toLowerCase() === 'none reported') return;
+      const key = clean.toLowerCase();
+      if (!map[key]) {
+        map[key] = { text: clean, dept: dept || '', sec: sec || '', count: 0, lastDate: date || '' };
+      }
+      map[key].count += 1;
+      if (dept && !map[key].dept) map[key].dept = dept;
+      if (sec && !map[key].sec) map[key].sec = sec;
+      if (date && String(date) > String(map[key].lastDate || '')) map[key].lastDate = date;
+    }
+
+    try {
+      (typeof prodRecords !== 'undefined' ? prodRecords : []).forEach(function(r) {
+        ['day', 'night'].forEach(function(sh) {
+          ((r[sh] && r[sh].stops) || []).forEach(function(st) {
+            add(st.detail || st.reason || st.fault, st.dept, st.section || st.sec || st.area, r.date);
+          });
+        });
+      });
+    } catch (e) {}
+
+    try {
+      (typeof workOrders !== 'undefined' ? workOrders : []).forEach(function(w) {
+        add(w.task, w.faultDept || w.assignDept, w.section || w.location, w.date);
+      });
+    } catch (e) {}
+
+    try {
+      (typeof shiftHandovers !== 'undefined' ? shiftHandovers : []).forEach(function(ho) {
+        String(ho.pendingFaults || '').split(/\r?\n/).forEach(function(ln) {
+          add(ln, '', '', ho.date);
+        });
+      });
+    } catch (e) {}
+
+    return Object.values(map).sort(function(a, b) {
+      return b.count - a.count || String(b.lastDate || '').localeCompare(String(a.lastDate || ''));
+    });
+  }
+
+  function _positionBox(el) {
+    const b = _ensureBox();
+    const rect = el.getBoundingClientRect();
+    const vw = window.innerWidth || 360;
+    const width = Math.min(Math.max(rect.width, 260), vw - 20);
+    let left = rect.left;
+    if (left + width > vw - 10) left = Math.max(10, vw - width - 10);
+    b.style.width = width + 'px';
+    b.style.left = left + 'px';
+    const spaceBelow = (window.innerHeight || 700) - rect.bottom;
+    if (spaceBelow < 180 && rect.top > 200) {
+      b.style.top = 'auto';
+      b.style.bottom = ((window.innerHeight || 700) - rect.top + 6) + 'px';
+    } else {
+      b.style.bottom = 'auto';
+      b.style.top = (rect.bottom + 4) + 'px';
+    }
+  }
+
+  function _hideBox() {
+    if (box) box.style.display = 'none';
+    activeItems = [];
+    activeIdx = -1;
+  }
+
+  function _applySuggestion(item) {
+    if (!activeEl || !item) return;
+    if (activeEl.id === 'hoFaults') {
+      // Append or replace last line in multi-line handover box
+      const lines = String(activeEl.value || '').split(/\r?\n/);
+      lines[lines.length - 1] = item.text;
+      activeEl.value = lines.join('\n');
+    } else {
+      activeEl.value = item.text;
+    }
+    // Auto-select matching Department & Section inside Stoppage row for exact repeated-fault grouping!
+    if (activeEl.classList.contains('st-detail')) {
+      const tr = activeEl.closest('tr');
+      if (tr) {
+        if (item.dept) {
+          const dSel = tr.querySelector('.st-dept');
+          if (dSel) {
+            for (let i = 0; i < dSel.options.length; i++) {
+              if (dSel.options[i].value.toLowerCase() === item.dept.toLowerCase()) {
+                dSel.selectedIndex = i;
+                break;
+              }
+            }
+          }
+        }
+        if (item.sec) {
+          const sSel = tr.querySelector('.st-section');
+          if (sSel) {
+            for (let i = 0; i < sSel.options.length; i++) {
+              if (sSel.options[i].value.toLowerCase() === item.sec.toLowerCase()) {
+                sSel.selectedIndex = i;
+                break;
+              }
+            }
+          }
+        }
+      }
+      if (typeof autoGrowStopDetail === 'function') autoGrowStopDetail(activeEl);
+      if (typeof recalcProdForm === 'function') recalcProdForm();
+    }
+    activeEl.dispatchEvent(new Event('input', { bubbles: true }));
+    _hideBox();
+  }
+
+  function _renderSuggestions(el) {
+    const rawVal = el.id === 'hoFaults'
+      ? String(el.value || '').split(/\r?\n/).pop()
+      : String(el.value || '');
+    const q = rawVal.trim().toLowerCase();
+    const mem = _buildFaultMemory();
+    if (!mem.length) return _hideBox();
+
+    let matches;
+    if (!q) {
+      // Show top repeated/recent faults immediately on focus
+      matches = mem.slice(0, 8);
+    } else {
+      const words = q.split(/\s+/).filter(Boolean);
+      matches = mem.filter(function(m) {
+        const hay = (m.text + ' ' + m.dept + ' ' + m.sec).toLowerCase();
+        return words.every(function(w) { return hay.indexOf(w) !== -1; });
+      }).slice(0, 10);
+    }
+
+    if (!matches.length) return _hideBox();
+    activeItems = matches;
+    activeIdx = -1;
+
+    const b = _ensureBox();
+    b.innerHTML = '<div class="kfs-head"><span>💡 Old Fault Suggestions (' + matches.length + ')</span><span style="opacity:0.75;">Tap to use exact wording</span></div>' +
+      matches.map(function(m, i) {
+        const safe = (typeof escapeHtml === 'function') ? escapeHtml(m.text) : m.text.replace(/</g, '&lt;');
+        const pillCls = m.count >= 2 ? 'kfs-pill kfs-rep' : 'kfs-pill kfs-once';
+        return '<div class="kfs-item" data-idx="' + i + '">' +
+          '<div class="kfs-text" dir="auto">' + safe + '</div>' +
+          '<div class="kfs-meta">' +
+            '<span class="' + pillCls + '">' + m.count + '× ' + (m.count >= 2 ? 'REPEATED' : 'PAST') + '</span>' +
+            (m.dept ? '<span class="kfs-pill kfs-dept">' + ((typeof escapeHtml === 'function') ? escapeHtml(m.dept) : m.dept) + '</span>' : '') +
+            (m.sec ? '<span class="kfs-pill kfs-dept">' + ((typeof escapeHtml === 'function') ? escapeHtml(m.sec) : m.sec) + '</span>' : '') +
+            (m.lastDate ? '<span style="color:#94a3b8;">' + m.lastDate + '</span>' : '') +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+    b.querySelectorAll('.kfs-item').forEach(function(node) {
+      node.addEventListener('mousedown', function(ev) {
+        ev.preventDefault();
+        const idx = Number(node.getAttribute('data-idx'));
+        _applySuggestion(activeItems[idx]);
+      });
+    });
+
+    _positionBox(el);
+    b.style.display = 'block';
+  }
+
+  document.addEventListener('focusin', function(ev) {
+    const t = ev.target;
+    if (t && t.matches && t.matches(TARGET_SELECTOR)) {
+      activeEl = t;
+      _renderSuggestions(t);
+    }
+  });
+
+  document.addEventListener('input', function(ev) {
+    const t = ev.target;
+    if (t && t === activeEl && t.matches && t.matches(TARGET_SELECTOR)) {
+      _renderSuggestions(t);
+    }
+  });
+
+  document.addEventListener('keydown', function(ev) {
+    if (!box || box.style.display !== 'block' || !activeItems.length) return;
+    if (ev.key === 'ArrowDown') {
+      ev.preventDefault();
+      activeIdx = (activeIdx + 1) % activeItems.length;
+    } else if (ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      activeIdx = (activeIdx - 1 + activeItems.length) % activeItems.length;
+    } else if (ev.key === 'Enter' && activeIdx >= 0) {
+      ev.preventDefault();
+      _applySuggestion(activeItems[activeIdx]);
+      return;
+    } else if (ev.key === 'Escape') {
+      _hideBox();
+      return;
+    } else {
+      return;
+    }
+    box.querySelectorAll('.kfs-item').forEach(function(n, i) {
+      n.classList.toggle('active', i === activeIdx);
+    });
+  });
+
+  document.addEventListener('focusout', function(ev) {
+    setTimeout(function() {
+      if (!document.activeElement || !document.activeElement.matches || !document.activeElement.matches(TARGET_SELECTOR)) {
+        _hideBox();
+      }
+    }, 180);
+  });
+
+  window.addEventListener('scroll', function() {
+    if (activeEl && box && box.style.display === 'block') _positionBox(activeEl);
+  }, true);
+  window.addEventListener('resize', function() {
+    if (activeEl && box && box.style.display === 'block') _positionBox(activeEl);
+  });
 })();
 </script>
 </body>
