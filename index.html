@@ -11221,7 +11221,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           </div>
         </div>
         <div class="msg-tabs">
-          <button type="button" class="msg-tab-btn active" id="msgTabOnline" onclick="setMsgListTab('online')">🟢 Online</button>
+          <button type="button" class="msg-tab-btn active" id="msgTabRecent" onclick="setMsgListTab('recent')">🕒 Recent</button>
+          <button type="button" class="msg-tab-btn" id="msgTabOnline" onclick="setMsgListTab('online')">🟢 Online</button>
           <button type="button" class="msg-tab-btn" id="msgTabAll" onclick="setMsgListTab('all')">👤 Users</button>
           <button type="button" class="msg-tab-btn" id="msgTabGroups" onclick="setMsgListTab('groups')">👥 Groups</button>
         </div>
@@ -11351,7 +11352,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   <div id="msgNotifBanner" class="no-print">
     <div class="mnb-top" onclick="openMsgNotifReplyBox()">
-      <div class="mnb-ico">💬</div>
+      <div class="mnb-ico"><img id="msgNotifBannerLogo" class="mnb-logo" alt="KMI" style="display:none;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline';"><span id="msgNotifBannerEmoji" style="font-size:20px;line-height:1;">💬</span></div>
       <div class="mnb-body">
         <div class="mnb-title-row">
           <span class="mnb-title" id="msgNotifBannerTitle">New Message</span>
@@ -28271,7 +28272,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const URL_CHAT_GROUPS = BASE_DB + 'kmi_chat_groups.json';
   const URL_CHAT_MEDIA_BASE = BASE_DB + 'kmi_chat_media/';
   const KEY_MSG_SEEN = 'kmi_msg_seen_v1';
-  let _msgListTab = 'online';
+  let _msgListTab = 'recent';
   let _msgActivePeerKey = '';
   let _msgActivePeerInfo = null;
   let _msgActiveIsGroup = false;
@@ -28838,11 +28839,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (btnEl) { btnEl.disabled = false; btnEl.textContent = _msgDownloadedCache[imgId] ? '👁 View' : prevTxt; }
       });
   };
+  function msgFmtShortTime(ts) {
+    if (!ts) return '';
+    const d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return '';
+    const now = new Date();
+    const isToday = d.toDateString() === now.toDateString();
+    if (isToday) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const y = new Date(now); y.setDate(now.getDate() - 1);
+    if (d.toDateString() === y.toDateString()) return 'Yesterday';
+    return d.toLocaleDateString([], { day: '2-digit', month: 'short' });
+  }
   window.setMsgListTab = function(tab) {
-    _msgListTab = (tab === 'all' || tab === 'groups') ? tab : 'online';
+    _msgListTab = (tab === 'all' || tab === 'groups' || tab === 'online' || tab === 'recent') ? tab : 'recent';
+    const tRec = document.getElementById('msgTabRecent');
     const tOn = document.getElementById('msgTabOnline');
     const tAll = document.getElementById('msgTabAll');
     const tGrp = document.getElementById('msgTabGroups');
+    if (tRec) tRec.classList.toggle('active', _msgListTab === 'recent');
     if (tOn) tOn.classList.toggle('active', _msgListTab === 'online');
     if (tAll) tAll.classList.toggle('active', _msgListTab === 'all');
     if (tGrp) tGrp.classList.toggle('active', _msgListTab === 'groups');
@@ -28854,6 +28868,99 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (!listEl) return;
     const q = ((document.getElementById('msgUserSearchInput') || {}).value || '').trim().toLowerCase();
     const seen = msgGetSeenMap();
+    if (_msgListTab === 'recent') {
+      const myK = msgMyKey();
+      const allPeers = msgBuildDirectory();
+      const peerByKey = {};
+      allPeers.forEach(function(p) { peerByKey[p.key] = p; });
+      const grpById = {};
+      msgEnsureDefaultGroup(_msgGroupsList).forEach(function(g) { grpById[g.id] = g; });
+      const recentMap = {};
+      // 1. From live inbox map (incoming & synced chats)
+      Object.keys(_msgInboxMap || {}).forEach(function(k) {
+        const it = _msgInboxMap[k];
+        if (!it || !it.ts) return;
+        const isGrp = !!it.isGroup || String(k).indexOf('grp_') === 0;
+        const id = isGrp ? (it.groupId || k) : k;
+        const p = !isGrp ? peerByKey[id] : null;
+        const g = isGrp ? grpById[id] : null;
+        recentMap[id] = {
+          key: id,
+          isGroup: isGrp,
+          displayName: isGrp ? ((g && g.name) || it.displayFrom || 'Group Chat') : ((p && p.displayName) || it.displayFrom || it.from || id),
+          preview: String(it.text || 'Message'),
+          ts: Number(it.ts || 0),
+          online: !!(p && p.online),
+          hasUnread: Number(it.ts || 0) > Number(seen[id] || 0),
+          pic: (!isGrp && typeof userPhotosMap !== 'undefined') ? (userPhotosMap[id] || userPhotosMap[msgNormKey((p && p.displayName) || it.displayFrom || '')] || '') : ''
+        };
+      });
+      // 2. Merge locally cached conversations (captures chats user sent too)
+      const cacheMap = (typeof msgGetCacheMap === 'function') ? msgGetCacheMap() : {};
+      Object.keys(cacheMap || {}).forEach(function(convId) {
+        const msgs = Array.isArray(cacheMap[convId]) ? cacheMap[convId] : [];
+        if (!msgs.length) return;
+        const last = msgs[msgs.length - 1];
+        if (!last || !last.ts) return;
+        const isGrp = String(convId).indexOf('grp_') === 0;
+        let targetKey = convId;
+        if (!isGrp) {
+          const parts = String(convId).split('__');
+          if (parts.length === 2) targetKey = (parts[0] === myK) ? parts[1] : parts[0];
+          else return;
+        }
+        const tsNum = Number(last.ts || 0);
+        const existing = recentMap[targetKey];
+        if (!existing || tsNum > existing.ts) {
+          const p = !isGrp ? peerByKey[targetKey] : null;
+          const g = isGrp ? grpById[targetKey] : null;
+          const isMine = msgNormKey(last.from || '') === myK;
+          let txt = last.text ? String(last.text) : (last.type === 'image' ? '📷 Photo' : (last.type === 'voice' ? '🎤 Voice message' : 'Message'));
+          if (isMine && txt.indexOf('You: ') !== 0) txt = 'You: ' + txt;
+          recentMap[targetKey] = {
+            key: targetKey,
+            isGroup: isGrp,
+            displayName: isGrp ? ((g && g.name) || 'Group Chat') : ((p && p.displayName) || last.displayFrom || last.from || targetKey),
+            preview: txt,
+            ts: tsNum,
+            online: !!(p && p.online),
+            hasUnread: !isMine && tsNum > Number(seen[targetKey] || 0),
+            pic: (!isGrp && typeof userPhotosMap !== 'undefined') ? (userPhotosMap[targetKey] || '') : ''
+          };
+        }
+      });
+      const recList = Object.keys(recentMap).map(function(k) { return recentMap[k]; })
+        .filter(function(r) {
+          if (!q) return true;
+          return [r.displayName, r.preview, r.key].join(' ').toLowerCase().indexOf(q) !== -1;
+        })
+        .sort(function(a, b) { return b.ts - a.ts; });
+      if (!recList.length) {
+        listEl.innerHTML = '<div style="font-size:12px; color:var(--text-3); padding:16px; text-align:center;">No recent chats yet.<br><button type="button" class="btn-xs" style="margin-top:8px;" onclick="setMsgListTab(\'all\')">Browse All Users</button></div>';
+        return;
+      }
+      listEl.innerHTML = recList.map(function(r) {
+        const safeKey = escapeHtml(r.key).replace(/'/g, '&#39;');
+        const initials = escapeHtml((r.displayName || 'U').slice(0, 1).toUpperCase());
+        const clickFn = r.isGroup ? "openMessengerGroup('" + safeKey + "')" : "openMessengerChat('" + safeKey + "')";
+        const avatarHtml = r.isGroup
+          ? '<div class="msg-avatar" style="background:rgba(16,185,129,0.16); color:#059669;">👥</div>'
+          : '<div class="msg-avatar">' + (r.pic ? '<img src="' + r.pic + '" alt="">' : initials) + '<span class="msg-status-dot' + (r.online ? ' online' : '') + '"></span></div>';
+        const isAct = _msgActivePeerKey === r.key;
+        return '<div class="msg-user-item' + (isAct ? ' active' : '') + '" onclick="' + clickFn + '">' +
+          avatarHtml +
+          '<div style="min-width:0; flex:1;">' +
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:5px;">' +
+              '<div style="font-size:12.5px; font-weight:800; color:var(--text-1); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(r.displayName) + '</div>' +
+              '<span style="font-size:9.5px; color:' + (r.hasUnread ? '#0E4BA8' : 'var(--text-3)') + '; font-weight:' + (r.hasUnread ? '800' : '600') + '; flex-shrink:0;">' + escapeHtml(msgFmtShortTime(r.ts)) + '</span>' +
+            '</div>' +
+            '<div style="font-size:10.5px; color:' + (r.hasUnread ? '#0E4BA8' : 'var(--text-3)') + '; font-weight:' + (r.hasUnread ? '800' : '500') + '; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(r.preview.slice(0, 38)) + '</div>' +
+          '</div>' +
+          (r.hasUnread ? '<span class="msg-unread-pill">NEW</span>' : '') +
+        '</div>';
+      }).join('');
+      return;
+    }
     if (_msgListTab === 'groups') {
       const myK = msgMyKey();
       const grps = msgEnsureDefaultGroup(_msgGroupsList).filter(function(g) {
@@ -29435,37 +29542,86 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     syncChatNotifUI();
   };
 
+  function getKmiNotifLogoUrl() {
+    if (typeof KMI_LOGO_BADGE !== 'undefined' && KMI_LOGO_BADGE) return KMI_LOGO_BADGE;
+    if (typeof KMI_LOGO_WATERMARK !== 'undefined' && KMI_LOGO_WATERMARK) return KMI_LOGO_WATERMARK;
+    return undefined;
+  }
+
+  function getKmiNotifBadgeUrl() {
+    if (typeof KMI_LOGO_WATERMARK !== 'undefined' && KMI_LOGO_WATERMARK) return KMI_LOGO_WATERMARK;
+    if (typeof KMI_LOGO_BADGE !== 'undefined' && KMI_LOGO_BADGE) return KMI_LOGO_BADGE;
+    return undefined;
+  }
+
+  function syncKmiBannerLogo() {
+    const img = document.getElementById('msgNotifBannerLogo');
+    const em = document.getElementById('msgNotifBannerEmoji');
+    const src = getKmiNotifLogoUrl();
+    if (img && src) {
+      if (img.getAttribute('src') !== src) img.src = src;
+      img.style.display = 'block';
+      if (em) em.style.display = 'none';
+    }
+  }
+
   function sendMobileChatStatusBarNotif(senderKey, senderName, text) {
     if (!isChatNotifEnabled()) return;
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    const title = 'KMI Chat • ' + senderName;
-    const nOpts = {
-      body: text || 'New message',
+    const cleanName = senderName || 'Team Member';
+    const cleanText = String(text || 'New message').trim() || 'New message';
+    const title = 'KMI Chat • ' + cleanName;
+    const iconUrl = getKmiNotifLogoUrl();
+    const badgeUrl = getKmiNotifBadgeUrl();
+    const baseOpts = {
+      body: cleanText,
+      icon: iconUrl,
+      badge: badgeUrl,
       tag: 'kmi-chat-' + senderKey,
       renotify: true,
-      requireInteraction: false,
+      requireInteraction: true,
       vibrate: [200, 80, 200],
-      data: { view: 'viewMessenger', senderKey: senderKey }
+      data: {
+        view: 'viewMessenger',
+        senderKey: senderKey,
+        senderName: cleanName,
+        text: cleanText,
+        url: './?openChat=' + encodeURIComponent(senderKey)
+      }
+    };
+    const swOpts = Object.assign({}, baseOpts, {
+      actions: [
+        { action: 'reply', title: '↩ Reply', type: 'text', placeholder: 'Type reply...' },
+        { action: 'open', title: 'Open Chat' }
+      ]
+    });
+    const showFallbackWindowNotif = function() {
+      try {
+        const n = new Notification(title, baseOpts);
+        n.onclick = function() {
+          window.focus();
+          _msgNotifBannerSenderKey = senderKey;
+          _msgNotifBannerIsGroup = String(senderKey).indexOf('grp_') === 0;
+          if (typeof openMsgNotifBannerSender === 'function') openMsgNotifBannerSender();
+        };
+      } catch (e2) {}
     };
     try {
       if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
         navigator.serviceWorker.ready.then(function(reg) {
           if (reg && typeof reg.showNotification === 'function') {
-            return reg.showNotification(title, nOpts);
+            return reg.showNotification(title, swOpts).catch(function() {
+              return reg.showNotification(title, baseOpts);
+            });
           }
-          const n = new Notification(title, nOpts);
-          n.onclick = function() { window.focus(); openMsgNotifReplyBox(); };
-        }).catch(function() {
-          try {
-            const n = new Notification(title, nOpts);
-            n.onclick = function() { window.focus(); openMsgNotifReplyBox(); };
-          } catch (e2) {}
-        });
+          showFallbackWindowNotif();
+        }).catch(showFallbackWindowNotif);
       } else {
-        const n = new Notification(title, nOpts);
-        n.onclick = function() { window.focus(); openMsgNotifReplyBox(); };
+        showFallbackWindowNotif();
       }
-    } catch (e) {}
+    } catch (e) {
+      showFallbackWindowNotif();
+    }
   }
 
   window.closeMsgNotifBanner = function() {
@@ -29554,6 +29710,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const x = document.getElementById('msgNotifBannerText');
       const tm = document.getElementById('msgNotifBannerTime');
       const rb = document.getElementById('msgNotifReplyBox');
+      syncKmiBannerLogo();
       if (t) t.textContent = senderName || 'New Message';
       if (x) x.textContent = text || '';
       if (tm) {
@@ -31722,11 +31879,62 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           reg.sync.register('kmi-plant-alerts-sync').catch(function() {});
         }
       }).catch(function() {});
+      const pushSwConfig = function() {
+        try {
+          if (navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({
+              type: 'KMI_SW_CONFIG',
+              inboxBase: (typeof URL_CHAT_INBOX_BASE !== 'undefined') ? URL_CHAT_INBOX_BASE : '',
+              userKey: (typeof msgMyKey === 'function') ? msgMyKey() : '',
+              icon: (typeof getKmiNotifLogoUrl === 'function') ? getKmiNotifLogoUrl() : '',
+              badge: (typeof getKmiNotifBadgeUrl === 'function') ? getKmiNotifBadgeUrl() : '',
+              enabled: (typeof isChatNotifEnabled === 'function') ? isChatNotifEnabled() : true
+            });
+          }
+        } catch (e) {}
+      };
+      setTimeout(pushSwConfig, 1200);
+      setInterval(pushSwConfig, 30000);
+      navigator.serviceWorker.ready.then(function(reg) {
+        if (reg && reg.active) pushSwConfig();
+        if (reg && 'periodicSync' in reg) {
+          reg.periodicSync.register('kmi-chat-sync', { minInterval: 15 * 60 * 1000 }).catch(function() {});
+        }
+      }).catch(function() {});
+
       navigator.serviceWorker.addEventListener('message', function(ev) {
-        if (ev && ev.data && ev.data.type === 'KMI_OPEN_MODULE' && ev.data.module && typeof switchView === 'function') {
-          switchView(ev.data.module);
+        const d = ev && ev.data;
+        if (!d) return;
+        if (d.type === 'KMI_OPEN_MODULE' && d.module && typeof switchView === 'function') {
+          switchView(d.module);
+        } else if (d.type === 'KMI_OPEN_CHAT' && d.senderKey) {
+          _msgNotifBannerSenderKey = d.senderKey;
+          _msgNotifBannerIsGroup = String(d.senderKey).indexOf('grp_') === 0;
+          if (typeof openMsgNotifBannerSender === 'function') openMsgNotifBannerSender();
+        } else if (d.type === 'KMI_CHAT_REPLY' && d.senderKey && d.text) {
+          _msgNotifBannerSenderKey = d.senderKey;
+          _msgNotifBannerIsGroup = String(d.senderKey).indexOf('grp_') === 0;
+          const inp = document.getElementById('msgNotifReplyInput');
+          if (inp && typeof sendMsgNotifInlineReply === 'function') {
+            inp.value = String(d.text);
+            sendMsgNotifInlineReply();
+          }
         }
       });
+
+      // If launched from a closed-app notification tap (?openChat=<key>), open that thread
+      try {
+        const qChat = new URLSearchParams(window.location.search).get('openChat');
+        if (qChat) {
+          setTimeout(function() {
+            if (typeof switchView === 'function') {
+              _msgNotifBannerSenderKey = qChat;
+              _msgNotifBannerIsGroup = String(qChat).indexOf('grp_') === 0;
+              if (typeof openMsgNotifBannerSender === 'function') openMsgNotifBannerSender();
+            }
+          }, 1600);
+        }
+      } catch (e) {}
       if (hadCtrl) {
         navigator.serviceWorker.addEventListener('controllerchange', function() {
           try {
@@ -49530,5 +49738,36 @@ setInterval(function() {
   }
 </style>
 
+
+
+<style id="kmiMsgRecentTabV1">
+  #viewMessenger .msg-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+  }
+  #viewMessenger .msg-tab-btn {
+    padding: 5px 3px !important;
+    font-size: 10.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-align: center !important;
+  }
+</style>
+
+
+<style id="kmiChatLogoNotifV1">
+  #msgNotifBanner .mnb-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid rgba(56, 189, 248, 0.75);
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+</style>
 </body>
 </html>
