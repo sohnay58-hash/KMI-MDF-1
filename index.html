@@ -8773,23 +8773,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Work Order No.</label><input type="text" id="woNo" placeholder="e.g. WO-101 or 101"></div>
         <div class="f-group"><label>Date *</label><input type="date" id="woDate"></div>
         <div class="f-group"><label>Machine / Equipment *</label><input type="text" id="woMachine" placeholder="Hot Press / Refiner #2"></div>
-        <div class="f-group"><label>Section / Location</label><input type="text" id="woLocation" placeholder="Pressing / Forming"></div>
-        <div class="f-group">
-          <label>Fault Department</label>
-          <select id="woFaultDept">
-            <option value="Mechanical">Mechanical</option>
-            <option value="Mechanical Fabrication">Mechanical Fabrication</option>
-            <option value="Electrical">Electrical</option>
-            <option value="PLC, Electrical">PLC, Electrical</option>
-            <option value="Mechanical + Electrical">Mechanical + Electrical</option>
-            <option value="PLC / Automation">PLC / Automation</option>
-            <option value="Instrument">Instrument</option>
-            <option value="IT">IT</option>
-            <option value="Boiler / Thermal">Boiler / Thermal</option>
-            <option value="Hydraulic">Hydraulic</option>
-            <option value="Production">Production</option>
-          </select>
-        </div>
         <div class="f-group">
           <label>Section</label>
           <div style="display:flex; gap:4px; align-items:center;">
@@ -11022,142 +11005,239 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <!-- VIEW 15: RBAC ADMIN USER & ACCESS CONTROL                 -->
   <!-- ========================================================= -->
   <section id="viewAdmin" class="view-pane">
-    <div class="card-3d" style="margin-bottom:14px; border-top:3px solid var(--emerald);">
-      <div class="card-header">
-        <h2>🟢 Live Online Users (Real-Time Presence)</h2>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span class="badge b-green" id="admOnlineCountBadge">0 Online</span>
-          <button type="button" class="btn-xs" onclick="fetchOnlineUsers(true)">↻ Refresh</button>
+    <div class="rbac-shell">
+      <!-- Sleek Top Header & KPI Summary Bar -->
+      <div class="rbac-topbar card-3d">
+        <div class="rbac-topbar-left">
+          <div class="rbac-title">🛡️ RBAC &amp; Access Control</div>
+          <div class="rbac-subtitle">Compact user permissions, old report Edit/Delete &amp; Share/Download controls (Cloud Synced)</div>
         </div>
-      </div>
-      <div id="admOnlineUsersGrid" style="display:flex; flex-wrap:wrap; gap:10px;">
-        <div style="font-size:12px; color:var(--text-2);">Checking online users...</div>
-      </div>
-    </div>
-    <div class="card-3d">
-      <div class="card-header">
-        <h2>🛡️ RBAC Admin User &amp; Per-Module Access Control (Cloud Synced)</h2>
-        <span class="badge b-green">Admin Only</span>
-      </div>
-      <div class="field-grid" style="margin-bottom:12px;">
-        <div class="f-group"><label>Username *</label><input type="text" id="admNewUser" placeholder="sohail"></div>
-        <div class="f-group"><label>Password *</label><input type="text" id="admNewPass" placeholder="1234"></div>
-        <div class="f-group"><label>Designation</label><input type="text" id="admNewDesig" placeholder="e.g. Shift Incharge / QC Chemist"></div>
-        <div class="f-group"><label>Account Type</label><select id="admNewRole" onchange="toggleAdmPermEditorVisibility()"><option value="input">Standard User (Custom Module &amp; Report Access)</option><option value="admin">Admin (Full Control)</option></select></div>
-        <div class="f-group"><label>Save User &amp; Access</label><button type="button" class="btn-success" onclick="saveAdminUser()">✔ Save User &amp; Permissions</button></div>
+        <div class="rbac-kpi-strip">
+          <button type="button" class="rbac-kpi-pill" onclick="switchAdminMainTab('online')">
+            <span class="rbac-dot-live"></span><strong id="admOnlineCountBadge">0 Online</strong>
+          </button>
+          <div class="rbac-kpi-pill"><span>Users</span><strong id="admTotalUsersBadge">0</strong></div>
+          <div class="rbac-kpi-pill"><span>Admins</span><strong id="admAdminCountBadge">0</strong></div>
+          <div class="rbac-kpi-pill rbac-kpi-amber" onclick="switchAdminMainTab('audit')" style="cursor:pointer;"><span>Logs</span><strong id="auditCountBadge">0</strong></div>
+          <button type="button" class="btn-xs" onclick="fetchOnlineUsers(true); if(typeof refreshAuditLogsCloud==='function')refreshAuditLogsCloud();">↻ Sync</button>
+        </div>
       </div>
 
-      <div id="admInlinePermBox" class="card-3d" style="margin-bottom:12px; border-top:3px solid var(--accent);">
-        <div class="card-header">
-          <h2>🔑 Individual Module &amp; Report Permissions</h2>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn-xs" onclick="applyRbacPreset('entry_only')">📝 Report Entry Only (No Edit Old)</button>
-            <button type="button" class="btn-xs" onclick="applyRbacPreset('attendance_only')">👷 Attendance Only (No Edit Old)</button>
-            <button type="button" class="btn-xs" onclick="setAllAdmPermDropdowns('read')">All Read-Only</button>
-            <button type="button" class="btn-primary btn-xs" onclick="setAllAdmPermDropdowns('write')">All Read &amp; Write</button>
+      <!-- Primary Main Tabs (Zero Endless Scrolling) -->
+      <div class="rbac-main-tabs no-print">
+        <button type="button" class="rbac-main-tab active" data-admtab="users" onclick="switchAdminMainTab('users')">👥 Users &amp; Permissions</button>
+        <button type="button" class="rbac-main-tab" data-admtab="online" onclick="switchAdminMainTab('online')">🟢 Live Online</button>
+        <button type="button" class="rbac-main-tab" data-admtab="audit" onclick="switchAdminMainTab('audit')">🕵️ Audit Log</button>
+      </div>
+
+      <!-- TAB 1: USERS & SLEEK PERMISSION MATRIX -->
+      <div id="admTabUsers" class="rbac-tab-pane active">
+        <div class="rbac-split">
+          <!-- LEFT: Compact Searchable Users Directory -->
+          <div class="card-3d rbac-users-panel">
+            <div class="rbac-panel-head">
+              <strong>👥 Directory</strong>
+              <button type="button" class="btn-primary btn-xs" onclick="startNewAdminUser()">+ New User</button>
+            </div>
+            <div class="rbac-dir-tools">
+              <input type="text" id="admUserSearch" placeholder="Search username, role, designation..." oninput="renderAdminUsers()">
+              <div class="rbac-filter-chips">
+                <button type="button" class="rbac-fchip active" data-uf="all" onclick="setAdmUserFilter('all',this)">All</button>
+                <button type="button" class="rbac-fchip" data-uf="admin" onclick="setAdmUserFilter('admin',this)">Admin</button>
+                <button type="button" class="rbac-fchip" data-uf="custom" onclick="setAdmUserFilter('custom',this)">Custom</button>
+                <button type="button" class="rbac-fchip" data-uf="no_dl" onclick="setAdmUserFilter('no_dl',this)">DL Restricted</button>
+              </div>
+            </div>
+            <div class="tbl-box rbac-dir-tbl">
+              <table>
+                <thead><tr><th>User</th><th>Type</th><th>Access Summary</th><th>Actions</th></tr></thead>
+                <tbody id="admUserTableBody"></tbody>
+              </table>
+            </div>
           </div>
-        </div>
-        <div class="field-grid" style="margin-bottom:10px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.35);">
-          <div class="f-group">
-            <label style="color:var(--amber);">🔒 Old / Saved Reports Edit &amp; Delete Access</label>
-            <select id="admPermEditOld" class="adm-perm-sel" data-mod="editOldReports" style="display:none;">
-              <option value="allow">Allow Editing &amp; Deleting Old Reports</option>
-              <option value="none">Entry Only — Block Editing / Deleting Old Reports</option>
-            </select>
-            <div class="rbac-click-group" data-for="admPermEditOld" id="rbacEditOldBtns">
-              <label class="rbac-chk-btn" data-val="allow"><input type="checkbox" class="rbac-chk-input" data-for="admPermEditOld" data-val="allow" onchange="setRbacChip('admPermEditOld','allow',this)"><span>✔ Allow Edit &amp; Delete</span></label>
-              <label class="rbac-chk-btn" data-val="none"><input type="checkbox" class="rbac-chk-input" data-for="admPermEditOld" data-val="none" onchange="setRbacChip('admPermEditOld','none',this)"><span>🔒 Entry Only (No Edit Old)</span></label>
+
+          <!-- RIGHT: Sleek User Editor & Sub-Tabbed Permissions -->
+          <div class="card-3d rbac-editor-panel">
+            <div class="rbac-panel-head">
+              <strong id="admEditorHeading">✏️ Create / Edit User Access</strong>
+              <button type="button" class="btn-success btn-xs" onclick="saveAdminUser()">✔ Save User &amp; Access</button>
+            </div>
+
+            <div class="rbac-cred-grid">
+              <div class="f-group"><label>Username *</label><input type="text" id="admNewUser" placeholder="sohail"></div>
+              <div class="f-group"><label>Password *</label><input type="text" id="admNewPass" placeholder="1234"></div>
+              <div class="f-group"><label>Designation</label><input type="text" id="admNewDesig" placeholder="Shift Incharge"></div>
+              <div class="f-group"><label>Account Type</label><select id="admNewRole" onchange="toggleAdmPermEditorVisibility()"><option value="input">Custom User</option><option value="admin">Admin (Full)</option></select></div>
+            </div>
+
+            <div id="admInlinePermBox" class="rbac-perm-shell">
+              <!-- Quick One-Click Presets -->
+              <div class="rbac-presets-bar">
+                <span class="rbac-micro-lbl">Presets:</span>
+                <button type="button" class="btn-primary btn-xs" onclick="setAllAdmPermDropdowns('write')">All R&amp;W</button>
+                <button type="button" class="btn-xs" onclick="setAllAdmPermDropdowns('read')">Read-Only</button>
+                <button type="button" class="btn-xs" onclick="applyRbacPreset('entry_only')">📝 Entry Only</button>
+                <button type="button" class="btn-xs" onclick="applyRbacPreset('attendance_only')">👷 Attendance</button>
+                <button type="button" class="btn-danger btn-xs" onclick="applyRbacPreset('block_dl')">🚫 Block Share/DL</button>
+              </div>
+
+              <!-- Sub-Tabs inside Editor -->
+              <div class="rbac-sub-tabs">
+                <button type="button" class="rbac-sub-tab active" data-subtab="modules" onclick="switchRbacSubTab('modules')">📦 Modules</button>
+                <button type="button" class="rbac-sub-tab" data-subtab="reports" onclick="switchRbacSubTab('reports')">📄 Reports (13)</button>
+                <button type="button" class="rbac-sub-tab" data-subtab="sharedl" onclick="switchRbacSubTab('sharedl')">⬇ Share / Download Control</button>
+              </div>
+
+              <!-- Sub-Tab: Modules -->
+              <div id="rbacSubModules" class="rbac-sub-pane active">
+                <div class="rbac-sec-compact-head">
+                  <span class="rbac-micro-lbl">Section Quick Apply:</span>
+                  <input type="text" id="rbacModSearch" class="rbac-mini-search" placeholder="Filter module..." oninput="filterRbacPermCards('#admModulePermGrid', this.value)">
+                </div>
+                <div id="admSectionPermBar" class="rbac-sec-bar"></div>
+                <div id="admModulePermGrid" class="rbac-compact-grid"></div>
+              </div>
+
+              <!-- Sub-Tab: Reports -->
+              <div id="rbacSubReports" class="rbac-sub-pane">
+                <div class="rbac-sec-compact-head">
+                  <span class="rbac-micro-lbl">Consolidated Reports Access:</span>
+                  <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                    <input type="text" id="rbacRepSearch" class="rbac-mini-search" placeholder="Filter report..." oninput="filterRbacPermCards('#admReportPermGrid', this.value)">
+                    <button type="button" class="btn-success btn-xs" onclick="setSectionAdmPerms('__reports__','read')">All Allow</button>
+                    <button type="button" class="btn-danger btn-xs" onclick="setSectionAdmPerms('__reports__','none')">All Hide</button>
+                  </div>
+                </div>
+                <div id="admReportPermGrid" class="rbac-compact-grid"></div>
+              </div>
+
+              <!-- Sub-Tab: Old Report Edit/Delete + Share/Download Control -->
+              <div id="rbacSubShareDl" class="rbac-sub-pane">
+                <div class="rbac-global-guards">
+                  <div class="rbac-guard-card">
+                    <label>🔒 Old / Saved Reports Edit &amp; Delete</label>
+                    <select id="admPermEditOld" class="adm-perm-sel" data-mod="editOldReports" style="display:none;">
+                      <option value="allow">Allow Edit &amp; Delete</option>
+                      <option value="none">Entry Only (Block Edit/Delete)</option>
+                    </select>
+                    <div class="rbac-click-group" data-for="admPermEditOld" id="rbacEditOldBtns">
+                      <label class="rbac-chk-btn" data-val="allow"><input type="checkbox" class="rbac-chk-input" data-for="admPermEditOld" data-val="allow" onchange="setRbacChip('admPermEditOld','allow',this)"><span>✔ Allow</span></label>
+                      <label class="rbac-chk-btn" data-val="none"><input type="checkbox" class="rbac-chk-input" data-for="admPermEditOld" data-val="none" onchange="setRbacChip('admPermEditOld','none',this)"><span>🔒 Block</span></label>
+                    </div>
+                  </div>
+                  <div class="rbac-guard-card">
+                    <label>⬇ Master Share &amp; Download (Old/Saved Reports)</label>
+                    <select id="admPermShareDlGlobal" class="adm-perm-sel" data-mod="shareDownloadOldReports" style="display:none;">
+                      <option value="allow">Allow Share / Download</option>
+                      <option value="none">Block All Share / Download</option>
+                    </select>
+                    <div class="rbac-click-group" data-for="admPermShareDlGlobal" id="rbacShareDlGlobalBtns">
+                      <label class="rbac-chk-btn" data-val="allow"><input type="checkbox" class="rbac-chk-input" data-for="admPermShareDlGlobal" data-val="allow" onchange="setRbacChip('admPermShareDlGlobal','allow',this)"><span>✔ Allow</span></label>
+                      <label class="rbac-chk-btn" data-val="none"><input type="checkbox" class="rbac-chk-input" data-for="admPermShareDlGlobal" data-val="none" onchange="setRbacChip('admPermShareDlGlobal','none',this)"><span>🚫 Block All</span></label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rbac-sec-compact-head" style="margin-top:8px;">
+                  <span class="rbac-micro-lbl">Section-Wise Share / Download:</span>
+                  <div style="display:flex; gap:5px;">
+                    <button type="button" class="btn-success btn-xs" onclick="setAllShareDlPerms('allow')">Allow All</button>
+                    <button type="button" class="btn-danger btn-xs" onclick="setAllShareDlPerms('none')">Block All</button>
+                  </div>
+                </div>
+                <div id="admShareDlSectionGrid" class="rbac-sec-bar"></div>
+
+                <div class="rbac-sec-compact-head" style="margin-top:8px;">
+                  <span class="rbac-micro-lbl">Individual Module &amp; Report Share / Download:</span>
+                  <input type="text" id="rbacDlSearch" class="rbac-mini-search" placeholder="Search module or report..." oninput="filterRbacPermCards('#admShareDlIndivGrid', this.value)">
+                </div>
+                <div id="admShareDlIndivGrid" class="rbac-compact-grid"></div>
+              </div>
             </div>
           </div>
         </div>
-        <div style="font-size:11px; color:var(--accent); font-weight:800; margin-bottom:6px;">SECTION-WISE QUICK PERMISSIONS (One-Click Apply):</div>
-        <div id="admSectionPermBar" class="rbac-sec-bar"></div>
-        <div style="font-size:11px; color:var(--accent); font-weight:800; margin-bottom:6px;">APP MODULES (Read &amp; Write / Read-Only / Hidden):</div>
-        <div id="admModulePermGrid" class="field-grid" style="margin-bottom:12px;"></div>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-          <span style="font-size:11px; color:var(--emerald); font-weight:800;">CONSOLIDATED REPORTS (Module 13 — Per-Report Access):</span>
-          <span style="display:inline-flex; gap:5px;">
-            <button type="button" class="btn-success btn-xs" onclick="setSectionAdmPerms('__reports__','read')">All Reports Allow</button>
-            <button type="button" class="btn-danger btn-xs" onclick="setSectionAdmPerms('__reports__','none')">All Reports Hide</button>
-          </span>
-        </div>
-        <div id="admReportPermGrid" class="field-grid"></div>
       </div>
 
-      <div class="tbl-box">
-        <table>
-          <thead><tr><th>Username</th><th>Password</th><th>Designation</th><th>Account Type</th><th>Custom Summary</th><th>Actions</th></tr></thead>
-          <tbody id="admUserTableBody"></tbody>
-        </table>
+      <!-- TAB 2: LIVE ONLINE USERS -->
+      <div id="admTabOnline" class="rbac-tab-pane">
+        <div class="card-3d" style="border-top:3px solid var(--emerald);">
+          <div class="card-header">
+            <h2>🟢 Live Online Users (Real-Time Presence)</h2>
+            <button type="button" class="btn-xs" onclick="fetchOnlineUsers(true)">↻ Refresh</button>
+          </div>
+          <div id="admOnlineUsersGrid" style="display:flex; flex-wrap:wrap; gap:8px;">
+            <div style="font-size:12px; color:var(--text-2);">Checking online users...</div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="card-3d" style="margin-top:14px; border-top:3px solid #f59e0b;">
-      <div class="card-header">
-        <h2>🕵️ Admin Activity &amp; Audit Log — Every User Action Across All Modules</h2>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <span class="badge b-amber" id="auditCountBadge">0 Logs</span>
-          <button type="button" class="btn-primary btn-xs" onclick="refreshAuditLogsCloud()">↻ Refresh Logs</button>
-          <button type="button" class="btn-xs" onclick="exportAuditTrailCSV()">📄 Export CSV</button>
-          <button type="button" class="btn-danger btn-xs" onclick="clearAuditTrailConfirm()">🗑 Clear Logs</button>
+      <!-- TAB 3: AUDIT LOG -->
+      <div id="admTabAudit" class="rbac-tab-pane">
+        <div class="card-3d" style="border-top:3px solid #f59e0b;">
+          <div class="card-header">
+            <h2>🕵️ Admin Activity &amp; Audit Log</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn-primary btn-xs" onclick="refreshAuditLogsCloud()">↻ Refresh</button>
+              <button type="button" class="btn-xs" onclick="exportAuditTrailCSV()">📄 CSV</button>
+              <button type="button" class="btn-danger btn-xs" onclick="clearAuditTrailConfirm()">🗑 Clear</button>
+            </div>
+          </div>
+          <div id="auditUserSummaryGrid" class="audit-user-summary-grid">
+            <div style="font-size:11px; color:var(--text-3);">Activity summary by user will appear here once logs sync.</div>
+          </div>
+          <div class="field-grid" style="margin-bottom:8px;">
+            <div class="f-group">
+              <label>Filter User</label>
+              <select id="auditFilterUser" onchange="renderAuditTrailTable()"><option value="">All Users</option></select>
+            </div>
+            <div class="f-group">
+              <label>Filter Module</label>
+              <select id="auditFilterModule" onchange="renderAuditTrailTable()">
+                <option value="">All Modules</option>
+                <option value="Production &amp; Stoppage">Production &amp; Stoppage</option>
+                <option value="Stoppage Sections">Stoppage Sections</option>
+                <option value="Mechanical Drawings">Mechanical Drawings</option>
+                <option value="Mechanical Demands">Mechanical Demands</option>
+                <option value="Shift Sorting">Shift Sorting</option>
+                <option value="Consumption">Consumption</option>
+                <option value="QC Mechanical">QC Mechanical</option>
+                <option value="QC Physical">QC Physical</option>
+                <option value="Wood Moisture">Wood Moisture</option>
+                <option value="Labour Attendance">Labour Attendance</option>
+                <option value="Operating Staff Attendance">Operating Staff Attendance</option>
+                <option value="Process &amp; PLC Params">Process &amp; PLC Params</option>
+                <option value="Sanding Wastage">Sanding Wastage</option>
+                <option value="Maintenance WOs">Maintenance WOs</option>
+                <option value="Shift Handover">Shift Handover</option>
+                <option value="RBAC / Users">RBAC / Users</option>
+                <option value="Auth / Access">Auth / Access</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label>Action</label>
+              <select id="auditFilterAction" onchange="renderAuditTrailTable()">
+                <option value="">All Actions</option>
+                <option value="CREATE">CREATE</option>
+                <option value="UPDATE">UPDATE</option>
+                <option value="DELETE">DELETE</option>
+                <option value="VIEW">VIEW</option>
+                <option value="LOGIN">LOGIN</option>
+                <option value="LOGOUT">LOGOUT</option>
+                <option value="SIGNOFF">SIGNOFF</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label>Search</label>
+              <input type="text" id="auditFilterSearch" placeholder="User, date, field..." oninput="renderAuditTrailTable()">
+            </div>
+          </div>
+          <div class="tbl-box" style="max-height:420px; overflow:auto;">
+            <table>
+              <thead><tr><th>Timestamp</th><th>User</th><th>Module</th><th>Action</th><th>Record</th><th>Old vs. New Values</th></tr></thead>
+              <tbody id="admAuditTableBody"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
-      <div id="auditUserSummaryGrid" class="audit-user-summary-grid">
-        <div style="font-size:11px; color:var(--text-3);">Activity summary by user will appear here once logs sync.</div>
-      </div>
-      <div class="field-grid" style="margin-bottom:10px;">
-        <div class="f-group">
-          <label>Filter User</label>
-          <select id="auditFilterUser" onchange="renderAuditTrailTable()">
-            <option value="">All Users</option>
-          </select>
-        </div>
-        <div class="f-group">
-          <label>Filter Module</label>
-          <select id="auditFilterModule" onchange="renderAuditTrailTable()">
-            <option value="">All Modules</option>
-            <option value="Production &amp; Stoppage">Production &amp; Stoppage</option>
-            <option value="Stoppage Sections">Stoppage Sections</option>
-            <option value="Mechanical Drawings">Mechanical Drawings</option>
-            <option value="Mechanical Demands">Mechanical Demands</option>
-            <option value="Shift Sorting">Shift Sorting</option>
-            <option value="Consumption">Consumption</option>
-            <option value="QC Mechanical">QC Mechanical</option>
-            <option value="QC Physical">QC Physical</option>
-            <option value="Wood Moisture">Wood Moisture</option>
-            <option value="Labour Attendance">Labour Attendance</option>
-            <option value="Operating Staff Attendance">Operating Staff Attendance</option>
-            <option value="Process &amp; PLC Params">Process &amp; PLC Params</option>
-            <option value="Sanding Wastage">Sanding Wastage</option>
-            <option value="Maintenance WOs">Maintenance WOs</option>
-            <option value="Shift Handover">Shift Handover</option>
-            <option value="RBAC / Users">RBAC / Users</option>
-            <option value="Auth / Access">Auth / Access</option>
-          </select>
-        </div>
-        <div class="f-group">
-          <label>Action</label>
-          <select id="auditFilterAction" onchange="renderAuditTrailTable()">
-            <option value="">All Actions</option>
-            <option value="CREATE">CREATE</option>
-            <option value="UPDATE">UPDATE</option>
-            <option value="DELETE">DELETE</option>
-            <option value="VIEW">VIEW</option>
-            <option value="LOGIN">LOGIN</option>
-            <option value="LOGOUT">LOGOUT</option>
-            <option value="SIGNOFF">SIGNOFF</option>
-          </select>
-        </div>
-        <div class="f-group">
-          <label>Search User / Record / Value</label>
-          <input type="text" id="auditFilterSearch" placeholder="Search user, date, field..." oninput="renderAuditTrailTable()">
-        </div>
-      </div>
-      <div class="tbl-box" style="max-height:420px; overflow:auto;">
-        <table>
-          <thead><tr><th>Timestamp</th><th>User</th><th>Module</th><th>Action</th><th>Record</th><th>Old vs. New Values</th></tr></thead>
-          <tbody id="admAuditTableBody"></tbody>
-        </table>
       </div>
     </div>
   </section>
@@ -11174,7 +11254,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <div style="font-size:13px; font-weight:800; color:var(--text-1);">💬 Online Users &amp; Chat</div>
           <div style="display:flex; gap:5px; align-items:center;">
             <span class="badge b-green" id="msgOnlineCountBadge">0 Online</span>
-            <button type="button" class="btn-xs" id="msgNotifHeaderBtn" onclick="toggleChatNotifEnabled()" title="Chat Notifications ON/OFF (separate from app alerts)">🔔</button>
+            <button type="button" class="btn-xs" id="msgNotifHeaderBtn" onclick="toggleChatNotifEnabled()" title="Chat Pop-up Notifications ON/OFF">🔔</button>
+            <button type="button" class="btn-xs" id="msgNotifSettingsBtn" onclick="toggleMsgNotifSettingsBox()" title="Notification &amp; Sound Settings">⚙️</button>
             <button type="button" class="btn-xs" onclick="refreshMessengerAll(true)" title="Refresh Online Users &amp; Messages">↻</button>
           </div>
         </div>
@@ -11182,6 +11263,35 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <button type="button" class="msg-tab-btn active" id="msgTabOnline" onclick="setMsgListTab('online')">🟢 Online</button>
           <button type="button" class="msg-tab-btn" id="msgTabAll" onclick="setMsgListTab('all')">👤 Users</button>
           <button type="button" class="msg-tab-btn" id="msgTabGroups" onclick="setMsgListTab('groups')">👥 Groups</button>
+        </div>
+        <div id="msgNotifSettingsBox" class="msg-notif-settings-box" style="display:none;">
+          <div class="mns-head">
+            <strong>🔔 Notification Settings</strong>
+            <button type="button" class="btn-xs" onclick="toggleMsgNotifSettingsBox(false)">✕</button>
+          </div>
+          <div class="mns-row">
+            <span class="mns-lbl">On-Screen Pop-up</span>
+            <button type="button" class="btn-xs mns-toggle" id="msgPopupToggleBtn" onclick="toggleChatPopupEnabled()">ON</button>
+          </div>
+          <div class="mns-row">
+            <span class="mns-lbl">Browser / Mobile Alert</span>
+            <button type="button" class="btn-xs mns-toggle" id="msgOsNotifToggleBtn" onclick="toggleChatNotifEnabled()">ON</button>
+          </div>
+          <div class="mns-row">
+            <span class="mns-lbl">Notification Sound</span>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <select id="msgSoundSelect" class="mns-select" onchange="setMsgNotifSound(this.value)">
+                <option value="chime">Classic Chime</option>
+                <option value="bell">Soft Bell</option>
+                <option value="ping">Crisp Ping</option>
+                <option value="triple">Triple Pulse</option>
+                <option value="marimba">Warm Marimba</option>
+                <option value="silent">Silent (Mute)</option>
+              </select>
+              <button type="button" class="btn-xs" onclick="msgPlayChime(true)" title="Test Sound">🔊</button>
+            </div>
+          </div>
+          <div class="mns-note">Messages received offline are queued and pop up automatically once internet returns.</div>
         </div>
         <div class="msg-new-grp-box" id="msgNewGroupBox">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -11278,13 +11388,26 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     </div>
   </div>
 
-  <div id="msgNotifBanner" class="no-print" onclick="openMsgNotifBannerSender()">
-    <div style="font-size:22px; flex-shrink:0;">💬</div>
-    <div style="min-width:0; flex:1;">
-      <div class="mnb-title" id="msgNotifBannerTitle">New Message</div>
-      <div class="mnb-text" id="msgNotifBannerText">...</div>
+  <div id="msgNotifBanner" class="no-print">
+    <div class="mnb-top" onclick="openMsgNotifReplyBox()">
+      <div class="mnb-ico">💬</div>
+      <div class="mnb-body">
+        <div class="mnb-title-row">
+          <span class="mnb-title" id="msgNotifBannerTitle">New Message</span>
+          <span class="mnb-time" id="msgNotifBannerTime"></span>
+        </div>
+        <div class="mnb-text" id="msgNotifBannerText">...</div>
+      </div>
+      <button type="button" class="mnb-close" onclick="event.stopPropagation(); closeMsgNotifBanner();" title="Close">✕</button>
     </div>
-    <button type="button" class="mnb-close" onclick="event.stopPropagation(); document.getElementById('msgNotifBanner').style.display='none';">✕</button>
+    <div class="mnb-actions">
+      <button type="button" class="mnb-act-btn mnb-reply-trigger" onclick="event.stopPropagation(); openMsgNotifReplyBox();">↩ Reply</button>
+      <button type="button" class="mnb-act-btn" onclick="event.stopPropagation(); openMsgNotifBannerSender();">Open Chat</button>
+    </div>
+    <div class="mnb-reply-box" id="msgNotifReplyBox" style="display:none;" onclick="event.stopPropagation();">
+      <input type="text" id="msgNotifReplyInput" placeholder="Type your reply..." autocomplete="off" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsgNotifInlineReply();}">
+      <button type="button" class="mnb-send-btn" onclick="sendMsgNotifInlineReply()">Send ➤</button>
+    </div>
   </div>
 
   <!-- VIEW 14: OEE & COST-PER-BOARD CALCULATOR                  -->
@@ -12025,6 +12148,56 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You can only add new entries, not edit or delete old reports.');
     return false;
   }
+  const RBAC_SECTION_META = [
+    { key: 'hub', label: '🏠 Hub & Home', mods: ['viewHome', 'viewDashboard', 'viewReports'] },
+    { key: 'production', label: '🏭 Production', mods: ['viewProdEntry', 'viewSorting', 'viewParams', 'viewSanding', 'viewShiftHandover', 'viewShiftLeaderboard', 'viewOeeCost'] },
+    { key: 'consumption', label: '🧪 Consumption', mods: ['viewPowder'] },
+    { key: 'qc', label: '🔬 QC Lab', mods: ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick'] },
+    { key: 'staff', label: '👷 Staff', mods: ['viewLabour', 'viewStaff'] },
+    { key: 'maint', label: '🛠️ Maint & Mech', mods: ['viewMaint', 'viewMechDemands', 'viewVibration'] },
+    { key: 'tech', label: '📐 Tech Data', mods: ['viewElecMotors', 'viewMechDrawings', 'viewMechMachineData'] }
+  ];
+  const RBAC_REPORT_TO_SECTION = {
+    stoppage: 'production', repeated_faults: 'maint', production: 'production',
+    sorting: 'production', sanding: 'production', parameters: 'production',
+    shift_log: 'production', consumption: 'consumption', powder: 'consumption',
+    qc: 'qc', qc_mech: 'qc', qc_phys: 'qc', wood: 'qc', wood_moist: 'qc',
+    after_press_thick: 'qc', attendance: 'staff', labour: 'staff', staff: 'staff',
+    workorders: 'maint', mech_demands: 'maint', vibration: 'maint',
+    elec_motors: 'tech', mech_drawings: 'tech', mech_machine_data: 'tech'
+  };
+  const RBAC_MOD_TO_SECTION = {};
+  RBAC_SECTION_META.forEach(function(s) { s.mods.forEach(function(m) { RBAC_MOD_TO_SECTION[m] = s.key; }); });
+
+  function getShareDlPerm(targetKey) {
+    if (!activeUserRole) return 'none';
+    if (isAdminUser()) return 'allow';
+    const p = activeUserPerms || {};
+    if (p.shareDownloadOldReports === 'none') return 'none';
+    if (!targetKey) return 'allow';
+    const k = String(targetKey);
+    // Direct individual override
+    if (p['dl_' + k] === 'none') return 'none';
+    if (p['dl_' + k] === 'allow') return 'allow';
+    // Section-wise override
+    const secKey = RBAC_MOD_TO_SECTION[k] || RBAC_REPORT_TO_SECTION[k] || (k.indexOf('sec_') === 0 ? k.slice(4) : (RBAC_SECTION_META.some(function(s){return s.key===k;}) ? k : ''));
+    if (secKey && p['dl_sec_' + secKey] === 'none') return 'none';
+    if (secKey && p['dl_sec_' + secKey] === 'allow') return 'allow';
+    return 'allow';
+  }
+  function canShareDownloadOldReport(targetKey) {
+    return getShareDlPerm(targetKey) !== 'none';
+  }
+  function guardShareDownloadReport(targetKey, label) {
+    if (canShareDownloadOldReport(targetKey)) return true;
+    const msg = '🔒 Access Denied: Admin disabled sharing/downloading for ' + (label ? ('"' + label + '"') : 'old/saved reports') + '.';
+    if (typeof KMIToast === 'function') KMIToast(msg);
+    return false;
+  }
+  window.getShareDlPerm = getShareDlPerm;
+  window.canShareDownloadOldReport = canShareDownloadOldReport;
+  window.guardShareDownloadReport = guardShareDownloadReport;
+
   function canControlPlantStatus() {
     return isAdminUser();
   }
@@ -12085,6 +12258,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (pane && m.id !== 'viewHome') {
         pane.classList.toggle('pane-readonly', getModulePerm(m.id) !== 'write');
         pane.classList.toggle('pane-no-edit-old', !canEditOldReports());
+        pane.classList.toggle('pane-no-share-dl', !canShareDownloadOldReport(m.id));
       }
     });
     let firstAllowedRepBtn = null;
@@ -12096,6 +12270,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       btn.style.display = allow ? 'inline-flex' : 'none';
       if (allow && !firstAllowedRepBtn) firstAllowedRepBtn = btn;
       if (!allow && typeof activeConsolidatedType !== 'undefined' && activeConsolidatedType === r.rep) activeRepHidden = true;
+    });
+    const repActiveAllowedDl = (typeof activeConsolidatedType !== 'undefined') ? canShareDownloadOldReport(activeConsolidatedType) : canShareDownloadOldReport();
+    document.querySelectorAll('#viewReports button[onclick*="downloadSelectedReport"], #viewReports button[onclick*="shareSelectedReport"], #viewReports button[onclick*="exportMechReportExcel"]').forEach(function(b) {
+      b.style.opacity = repActiveAllowedDl ? '' : '0.45';
+      b.title = repActiveAllowedDl ? '' : 'Sharing/Downloading disabled by Admin RBAC';
     });
     if (activeRepHidden) {
       if (firstAllowedRepBtn) {
@@ -14609,6 +14788,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function exportPowderUsedReport(mode, recordId, explicitShiftMode) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewPowder', 'Consumption / Powder Report')) return;
     const data = getPowderReportPayload(recordId, explicitShiftMode);
     if (!data) {
       if (typeof KMIToast === 'function') KMIToast('Enter 1 or 2 shift data (or save a record) first.');
@@ -14689,6 +14869,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function sharePowderReportWhatsApp(recordId, explicitShiftMode) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewPowder', 'Powder Report')) return;
     return exportPowderUsedReport('jpg_share', recordId, explicitShiftMode);
   }
 
@@ -16181,6 +16362,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   window.shareAptReportCanvas = function(mode) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewAfterPressThick', 'After Press Thickness Report')) return;
     if (!_aptLastCanvas || !_aptLastRec) return KMIToast('Generate report first.');
     const r = _aptLastRec;
     const fname = 'KMI_AfterPress_Thickness_' + (r.date || todayStr) + '_' + String(r.shift || 'Shift').replace(/\s+/g, '') + '.jpg';
@@ -16607,6 +16789,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareEmpProfileWhatsApp() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewStaff', 'Employee Profile')) return;
     const id = document.getElementById('profEmpId').value;
     const empType = document.getElementById('profEmpType').value;
     const dataStore = empType === 'staff' ? staffState : labourState;
@@ -17568,6 +17751,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareQuickAttendanceWhatsApp(empType) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport(empType === 'staff' ? 'viewStaff' : 'viewLabour', 'Attendance Report')) return;
     const isStaff = empType === 'staff';
     const sel = document.getElementById(isStaff ? 'stfQuickShareShift' : 'labQuickShareShift');
     const shiftFilter = sel ? sel.value : 'ALL';
@@ -19008,6 +19192,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareWorkOrdersUrduJpeg() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMaint', 'Work Orders Urdu JPEG')) return;
     try {
       const rows = getFilteredShareWorkOrders();
       if (!rows.length) {
@@ -19309,7 +19494,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (document.getElementById('woNo')) document.getElementById('woNo').value = '';
     document.getElementById('woEditModeBadge').style.display = 'none';
     document.getElementById('woMachine').value = '';
-    document.getElementById('woLocation').value = '';
+    if (document.getElementById('woLocation')) document.getElementById('woLocation').value = '';
     renderWoSectionOptions('');
     if (document.getElementById('woReportedBy')) document.getElementById('woReportedBy').value = '';
     if (document.getElementById('woAssignee')) document.getElementById('woAssignee').value = '';
@@ -19324,7 +19509,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function saveWorkOrder() {
     const machine = document.getElementById('woMachine').value.trim();
-    const location = document.getElementById('woLocation').value.trim();
+    const location = (document.getElementById('woLocation') ? document.getElementById('woLocation').value.trim() : '');
     const task = document.getElementById('woTaskDesc').value.trim();
     if (!machine || !task) return KMIToast('Enter Machine Name and Fault / Task Description.');
 
@@ -19339,10 +19524,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       date: document.getElementById('woDate').value || todayStr,
       dueDate: document.getElementById('woDueDate').value || todayStr,
       machine: machine,
-      location: location || 'Main Line',
+      location: location || (existing && existing.location) || 'Main Line',
       section: (document.getElementById('woSection') && document.getElementById('woSection').value) || '',
       reportedBy: (document.getElementById('woReportedBy') && document.getElementById('woReportedBy').value.trim()) || '',
-      faultDept: document.getElementById('woFaultDept').value,
+      faultDept: (document.getElementById('woFaultDept') ? document.getElementById('woFaultDept').value : ((existing && existing.faultDept) || (document.getElementById('woAssignDept') ? document.getElementById('woAssignDept').value.replace(/\s*Department$/i,'') : 'Mechanical'))),
       assignDept: document.getElementById('woAssignDept').value,
       assignee: (document.getElementById('woAssignee') && document.getElementById('woAssignee').value.trim()) || '',
       attendedBy: (document.getElementById('woAttendedBy') && document.getElementById('woAttendedBy').value.trim()) || '',
@@ -19388,10 +19573,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('woDate').value = w.date || todayStr;
     document.getElementById('woDueDate').value = w.dueDate || todayStr;
     document.getElementById('woMachine').value = w.machine || '';
-    document.getElementById('woLocation').value = w.location || '';
+    if (document.getElementById('woLocation')) document.getElementById('woLocation').value = w.location || '';
     renderWoSectionOptions(w.section || '');
     if (document.getElementById('woReportedBy')) document.getElementById('woReportedBy').value = w.reportedBy || '';
-    document.getElementById('woFaultDept').value = w.faultDept || 'Mechanical';
+    if (document.getElementById('woFaultDept')) document.getElementById('woFaultDept').value = w.faultDept || 'Mechanical';
     document.getElementById('woAssignDept').value = w.assignDept || 'Mechanical Department';
     document.getElementById('woAssignee').value = (w.assignee && w.assignee !== 'Shift Duty Team') ? w.assignee : '';
     if (document.getElementById('woAttendedBy')) document.getElementById('woAttendedBy').value = w.attendedBy || '';
@@ -20650,6 +20835,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareQcMechReportWhatsApp(id, idx) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewQcMech', 'QC Mechanical Report')) return;
     try {
       let rec = qc1Records.find(function(x) { return id && String(x.id) === String(id); });
       if (!rec && typeof idx === 'number' && idx >= 0 && qc1Records[idx]) rec = qc1Records[idx];
@@ -20756,6 +20942,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareQcPhysReportWhatsApp(id, idx) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewQcPhys', 'QC Physical Report')) return;
     try {
       let rec = qc2Records.find(function(x) { return id !== undefined && id !== '' && id !== 'undefined' && String(x.id) === String(id); });
       if (!rec && typeof idx === 'number' && idx >= 0 && qc2Records[idx]) rec = qc2Records[idx];
@@ -21935,6 +22122,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function exportFreshWoodReport(mode, explicitRec) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewWoodMoist', 'Wood Moisture Report')) return;
     if (explicitRec) {
       _lastWoodReportData = _getWoodReportViewData([explicitRec], { label: explicitRec.date || 'Report' }, (explicitRec.shift || 'Day') + ' Shift');
     }
@@ -22011,6 +22199,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareWoodMoistReport(id, mode) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewWoodMoist', 'Wood Moisture Report')) return;
     const rec = (woodRecords || []).find(function(r) { return String(r.id) === String(id); });
     if (!rec) return KMIToast('Report record not found.');
     await exportFreshWoodReport(mode || 'whatsapp', rec);
@@ -22606,6 +22795,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareSingleWorkOrder(id, mode) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMaint', 'Single Work Order')) return;
     const wo = (workOrders || []).find(function(x) { return String(x.id) === String(id); });
     if (!wo) return KMIToast('Work Order not found.');
     const res = await buildIndividualWorkOrderCanvas(wo);
@@ -22619,6 +22809,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function exportAllWorkOrdersReport(mode) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMaint', 'Work Orders Report')) return;
     const list = Array.isArray(workOrders) ? workOrders.slice() : [];
     if (!list.length) return KMIToast('No Work Orders available to export.');
     const period = (document.getElementById('reportMonth') && document.getElementById('reportMonth').value) || todayStr.slice(0, 7);
@@ -23024,6 +23215,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareShiftLogBookWhatsApp(dateStr) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('shift_log', 'Shift Log Book')) return;
     try {
       const pList = (typeof prodRecords !== 'undefined' && Array.isArray(prodRecords)) ? prodRecords.slice().sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); }) : [];
       const targetDate = dateStr || (pList[0] && pList[0].date) || '';
@@ -23102,6 +23294,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function shareModuleReportWhatsApp(modType) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport(modType, modType + ' Report')) return;
     if (modType === 'prod') { return shareShiftLogBookWhatsApp(); }
     if (modType === 'wood_moist' && typeof shareWoodMoistReport === 'function') { return shareWoodMoistReport('whatsapp'); }
     if (modType === 'workorders' && typeof exportAllWorkOrdersReport === 'function') { return exportAllWorkOrdersReport('whatsapp'); }
@@ -23785,6 +23978,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function downloadSelectedReportPDF() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport(activeConsolidatedType, activeConsolidatedType + ' PDF')) return;
     if ((typeof canAccessModule === 'function' && !canAccessModule('viewReports')) || (typeof getReportPerm === 'function' && getReportPerm(activeConsolidatedType) === 'none')) { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     if (activeConsolidatedType === 'mech_demands' && typeof downloadRepMechPDF === 'function') return downloadRepMechPDF();
     if (activeConsolidatedType === 'sanding' && typeof downloadRepSandingPDF === 'function') return downloadRepSandingPDF();
@@ -23838,6 +24032,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function downloadSelectedReportJPEG() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport(activeConsolidatedType, activeConsolidatedType + ' JPEG')) return;
     if ((typeof canAccessModule === 'function' && !canAccessModule('viewReports')) || (typeof getReportPerm === 'function' && getReportPerm(activeConsolidatedType) === 'none')) { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     if (activeConsolidatedType === 'sanding' && typeof downloadRepSandingJPEG === 'function') return downloadRepSandingJPEG();
     if (activeConsolidatedType === 'vibration' && typeof downloadRepVibrationJPEG === 'function') return downloadRepVibrationJPEG();
@@ -23888,6 +24083,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareSelectedReportWhatsApp() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport(activeConsolidatedType, activeConsolidatedType + ' WhatsApp')) return;
     if ((typeof canAccessModule === 'function' && !canAccessModule('viewReports')) || (typeof getReportPerm === 'function' && getReportPerm(activeConsolidatedType) === 'none')) { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     if (!lastReportShareText && typeof renderConsolidatedReport === 'function') renderConsolidatedReport();
     if (activeConsolidatedType === 'mech_demands' && typeof shareRepMechWhatsApp === 'function') {
@@ -23927,6 +24123,63 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   // =========================================================
   // RBAC ADMIN USER CONTROL & 11-DB CLOUD SYNC + MERGE ENGINE
   // =========================================================
+  let _admUserFilter = 'all';
+
+  window.switchAdminMainTab = function(tab) {
+    document.querySelectorAll('#viewAdmin .rbac-main-tab').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-admtab') === tab);
+    });
+    const map = { users: 'admTabUsers', online: 'admTabOnline', audit: 'admTabAudit' };
+    Object.keys(map).forEach(function(k) {
+      const el = document.getElementById(map[k]);
+      if (el) el.classList.toggle('active', k === tab);
+    });
+    if (tab === 'online' && typeof fetchOnlineUsers === 'function') fetchOnlineUsers(true);
+    if (tab === 'audit' && typeof renderAuditTrailTable === 'function') renderAuditTrailTable();
+  };
+
+  window.switchRbacSubTab = function(sub) {
+    document.querySelectorAll('#admInlinePermBox .rbac-sub-tab').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-subtab') === sub);
+    });
+    const map = { modules: 'rbacSubModules', reports: 'rbacSubReports', sharedl: 'rbacSubShareDl' };
+    Object.keys(map).forEach(function(k) {
+      const el = document.getElementById(map[k]);
+      if (el) el.classList.toggle('active', k === sub);
+    });
+  };
+
+  window.filterRbacPermCards = function(gridSelector, q) {
+    const query = String(q || '').trim().toLowerCase();
+    document.querySelectorAll(gridSelector + ' .rbac-card').forEach(function(card) {
+      const txt = (card.textContent || '').toLowerCase();
+      card.style.display = (!query || txt.indexOf(query) !== -1) ? '' : 'none';
+    });
+  };
+
+  window.setAdmUserFilter = function(f, btn) {
+    _admUserFilter = f || 'all';
+    document.querySelectorAll('#viewAdmin .rbac-fchip').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-uf') === _admUserFilter);
+    });
+    renderAdminUsers();
+  };
+
+  window.startNewAdminUser = function() {
+    if (!isAdminUser()) return KMIToast("🔒 Admin Only");
+    document.getElementById('admNewUser').value = '';
+    document.getElementById('admNewPass').value = '';
+    if (document.getElementById('admNewDesig')) document.getElementById('admNewDesig').value = '';
+    document.getElementById('admNewRole').value = 'input';
+    const h = document.getElementById('admEditorHeading');
+    if (h) h.textContent = '➕ New User Access';
+    renderAdmPermDropdowns({}, 'input');
+    toggleAdmPermEditorVisibility();
+    switchAdminMainTab('users');
+    const uEl = document.getElementById('admNewUser');
+    if (uEl) uEl.focus();
+  };
+
   function toggleAdmPermEditorVisibility() {
     const r = document.getElementById('admNewRole') ? document.getElementById('admNewRole').value : 'input';
     const box = document.getElementById('admInlinePermBox');
@@ -23951,10 +24204,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
     });
   }
+
   window.setRbacChip = function(selIdOrMod, val, el) {
     let sel = document.getElementById(selIdOrMod);
-    if (!sel && el && el.closest && el.closest('.rbac-card, .f-group')) {
-      sel = el.closest('.rbac-card, .f-group').querySelector('.adm-perm-sel');
+    if (!sel && el && el.closest && el.closest('.rbac-card, .f-group, .rbac-guard-card')) {
+      sel = el.closest('.rbac-card, .f-group, .rbac-guard-card').querySelector('.adm-perm-sel');
     }
     if (!sel) sel = document.querySelector('#admInlinePermBox .adm-perm-sel[data-mod="' + selIdOrMod + '"]');
     if (!sel) return;
@@ -23962,8 +24216,40 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     syncRbacClickBoxes();
   };
 
+  function setAllShareDlPerms(mode) {
+    const v = (mode === 'none') ? 'none' : 'allow';
+    const gSel = document.getElementById('admPermShareDlGlobal');
+    if (gSel) gSel.value = v;
+    document.querySelectorAll('#admShareDlSectionGrid .adm-perm-sel, #admShareDlIndivGrid .adm-perm-sel').forEach(function(sel) {
+      sel.value = v;
+    });
+    syncRbacClickBoxes();
+  }
+  window.setAllShareDlPerms = setAllShareDlPerms;
+
+  window.applySectionShareDl = function(secKey, mode) {
+    const v = (mode === 'none') ? 'none' : 'allow';
+    const sSel = document.querySelector('#admShareDlSectionGrid .adm-perm-sel[data-mod="dl_sec_' + secKey + '"]');
+    if (sSel) sSel.value = v;
+    const meta = RBAC_SECTION_META.find(function(s) { return s.key === secKey; });
+    if (meta) {
+      meta.mods.forEach(function(mId) {
+        const mSel = document.querySelector('#admShareDlIndivGrid .adm-perm-sel[data-mod="dl_' + mId + '"]');
+        if (mSel) mSel.value = v;
+      });
+    }
+    Object.keys(RBAC_REPORT_TO_SECTION).forEach(function(rKey) {
+      if (RBAC_REPORT_TO_SECTION[rKey] === secKey) {
+        const rSel = document.querySelector('#admShareDlIndivGrid .adm-perm-sel[data-mod="dl_' + rKey + '"]');
+        if (rSel) rSel.value = v;
+      }
+    });
+    syncRbacClickBoxes();
+  };
+
   function applyRbacPreset(preset) {
     const editOldSel = document.getElementById('admPermEditOld');
+    const dlGlobalSel = document.getElementById('admPermShareDlGlobal');
     if (preset === 'attendance_only') {
       document.querySelectorAll('#admModulePermGrid .adm-perm-sel').forEach(function(sel) {
         const mId = sel.getAttribute('data-mod');
@@ -23982,26 +24268,26 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
       document.querySelectorAll('#admReportPermGrid .adm-perm-sel').forEach(function(sel) { sel.value = 'read'; });
       if (editOldSel) editOldSel.value = 'none';
+    } else if (preset === 'block_dl') {
+      setAllShareDlPerms('none');
+      switchRbacSubTab('sharedl');
+      return;
     }
+    if (dlGlobalSel && !dlGlobalSel.value) dlGlobalSel.value = 'allow';
     syncRbacClickBoxes();
   }
+
   function renderAdmPermDropdowns(permsObj, defaultRole) {
     const curPerms = (permsObj && typeof permsObj === 'object') ? permsObj : {};
     const editOldSel = document.getElementById('admPermEditOld');
     if (editOldSel) editOldSel.value = (curPerms.editOldReports === 'none') ? 'none' : 'allow';
+    const dlGlobalSel = document.getElementById('admPermShareDlGlobal');
+    if (dlGlobalSel) dlGlobalSel.value = (curPerms.shareDownloadOldReports === 'none') ? 'none' : 'allow';
     const defOther = defaultRole === 'readonly' ? 'read' : 'write';
+
     const secBar = document.getElementById('admSectionPermBar');
     if (secBar) {
-      const RBAC_SECTIONS = [
-        { key: 'hub', label: '🏠 Hub & Home' },
-        { key: 'production', label: '🏭 Production' },
-        { key: 'consumption', label: '🧪 Consumption' },
-        { key: 'qc', label: '🔬 QC Lab' },
-        { key: 'staff', label: '👷 Staff' },
-        { key: 'maint', label: '🛠️ Maint & Mech' },
-        { key: 'tech', label: '📐 Tech Data' }
-      ];
-      secBar.innerHTML = RBAC_SECTIONS.map(function(s) {
+      secBar.innerHTML = RBAC_SECTION_META.map(function(s) {
         return '<div class="rbac-sec-item"><span>' + s.label + '</span>' +
           '<button type="button" class="btn-success btn-xs" onclick="setSectionAdmPerms(\'' + s.key + '\',\'write\')">R&amp;W</button>' +
           '<button type="button" class="btn-primary btn-xs" onclick="setSectionAdmPerms(\'' + s.key + '\',\'read\')">Read</button>' +
@@ -24009,47 +24295,82 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           '</div>';
       }).join('');
     }
+
     const modGrid = document.getElementById('admModulePermGrid');
-    const repGrid = document.getElementById('admReportPermGrid');
     if (modGrid) {
       modGrid.innerHTML = MODULE_PERM_DEFS.map(function(m) {
         const val = curPerms[m.id] || (m.id === 'viewHome' ? 'read' : defOther);
         const opts = m.homeOnlyRW
-          ? '<option value="read"' + (val !== 'write' ? ' selected' : '') + '>View Only (Read)</option><option value="write"' + (val === 'write' ? ' selected' : '') + '>Read &amp; Upload Media</option>'
-          : '<option value="write"' + (val === 'write' ? ' selected' : '') + '>Read &amp; Write</option><option value="read"' + (val === 'read' ? ' selected' : '') + '>Read-Only</option><option value="none"' + (val === 'none' ? ' selected' : '') + '>Hidden</option>';
+          ? '<option value="read"' + (val !== 'write' ? ' selected' : '') + '>Read</option><option value="write"' + (val === 'write' ? ' selected' : '') + '>Upload</option>'
+          : '<option value="write"' + (val === 'write' ? ' selected' : '') + '>R&amp;W</option><option value="read"' + (val === 'read' ? ' selected' : '') + '>Read</option><option value="none"' + (val === 'none' ? ' selected' : '') + '>Hide</option>';
         const chips = m.homeOnlyRW
           ? '<label class="rbac-chk-btn' + (val !== 'write' ? ' active' : '') + '" data-val="read"><input type="checkbox" class="rbac-chk-input"' + (val !== 'write' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'read\',this)"><span>Read</span></label>' +
-            '<label class="rbac-chk-btn' + (val === 'write' ? ' active' : '') + '" data-val="write"><input type="checkbox" class="rbac-chk-input"' + (val === 'write' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'write\',this)"><span>Upload</span></label>'
+            '<label class="rbac-chk-btn' + (val === 'write' ? ' active' : '') + '" data-val="write"><input type="checkbox" class="rbac-chk-input"' + (val === 'write' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'write\',this)"><span>Up</span></label>'
           : '<label class="rbac-chk-btn' + (val === 'write' ? ' active' : '') + '" data-val="write"><input type="checkbox" class="rbac-chk-input"' + (val === 'write' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'write\',this)"><span>R&amp;W</span></label>' +
             '<label class="rbac-chk-btn' + (val === 'read' ? ' active' : '') + '" data-val="read"><input type="checkbox" class="rbac-chk-input"' + (val === 'read' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'read\',this)"><span>Read</span></label>' +
             '<label class="rbac-chk-btn' + (val === 'none' ? ' active' : '') + '" data-val="none"><input type="checkbox" class="rbac-chk-input"' + (val === 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'none\',this)"><span>Hide</span></label>';
         return '<div class="f-group rbac-card"><label>' + m.label + '</label><select class="adm-perm-sel" data-mod="' + m.id + '" style="display:none;">' + opts + '</select><div class="rbac-click-group">' + chips + '</div></div>';
       }).join('');
     }
+
+    const repGrid = document.getElementById('admReportPermGrid');
     if (repGrid) {
       repGrid.innerHTML = REPORT_PERM_DEFS.map(function(r) {
         const val = curPerms[r.id] || 'read';
         return '<div class="f-group rbac-card"><label>' + r.label + '</label><select class="adm-perm-sel" data-mod="' + r.id + '" style="display:none;">' +
-          '<option value="read"' + (val !== 'none' ? ' selected' : '') + '>Allow (View / Print / Share)</option>' +
-          '<option value="none"' + (val === 'none' ? ' selected' : '') + '>Hidden</option>' +
+          '<option value="read"' + (val !== 'none' ? ' selected' : '') + '>Allow</option>' +
+          '<option value="none"' + (val === 'none' ? ' selected' : '') + '>Hide</option>' +
           '</select><div class="rbac-click-group">' +
           '<label class="rbac-chk-btn' + (val !== 'none' ? ' active' : '') + '" data-val="read"><input type="checkbox" class="rbac-chk-input"' + (val !== 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + r.id + '\',\'read\',this)"><span>Allow</span></label>' +
           '<label class="rbac-chk-btn' + (val === 'none' ? ' active' : '') + '" data-val="none"><input type="checkbox" class="rbac-chk-input"' + (val === 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + r.id + '\',\'none\',this)"><span>Hide</span></label>' +
           '</div></div>';
       }).join('');
     }
+
+    // Section-wise Share / Download controls
+    const dlSecGrid = document.getElementById('admShareDlSectionGrid');
+    if (dlSecGrid) {
+      dlSecGrid.innerHTML = RBAC_SECTION_META.map(function(s) {
+        const sKey = 'dl_sec_' + s.key;
+        const val = (curPerms[sKey] === 'none') ? 'none' : 'allow';
+        return '<div class="rbac-sec-item rbac-dl-sec-item"><span>' + s.label + '</span>' +
+          '<select class="adm-perm-sel" data-mod="' + sKey + '" style="display:none;">' +
+          '<option value="allow"' + (val !== 'none' ? ' selected' : '') + '>Allow</option>' +
+          '<option value="none"' + (val === 'none' ? ' selected' : '') + '>Block</option></select>' +
+          '<button type="button" class="btn-success btn-xs" onclick="applySectionShareDl(\'' + s.key + '\',\'allow\')">✔</button>' +
+          '<button type="button" class="btn-danger btn-xs" onclick="applySectionShareDl(\'' + s.key + '\',\'none\')">🚫</button>' +
+          '</div>';
+      }).join('');
+    }
+
+    // Individual Share / Download controls (Modules + Consolidated Reports)
+    const dlIndivGrid = document.getElementById('admShareDlIndivGrid');
+    if (dlIndivGrid) {
+      const dlItems = [];
+      MODULE_PERM_DEFS.forEach(function(m) {
+        if (m.id === 'viewHome' || m.id === 'viewDashboard') return;
+        dlItems.push({ id: 'dl_' + m.id, label: m.label });
+      });
+      REPORT_PERM_DEFS.forEach(function(r) {
+        dlItems.push({ id: 'dl_' + r.rep, label: 'Report: ' + r.label });
+      });
+      dlIndivGrid.innerHTML = dlItems.map(function(item) {
+        const val = (curPerms[item.id] === 'none') ? 'none' : 'allow';
+        return '<div class="f-group rbac-card"><label>' + item.label + '</label><select class="adm-perm-sel" data-mod="' + item.id + '" style="display:none;">' +
+          '<option value="allow"' + (val !== 'none' ? ' selected' : '') + '>Allow</option>' +
+          '<option value="none"' + (val === 'none' ? ' selected' : '') + '>Block</option>' +
+          '</select><div class="rbac-click-group">' +
+          '<label class="rbac-chk-btn' + (val !== 'none' ? ' active' : '') + '" data-val="allow"><input type="checkbox" class="rbac-chk-input"' + (val !== 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + item.id + '\',\'allow\',this)"><span>Allow</span></label>' +
+          '<label class="rbac-chk-btn' + (val === 'none' ? ' active' : '') + '" data-val="none"><input type="checkbox" class="rbac-chk-input"' + (val === 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + item.id + '\',\'none\',this)"><span>Block</span></label>' +
+          '</div></div>';
+      }).join('');
+    }
     syncRbacClickBoxes();
   }
 
-  const RBAC_SECTION_MODULES = {
-    hub: ['viewHome', 'viewDashboard', 'viewReports'],
-    production: ['viewProdEntry', 'viewSorting', 'viewParams', 'viewSanding', 'viewShiftHandover', 'viewShiftLeaderboard', 'viewOeeCost'],
-    consumption: ['viewPowder'],
-    qc: ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick'],
-    staff: ['viewLabour', 'viewStaff'],
-    maint: ['viewMaint', 'viewMechDemands', 'viewVibration'],
-    tech: ['viewElecMotors', 'viewMechDrawings', 'viewMechMachineData']
-  };
+  const RBAC_SECTION_MODULES = {};
+  RBAC_SECTION_META.forEach(function(s) { RBAC_SECTION_MODULES[s.key] = s.mods; });
+
   window.setSectionAdmPerms = function(secKey, mode) {
     if (secKey === '__reports__') {
       document.querySelectorAll('#admReportPermGrid .adm-perm-sel').forEach(function(sel) {
@@ -24067,6 +24388,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
     syncRbacClickBoxes();
   };
+
   function setAllAdmPermDropdowns(mode) {
     document.querySelectorAll('#admModulePermGrid .adm-perm-sel').forEach(function(sel) {
       const mId = sel.getAttribute('data-mod');
@@ -24078,13 +24400,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
     const editOldSel = document.getElementById('admPermEditOld');
     if (editOldSel) editOldSel.value = mode === 'write' ? 'allow' : 'none';
+    setAllShareDlPerms(mode === 'write' ? 'allow' : 'allow');
     syncRbacClickBoxes();
   }
 
   function collectAdmPermDropdowns() {
     const pObj = {};
     document.querySelectorAll('#admInlinePermBox .adm-perm-sel').forEach(function(sel) {
-      pObj[sel.getAttribute('data-mod')] = sel.value;
+      const k = sel.getAttribute('data-mod');
+      if (k) pObj[k] = sel.value;
     });
     return pObj;
   }
@@ -24107,17 +24431,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (typeof applyUserDesignationUI === 'function') applyUserDesignationUI(desig);
       applyModulePermissions();
     }
-    document.getElementById('admNewUser').value = '';
-    document.getElementById('admNewPass').value = '';
-    if (document.getElementById('admNewDesig')) document.getElementById('admNewDesig').value = '';
-    document.getElementById('admNewRole').value = 'input';
-    renderAdmPermDropdowns({}, 'input');
-    toggleAdmPermEditorVisibility();
+    const h = document.getElementById('admEditorHeading');
+    if (h) h.textContent = '✏️ Editing: ' + u;
     renderAdminUsers();
     if (typeof recordAuditLog === 'function') recordAuditLog('RBAC / Users', prevUser.u ? 'UPDATE' : 'CREATE', u + ' (' + r + ')', prevUser.u ? { role: prevUser.r, desig: prevUser.desig || '' } : null, { role: r, desig: desig || '' });
     putCloudJson('users', URL_USERS, usersList)
       .then(function() { setCloudIndicator('Users Synced', '#10b981'); });
-    KMIToast('✔ Saved user & individual module/report permissions!');
+    KMIToast('✔ Saved user & RBAC permissions (incl. Share/Download)!');
   }
 
   function editAdminUser(u) {
@@ -24129,8 +24449,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (document.getElementById('admNewDesig')) document.getElementById('admNewDesig').value = found.desig || '';
     const roleVal = found.r === 'admin' ? 'admin' : 'input';
     document.getElementById('admNewRole').value = roleVal;
+    const h = document.getElementById('admEditorHeading');
+    if (h) h.textContent = '✏️ Editing: ' + found.u;
     renderAdmPermDropdowns(found.perms || {}, found.r || 'input');
     toggleAdmPermEditorVisibility();
+    switchAdminMainTab('users');
+    if (window.innerWidth <= 900) {
+      const ep = document.querySelector('#viewAdmin .rbac-editor-panel');
+      if (ep) ep.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   function deleteAdminUser(u) {
@@ -24145,21 +24472,43 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function renderAdminUsers() {
     const tbody = document.getElementById('admUserTableBody');
+    const totEl = document.getElementById('admTotalUsersBadge');
+    const admEl = document.getElementById('admAdminCountBadge');
+    if (totEl) totEl.textContent = String(usersList.length);
+    if (admEl) admEl.textContent = String(usersList.filter(function(x) { return x.r === 'admin'; }).length);
     if (!tbody) return;
-    tbody.innerHTML = usersList.map(function(x) {
-      const roleBadge = x.r === 'admin' ? '<span class="badge b-green">ADMIN</span>' : '<span class="badge b-cyan">CUSTOM USER</span>';
+
+    const q = (document.getElementById('admUserSearch') ? document.getElementById('admUserSearch').value : '').trim().toLowerCase();
+    const filtered = usersList.filter(function(x) {
+      const p = x.perms || {};
+      const hasDlBlock = p.shareDownloadOldReports === 'none' || Object.keys(p).some(function(k) { return k.indexOf('dl_') === 0 && p[k] === 'none'; });
+      if (_admUserFilter === 'admin' && x.r !== 'admin') return false;
+      if (_admUserFilter === 'custom' && x.r === 'admin') return false;
+      if (_admUserFilter === 'no_dl' && !hasDlBlock) return false;
+      if (!q) return true;
+      return String(x.u || '').toLowerCase().indexOf(q) !== -1 ||
+             String(x.customU || '').toLowerCase().indexOf(q) !== -1 ||
+             String(x.desig || '').toLowerCase().indexOf(q) !== -1 ||
+             String(x.r || '').toLowerCase().indexOf(q) !== -1;
+    });
+
+    tbody.innerHTML = filtered.length ? filtered.map(function(x) {
+      const roleBadge = x.r === 'admin' ? '<span class="badge b-green">ADMIN</span>' : '<span class="badge b-cyan">CUSTOM</span>';
       let sumTxt = 'Full Control';
       if (x.r !== 'admin') {
         const p = x.perms || {};
         const wCnt = MODULE_PERM_DEFS.filter(function(m) { return (p[m.id] || (m.id === 'viewHome' ? 'read' : (x.r === 'readonly' ? 'read' : 'write'))) === 'write'; }).length;
         const rCnt = MODULE_PERM_DEFS.filter(function(m) { return (p[m.id] || (m.id === 'viewHome' ? 'read' : (x.r === 'readonly' ? 'read' : 'write'))) === 'read'; }).length;
-        sumTxt = wCnt + ' Write • ' + rCnt + ' Read' + (p.editOldReports === 'none' ? ' • 🔒 No Old Edit' : '');
+        const dlBlockCnt = Object.keys(p).filter(function(k) { return k.indexOf('dl_') === 0 && p[k] === 'none'; }).length;
+        const dlTag = (p.shareDownloadOldReports === 'none') ? ' • 🚫 No DL' : (dlBlockCnt > 0 ? (' • 🚫 ' + dlBlockCnt + ' DL') : '');
+        sumTxt = wCnt + 'W/' + rCnt + 'R' + (p.editOldReports === 'none' ? ' • 🔒NoEdit' : '') + dlTag;
       }
-      const dispU = (x.customU && x.customU !== x.u) ? (escapeHtml(x.customU) + ' <span style="font-size:10px;color:var(--text-3);">(' + escapeHtml(x.u) + ')</span>') : escapeHtml(x.u);
-      const desigTxt = x.desig ? '<span class="badge b-amber">' + escapeHtml(x.desig) + '</span>' : '<span style="color:var(--text-3); font-size:11px;">—</span>';
-      return '<tr><td><strong>' + dispU + '</strong></td><td>' + escapeHtml(x.p) + '</td><td>' + desigTxt + '</td><td>' + roleBadge + '</td><td style="font-size:11px;color:var(--text-2);">' + sumTxt + '</td>' +
-        '<td><button type="button" class="btn-primary btn-xs" onclick="editAdminUser(\'' + escapeHtml(x.u) + '\')">🔑 Edit / Access</button> <button type="button" class="btn-danger btn-xs" onclick="deleteAdminUser(\'' + escapeHtml(x.u) + '\')">🗑</button></td></tr>';
-    }).join('');
+      const dispU = (x.customU && x.customU !== x.u) ? (escapeHtml(x.customU) + ' <span style="font-size:9px;color:var(--text-3);">(' + escapeHtml(x.u) + ')</span>') : escapeHtml(x.u);
+      const desigSub = x.desig ? '<div style="font-size:9.5px;color:var(--text-3);">' + escapeHtml(x.desig) + '</div>' : '';
+      return '<tr><td><strong>' + dispU + '</strong>' + desigSub + '</td><td>' + roleBadge + '</td><td style="font-size:10px;color:var(--text-2);white-space:nowrap;">' + sumTxt + '</td>' +
+        '<td style="white-space:nowrap;"><button type="button" class="btn-primary btn-xs" onclick="editAdminUser(\'' + escapeHtml(x.u) + '\')">🔑 Edit</button> <button type="button" class="btn-danger btn-xs" onclick="deleteAdminUser(\'' + escapeHtml(x.u) + '\')">🗑</button></td></tr>';
+    }).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--text-3);font-size:11px;padding:12px;">No matching users found.</td></tr>';
+
     if (document.getElementById('admModulePermGrid') && !document.getElementById('admModulePermGrid').innerHTML.trim()) {
       renderAdmPermDropdowns({}, 'input');
       toggleAdmPermEditorVisibility();
@@ -25286,6 +25635,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   // CSV EXPORT, COMPLETE JSON BACKUP, PRINT & WHATSAPP SHARE
   // =========================================================
   function exportUnifiedCSV() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewReports', 'CSV Export')) return;
     if (typeof canAccessModule === 'function' && !canAccessModule('viewProdEntry')) {
       return KMIToast('🔒 Access Denied: Production module access required for CSV export.');
     }
@@ -25447,6 +25797,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function shareCurrentViewWhatsApp() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewReports', 'Current View Share')) return;
     const repPane = document.getElementById('viewReports');
     if (repPane && repPane.classList.contains('active')) {
       shareSelectedReportWhatsApp();
@@ -27924,24 +28275,75 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       store.set(KEY_MSG_SEEN, JSON.stringify(m));
     }
   }
-  function msgPlayChime() {
+  const KEY_CHAT_POPUP_ENABLED = 'kmi_chat_popup_enabled_v1';
+  const KEY_CHAT_NOTIF_SOUND = 'kmi_chat_notif_sound_v1';
+  const KEY_CHAT_POPUP_QUEUE = 'kmi_chat_popup_queue_v1';
+  let _msgNotifBannerIsGroup = false;
+
+  window.isChatPopupEnabled = function() {
+    return store.get(KEY_CHAT_POPUP_ENABLED) !== 'off';
+  };
+  window.getMsgNotifSound = function() {
+    return store.get(KEY_CHAT_NOTIF_SOUND) || 'chime';
+  };
+  window.setMsgNotifSound = function(soundId) {
+    store.set(KEY_CHAT_NOTIF_SOUND, soundId || 'chime');
+    if (soundId !== 'silent') msgPlayChime(true);
+  };
+  window.toggleMsgNotifSettingsBox = function(forceOpen) {
+    const box = document.getElementById('msgNotifSettingsBox');
+    if (!box) return;
+    const willOpen = (typeof forceOpen === 'boolean') ? forceOpen : (box.style.display === 'none' || !box.style.display);
+    box.style.display = willOpen ? 'block' : 'none';
+    if (willOpen && typeof syncChatNotifUI === 'function') syncChatNotifUI();
+  };
+  window.toggleChatPopupEnabled = function() {
+    const next = isChatPopupEnabled() ? 'off' : 'on';
+    store.set(KEY_CHAT_POPUP_ENABLED, next);
+    if (typeof syncChatNotifUI === 'function') syncChatNotifUI();
+    if (typeof KMIToast === 'function') KMIToast(next === 'on' ? '💬 On-screen Chat Pop-up: ON' : '🔕 On-screen Chat Pop-up: OFF');
+  };
+
+  function msgPlayChime(forcePreview) {
     try {
+      const snd = getMsgNotifSound();
+      if (snd === 'silent') return;
+      if (!forcePreview && typeof isChatPopupEnabled === 'function' && !isChatPopupEnabled() && typeof isChatNotifEnabled === 'function' && !isChatNotifEnabled()) return;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!_msgAudioCtx) _msgAudioCtx = new AC();
       const ctx = _msgAudioCtx;
       if (ctx.state === 'suspended') ctx.resume();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(784, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(1046, ctx.currentTime + 0.11);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.23);
+      const now = ctx.currentTime;
+      function tone(freqStart, freqEnd, t0, dur, type, vol) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freqStart, t0);
+        if (freqEnd && freqEnd !== freqStart) osc.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur * 0.8);
+        gain.gain.setValueAtTime(vol || 0.08, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      }
+      if (snd === 'bell') {
+        tone(880, 880, now, 0.42, 'sine', 0.09);
+        tone(1760, 1760, now, 0.25, 'sine', 0.035);
+      } else if (snd === 'ping') {
+        tone(1320, 1320, now, 0.14, 'triangle', 0.10);
+      } else if (snd === 'triple') {
+        tone(740, 740, now, 0.09, 'sine', 0.08);
+        tone(880, 880, now + 0.12, 0.09, 'sine', 0.08);
+        tone(1046, 1046, now + 0.24, 0.14, 'sine', 0.09);
+      } else if (snd === 'marimba') {
+        tone(523.25, 490, now, 0.14, 'triangle', 0.11);
+        tone(659.25, 620, now + 0.11, 0.18, 'triangle', 0.10);
+      } else {
+        // classic chime
+        tone(784, 1046, now, 0.22, 'sine', 0.08);
+      }
     } catch (e) {}
   }
   function msgBuildDirectory() {
@@ -28920,19 +29322,61 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   window.isChatNotifEnabled = function() {
     return store.get(KEY_CHAT_NOTIF_ENABLED) !== 'off';
   };
+  function msgGetPopupQueue() {
+    try {
+      const q = JSON.parse(store.get(KEY_CHAT_POPUP_QUEUE) || '[]');
+      return Array.isArray(q) ? q : [];
+    } catch (e) { return []; }
+  }
+  function msgSavePopupQueue(q) {
+    try { store.set(KEY_CHAT_POPUP_QUEUE, JSON.stringify((q || []).slice(-25))); } catch (e) {}
+  }
+  function msgEnqueuePopup(senderKey, senderName, text, ts) {
+    const q = msgGetPopupQueue();
+    const id = String(senderKey) + '_' + String(ts || Date.now());
+    if (q.some(function(x) { return x.id === id; })) return;
+    q.push({ id: id, senderKey: senderKey, senderName: senderName, text: text, ts: ts || Date.now() });
+    msgSavePopupQueue(q);
+  }
+  window.flushMsgPopupQueue = function() {
+    if (navigator.onLine === false) return;
+    const q = msgGetPopupQueue();
+    if (!q.length) return;
+    msgSavePopupQueue([]);
+    const latest = q[q.length - 1];
+    if (latest) showMsgNotifBanner(latest.senderKey, latest.senderName, (q.length > 1 ? ('(' + q.length + ' new) ') : '') + latest.text);
+  };
+
   window.syncChatNotifUI = function() {
-    const on = isChatNotifEnabled();
+    const alertOn = isChatNotifEnabled();
+    const popupOn = isChatPopupEnabled();
     const pBtn = document.getElementById('chatNotifToggleBtn');
     if (pBtn) {
-      pBtn.textContent = on ? '💬 Chat Alerts: ON' : '💬 Chat Alerts: OFF';
-      pBtn.style.opacity = on ? '1' : '0.68';
+      pBtn.textContent = alertOn ? '💬 Chat Alerts: ON' : '💬 Chat Alerts: OFF';
+      pBtn.style.opacity = alertOn ? '1' : '0.68';
     }
     const hBtn = document.getElementById('msgNotifHeaderBtn');
     if (hBtn) {
-      hBtn.textContent = on ? '🔔' : '🔕';
-      hBtn.title = on ? 'Chat Notifications: ON (tap to turn OFF)' : 'Chat Notifications: OFF (tap to turn ON)';
+      const anyOn = alertOn || popupOn;
+      hBtn.textContent = anyOn ? '🔔' : '🔕';
+      hBtn.title = anyOn ? 'Chat Pop-up & Alerts: ON' : 'Chat Notifications: OFF';
     }
+    const popBtn = document.getElementById('msgPopupToggleBtn');
+    if (popBtn) {
+      popBtn.textContent = popupOn ? 'ON' : 'OFF';
+      popBtn.classList.toggle('is-on', popupOn);
+      popBtn.classList.toggle('is-off', !popupOn);
+    }
+    const osBtn = document.getElementById('msgOsNotifToggleBtn');
+    if (osBtn) {
+      osBtn.textContent = alertOn ? 'ON' : 'OFF';
+      osBtn.classList.toggle('is-on', alertOn);
+      osBtn.classList.toggle('is-off', !alertOn);
+    }
+    const sndSel = document.getElementById('msgSoundSelect');
+    if (sndSel) sndSel.value = getMsgNotifSound();
   };
+
   window.toggleChatNotifEnabled = function() {
     const next = isChatNotifEnabled() ? 'off' : 'on';
     store.set(KEY_CHAT_NOTIF_ENABLED, next);
@@ -28940,12 +29384,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
         Notification.requestPermission().then(function() { syncChatNotifUI(); }).catch(function() {});
       }
-      if (typeof KMIToast === 'function') KMIToast('💬 Chat Status Bar Notifications ON');
+      if (typeof KMIToast === 'function') KMIToast('💬 Chat Browser/Mobile Notifications ON');
     } else {
-      if (typeof KMIToast === 'function') KMIToast('🔕 Chat Notifications OFF (other app alerts unchanged)');
+      if (typeof KMIToast === 'function') KMIToast('🔕 Chat Browser/Mobile Notifications OFF');
     }
     syncChatNotifUI();
   };
+
   function sendMobileChatStatusBarNotif(senderKey, senderName, text) {
     if (!isChatNotifEnabled()) return;
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
@@ -28954,6 +29399,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       body: text || 'New message',
       tag: 'kmi-chat-' + senderKey,
       renotify: true,
+      requireInteraction: false,
       vibrate: [200, 80, 200],
       data: { view: 'viewMessenger', senderKey: senderKey }
     };
@@ -28963,29 +29409,126 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           if (reg && typeof reg.showNotification === 'function') {
             return reg.showNotification(title, nOpts);
           }
-          new Notification(title, nOpts);
+          const n = new Notification(title, nOpts);
+          n.onclick = function() { window.focus(); openMsgNotifReplyBox(); };
         }).catch(function() {
-          try { new Notification(title, nOpts); } catch (e2) {}
+          try {
+            const n = new Notification(title, nOpts);
+            n.onclick = function() { window.focus(); openMsgNotifReplyBox(); };
+          } catch (e2) {}
         });
       } else {
-        new Notification(title, nOpts);
+        const n = new Notification(title, nOpts);
+        n.onclick = function() { window.focus(); openMsgNotifReplyBox(); };
       }
     } catch (e) {}
   }
-  function showMsgNotifBanner(senderKey, senderName, text) {
-    if (!isChatNotifEnabled()) return;
-    _msgNotifBannerSenderKey = senderKey;
+
+  window.closeMsgNotifBanner = function() {
     const b = document.getElementById('msgNotifBanner');
-    const t = document.getElementById('msgNotifBannerTitle');
-    const x = document.getElementById('msgNotifBannerText');
-    if (t) t.textContent = 'New message from ' + senderName;
-    if (x) x.textContent = text;
-    if (b) b.style.display = 'flex';
-    if (_msgNotifHideTimer) clearTimeout(_msgNotifHideTimer);
-    _msgNotifHideTimer = setTimeout(function() { if (b) b.style.display = 'none'; }, 7000);
-    msgPlayChime();
+    const rb = document.getElementById('msgNotifReplyBox');
+    if (_msgNotifHideTimer) { clearTimeout(_msgNotifHideTimer); _msgNotifHideTimer = null; }
+    if (rb) rb.style.display = 'none';
+    if (b) b.style.display = 'none';
+  };
+
+  window.openMsgNotifReplyBox = function() {
+    if (_msgNotifHideTimer) { clearTimeout(_msgNotifHideTimer); _msgNotifHideTimer = null; }
+    const rb = document.getElementById('msgNotifReplyBox');
+    const inp = document.getElementById('msgNotifReplyInput');
+    if (rb) rb.style.display = 'flex';
+    if (inp) setTimeout(function() { inp.focus(); }, 40);
+  };
+
+  window.sendMsgNotifInlineReply = function() {
+    const inp = document.getElementById('msgNotifReplyInput');
+    const txt = (inp ? inp.value : '').trim();
+    if (!txt) { if (inp) inp.focus(); return; }
+    const peerKey = _msgNotifBannerSenderKey;
+    if (!peerKey || !activeUserName) return;
+    const isGrp = String(peerKey).indexOf('grp_') === 0;
+    const myK = msgMyKey();
+    const convId = isGrp ? peerKey : msgConvId(myK, peerKey);
+    const ts = Date.now();
+    const payload = {
+      from: activeUserBaseName || activeUserName,
+      displayFrom: activeUserName,
+      text: txt,
+      ts: ts,
+      type: 'text'
+    };
+    const outboxItem = {
+      id: 'out_' + ts + '_' + Math.floor(Math.random() * 9999),
+      convId: convId,
+      peerKey: peerKey,
+      isGroup: isGrp,
+      groupName: isGrp ? (document.getElementById('msgNotifBannerTitle') ? document.getElementById('msgNotifBannerTitle').textContent.replace(/^New message from\s*/i, '') : 'Group') : '',
+      recipients: [],
+      payload: payload,
+      previewTxt: txt,
+      imgId: '',
+      imgData: '',
+      voiceId: '',
+      voiceData: '',
+      voiceMime: ''
+    };
+    if (isGrp && typeof _msgGroupsMap === 'object' && _msgGroupsMap[peerKey] && Array.isArray(_msgGroupsMap[peerKey].members)) {
+      outboxItem.recipients = _msgGroupsMap[peerKey].members.filter(function(m) { return msgNormKey(m) !== myK; });
+      if (_msgGroupsMap[peerKey].name) outboxItem.groupName = _msgGroupsMap[peerKey].name;
+    }
+    if (inp) inp.value = '';
+    closeMsgNotifBanner();
+    if (navigator.onLine === false) {
+      const q = msgGetOutbox();
+      q.push(outboxItem);
+      msgSaveOutbox(q);
+      if (typeof KMIToast === 'function') KMIToast('🕒 Offline — reply queued & will send when internet returns');
+      return;
+    }
+    msgDispatchCloudItem(outboxItem).then(function() {
+      if (typeof KMIToast === 'function') KMIToast('✔ Reply sent!');
+      if (_msgActivePeerKey === peerKey && typeof loadActiveConversation === 'function') loadActiveConversation(false);
+    }).catch(function() {
+      const q = msgGetOutbox();
+      q.push(outboxItem);
+      msgSaveOutbox(q);
+      if (typeof KMIToast === 'function') KMIToast('🕒 Network issue — reply queued automatically');
+    });
+  };
+
+  function showMsgNotifBanner(senderKey, senderName, text) {
+    if (!isChatPopupEnabled() && !isChatNotifEnabled()) return;
+    if (navigator.onLine === false) {
+      msgEnqueuePopup(senderKey, senderName, text, Date.now());
+      return;
+    }
+    _msgNotifBannerSenderKey = senderKey;
+    _msgNotifBannerIsGroup = String(senderKey).indexOf('grp_') === 0;
+    if (isChatPopupEnabled()) {
+      const b = document.getElementById('msgNotifBanner');
+      const t = document.getElementById('msgNotifBannerTitle');
+      const x = document.getElementById('msgNotifBannerText');
+      const tm = document.getElementById('msgNotifBannerTime');
+      const rb = document.getElementById('msgNotifReplyBox');
+      if (t) t.textContent = senderName || 'New Message';
+      if (x) x.textContent = text || '';
+      if (tm) {
+        const d = new Date();
+        tm.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+      if (rb) rb.style.display = 'none';
+      if (b) b.style.display = 'flex';
+      if (_msgNotifHideTimer) clearTimeout(_msgNotifHideTimer);
+      _msgNotifHideTimer = setTimeout(function() {
+        const rOpen = document.getElementById('msgNotifReplyBox');
+        if (rOpen && rOpen.style.display === 'flex') return;
+        if (b) b.style.display = 'none';
+      }, 12000);
+    }
+    msgPlayChime(false);
     sendMobileChatStatusBarNotif(senderKey, senderName, text);
   }
+
   function syncTopProfileAvatarBtn() {
     const srcImg = document.getElementById('headerUserPhoto');
     const srcEmoji = document.getElementById('headerUserEmoji');
@@ -29006,9 +29549,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   setInterval(syncTopProfileAvatarBtn, 1500);
   setTimeout(syncTopProfileAvatarBtn, 250);
   setTimeout(syncChatNotifUI, 300);
+  window.addEventListener('online', function() {
+    setTimeout(flushMsgPopupQueue, 1100);
+  });
+
   window.openMsgNotifBannerSender = function() {
-    const b = document.getElementById('msgNotifBanner');
-    if (b) b.style.display = 'none';
+    closeMsgNotifBanner();
     switchView('viewMessenger');
     if (_msgNotifBannerSenderKey) {
       if (String(_msgNotifBannerSenderKey).indexOf('grp_') === 0) openMessengerGroup(_msgNotifBannerSenderKey);
@@ -31164,7 +31710,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { viewId: 'viewStaff', label: '8. Operating Staff', fields: { stfDate: 'Date', stfNewName: 'Staff Name', stfNewCode: 'Code', stfNewShift: 'Shift', stfNewDept: 'Department', stfNewDesig: 'Designation' } },
     { viewId: 'viewParams', label: '9. Process & PLC Params', fields: { paramDate: 'Date', paramShift: 'Shift', paramThick: 'Thickness (mm)', paramGamma: 'Gamma Density', paramDigBar: 'Digester Bar', paramDigTemp: 'Digester Temp', paramDefiAmp: 'Defibrator Amp', paramGlueHz: 'Glue Hz', paramDryIn: 'Dryer In °C', paramDryOut: 'Dryer Out °C', paramCakeWt: 'Cake Wt', paramRemarks: 'Remarks (English)' } },
     { viewId: 'viewSanding', label: '10. Sanding Wastage', fields: { sndDate: 'Date', sndShift: 'Shift', sndProdThick: 'Prod Thickness (mm)', sndProdBatch: 'Prod Batch', sndRemarks: 'Remarks (English)' } },
-    { viewId: 'viewMaint', label: '12. Maintenance WOs', fields: { woDate: 'Date', woMachine: 'Machine Name', woLocation: 'Location', woFaultDept: 'Fault Dept', woAssignDept: 'Assign Dept', woAssignee: 'Assignee', woPriority: 'Priority (Low/Medium/High/Urgent)', woDueDate: 'Due Date', woTaskDesc: 'Task Description (English)' } },
+    { viewId: 'viewMaint', label: '12. Maintenance WOs', fields: { woDate: 'Date', woMachine: 'Machine Name', woAssignDept: 'Assign Dept', woAssignee: 'Assignee', woPriority: 'Priority (Low/Medium/High/Urgent)', woDueDate: 'Due Date', woTaskDesc: 'Task Description (English)' } },
     { viewId: 'viewMechDemands', label: '⚙️ Mechanical Demands Follow up', fields: { mechDmNo: 'Store Demand No (DM#)', mechDmDate: 'Demand Date (YYYY-MM-DD)', mechSection: 'Section Name', mechMachine: 'Machine Name', mechItemDesc: 'Item Description', mechDemandQty: 'Demand Qty', mechPriority: 'Priority (Urgent/High/Medium/Low)', mechRemark: 'Remark / Note' } }
   ];
 
@@ -32424,7 +32970,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       else if (/high/i.test(t)) out.woPriority = 'High';
       const depts = ['Electrical', 'Mechanical', 'Boiler', 'Refiner', 'Hot Press', 'Sanding'];
       const fd = depts.find(d => new RegExp(d, 'i').test(t));
-      if (fd) { out.woFaultDept = fd; out.woAssignDept = fd; }
+      if (fd) { out.woAssignDept = fd; }
       const mach = t.match(/\b(Hot Press|Refiner|Boiler|Sander|Conveyor|Motor|Gearbox|Pump|Chipper|Dryer)\b/i);
       if (mach) out.woMachine = mach[1];
       out.woTaskDesc = t;
@@ -34808,6 +35354,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareSingleMechItemWhatsApp(id) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMechDemands', 'Mechanical Demand Item')) return;
     const d = mechDemands.find(function(x) { return String(x.id) === String(id); });
     if (!d) return;
     const pages = await buildMechReportCanvases([d], 'Single Item • DM# ' + d.dmNo);
@@ -34825,6 +35372,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function downloadMechReportJPEG() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMechDemands', 'Mechanical Demands JPEG')) return;
     const rows = getFilteredMechDemands();
     const pages = await buildMechReportCanvases(rows);
     const items = await canvasesToJpegFiles(pages, 'KMI_Mechanical_Demands_' + todayStr);
@@ -34833,6 +35381,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function downloadMechReportPDF() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMechDemands', 'Mechanical Demands PDF')) return;
     const rows = getFilteredMechDemands();
     const pages = await buildMechReportCanvases(rows);
     const blob = buildPdfBlobFromCanvases(pages);
@@ -34844,6 +35393,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function exportMechReportExcel(customRows) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMechDemands', 'Mechanical Demands Excel')) return;
     if (typeof XLSX === 'undefined') { KMIToast('❌ Excel library unavailable.'); return; }
     const rows = Array.isArray(customRows) ? customRows : getFilteredMechDemands();
     const aoa = [
@@ -34871,6 +35421,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareMechWhatsApp(fmt, customRows, customLabel) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMechDemands', 'Mechanical Demands')) return;
     const rows = Array.isArray(customRows) ? customRows : getFilteredMechDemands();
     let urgOpen = 0, remItemsC = 0, pendC = 0, partC = 0, recC = 0;
     rows.forEach(function(d) {
@@ -34915,6 +35466,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareMechRemindersWhatsApp(modeOverride) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMechDemands', 'Mechanical Demand Reminders')) return;
     const due = getDueMechReminders();
     if (!due.length) { KMIToast('✅ No due reminders to share.'); return; }
     const modeEl = document.getElementById('mechRemShareMode');
@@ -35038,6 +35590,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
   }
   async function downloadRepMechPDF() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('mech_demands', 'Mechanical Demands PDF')) return;
   if (typeof getReportPerm === 'function' && getReportPerm('mech_demands') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     const rows = getFilteredRepMechDemands();
     const pages = await buildMechReportCanvases(rows, 'Consolidated Report • Mechanical Demands');
@@ -35049,10 +35602,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     KMIToast('📄 Mechanical Demands PDF downloaded.');
   }
   function exportRepMechExcel() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('mech_demands', 'Mechanical Demands Excel')) return;
   if (typeof getReportPerm === 'function' && getReportPerm('mech_demands') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     exportMechReportExcel(getFilteredRepMechDemands());
   }
   async function shareRepMechWhatsApp(fmt) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('mech_demands', 'Mechanical Demands WhatsApp')) return;
     const rows = getFilteredRepMechDemands();
     const dm = (document.getElementById('repMechDmNo') && document.getElementById('repMechDmNo').value) || 'ALL';
     const lbl = 'Reports • Status: ' + (document.getElementById('repMechStatus')?.value || 'OPEN') + (dm !== 'ALL' ? ' | DM#: ' + dm : '');
@@ -35251,6 +35806,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
   }
   async function downloadRepSandingPDF() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('sanding', 'Sanding Report PDF')) return;
   if (typeof getReportPerm === 'function' && getReportPerm('sanding') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     const data = getBoardWeightComparisonData(true);
     const canvas = await buildSandingFullYieldCanvas(data);
@@ -35262,6 +35818,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     KMIToast('📄 Full Sanding Yield Report PDF downloaded.');
   }
   async function downloadRepSandingJPEG() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('sanding', 'Sanding Report JPEG')) return;
   if (typeof getReportPerm === 'function' && getReportPerm('sanding') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
     const data = getBoardWeightComparisonData(true);
     const canvas = await buildSandingFullYieldCanvas(data);
@@ -35270,6 +35827,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     KMIToast('🖼 Full Sanding Yield Report JPEG downloaded.');
   }
   function exportRepSandingExcel() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('sanding', 'Sanding Report Excel')) return;
     const state = getFilteredRepSanding();
     if (typeof XLSX === 'undefined') { KMIToast('Excel library loading — try again in a moment.'); return; }
     const rows = state.viewMode === 'SAMPLE'
@@ -35286,6 +35844,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     KMIToast('📊 Sanding Wastage Excel exported.');
   }
   async function shareRepSandingWhatsApp(fmt) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('sanding', 'Sanding Report WhatsApp')) return;
     const state = getFilteredRepSanding();
     const data = getBoardWeightComparisonData(true);
     const pages = [await buildSandingFullYieldCanvas(data)];
@@ -35838,6 +36397,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function downloadSandingWeightComparison(fromReports) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewSanding', 'Sanding Report')) return;
     const data = getBoardWeightComparisonData(fromReports);
     if (!data.rows.length) { KMIToast('Add at least one board first.'); return; }
     const canvas = await buildSandingFullYieldCanvas(data);
@@ -35847,6 +36407,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function shareSandingWeightComparison(fmt, fromReports) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewSanding', 'Sanding Report')) return;
     const data = getBoardWeightComparisonData(fromReports);
     if (!data.rows.length) { KMIToast('Add at least one board first.'); return; }
     const canvas = await buildBoardWeightComparisonCanvas(data);
@@ -37271,6 +37832,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
   }
   function exportOeeCostCSV() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewOeeCost', 'OEE & Cost CSV')) return;
     const rows = computeOeeRows();
     let csv = 'Date,Shift,Boards,Volume_m3,Availability_Pct,Performance_Pct,Quality_Pct,OEE_Pct,WoodChemCost,PowerOHCost,CostPerBoard,CostPerM3\n';
     rows.forEach(function(r) {
@@ -38711,6 +39273,7 @@ function getFilteredRepVibrationReports() {
 }
 
 function exportRepVibrationCSV() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('vibration', 'Vibration CSV')) return;
   const rows = getFilteredRepVibrationReports();
   const csv = ['Date,Time,Plant,Section,Location,Machine,RPM,Max Velocity (mm/s),Max Gs,Condition,Analyst,Remarks'];
   rows.forEach(function(r) {
@@ -38894,6 +39457,7 @@ async function buildVibrationReportCanvases(rows) {
 }
 
 async function downloadRepVibrationPDF() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('vibration', 'Vibration PDF')) return;
   if (typeof getReportPerm === 'function' && getReportPerm('vibration') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
   const rows = getFilteredRepVibrationReports();
   const pages = await buildVibrationReportCanvases(rows);
@@ -38906,6 +39470,7 @@ async function downloadRepVibrationPDF() {
 }
 
 async function downloadRepVibrationJPEG() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('vibration', 'Vibration JPEG')) return;
   if (typeof getReportPerm === 'function' && getReportPerm('vibration') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
   const rows = getFilteredRepVibrationReports();
   const pages = await buildVibrationReportCanvases(rows);
@@ -38915,6 +39480,7 @@ async function downloadRepVibrationJPEG() {
 }
 
 async function shareRepVibrationWhatsApp(fmt) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('vibration', 'Vibration WhatsApp')) return;
   const rows = getFilteredRepVibrationReports();
   const pages = await buildVibrationReportCanvases(rows);
   const txt = lastReportShareText || ('*📳 KMI VIBRATION ANALYSIS REPORT*\nTotal Reports: *' + rows.length + '*');
@@ -39448,6 +40014,7 @@ function renderElecMotorsModule() {
 }
 
 function exportElecMotorsCsv() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewElecMotors', 'Electrical Motors CSV')) return;
   const rows = getFilteredElecMotors();
   if (!rows.length) return KMIToast('⚠️ No motor records to export.');
   let csv = 'DocNo,Date,Section,SR#,Motor Description,KW,Rated Amp,Run Amps,Load %,RPM,Hz,Remarks\n';
@@ -39634,6 +40201,7 @@ async function printElecMotorsReport() {
 }
 
 async function downloadElecMotorsPDF() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewElecMotors', 'Electrical Motors PDF')) return;
   try {
     const rows = getFilteredElecMotors();
     if (!rows.length) return KMIToast('⚠️ No motor records match the current filters.');
@@ -39652,6 +40220,7 @@ async function downloadElecMotorsPDF() {
 }
 
 async function shareElecMotorsJpeg() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewElecMotors', 'Electrical Motors JPEG')) return;
   try {
     const rows = getFilteredElecMotors();
     if (!rows.length) return KMIToast('⚠️ No motor records match the current filters.');
@@ -39709,6 +40278,7 @@ function _mdTriggerBlobDownload(dataUrl, fileName) {
 }
 
 function downloadMechDrawing(id) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMechDrawings', 'Mechanical Drawing')) return;
   if (!_mdCanView()) {
     if (typeof KMIToast === 'function') KMIToast('🔒 Permission denied: You do not have access to Mechanical Drawings.');
     return;
@@ -41312,6 +41882,7 @@ setInterval(function() {
   }
 
   function exportSectionSummaryCSV() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewReports', 'Section Summary CSV')) return;
     const csvRows = [['Category', 'Date', 'Shift', 'Section', 'Item / Machine / Title', 'Detail / Status']];
     const pushRows = function(cat, arr, fn) {
       (arr || []).forEach(function(r) {
@@ -41501,6 +42072,7 @@ setInterval(function() {
   }
 
   function exportSandingProdCSV() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewSanding', 'Sanding Production CSV')) return;
     const rows = [['Date', 'Shift', 'Thickness_mm', 'Boards', 'Volume_m3', 'OK_Boards', 'Reject', 'Run_Hours', 'Operator', 'Remarks']];
     sandingProdRecords.forEach(function(r) {
       rows.push([r.date, r.shift, r.thick, r.boards, r.volume, r.okBoards, r.reject, r.runHrs, r.operator, r.remarks].map(function(x) {
@@ -41612,6 +42184,7 @@ setInterval(function() {
   }
 
   function exportSandingConsumptionCSV() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewSanding', 'Sanding Consumption CSV')) return;
     const rows = [['Date', 'Shift', 'Head', 'Grit', 'Qty', 'Dust_kg', 'Power_kWh', 'Cost_PKR', 'Brand', 'Remarks']];
     sandingConsRecords.forEach(function(r) {
       rows.push([r.date, r.shift, r.head, r.grit, r.qty, r.dust, r.power, r.cost, r.brand, r.remarks].map(function(x) {
@@ -43261,6 +43834,7 @@ setInterval(function() {
   };
 
   window.exportMmdCSV = function() {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMechMachineData', 'Machine Mechanical Data CSV')) return;
     const rows = (typeof _getMmdFiltered === 'function') ? _getMmdFiltered() : (window.mechMachineData || []);
     const headers = ['ID','Section','Machine Group','Sub-Location / Component','Category','Type','Item Code','Spare Part Name (English)','Technical Specifications','Installed','Imported','Local','MSL','Remarks','Source'];
     const esc = function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
@@ -48142,5 +48716,648 @@ setInterval(function() {
   });
 
 </script>
+
+<style id="kmiRbacRedesignAndMobileV2">
+  /* ── Share/Download RBAC visual block ── */
+  .view-pane.pane-no-share-dl button[onclick*="exportPowderUsedReport"],
+  .view-pane.pane-no-share-dl button[onclick*="sharePowderReportWhatsApp"],
+  .view-pane.pane-no-share-dl button[onclick*="shareQcMechReportWhatsApp"],
+  .view-pane.pane-no-share-dl button[onclick*="shareQcPhysReportWhatsApp"],
+  .view-pane.pane-no-share-dl button[onclick*="shareAptReportCanvas"],
+  .view-pane.pane-no-share-dl button[onclick*="shareWoodMoistReport"],
+  .view-pane.pane-no-share-dl button[onclick*="exportFreshWoodReport"],
+  .view-pane.pane-no-share-dl button[onclick*="exportAllWorkOrdersReport"],
+  .view-pane.pane-no-share-dl button[onclick*="shareQuickAttendanceWhatsApp"],
+  .view-pane.pane-no-share-dl button[onclick*="shareModuleReportWhatsApp"],
+  .view-pane.pane-no-share-dl button[onclick*="downloadMechReport"],
+  .view-pane.pane-no-share-dl button[onclick*="exportMechReportExcel"],
+  .view-pane.pane-no-share-dl button[onclick*="shareSandingWeightComparison"],
+  .view-pane.pane-no-share-dl button[onclick*="downloadSandingWeightComparison"] {
+    opacity: 0.4 !important;
+    filter: grayscale(0.7);
+  }
+
+  /* ── Sleek RBAC & Control Redesign ── */
+  .rbac-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rbac-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px !important;
+    border-top: 3px solid #163A8C;
+  }
+  .rbac-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-1);
+    line-height: 1.2;
+  }
+  .rbac-subtitle {
+    font-size: 10.5px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+  .rbac-kpi-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .rbac-kpi-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--border-1) !important;
+    background: var(--surface-2, rgba(148,163,184,0.1)) !important;
+    color: var(--text-1) !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    min-height: 0 !important;
+  }
+  .rbac-kpi-pill span { color: var(--text-3); font-weight: 600; }
+  .rbac-kpi-pill.rbac-kpi-amber { border-color: rgba(245,158,11,0.45) !important; background: rgba(245,158,11,0.12) !important; }
+  .rbac-dot-live {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #10b981; display: inline-block;
+    box-shadow: 0 0 0 2px rgba(16,185,129,0.25);
+  }
+  .rbac-main-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .rbac-main-tab {
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    border: 1px solid var(--border-1) !important;
+    background: var(--surface-1) !important;
+    color: var(--text-2) !important;
+    box-shadow: none !important;
+    cursor: pointer;
+  }
+  .rbac-main-tab.active {
+    background: #163A8C !important;
+    color: #fff !important;
+    border-color: #163A8C !important;
+  }
+  .rbac-tab-pane { display: none; }
+  .rbac-tab-pane.active { display: block; }
+  .rbac-split {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.92fr) minmax(380px, 1.4fr);
+    gap: 10px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .rbac-split { grid-template-columns: 1fr; }
+  }
+  .rbac-users-panel, .rbac-editor-panel {
+    padding: 10px 12px !important;
+  }
+  .rbac-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+  }
+  .rbac-dir-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .rbac-dir-tools input {
+    width: 100%;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    border-radius: 7px;
+  }
+  .rbac-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .rbac-fchip {
+    padding: 3px 8px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--border-1) !important;
+    background: transparent !important;
+    color: var(--text-2) !important;
+    box-shadow: none !important;
+    min-height: 0 !important;
+  }
+  .rbac-fchip.active {
+    background: #0E4BA8 !important;
+    color: #fff !important;
+    border-color: #0E4BA8 !important;
+  }
+  .rbac-dir-tbl {
+    max-height: 460px;
+    overflow: auto;
+  }
+  .rbac-dir-tbl table th, .rbac-dir-tbl table td {
+    padding: 6px 7px !important;
+    font-size: 11px !important;
+  }
+  .rbac-cred-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 720px) {
+    .rbac-cred-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .rbac-cred-grid .f-group label { font-size: 9.5px !important; }
+  .rbac-cred-grid .f-group input, .rbac-cred-grid .f-group select {
+    padding: 5px 7px !important;
+    font-size: 11.5px !important;
+  }
+  .rbac-presets-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(14,75,168,0.06);
+    border: 1px solid rgba(14,75,168,0.18);
+    margin-bottom: 8px;
+  }
+  .rbac-micro-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .rbac-sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    border-bottom: 1.5px solid var(--border-1);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .rbac-sub-tab {
+    padding: 5px 10px !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    border-radius: 7px !important;
+    border: 1px solid var(--border-1) !important;
+    background: var(--surface-1) !important;
+    color: var(--text-2) !important;
+    box-shadow: none !important;
+    min-height: 0 !important;
+  }
+  .rbac-sub-tab.active {
+    background: #F9E61E !important;
+    color: #0F2342 !important;
+    border-color: #D4AB0F !important;
+  }
+  .rbac-sub-pane { display: none; }
+  .rbac-sub-pane.active { display: block; }
+  .rbac-sec-compact-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .rbac-mini-search {
+    padding: 4px 8px !important;
+    font-size: 10.5px !important;
+    border-radius: 6px !important;
+    width: 170px;
+    max-width: 100%;
+  }
+  .rbac-compact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 6px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  #admInlinePermBox .rbac-compact-grid .rbac-card {
+    padding: 6px 7px !important;
+    gap: 4px !important;
+    border-radius: 8px !important;
+  }
+  #admInlinePermBox .rbac-compact-grid .rbac-card > label {
+    font-size: 9.8px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #admInlinePermBox .rbac-compact-grid .rbac-chk-btn {
+    min-height: 24px !important;
+    padding: 3px 5px !important;
+    font-size: 9.5px !important;
+    gap: 3px !important;
+  }
+  #admInlinePermBox .rbac-compact-grid .rbac-chk-btn input[type="checkbox"] {
+    width: 11px !important;
+    height: 11px !important;
+    min-width: 11px !important;
+    min-height: 11px !important;
+  }
+  .rbac-global-guards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 640px) {
+    .rbac-global-guards { grid-template-columns: 1fr; }
+    .rbac-compact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .rbac-guard-card {
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .rbac-guard-card > label {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--text-1);
+  }
+  .rbac-dl-sec-item {
+    gap: 4px !important;
+  }
+  html[data-theme="black"] .rbac-main-tab.active { background: #2563EB !important; border-color: #3B82F6 !important; color: #fff !important; }
+  html[data-theme="black"] .rbac-sub-tab.active { background: #EAB308 !important; border-color: #FACC15 !important; color: #09090B !important; }
+
+  /* ── Mobile Auto-Adjust Module Cards (2 or 3 Columns Per Row, Shorter, Zero Overflow) ── */
+  @media (max-width: 820px) {
+    html[data-theme] .ai-col-grid,
+    html[data-theme] .ai-col-grid-3,
+    html[data-theme] #hubAllModulesGrid,
+    html[data-theme] #hubAllModulesRow2,
+    html[data-theme] #hubConsumptionGrid,
+    html[data-theme] #hubQcLabGrid,
+    html[data-theme] #hubStaffGrid,
+    html[data-theme] #hubTechDataGrid,
+    html[data-theme] #hubSandingGrid,
+    html[data-theme] #hubMechanicalGrid,
+    html[data-theme] #hubProductionGrid,
+    html[data-theme] #hubMaintGrid,
+    .iso-hub-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+  }
+  @media (min-width: 560px) and (max-width: 820px) {
+    html[data-theme] .ai-col-grid:has(> .ai-col-card:nth-child(3)),
+    html[data-theme] .ai-col-grid-3:has(> .ai-col-card:nth-child(3)),
+    html[data-theme] #hubAllModulesGrid,
+    html[data-theme] #hubAllModulesRow2,
+    html[data-theme] #hubProductionGrid,
+    html[data-theme] #hubQcLabGrid,
+    html[data-theme] #hubTechDataGrid,
+    html[data-theme] #hubMechanicalGrid,
+    html[data-theme] #hubMaintGrid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+    }
+  }
+  @media (max-width: 820px) {
+    html[data-theme] .ai-col-card.kmi-ref-card,
+    html[data-theme] .ai-col-card,
+    html[data-theme] .iso-hub-card {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      width: 100% !important;
+      overflow: hidden !important;
+      border-radius: 10px !important;
+      padding: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    html[data-theme] .iso-hub-card {
+      padding: 8px !important;
+      gap: 4px !important;
+    }
+    html[data-theme] .ai-col-card.kmi-ref-card .ai-col-head {
+      padding: 6px 7px !important;
+      gap: 4px !important;
+      flex-wrap: wrap !important;
+      align-items: flex-start !important;
+      min-width: 0 !important;
+    }
+    html[data-theme] .ai-col-card .kmi-head-left {
+      min-width: 0 !important;
+      flex: 1 1 65% !important;
+    }
+    html[data-theme] .ai-col-card .ai-col-title {
+      font-size: 10.5px !important;
+      line-height: 1.2 !important;
+      display: -webkit-box !important;
+      -webkit-line-clamp: 2 !important;
+      -webkit-box-orient: vertical !important;
+      overflow: hidden !important;
+      word-break: break-word !important;
+    }
+    html[data-theme] .ai-col-card .kmi-card-sub {
+      font-size: 8.5px !important;
+      line-height: 1.15 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    /* Prevent pill/badge overflow */
+    html[data-theme] .ai-col-card .ai-pill,
+    html[data-theme] .ai-col-card .badge,
+    html[data-theme] .iso-hub-card .iso-code-pill,
+    html[data-theme] .iso-hub-card .badge,
+    html[data-theme] .kpi-tile .kpi-24h-tag {
+      font-size: 8px !important;
+      line-height: 1.15 !important;
+      padding: 2px 5px !important;
+      max-width: 100% !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      box-sizing: border-box !important;
+      display: inline-block !important;
+      flex-shrink: 1 !important;
+    }
+    /* Shorter yellow KPI band */
+    html[data-theme] .kmi-yellow-band {
+      margin: 4px 5px !important;
+      padding: 4px 6px !important;
+      gap: 4px !important;
+      flex-wrap: wrap !important;
+      border-radius: 6px !important;
+    }
+    html[data-theme] .kmi-yb-dot { display: none !important; }
+    html[data-theme] .kmi-yb-item {
+      min-width: 0 !important;
+      flex: 1 1 45% !important;
+      gap: 2px !important;
+    }
+    html[data-theme] .kmi-yb-lbl {
+      font-size: 8px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    html[data-theme] .kmi-yb-val {
+      font-size: 10.5px !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    /* Shorter body: hide desktop donut & trend sparkline on mobile multi-col cards */
+    html[data-theme] .kmi-ref-body {
+      padding: 0 5px 6px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 4px !important;
+      min-width: 0 !important;
+    }
+    html[data-theme] .kmi-ref-donut,
+    html[data-theme] .kmi-ref-body > svg,
+    html[data-theme] .kmi-ref-trend {
+      display: none !important;
+    }
+    html[data-theme] .kmi-ref-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 3px !important;
+      width: 100% !important;
+    }
+    html[data-theme] .kmi-ref-stat {
+      padding: 3px 4px !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+    }
+    html[data-theme] .kmi-ref-stat-lbl {
+      font-size: 7.8px !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      display: block !important;
+    }
+    html[data-theme] .kmi-ref-stat-val {
+      font-size: 9.5px !important;
+      line-height: 1.15 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      display: block !important;
+    }
+    html[data-theme] .kmi-ref-side {
+      width: 100% !important;
+      margin-top: 1px !important;
+    }
+    html[data-theme] .kmi-ref-cta,
+    html[data-theme] .ai-col-cta {
+      min-height: 24px !important;
+      padding: 3px 5px !important;
+      font-size: 9px !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      border-radius: 6px !important;
+      text-align: center !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    /* Ensure zero overflow on ISO titles inside mobile cards */
+    html[data-theme] .iso-hub-card .iso-ur-title {
+      font-size: 11px !important;
+      line-height: 1.5 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+  }
+</style>
+
+
+<style id="kmiChatPopupReplyV1">
+  /* ── Messenger Notification Settings Box ── */
+  .msg-notif-settings-box {
+    margin: 6px 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--surface-2, rgba(14,75,168,0.06));
+    border: 1px solid var(--border-1);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .mns-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--text-1);
+  }
+  .mns-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .mns-lbl { font-weight: 700; color: var(--text-2); font-size: 10.5px; }
+  .mns-toggle {
+    min-width: 50px !important;
+    font-weight: 800 !important;
+    border-radius: 999px !important;
+    padding: 3px 10px !important;
+  }
+  .mns-toggle.is-on { background: #10b981 !important; color: #fff !important; border-color: #059669 !important; }
+  .mns-toggle.is-off { background: #64748b !important; color: #fff !important; border-color: #475569 !important; }
+  .mns-select {
+    padding: 3px 6px !important;
+    font-size: 10.5px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--border-1) !important;
+    background: var(--surface-1) !important;
+    color: var(--text-1) !important;
+    max-width: 130px;
+  }
+  .mns-note { font-size: 9.5px; color: var(--text-3); line-height: 1.3; }
+
+  /* ── Interactive Floating Chat Pop-up with Inline Reply (Desktop + Mobile) ── */
+  #msgNotifBanner {
+    position: fixed !important;
+    right: 14px !important;
+    bottom: 72px !important;
+    z-index: 99999 !important;
+    width: min(340px, calc(100vw - 24px)) !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+    padding: 10px 11px !important;
+    border-radius: 12px !important;
+    background: #0F172A !important;
+    border: 1.5px solid #38BDF8 !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45) !important;
+    color: #F8FAFC !important;
+    cursor: default !important;
+  }
+  @media (min-width: 769px) {
+    #msgNotifBanner {
+      top: 18px !important;
+      bottom: auto !important;
+      right: 18px !important;
+    }
+  }
+  #msgNotifBanner .mnb-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    cursor: pointer;
+  }
+  #msgNotifBanner .mnb-ico {
+    font-size: 20px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  #msgNotifBanner .mnb-body { min-width: 0; flex: 1; }
+  #msgNotifBanner .mnb-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #msgNotifBanner .mnb-title { font-size: 12px; font-weight: 800; color: #38BDF8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #msgNotifBanner .mnb-time { font-size: 9.5px; color: #94A3B8; flex-shrink: 0; }
+  #msgNotifBanner .mnb-text {
+    font-size: 12px !important;
+    color: #F1F5F9 !important;
+    margin-top: 2px;
+    max-width: 100% !important;
+    white-space: normal !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.3;
+  }
+  #msgNotifBanner .mnb-actions {
+    display: flex;
+    gap: 6px;
+    padding-top: 2px;
+  }
+  #msgNotifBanner .mnb-act-btn {
+    flex: 1;
+    min-height: 28px !important;
+    padding: 4px 8px !important;
+    border-radius: 7px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    border: 1px solid #334155 !important;
+    background: #1E293B !important;
+    color: #E2E8F0 !important;
+    box-shadow: none !important;
+    cursor: pointer;
+  }
+  #msgNotifBanner .mnb-reply-trigger {
+    background: #0E4BA8 !important;
+    border-color: #38BDF8 !important;
+    color: #FFFFFF !important;
+  }
+  #msgNotifBanner .mnb-reply-box {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding-top: 4px;
+    border-top: 1px solid #334155;
+  }
+  #msgNotifBanner #msgNotifReplyInput {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 9px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid #475569 !important;
+    background: #1E293B !important;
+    color: #F8FAFC !important;
+  }
+  #msgNotifBanner .mnb-send-btn {
+    padding: 7px 11px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    border-radius: 8px !important;
+    background: #10B981 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+</style>
+
 </body>
 </html>
