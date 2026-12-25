@@ -11071,88 +11071,49 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             </div>
 
             <div id="admInlinePermBox" class="rbac-perm-shell">
-              <!-- Quick One-Click Presets -->
-              <div class="rbac-presets-bar">
-                <span class="rbac-micro-lbl">Presets:</span>
-                <button type="button" class="btn-primary btn-xs" onclick="setAllAdmPermDropdowns('write')">All R&amp;W</button>
-                <button type="button" class="btn-xs" onclick="setAllAdmPermDropdowns('read')">Read-Only</button>
-                <button type="button" class="btn-xs" onclick="applyRbacPreset('entry_only')">📝 Entry Only</button>
-                <button type="button" class="btn-xs" onclick="applyRbacPreset('attendance_only')">👷 Attendance</button>
-                <button type="button" class="btn-danger btn-xs" onclick="applyRbacPreset('block_dl')">🚫 Block Share/DL</button>
+              <!-- Quick Role Presets + Search -->
+              <div class="rbac-presets-bar" style="justify-content:space-between;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
+                  <span class="rbac-micro-lbl">Role Preset:</span>
+                  <button type="button" class="btn-primary btn-xs" onclick="setAllAdmMatrixPreset('rw_dl')">Full (R&amp;W + DL)</button>
+                  <button type="button" class="btn-xs" onclick="setAllAdmMatrixPreset('read_dl')">Read + DL</button>
+                  <button type="button" class="btn-xs" onclick="setAllAdmMatrixPreset('input_only')">Input Only</button>
+                  <button type="button" class="btn-xs" onclick="setAllAdmMatrixPreset('attendance')">Attendance</button>
+                  <button type="button" class="btn-danger btn-xs" onclick="setAllAdmMatrixPreset('clear')">Clear All</button>
+                </div>
+                <input type="text" id="rbacMatrixSearch" class="rbac-mini-search" placeholder="Search section / module / report..." oninput="filterRbacMatrixRows(this.value)">
               </div>
 
-              <!-- Sub-Tabs inside Editor -->
-              <div class="rbac-sub-tabs">
-                <button type="button" class="rbac-sub-tab active" data-subtab="modules" onclick="switchRbacSubTab('modules')">📦 Modules</button>
-                <button type="button" class="rbac-sub-tab" data-subtab="reports" onclick="switchRbacSubTab('reports')">📄 Reports (13)</button>
-                <button type="button" class="rbac-sub-tab" data-subtab="sharedl" onclick="switchRbacSubTab('sharedl')">⬇ Share / Download Control</button>
+              <!-- Global Summary / Old Report Controls Strip -->
+              <div class="rbac-global-strip">
+                <label class="rbac-gcheck"><input type="checkbox" id="admChkEditOld" onchange="syncGlobalGuardsFromMatrix()"> <span>Allow Edit / Delete Old Reports</span></label>
+                <label class="rbac-gcheck"><input type="checkbox" id="admChkShareDlGlobal" onchange="syncGlobalGuardsFromMatrix()"> <span>Allow Share / Download Old Reports</span></label>
+                <select id="admPermEditOld" class="adm-perm-sel" data-mod="editOldReports" style="display:none;"><option value="allow">Allow</option><option value="none">Block</option></select>
+                <select id="admPermShareDlGlobal" class="adm-perm-sel" data-mod="shareDownloadOldReports" style="display:none;"><option value="allow">Allow</option><option value="none">Block</option></select>
+                <span class="rbac-matrix-hint">Check multiple boxes per row • Unchecked = Hidden</span>
               </div>
 
-              <!-- Sub-Tab: Modules -->
-              <div id="rbacSubModules" class="rbac-sub-pane active">
-                <div class="rbac-sec-compact-head">
-                  <span class="rbac-micro-lbl">Section Quick Apply:</span>
-                  <input type="text" id="rbacModSearch" class="rbac-mini-search" placeholder="Filter module..." oninput="filterRbacPermCards('#admModulePermGrid', this.value)">
-                </div>
-                <div id="admSectionPermBar" class="rbac-sec-bar"></div>
-                <div id="admModulePermGrid" class="rbac-compact-grid"></div>
+              <!-- UNIFIED SECTION-WISE & INDIVIDUAL PERMISSION MATRIX TABLE -->
+              <div class="tbl-box rbac-matrix-wrap">
+                <table class="rbac-matrix-tbl" id="rbacMatrixTable">
+                  <thead>
+                    <tr>
+                      <th class="rmx-name-col">Section / Module / Report</th>
+                      <th class="rmx-chk-col" title="Can view data & reports">Read</th>
+                      <th class="rmx-chk-col" title="Can view, add, edit & delete">Read &amp; Write</th>
+                      <th class="rmx-chk-col" title="Can only add new entries (no edit/delete old)">Input Only</th>
+                      <th class="rmx-chk-col" title="Can download PDF/JPEG/CSV or share WhatsApp">Download &amp; Share</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rbacMatrixBody"></tbody>
+                </table>
               </div>
-
-              <!-- Sub-Tab: Reports -->
-              <div id="rbacSubReports" class="rbac-sub-pane">
-                <div class="rbac-sec-compact-head">
-                  <span class="rbac-micro-lbl">Consolidated Reports Access:</span>
-                  <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-                    <input type="text" id="rbacRepSearch" class="rbac-mini-search" placeholder="Filter report..." oninput="filterRbacPermCards('#admReportPermGrid', this.value)">
-                    <button type="button" class="btn-success btn-xs" onclick="setSectionAdmPerms('__reports__','read')">All Allow</button>
-                    <button type="button" class="btn-danger btn-xs" onclick="setSectionAdmPerms('__reports__','none')">All Hide</button>
-                  </div>
-                </div>
-                <div id="admReportPermGrid" class="rbac-compact-grid"></div>
-              </div>
-
-              <!-- Sub-Tab: Old Report Edit/Delete + Share/Download Control -->
-              <div id="rbacSubShareDl" class="rbac-sub-pane">
-                <div class="rbac-global-guards">
-                  <div class="rbac-guard-card">
-                    <label>🔒 Old / Saved Reports Edit &amp; Delete</label>
-                    <select id="admPermEditOld" class="adm-perm-sel" data-mod="editOldReports" style="display:none;">
-                      <option value="allow">Allow Edit &amp; Delete</option>
-                      <option value="none">Entry Only (Block Edit/Delete)</option>
-                    </select>
-                    <div class="rbac-click-group" data-for="admPermEditOld" id="rbacEditOldBtns">
-                      <label class="rbac-chk-btn" data-val="allow"><input type="checkbox" class="rbac-chk-input" data-for="admPermEditOld" data-val="allow" onchange="setRbacChip('admPermEditOld','allow',this)"><span>✔ Allow</span></label>
-                      <label class="rbac-chk-btn" data-val="none"><input type="checkbox" class="rbac-chk-input" data-for="admPermEditOld" data-val="none" onchange="setRbacChip('admPermEditOld','none',this)"><span>🔒 Block</span></label>
-                    </div>
-                  </div>
-                  <div class="rbac-guard-card">
-                    <label>⬇ Master Share &amp; Download (Old/Saved Reports)</label>
-                    <select id="admPermShareDlGlobal" class="adm-perm-sel" data-mod="shareDownloadOldReports" style="display:none;">
-                      <option value="allow">Allow Share / Download</option>
-                      <option value="none">Block All Share / Download</option>
-                    </select>
-                    <div class="rbac-click-group" data-for="admPermShareDlGlobal" id="rbacShareDlGlobalBtns">
-                      <label class="rbac-chk-btn" data-val="allow"><input type="checkbox" class="rbac-chk-input" data-for="admPermShareDlGlobal" data-val="allow" onchange="setRbacChip('admPermShareDlGlobal','allow',this)"><span>✔ Allow</span></label>
-                      <label class="rbac-chk-btn" data-val="none"><input type="checkbox" class="rbac-chk-input" data-for="admPermShareDlGlobal" data-val="none" onchange="setRbacChip('admPermShareDlGlobal','none',this)"><span>🚫 Block All</span></label>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="rbac-sec-compact-head" style="margin-top:8px;">
-                  <span class="rbac-micro-lbl">Section-Wise Share / Download:</span>
-                  <div style="display:flex; gap:5px;">
-                    <button type="button" class="btn-success btn-xs" onclick="setAllShareDlPerms('allow')">Allow All</button>
-                    <button type="button" class="btn-danger btn-xs" onclick="setAllShareDlPerms('none')">Block All</button>
-                  </div>
-                </div>
-                <div id="admShareDlSectionGrid" class="rbac-sec-bar"></div>
-
-                <div class="rbac-sec-compact-head" style="margin-top:8px;">
-                  <span class="rbac-micro-lbl">Individual Module &amp; Report Share / Download:</span>
-                  <input type="text" id="rbacDlSearch" class="rbac-mini-search" placeholder="Search module or report..." oninput="filterRbacPermCards('#admShareDlIndivGrid', this.value)">
-                </div>
-                <div id="admShareDlIndivGrid" class="rbac-compact-grid"></div>
-              </div>
+              <!-- Hidden legacy containers kept empty for safety -->
+              <div id="admSectionPermBar" style="display:none;"></div>
+              <div id="admModulePermGrid" style="display:none;"></div>
+              <div id="admReportPermGrid" style="display:none;"></div>
+              <div id="admShareDlSectionGrid" style="display:none;"></div>
+              <div id="admShareDlIndivGrid" style="display:none;"></div>
             </div>
           </div>
         </div>
@@ -24247,168 +24208,251 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     syncRbacClickBoxes();
   };
 
-  function applyRbacPreset(preset) {
-    const editOldSel = document.getElementById('admPermEditOld');
-    const dlGlobalSel = document.getElementById('admPermShareDlGlobal');
-    if (preset === 'attendance_only') {
-      document.querySelectorAll('#admModulePermGrid .adm-perm-sel').forEach(function(sel) {
-        const mId = sel.getAttribute('data-mod');
-        if (mId === 'viewLabour' || mId === 'viewStaff') sel.value = 'write';
-        else if (mId === 'viewHome') sel.value = 'read';
-        else sel.value = 'none';
-      });
-      document.querySelectorAll('#admReportPermGrid .adm-perm-sel').forEach(function(sel) { sel.value = 'none'; });
-      if (editOldSel) editOldSel.value = 'none';
-    } else if (preset === 'entry_only') {
-      document.querySelectorAll('#admModulePermGrid .adm-perm-sel').forEach(function(sel) {
-        const mId = sel.getAttribute('data-mod');
-        if (mId === 'viewHome') sel.value = 'read';
-        else if (mId === 'viewReports' || mId === 'viewDashboard' || mId === 'viewOeeCost' || mId === 'viewShiftLeaderboard') sel.value = 'read';
-        else sel.value = 'write';
-      });
-      document.querySelectorAll('#admReportPermGrid .adm-perm-sel').forEach(function(sel) { sel.value = 'read'; });
-      if (editOldSel) editOldSel.value = 'none';
-    } else if (preset === 'block_dl') {
-      setAllShareDlPerms('none');
-      switchRbacSubTab('sharedl');
-      return;
+  function _deriveCapsFromPerms(curPerms, itemId, isReport, defaultRole) {
+    const p = (curPerms && typeof curPerms === 'object') ? curPerms : {};
+    const saved = p['caps_' + itemId];
+    if (saved && typeof saved === 'object') {
+      return { r: !!saved.r, rw: !!saved.rw, inp: !!saved.inp, dl: !!saved.dl };
     }
-    if (dlGlobalSel && !dlGlobalSel.value) dlGlobalSel.value = 'allow';
-    syncRbacClickBoxes();
+    const baseVal = p[itemId] || (itemId === 'viewHome' ? 'read' : (isReport ? 'read' : (defaultRole === 'readonly' ? 'read' : 'write')));
+    const dlVal = isReport
+      ? (p['dl_' + itemId.replace(/^rep_/, '')] !== 'none' && p.shareDownloadOldReports !== 'none')
+      : (p['dl_' + itemId] !== 'none' && p.shareDownloadOldReports !== 'none');
+    const noOld = p.editOldReports === 'none';
+    if (baseVal === 'none') return { r: false, rw: false, inp: false, dl: false };
+    if (baseVal === 'read') return { r: true, rw: false, inp: false, dl: dlVal };
+    if (baseVal === 'input') return { r: true, rw: false, inp: true, dl: dlVal };
+    // write
+    if (noOld && !isReport) return { r: true, rw: false, inp: true, dl: dlVal };
+    return { r: true, rw: true, inp: false, dl: dlVal };
+  }
+
+  function _getRbacMatrixGroups() {
+    const groups = RBAC_SECTION_META.map(function(s) {
+      const items = s.mods.map(function(mId) {
+        const def = MODULE_PERM_DEFS.find(function(x) { return x.id === mId; });
+        return def ? { id: def.id, label: def.label, isReport: false, secKey: s.key } : null;
+      }).filter(Boolean);
+      return { key: s.key, label: s.label, isReportGroup: false, items: items };
+    });
+    groups.push({
+      key: 'reports',
+      label: '📊 Consolidated Reports (Module 13)',
+      isReportGroup: true,
+      items: REPORT_PERM_DEFS.map(function(r) {
+        return { id: r.id, repKey: r.rep, label: r.label, isReport: true, secKey: 'reports' };
+      })
+    });
+    return groups;
+  }
+
+  window.syncGlobalGuardsFromMatrix = function() {
+    const eChk = document.getElementById('admChkEditOld');
+    const dChk = document.getElementById('admChkShareDlGlobal');
+    const eSel = document.getElementById('admPermEditOld');
+    const dSel = document.getElementById('admPermShareDlGlobal');
+    if (eSel && eChk) eSel.value = eChk.checked ? 'allow' : 'none';
+    if (dSel && dChk) dSel.value = dChk.checked ? 'allow' : 'none';
+  };
+
+  window.onRbacMatrixRowChk = function(itemId, col, chkEl) {
+    const row = chkEl.closest('tr');
+    if (!row) return;
+    if (col === 'rw' && chkEl.checked) {
+      const rBox = row.querySelector('input[data-col="r"]');
+      if (rBox) rBox.checked = true;
+    }
+    if (col === 'inp' && chkEl.checked) {
+      const rBox = row.querySelector('input[data-col="r"]');
+      if (rBox) rBox.checked = true;
+    }
+    if (col === 'r' && !chkEl.checked) {
+      // Unchecking Read leaves Input Only/DL optional if admin explicitly checks, or clears RW
+      const rwBox = row.querySelector('input[data-col="rw"]');
+      if (rwBox && rwBox.checked) rwBox.checked = false;
+    }
+    syncRbacSectionHeaderChecks(row.getAttribute('data-sec'));
+  };
+
+  window.onRbacMatrixSecChk = function(secKey, col, chkEl) {
+    const checked = chkEl.checked;
+    document.querySelectorAll('#rbacMatrixBody tr.rmx-item-row[data-sec="' + secKey + '"]').forEach(function(row) {
+      const box = row.querySelector('input[data-col="' + col + '"]');
+      if (box) box.checked = checked;
+      if (col === 'rw' && checked) {
+        const rBox = row.querySelector('input[data-col="r"]');
+        if (rBox) rBox.checked = true;
+      }
+      if (col === 'inp' && checked) {
+        const rBox = row.querySelector('input[data-col="r"]');
+        if (rBox) rBox.checked = true;
+      }
+    });
+    syncRbacSectionHeaderChecks(secKey);
+  };
+
+  function syncRbacSectionHeaderChecks(secKey) {
+    const cols = ['r', 'rw', 'inp', 'dl'];
+    const secRows = Array.from(document.querySelectorAll('#rbacMatrixBody tr.rmx-item-row[data-sec="' + secKey + '"]'));
+    const hdrRow = document.querySelector('#rbacMatrixBody tr.rmx-sec-row[data-sec="' + secKey + '"]');
+    if (!hdrRow || !secRows.length) return;
+    cols.forEach(function(c) {
+      const hBox = hdrRow.querySelector('input[data-col="' + c + '"]');
+      if (!hBox) return;
+      const allOn = secRows.every(function(r) {
+        const b = r.querySelector('input[data-col="' + c + '"]');
+        return b && b.checked;
+      });
+      const someOn = secRows.some(function(r) {
+        const b = r.querySelector('input[data-col="' + c + '"]');
+        return b && b.checked;
+      });
+      hBox.checked = allOn;
+      hBox.indeterminate = !allOn && someOn;
+    });
+  }
+
+  window.filterRbacMatrixRows = function(q) {
+    const query = String(q || '').trim().toLowerCase();
+    document.querySelectorAll('#rbacMatrixBody tr.rmx-item-row').forEach(function(row) {
+      const txt = (row.getAttribute('data-search') || '').toLowerCase();
+      row.style.display = (!query || txt.indexOf(query) !== -1) ? '' : 'none';
+    });
+    document.querySelectorAll('#rbacMatrixBody tr.rmx-sec-row').forEach(function(hdr) {
+      const sec = hdr.getAttribute('data-sec');
+      const anyVis = Array.from(document.querySelectorAll('#rbacMatrixBody tr.rmx-item-row[data-sec="' + sec + '"]')).some(function(r) {
+        return r.style.display !== 'none';
+      });
+      hdr.style.display = anyVis ? '' : 'none';
+    });
+  };
+
+  window.setAllAdmMatrixPreset = function(preset) {
+    const eChk = document.getElementById('admChkEditOld');
+    const dChk = document.getElementById('admChkShareDlGlobal');
+    document.querySelectorAll('#rbacMatrixBody tr.rmx-item-row').forEach(function(row) {
+      const id = row.getAttribute('data-item-id');
+      const isRep = row.getAttribute('data-is-rep') === '1';
+      const bR = row.querySelector('input[data-col="r"]');
+      const bRW = row.querySelector('input[data-col="rw"]');
+      const bInp = row.querySelector('input[data-col="inp"]');
+      const bDL = row.querySelector('input[data-col="dl"]');
+      if (preset === 'rw_dl') {
+        if (bR) bR.checked = true;
+        if (bRW) bRW.checked = true;
+        if (bInp) bInp.checked = false;
+        if (bDL) bDL.checked = true;
+      } else if (preset === 'read_dl') {
+        if (bR) bR.checked = true;
+        if (bRW) bRW.checked = false;
+        if (bInp) bInp.checked = false;
+        if (bDL) bDL.checked = true;
+      } else if (preset === 'input_only') {
+        if (bR) bR.checked = true;
+        if (bRW) bRW.checked = false;
+        if (bInp) bInp.checked = !isRep && id !== 'viewHome' && id !== 'viewDashboard' && id !== 'viewReports';
+        if (bDL) bDL.checked = false;
+      } else if (preset === 'attendance') {
+        const isAtt = (id === 'viewLabour' || id === 'viewStaff' || id === 'rep_attendance');
+        const isHome = (id === 'viewHome');
+        if (bR) bR.checked = isAtt || isHome;
+        if (bRW) bRW.checked = false;
+        if (bInp) bInp.checked = (id === 'viewLabour' || id === 'viewStaff');
+        if (bDL) bDL.checked = isAtt;
+      } else {
+        // clear
+        if (bR) bR.checked = false;
+        if (bRW) bRW.checked = false;
+        if (bInp) bInp.checked = false;
+        if (bDL) bDL.checked = false;
+      }
+    });
+    if (eChk) eChk.checked = (preset === 'rw_dl');
+    if (dChk) dChk.checked = (preset === 'rw_dl' || preset === 'read_dl' || preset === 'attendance');
+    syncGlobalGuardsFromMatrix();
+    document.querySelectorAll('#rbacMatrixBody tr.rmx-sec-row').forEach(function(hdr) {
+      syncRbacSectionHeaderChecks(hdr.getAttribute('data-sec'));
+    });
+  };
+
+  function applyRbacPreset(preset) {
+    if (preset === 'attendance_only') setAllAdmMatrixPreset('attendance');
+    else if (preset === 'entry_only') setAllAdmMatrixPreset('input_only');
+    else if (preset === 'block_dl') {
+      document.querySelectorAll('#rbacMatrixBody input[data-col="dl"]').forEach(function(b) { b.checked = false; });
+      const dChk = document.getElementById('admChkShareDlGlobal');
+      if (dChk) dChk.checked = false;
+      syncGlobalGuardsFromMatrix();
+    } else setAllAdmMatrixPreset('rw_dl');
   }
 
   function renderAdmPermDropdowns(permsObj, defaultRole) {
     const curPerms = (permsObj && typeof permsObj === 'object') ? permsObj : {};
-    const editOldSel = document.getElementById('admPermEditOld');
-    if (editOldSel) editOldSel.value = (curPerms.editOldReports === 'none') ? 'none' : 'allow';
-    const dlGlobalSel = document.getElementById('admPermShareDlGlobal');
-    if (dlGlobalSel) dlGlobalSel.value = (curPerms.shareDownloadOldReports === 'none') ? 'none' : 'allow';
-    const defOther = defaultRole === 'readonly' ? 'read' : 'write';
+    const eChk = document.getElementById('admChkEditOld');
+    const dChk = document.getElementById('admChkShareDlGlobal');
+    if (eChk) eChk.checked = (curPerms.editOldReports !== 'none');
+    if (dChk) dChk.checked = (curPerms.shareDownloadOldReports !== 'none');
+    syncGlobalGuardsFromMatrix();
 
-    const secBar = document.getElementById('admSectionPermBar');
-    if (secBar) {
-      secBar.innerHTML = RBAC_SECTION_META.map(function(s) {
-        return '<div class="rbac-sec-item"><span>' + s.label + '</span>' +
-          '<button type="button" class="btn-success btn-xs" onclick="setSectionAdmPerms(\'' + s.key + '\',\'write\')">R&amp;W</button>' +
-          '<button type="button" class="btn-primary btn-xs" onclick="setSectionAdmPerms(\'' + s.key + '\',\'read\')">Read</button>' +
-          '<button type="button" class="btn-danger btn-xs" onclick="setSectionAdmPerms(\'' + s.key + '\',\'none\')">Hide</button>' +
-          '</div>';
-      }).join('');
-    }
-
-    const modGrid = document.getElementById('admModulePermGrid');
-    if (modGrid) {
-      modGrid.innerHTML = MODULE_PERM_DEFS.map(function(m) {
-        const val = curPerms[m.id] || (m.id === 'viewHome' ? 'read' : defOther);
-        const opts = m.homeOnlyRW
-          ? '<option value="read"' + (val !== 'write' ? ' selected' : '') + '>Read</option><option value="write"' + (val === 'write' ? ' selected' : '') + '>Upload</option>'
-          : '<option value="write"' + (val === 'write' ? ' selected' : '') + '>R&amp;W</option><option value="read"' + (val === 'read' ? ' selected' : '') + '>Read</option><option value="none"' + (val === 'none' ? ' selected' : '') + '>Hide</option>';
-        const chips = m.homeOnlyRW
-          ? '<label class="rbac-chk-btn' + (val !== 'write' ? ' active' : '') + '" data-val="read"><input type="checkbox" class="rbac-chk-input"' + (val !== 'write' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'read\',this)"><span>Read</span></label>' +
-            '<label class="rbac-chk-btn' + (val === 'write' ? ' active' : '') + '" data-val="write"><input type="checkbox" class="rbac-chk-input"' + (val === 'write' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'write\',this)"><span>Up</span></label>'
-          : '<label class="rbac-chk-btn' + (val === 'write' ? ' active' : '') + '" data-val="write"><input type="checkbox" class="rbac-chk-input"' + (val === 'write' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'write\',this)"><span>R&amp;W</span></label>' +
-            '<label class="rbac-chk-btn' + (val === 'read' ? ' active' : '') + '" data-val="read"><input type="checkbox" class="rbac-chk-input"' + (val === 'read' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'read\',this)"><span>Read</span></label>' +
-            '<label class="rbac-chk-btn' + (val === 'none' ? ' active' : '') + '" data-val="none"><input type="checkbox" class="rbac-chk-input"' + (val === 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + m.id + '\',\'none\',this)"><span>Hide</span></label>';
-        return '<div class="f-group rbac-card"><label>' + m.label + '</label><select class="adm-perm-sel" data-mod="' + m.id + '" style="display:none;">' + opts + '</select><div class="rbac-click-group">' + chips + '</div></div>';
-      }).join('');
-    }
-
-    const repGrid = document.getElementById('admReportPermGrid');
-    if (repGrid) {
-      repGrid.innerHTML = REPORT_PERM_DEFS.map(function(r) {
-        const val = curPerms[r.id] || 'read';
-        return '<div class="f-group rbac-card"><label>' + r.label + '</label><select class="adm-perm-sel" data-mod="' + r.id + '" style="display:none;">' +
-          '<option value="read"' + (val !== 'none' ? ' selected' : '') + '>Allow</option>' +
-          '<option value="none"' + (val === 'none' ? ' selected' : '') + '>Hide</option>' +
-          '</select><div class="rbac-click-group">' +
-          '<label class="rbac-chk-btn' + (val !== 'none' ? ' active' : '') + '" data-val="read"><input type="checkbox" class="rbac-chk-input"' + (val !== 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + r.id + '\',\'read\',this)"><span>Allow</span></label>' +
-          '<label class="rbac-chk-btn' + (val === 'none' ? ' active' : '') + '" data-val="none"><input type="checkbox" class="rbac-chk-input"' + (val === 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + r.id + '\',\'none\',this)"><span>Hide</span></label>' +
-          '</div></div>';
-      }).join('');
-    }
-
-    // Section-wise Share / Download controls
-    const dlSecGrid = document.getElementById('admShareDlSectionGrid');
-    if (dlSecGrid) {
-      dlSecGrid.innerHTML = RBAC_SECTION_META.map(function(s) {
-        const sKey = 'dl_sec_' + s.key;
-        const val = (curPerms[sKey] === 'none') ? 'none' : 'allow';
-        return '<div class="rbac-sec-item rbac-dl-sec-item"><span>' + s.label + '</span>' +
-          '<select class="adm-perm-sel" data-mod="' + sKey + '" style="display:none;">' +
-          '<option value="allow"' + (val !== 'none' ? ' selected' : '') + '>Allow</option>' +
-          '<option value="none"' + (val === 'none' ? ' selected' : '') + '>Block</option></select>' +
-          '<button type="button" class="btn-success btn-xs" onclick="applySectionShareDl(\'' + s.key + '\',\'allow\')">✔</button>' +
-          '<button type="button" class="btn-danger btn-xs" onclick="applySectionShareDl(\'' + s.key + '\',\'none\')">🚫</button>' +
-          '</div>';
-      }).join('');
-    }
-
-    // Individual Share / Download controls (Modules + Consolidated Reports)
-    const dlIndivGrid = document.getElementById('admShareDlIndivGrid');
-    if (dlIndivGrid) {
-      const dlItems = [];
-      MODULE_PERM_DEFS.forEach(function(m) {
-        if (m.id === 'viewHome' || m.id === 'viewDashboard') return;
-        dlItems.push({ id: 'dl_' + m.id, label: m.label });
+    const tbody = document.getElementById('rbacMatrixBody');
+    if (!tbody) return;
+    const groups = _getRbacMatrixGroups();
+    let rowsHtml = '';
+    groups.forEach(function(g) {
+      rowsHtml += '<tr class="rmx-sec-row" data-sec="' + g.key + '">' +
+        '<td class="rmx-name-col"><strong>' + g.label + '</strong></td>' +
+        '<td class="rmx-chk-col"><input type="checkbox" data-col="r" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'r\',this)" title="Toggle Read for entire section"></td>' +
+        '<td class="rmx-chk-col"><input type="checkbox" data-col="rw" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'rw\',this)" title="Toggle Read & Write for entire section"></td>' +
+        '<td class="rmx-chk-col"><input type="checkbox" data-col="inp" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'inp\',this)" title="Toggle Input Only for entire section"></td>' +
+        '<td class="rmx-chk-col"><input type="checkbox" data-col="dl" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'dl\',this)" title="Toggle Download & Share for entire section"></td>' +
+      '</tr>';
+      g.items.forEach(function(it) {
+        const c = _deriveCapsFromPerms(curPerms, it.id, it.isReport, defaultRole);
+        const searchStr = escapeHtml((g.label + ' ' + it.label + ' ' + it.id).toLowerCase());
+        rowsHtml += '<tr class="rmx-item-row" data-sec="' + g.key + '" data-item-id="' + it.id + '" data-rep-key="' + (it.repKey || '') + '" data-is-rep="' + (it.isReport ? '1' : '0') + '" data-search="' + searchStr + '">' +
+          '<td class="rmx-name-col"><span class="rmx-indent">↳</span>' + escapeHtml(it.label) + '</td>' +
+          '<td class="rmx-chk-col"><input type="checkbox" data-col="r"' + (c.r ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'r\',this)"></td>' +
+          '<td class="rmx-chk-col"><input type="checkbox" data-col="rw"' + (c.rw ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'rw\',this)"></td>' +
+          '<td class="rmx-chk-col"><input type="checkbox" data-col="inp"' + (c.inp ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'inp\',this)"></td>' +
+          '<td class="rmx-chk-col"><input type="checkbox" data-col="dl"' + (c.dl ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'dl\',this)"></td>' +
+        '</tr>';
       });
-      REPORT_PERM_DEFS.forEach(function(r) {
-        dlItems.push({ id: 'dl_' + r.rep, label: 'Report: ' + r.label });
-      });
-      dlIndivGrid.innerHTML = dlItems.map(function(item) {
-        const val = (curPerms[item.id] === 'none') ? 'none' : 'allow';
-        return '<div class="f-group rbac-card"><label>' + item.label + '</label><select class="adm-perm-sel" data-mod="' + item.id + '" style="display:none;">' +
-          '<option value="allow"' + (val !== 'none' ? ' selected' : '') + '>Allow</option>' +
-          '<option value="none"' + (val === 'none' ? ' selected' : '') + '>Block</option>' +
-          '</select><div class="rbac-click-group">' +
-          '<label class="rbac-chk-btn' + (val !== 'none' ? ' active' : '') + '" data-val="allow"><input type="checkbox" class="rbac-chk-input"' + (val !== 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + item.id + '\',\'allow\',this)"><span>Allow</span></label>' +
-          '<label class="rbac-chk-btn' + (val === 'none' ? ' active' : '') + '" data-val="none"><input type="checkbox" class="rbac-chk-input"' + (val === 'none' ? ' checked' : '') + ' onchange="setRbacChip(\'' + item.id + '\',\'none\',this)"><span>Block</span></label>' +
-          '</div></div>';
-      }).join('');
-    }
-    syncRbacClickBoxes();
+    });
+    tbody.innerHTML = rowsHtml;
+    groups.forEach(function(g) { syncRbacSectionHeaderChecks(g.key); });
   }
 
-  const RBAC_SECTION_MODULES = {};
-  RBAC_SECTION_META.forEach(function(s) { RBAC_SECTION_MODULES[s.key] = s.mods; });
-
-  window.setSectionAdmPerms = function(secKey, mode) {
-    if (secKey === '__reports__') {
-      document.querySelectorAll('#admReportPermGrid .adm-perm-sel').forEach(function(sel) {
-        sel.value = (mode === 'none') ? 'none' : 'read';
-      });
-      syncRbacClickBoxes();
-      return;
-    }
-    const mods = RBAC_SECTION_MODULES[secKey] || [];
-    mods.forEach(function(mId) {
-      const sel = document.querySelector('#admModulePermGrid .adm-perm-sel[data-mod="' + mId + '"]');
-      if (!sel) return;
-      if (mId === 'viewHome' && mode === 'none') sel.value = 'read';
-      else sel.value = mode;
-    });
-    syncRbacClickBoxes();
-  };
-
   function setAllAdmPermDropdowns(mode) {
-    document.querySelectorAll('#admModulePermGrid .adm-perm-sel').forEach(function(sel) {
-      const mId = sel.getAttribute('data-mod');
-      if (mId === 'viewHome') sel.value = 'read';
-      else sel.value = mode;
-    });
-    document.querySelectorAll('#admReportPermGrid .adm-perm-sel').forEach(function(sel) {
-      sel.value = 'read';
-    });
-    const editOldSel = document.getElementById('admPermEditOld');
-    if (editOldSel) editOldSel.value = mode === 'write' ? 'allow' : 'none';
-    setAllShareDlPerms(mode === 'write' ? 'allow' : 'allow');
-    syncRbacClickBoxes();
+    setAllAdmMatrixPreset(mode === 'write' ? 'rw_dl' : 'read_dl');
   }
 
   function collectAdmPermDropdowns() {
-    const pObj = {};
-    document.querySelectorAll('#admInlinePermBox .adm-perm-sel').forEach(function(sel) {
-      const k = sel.getAttribute('data-mod');
-      if (k) pObj[k] = sel.value;
+    const eChk = document.getElementById('admChkEditOld');
+    const dChk = document.getElementById('admChkShareDlGlobal');
+    const pObj = {
+      editOldReports: (eChk && !eChk.checked) ? 'none' : 'allow',
+      shareDownloadOldReports: (dChk && !dChk.checked) ? 'none' : 'allow'
+    };
+    document.querySelectorAll('#rbacMatrixBody tr.rmx-item-row').forEach(function(row) {
+      const id = row.getAttribute('data-item-id');
+      const repKey = row.getAttribute('data-rep-key');
+      const isRep = row.getAttribute('data-is-rep') === '1';
+      const r = !!(row.querySelector('input[data-col="r"]') && row.querySelector('input[data-col="r"]').checked);
+      const rw = !!(row.querySelector('input[data-col="rw"]') && row.querySelector('input[data-col="rw"]').checked);
+      const inp = !!(row.querySelector('input[data-col="inp"]') && row.querySelector('input[data-col="inp"]').checked);
+      const dl = !!(row.querySelector('input[data-col="dl"]') && row.querySelector('input[data-col="dl"]').checked);
+      pObj['caps_' + id] = { r: r, rw: rw, inp: inp, dl: dl };
+      if (isRep) {
+        pObj[id] = (r || rw || inp || dl) ? 'read' : 'none';
+        if (repKey) pObj['dl_' + repKey] = dl ? 'allow' : 'none';
+      } else {
+        if (rw) pObj[id] = 'write';
+        else if (inp) pObj[id] = 'write'; // app treats write+editOldReports=none or per-mod input flag
+        else if (r) pObj[id] = 'read';
+        else pObj[id] = 'none';
+        pObj['dl_' + id] = dl ? 'allow' : 'none';
+        pObj['inp_' + id] = inp ? '1' : '0';
+      }
     });
     return pObj;
   }
@@ -24437,7 +24481,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof recordAuditLog === 'function') recordAuditLog('RBAC / Users', prevUser.u ? 'UPDATE' : 'CREATE', u + ' (' + r + ')', prevUser.u ? { role: prevUser.r, desig: prevUser.desig || '' } : null, { role: r, desig: desig || '' });
     putCloudJson('users', URL_USERS, usersList)
       .then(function() { setCloudIndicator('Users Synced', '#10b981'); });
-    KMIToast('✔ Saved user & RBAC permissions (incl. Share/Download)!');
+    KMIToast('✔ Saved user & matrix permissions!');
   }
 
   function editAdminUser(u) {
@@ -24509,7 +24553,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '<td style="white-space:nowrap;"><button type="button" class="btn-primary btn-xs" onclick="editAdminUser(\'' + escapeHtml(x.u) + '\')">🔑 Edit</button> <button type="button" class="btn-danger btn-xs" onclick="deleteAdminUser(\'' + escapeHtml(x.u) + '\')">🗑</button></td></tr>';
     }).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--text-3);font-size:11px;padding:12px;">No matching users found.</td></tr>';
 
-    if (document.getElementById('admModulePermGrid') && !document.getElementById('admModulePermGrid').innerHTML.trim()) {
+    if (document.getElementById('rbacMatrixBody') && !document.getElementById('rbacMatrixBody').innerHTML.trim()) {
       renderAdmPermDropdowns({}, 'input');
       toggleAdmPermEditorVisibility();
     }
@@ -49356,6 +49400,133 @@ setInterval(function() {
     box-shadow: none !important;
     cursor: pointer;
     flex-shrink: 0;
+  }
+</style>
+
+
+
+<style id="kmiRbacMatrixV3">
+  .rbac-global-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 9px;
+    margin-bottom: 7px;
+    border-radius: 8px;
+    background: rgba(245,158,11,0.09);
+    border: 1px solid rgba(245,158,11,0.35);
+    font-size: 11px;
+  }
+  .rbac-gcheck {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 800;
+    color: var(--text-1);
+    cursor: pointer;
+    margin: 0 !important;
+  }
+  .rbac-gcheck input[type="checkbox"] {
+    width: 15px !important;
+    height: 15px !important;
+    accent-color: #163A8C;
+    cursor: pointer;
+  }
+  .rbac-matrix-hint {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+  .rbac-matrix-wrap {
+    max-height: 440px;
+    overflow: auto;
+    border: 1.5px solid var(--border-1);
+    border-radius: 10px;
+  }
+  .rbac-matrix-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  .rbac-matrix-tbl thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #163A8C !important;
+    color: #FFFFFF !important;
+    padding: 7px 6px !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    text-align: center;
+    white-space: nowrap;
+    border-bottom: 2px solid #F9E61E;
+  }
+  .rbac-matrix-tbl thead th.rmx-name-col {
+    text-align: left;
+    padding-left: 10px !important;
+  }
+  .rbac-matrix-tbl td {
+    padding: 5px 6px !important;
+    border-bottom: 1px solid var(--border-1);
+    vertical-align: middle;
+  }
+  .rbac-matrix-tbl tr.rmx-sec-row td {
+    background: rgba(249,230,30,0.22) !important;
+    color: #0F2342 !important;
+    font-weight: 800 !important;
+    font-size: 11px !important;
+    border-top: 1.5px solid #CBD5E1;
+    border-bottom: 1px solid #CBD5E1;
+  }
+  html[data-theme="black"] .rbac-matrix-tbl tr.rmx-sec-row td {
+    background: #1E293B !important;
+    color: #FACC15 !important;
+    border-color: #334155;
+  }
+  .rbac-matrix-tbl tr.rmx-item-row:hover td {
+    background: rgba(14,75,168,0.06);
+  }
+  .rmx-name-col {
+    text-align: left !important;
+    white-space: nowrap;
+    padding-left: 10px !important;
+  }
+  .rmx-indent {
+    color: var(--text-3);
+    margin-right: 5px;
+    font-weight: 700;
+  }
+  .rmx-chk-col {
+    text-align: center !important;
+    width: 92px;
+  }
+  .rbac-matrix-tbl input[type="checkbox"] {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    cursor: pointer !important;
+    accent-color: #0E4BA8 !important;
+    margin: 0 !important;
+    vertical-align: middle;
+  }
+  .rbac-matrix-tbl input[data-col="rw"] { accent-color: #163A8C !important; }
+  .rbac-matrix-tbl input[data-col="inp"] { accent-color: #D97706 !important; }
+  .rbac-matrix-tbl input[data-col="dl"] { accent-color: #059669 !important; }
+  .rbac-matrix-tbl input[data-col="r"] { accent-color: #2563EB !important; }
+  @media (max-width: 720px) {
+    .rbac-matrix-hint { margin-left: 0; width: 100%; }
+    .rbac-matrix-tbl thead th { font-size: 9.5px !important; padding: 6px 4px !important; }
+    .rmx-chk-col { width: 58px; }
+    .rmx-name-col { white-space: normal; font-size: 10.5px; }
+  }
+  /* Cleaner Left Directory + Right Editor ratio on desktop */
+  @media (min-width: 961px) {
+    .rbac-split {
+      grid-template-columns: minmax(330px, 0.85fr) minmax(520px, 1.55fr) !important;
+    }
   }
 </style>
 
