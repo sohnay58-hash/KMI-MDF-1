@@ -6028,7 +6028,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     } else {
       document.addEventListener('DOMContentLoaded', function() { setTimeout(hideSplash, 420); });
     }
-    setTimeout(hideSplash, 1600);
+    setTimeout(function() { hideSplash(); var el = document.getElementById('kmiStartupSplash'); if (el) el.style.display = 'none'; }, 1000);
   })();
 </script>
 
@@ -6041,6 +6041,27 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <div class="splash-bar"><div class="splash-bar-fill"></div></div>
   <div style="font-size:10.5px; color:#64748b;">Tap anywhere to skip</div>
 </div>
+<script>
+  (function() {
+    window.hideKmiSplash = function() {
+      var sp = document.getElementById('kmiSplash');
+      if (sp) {
+        sp.classList.add('hide');
+        sp.style.opacity = '0';
+        sp.style.visibility = 'hidden';
+        sp.style.pointerEvents = 'none';
+        setTimeout(function() { if (sp && sp.parentNode) sp.style.display = 'none'; }, 240);
+      }
+    };
+    setTimeout(window.hideKmiSplash, 650);
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      setTimeout(window.hideKmiSplash, 300);
+    } else {
+      document.addEventListener('DOMContentLoaded', function() { setTimeout(window.hideKmiSplash, 300); });
+    }
+    setTimeout(window.hideKmiSplash, 1400);
+  })();
+</script>
 
 
 <!-- ROLE-BASED AUTH LOGIN OVERLAY (KMI GROUP OFFICIAL CLEAN UI — NO 3D) -->
@@ -28191,10 +28212,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           '</div></div>';
       }
       const techStripItems = [
-        { target: 'viewElecMotors', permId: 'viewElecMotors', title: 'Electrical Motors Data', sub: 'KMI-EL-001 • 291+ Motors', live: emStats.total + ' Motors | ' + emStats.totalKw.toFixed(0) + ' kW', svg: 'elecMotors', imgSrc: ELEC_MOTORS_CARD_IMG },
-        { target: 'viewMechDrawings', permId: 'viewMechDrawings', title: 'Mechanical Drawings', sub: 'PDF & JPEG CAD Archive', live: mdStats.total + ' Drawings', svg: 'maint', imgSrc: MECH_DRAWINGS_CARD_IMG },
-        { target: 'viewMechMachineData', permId: 'viewMechMachineData', title: 'Machine Mechanical Data', sub: 'KMI-MM-001 • Compiled Specs', live: mmdStats.total + ' Items | ' + mmdStats.drawings + ' PDFs', svg: 'maint', imgSrc: MECH_DRAWINGS_CARD_IMG },
-        { target: 'viewHubTechData', permId: 'viewElecMotors', title: 'Machine Tech Data Hub', sub: 'MDF-1 Technical Archive', live: 'Open Hub →', svg: 'elecMotors', imgSrc: TECH_DATA_HUB_IMG },
+        { target: 'viewElecMotors', permId: 'viewElecMotors', title: 'Electrical Motors Data', sub: 'KMI-EL-001 • 291+ Motors', live: emStats.total + ' Motors | ' + emStats.totalKw.toFixed(0) + ' kW', svg: 'elecMotors', imgSrc: (typeof ELEC_MOTORS_CARD_IMG !== 'undefined' ? ELEC_MOTORS_CARD_IMG : '') },
+        { target: 'viewMechDrawings', permId: 'viewMechDrawings', title: 'Mechanical Drawings', sub: 'PDF & JPEG CAD Archive', live: mdStats.total + ' Drawings', svg: 'maint', imgSrc: (typeof MECH_DRAWINGS_CARD_IMG !== 'undefined' ? MECH_DRAWINGS_CARD_IMG : '') },
+        { target: 'viewMechMachineData', permId: 'viewMechMachineData', title: 'Machine Mechanical Data', sub: 'KMI-MM-001 • Compiled Specs', live: mmdStats.total + ' Items | ' + mmdStats.drawings + ' PDFs', svg: 'maint', imgSrc: (typeof MECH_DRAWINGS_CARD_IMG !== 'undefined' ? MECH_DRAWINGS_CARD_IMG : '') },
+        { target: 'viewHubTechData', permId: 'viewElecMotors', title: 'Machine Tech Data Hub', sub: 'MDF-1 Technical Archive', live: 'Open Hub →', svg: 'elecMotors', imgSrc: (typeof TECH_DATA_HUB_IMG !== 'undefined' ? TECH_DATA_HUB_IMG : '') },
         { target: 'viewAllModules', permId: 'viewDashboard', title: 'All Modules Hub', sub: '3D Plant Overview', live: 'Open Hub →', svg: 'home' }
       ];
       renderSubStrip('subStripTech1', techStripItems, 'viewElecMotors');
@@ -30973,7 +30994,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   // =========================================================
   function hideKmiSplash() {
     const sp = document.getElementById('kmiSplash');
-    if (sp) sp.classList.add('hide');
+    if (sp) {
+      sp.classList.add('hide');
+      sp.style.opacity = '0';
+      sp.style.visibility = 'hidden';
+      sp.style.pointerEvents = 'none';
+      sp.style.display = 'none';
+    }
   }
   setTimeout(hideKmiSplash, 160);
 
@@ -50048,5 +50075,392 @@ setInterval(function() {
   #rbacMatrixTable td.rmx-hide-cell input[type="checkbox"] { accent-color: #ef4444; }
   #rbacMatrixTable td.rmx-hide-cell { background: rgba(239, 68, 68, 0.04); }
 </style>
+
+<style id="kmiChatTickerV3">
+  /* ── Ultra-Sleek WhatsApp-Style Compact Notification Tile ── */
+  #msgNotifBanner {
+    position: fixed !important;
+    right: 10px !important;
+    bottom: 62px !important;
+    z-index: 99999 !important;
+    width: min(300px, calc(100vw - 18px)) !important;
+    padding: 5px 8px !important;
+    border-radius: 12px !important;
+    background: rgba(17, 27, 33, 0.97) !important;
+    border: 1.5px solid #25D366 !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+    backdrop-filter: blur(8px) !important;
+    gap: 3px !important;
+  }
+  #msgNotifBanner .mnb-top {
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    min-height: 28px !important;
+  }
+  #msgNotifBanner .mnb-logo {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 50% !important;
+    border: 1.5px solid #25D366 !important;
+    flex-shrink: 0 !important;
+  }
+  #msgNotifBanner .mnb-body {
+    flex: 1 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1px !important;
+  }
+  #msgNotifBanner .mnb-title-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+  #msgNotifBanner .mnb-title {
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: #25D366 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #msgNotifBanner .mnb-time {
+    font-size: 8.5px !important;
+    color: #8696A0 !important;
+    flex-shrink: 0 !important;
+  }
+  #msgNotifBanner .mnb-text {
+    font-size: 10.5px !important;
+    color: #E9EDEF !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
+    -webkit-line-clamp: 1 !important;
+    line-height: 1.15 !important;
+  }
+  /* Hide bulky second action row — tile tap or tiny X handles it like WhatsApp */
+  #msgNotifBanner .mnb-actions {
+    display: none !important;
+  }
+  #msgNotifBanner .mnb-close {
+    width: 19px !important;
+    height: 19px !important;
+    font-size: 9.5px !important;
+    border-radius: 50% !important;
+    background: rgba(255,255,255,0.08) !important;
+    color: #AEBAC1 !important;
+    border: none !important;
+    flex-shrink: 0 !important;
+    padding: 0 !important;
+  }
+  #msgNotifBanner .mnb-reply-box {
+    margin-top: 3px !important;
+    padding-top: 4px !important;
+    border-top: 1px solid rgba(37, 211, 102, 0.25) !important;
+    gap: 5px !important;
+  }
+  #msgNotifBanner .mnb-reply-box input {
+    height: 26px !important;
+    padding: 3px 9px !important;
+    font-size: 10.5px !important;
+    border-radius: 999px !important;
+    background: #2A3942 !important;
+    color: #E9EDEF !important;
+    border: 1px solid rgba(37, 211, 102, 0.4) !important;
+  }
+  #msgNotifBanner .mnb-send-btn {
+    height: 26px !important;
+    padding: 2px 10px !important;
+    font-size: 10px !important;
+    border-radius: 999px !important;
+    background: #25D366 !important;
+    color: #0B141A !important;
+    font-weight: 800 !important;
+    border: none !important;
+  }
+</style>
+
+<style id="kmiInputGuardV1">
+  .kmi-inp-err {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22) !important;
+    background-color: rgba(239, 68, 68, 0.05) !important;
+  }
+  .kmi-inp-warn {
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22) !important;
+    background-color: rgba(245, 158, 11, 0.05) !important;
+  }
+  .kmi-inp-msg {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-top: 2px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    max-width: 100%;
+    word-break: break-word;
+  }
+  .kmi-inp-msg.is-err { color: #b91c1c; background: rgba(239, 68, 68, 0.12); }
+  .kmi-inp-msg.is-warn { color: #b45309; background: rgba(245, 158, 11, 0.14); }
+</style>
+
+<script id="kmiEnhancementsV11">
+(function() {
+  // =========================================================================
+  // 1. UNIVERSAL LIVE INPUT ERROR & TARGET ANOMALY INDICATOR (ALL MODULES)
+  // =========================================================================
+  function clearGuardBadge(el) {
+    if (!el) return;
+    el.classList.remove('kmi-inp-err', 'kmi-inp-warn');
+    const next = el.nextElementSibling;
+    if (next && next.classList && next.classList.contains('kmi-inp-msg')) {
+      next.remove();
+    }
+  }
+
+  function setGuardBadge(el, level, msg) {
+    clearGuardBadge(el);
+    if (!el || !msg) return;
+    el.classList.add(level === 'err' ? 'kmi-inp-err' : 'kmi-inp-warn');
+    const tag = document.createElement('span');
+    tag.className = 'kmi-inp-msg ' + (level === 'err' ? 'is-err' : 'is-warn');
+    tag.textContent = (level === 'err' ? '⚠ Error: ' : '▲ Warning: ') + msg;
+    el.insertAdjacentElement('afterend', tag);
+  }
+
+  function validateSingleInput(el) {
+    if (!el || el.tagName !== 'INPUT') return;
+    const tp = (el.type || '').toLowerCase();
+    if (tp !== 'number' && tp !== 'text') return;
+    if (el.id === 'lockPassInput' || el.id === 'authPass' || el.id === 'msgComposeInput' || el.id === 'msgNotifReplyInput' || el.id === 'rbacMatrixSearch') return;
+    const raw = String(el.value || '').trim();
+    if (!raw) { clearGuardBadge(el); return; }
+
+    const idL = String(el.id || '').toLowerCase();
+    const phL = String(el.placeholder || '').toLowerCase();
+    const lblEl = el.id ? document.querySelector('label[for="' + el.id + '"]') : null;
+    const pLbl = el.closest('.f-group, .fg, div')?.querySelector('label');
+    const meta = (idL + ' ' + phL + ' ' + (lblEl ? lblEl.textContent : (pLbl ? pLbl.textContent : ''))).toLowerCase();
+
+    const isNumLike = (tp === 'number') || /^[-+]?\d+(\.\d+)?$/.test(raw);
+    if (!isNumLike) { clearGuardBadge(el); return; }
+    const val = Number(raw);
+    if (!Number.isFinite(val)) { setGuardBadge(el, 'err', 'Invalid number'); return; }
+
+    // HTML min/max check
+    if (el.min !== '' && !isNaN(Number(el.min)) && val < Number(el.min)) {
+      setGuardBadge(el, 'err', 'Below minimum (' + el.min + ')'); return;
+    }
+    if (el.max !== '' && !isNaN(Number(el.max)) && val > Number(el.max)) {
+      setGuardBadge(el, 'err', 'Above maximum (' + el.max + ')'); return;
+    }
+
+    // Negative check for physical plant quantities
+    if (val < 0 && /(weight|wt|thick|moist|qty|count|board|hour|hrs|rpm|amp|volt|temp|density|mor|moe|ib|swell|dust|stick|patti|loss|yield|sample|first|second)/.test(meta)) {
+      setGuardBadge(el, 'err', 'Cannot be negative'); return;
+    }
+
+    // Wood Moisture (< 50% target)
+    if (/(woodmoist|moist)/.test(meta) && /(wood|chip|fresh|sample)/.test(meta)) {
+      if (val > 100) { setGuardBadge(el, 'err', 'Moisture > 100% impossible'); return; }
+      if (val >= 50) { setGuardBadge(el, 'warn', 'High vs target (< 50%)'); return; }
+    }
+
+    // Sanding wastage target check
+    if (/(snd|sand|waste|diff)/.test(idL) && /(waste|diff|loss|target)/.test(meta) && !/target/.test(idL)) {
+      const tgt = (typeof sandingTargetKg !== 'undefined' && Number(sandingTargetKg) > 0) ? Number(sandingTargetKg) : 0;
+      if (tgt > 0 && val > tgt) { setGuardBadge(el, 'warn', 'Above target (≤ ' + tgt.toFixed(2) + ' kg)'); return; }
+    }
+
+    // Board thickness sanity check
+    if (/(thick|unsandth|sandth|press.*th)/.test(meta) && !/(wt|weight|kg)/.test(meta)) {
+      if (val > 60) { setGuardBadge(el, 'err', 'Thickness > 60 mm — check entry'); return; }
+      if (val > 0 && val < 1) { setGuardBadge(el, 'warn', 'Very thin (< 1 mm)'); return; }
+    }
+
+    // Percentage sanity check
+    if (/(%|pct|percent|yield|swelling)/.test(meta) && val > 100) {
+      setGuardBadge(el, 'err', 'Cannot exceed 100%'); return;
+    }
+
+    // Hours sanity check
+    if (/(hour|hrs|overtime)/.test(meta) && val > 24) {
+      setGuardBadge(el, 'err', 'Hours > 24 in a day'); return;
+    }
+
+    // Board weight sanity check (per board kg)
+    if (/(unsand|sanded).*wt|board.*wt/.test(meta) && !/(total|sum|bundle)/.test(meta) && val > 250) {
+      setGuardBadge(el, 'warn', 'Very high single-board weight (> 250 kg)'); return;
+    }
+
+    // Density check (MDF range ~300–1200 kg/m³)
+    if (/density/.test(meta) && val > 0 && (val < 300 || val > 1200)) {
+      setGuardBadge(el, 'warn', 'Outside normal MDF density (300–1200)'); return;
+    }
+
+    clearGuardBadge(el);
+  }
+
+  document.addEventListener('input', function(e) { validateSingleInput(e.target); }, true);
+  document.addEventListener('change', function(e) { validateSingleInput(e.target); }, true);
+  document.addEventListener('blur', function(e) { validateSingleInput(e.target); }, true);
+
+  // Alert user gently if clicking a Save button inside a view that has highlighted errors
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    const bt = String(btn.textContent || '').toLowerCase();
+    if (!/(save|submit|add record|update)/.test(bt)) return;
+    const pane = btn.closest('.view-pane.active');
+    if (!pane) return;
+    const errs = pane.querySelectorAll('.kmi-inp-err');
+    if (errs.length > 0 && typeof KMIToast === 'function') {
+      KMIToast('⚠ Please review ' + errs.length + ' highlighted input error(s) before saving.');
+    }
+  }, true);
+
+  // =========================================================================
+  // 2. DO NOT LOCK APP ON REFRESH (AUTO-RESTORE UNLOCKED SESSION)
+  // =========================================================================
+  const KEY_UNLOCKED_FLAG = 'kmi_session_unlocked_v1';
+  const KEY_LAST_VIEW = 'kmi_last_active_view_v1';
+
+  // Keep flag synced with unlock/login/logout
+  try {
+    const origTriggerLock = window.triggerAppLock;
+    if (typeof origTriggerLock === 'function') {
+      window.triggerAppLock = function(manual) {
+        if (manual) localStorage.setItem(KEY_UNLOCKED_FLAG, '0');
+        return origTriggerLock.apply(this, arguments);
+      };
+    }
+    const origUnlockPw = window.unlockWithPassword;
+    if (typeof origUnlockPw === 'function') {
+      window.unlockWithPassword = function() {
+        const res = origUnlockPw.apply(this, arguments);
+        const m = document.getElementById('appLockModal');
+        if (m && m.style.display === 'none') localStorage.setItem(KEY_UNLOCKED_FLAG, '1');
+        return res;
+      };
+    }
+    const origLogout = window.logoutUser || window.doLogout;
+    if (typeof origLogout === 'function') {
+      const fnName = window.logoutUser ? 'logoutUser' : 'doLogout';
+      window[fnName] = function() {
+        localStorage.removeItem(KEY_UNLOCKED_FLAG);
+        return origLogout.apply(this, arguments);
+      };
+    }
+  } catch (e) {}
+
+  // On page boot: if user was previously logged in & unlocked, keep them unlocked on refresh
+  function tryAutoRestoreOnRefresh() {
+    try {
+      const savedRaw = (typeof store !== 'undefined' && typeof KEY_SAVED_AUTH !== 'undefined')
+        ? store.get(KEY_SAVED_AUTH)
+        : localStorage.getItem('kmi_saved_auth');
+      const wasUnlocked = localStorage.getItem(KEY_UNLOCKED_FLAG) !== '0';
+      if (!savedRaw || !wasUnlocked) return;
+      const saved = JSON.parse(savedRaw);
+      if (!saved || !saved.u) return;
+      const uInp = document.getElementById('authUser');
+      const pInp = document.getElementById('authPass');
+      if (uInp && !uInp.value) uInp.value = saved.baseU || saved.u;
+      if (pInp && !pInp.value && saved.p) pInp.value = saved.p;
+      if (saved.u && saved.p && typeof submitAuth === 'function') {
+        submitAuth();
+      } else if (saved.u && saved.p && typeof handleAuthLogin === 'function') {
+        handleAuthLogin();
+      }
+      const lastV = sessionStorage.getItem(KEY_LAST_VIEW);
+      if (lastV && typeof switchView === 'function') {
+        setTimeout(function() { switchView(lastV); }, 350);
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('load', function() {
+    setTimeout(tryAutoRestoreOnRefresh, 180);
+  });
+
+  // =========================================================================
+  // 3. ANDROID / BROWSER BACK BUTTON RETURNS TO PREVIOUS MODULE / HUB
+  // =========================================================================
+  let _isHandlingPop = false;
+  window._kmiViewHistory = ['viewHome'];
+
+  const _origSwitch = window.switchView;
+  if (typeof _origSwitch === 'function') {
+    window.switchView = function(viewId, btn) {
+      const curActive = document.querySelector('.view-pane.active');
+      const curId = curActive ? curActive.id : '';
+      const out = _origSwitch.apply(this, arguments);
+      try {
+        if (viewId) sessionStorage.setItem(KEY_LAST_VIEW, viewId);
+        if (!_isHandlingPop && viewId && viewId !== curId) {
+          if (window._kmiViewHistory[window._kmiViewHistory.length - 1] !== viewId) {
+            window._kmiViewHistory.push(viewId);
+            if (window._kmiViewHistory.length > 40) window._kmiViewHistory.shift();
+          }
+          history.pushState({ kmiView: viewId }, '', '#' + viewId);
+        }
+      } catch (e) {}
+      return out;
+    };
+  }
+
+  window.addEventListener('popstate', function(ev) {
+    try {
+      // If a modal is open, close it first instead of switching view
+      const openModal = document.querySelector('.modal-bg[style*="display: flex"], .modal-bg[style*="display:flex"]');
+      if (openModal && openModal.id !== 'authModal' && openModal.id !== 'appLockModal') {
+        openModal.style.display = 'none';
+        return;
+      }
+      let target = ev && ev.state && ev.state.kmiView;
+      if (!target) {
+        if (window._kmiViewHistory.length > 1) {
+          window._kmiViewHistory.pop();
+          target = window._kmiViewHistory[window._kmiViewHistory.length - 1];
+        } else {
+          target = 'viewHome';
+        }
+      }
+      if (target && typeof window.switchView === 'function') {
+        _isHandlingPop = true;
+        window.switchView(target);
+        _isHandlingPop = false;
+      }
+    } catch (e) {
+      _isHandlingPop = false;
+    }
+  });
+
+  // Seed initial history state so first Back press returns to Home/previous module
+  try {
+    const startView = (document.querySelector('.view-pane.active') || {}).id || 'viewHome';
+    history.replaceState({ kmiView: startView }, '', '#' + startView);
+  } catch (e) {}
+
+  // =========================================================================
+  // 4. BACKGROUND KEEP-ALIVE & INSTANT NOTIFICATION CONFIG SYNC
+  // =========================================================================
+  try {
+    window.addEventListener('online', function() {
+      if (typeof pollMessengerInbox === 'function') pollMessengerInbox();
+      if (typeof flushMsgPopupQueue === 'function') flushMsgPopupQueue();
+    });
+    // Mark unlocked flag on successful login click
+    document.addEventListener('click', function(e) {
+      const b = e.target && e.target.closest ? e.target.closest('#authModal button') : null;
+      if (b) localStorage.setItem(KEY_UNLOCKED_FLAG, '1');
+    }, true);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
