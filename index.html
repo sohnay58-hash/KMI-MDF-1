@@ -6231,6 +6231,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <button type="button" class="btn-xs" onclick="toggleMyAccPassVis()">👁️</button>
         </div>
       </div>
+      <div>
+        <label style="display:block; font-size:11px; font-weight:700; color:var(--text-2); margin-bottom:4px;">🔒 App Auto-Lock Timeout</label>
+        <select id="myAccLockTimeout" style="width:100%;">
+          <option value="1">1 Minute</option>
+          <option value="2">2 Minutes</option>
+          <option value="5">5 Minutes (Default)</option>
+          <option value="10">10 Minutes</option>
+          <option value="15">15 Minutes</option>
+          <option value="30">30 Minutes</option>
+          <option value="60">60 Minutes</option>
+          <option value="0">Never / Off</option>
+        </select>
+      </div>
     </div>
 
     <div style="display:flex; justify-content:flex-end; gap:8px;">
@@ -20344,8 +20357,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const fSamples = sndState.samples;
       const isSampleWise = sndState.viewMode === 'SAMPLE';
       document.getElementById('repDateRangeBadge').textContent = sndState.label || bounds.label;
-      document.getElementById('repActiveTitle').value = isSampleWise ? 'Sanding Wastage Sample-Wise Report' : 'Sanding & Wastage Analysis Report';
-      document.getElementById('repGraphHeading').textContent = isSampleWise ? '🪚 Sample-Wise Sanding Wastage (kg)' : '🪚 Sanding Wastage (kg) & Shift Wastage %';
+      document.getElementById('repActiveTitle').value = isSampleWise ? 'Sanding Sticks and Dust Weight Report (Sample-Wise)' : 'Sanding Sticks and Dust Weight Report';
+      document.getElementById('repGraphHeading').textContent = isSampleWise ? '🪚 Sample-Wise Sanding Sticks & Dust Weight (kg)' : '🪚 Sanding Wastage (kg) & Shift Wastage %';
 
       let sumBundles = 0, sumBds = 0, sumSticks = 0, sumDust = 0, sumTotal = 0, sumPct = 0, sumMgn = 0, cMgn = 0, shiftProdEstTot = 0;
       fSnd.forEach(function(r) {
@@ -20399,7 +20412,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           { label: 'Dust (kg)', data: fSnd.map(function(r) { return Number(r.dust || 0); }), backgroundColor: 'rgba(56,189,248,0.8)', borderRadius: 6 }
         ];
       }
-      lastReportShareText = '*🪚 KMI SANDING WASTAGE REPORT (' + (sndState.label || bounds.label) + ')*\nReports: *' + fSnd.length + '* | Samples: *' + sumBundles + '* (' + sumBds + ' Bds)\nPatti: *' + sumSticks.toFixed(2) + ' kg* | Dust: *' + sumDust.toFixed(2) + ' kg*\nTotal Wastage: *' + sumTotal.toFixed(2) + ' kg* (Avg *' + avgPct + '%*)';
+      lastReportShareText = '*🪚 KMI SANDING STICKS AND DUST WEIGHT REPORT (' + (sndState.label || bounds.label) + ')*\nReports: *' + fSnd.length + '* | Samples: *' + sumBundles + '* (' + sumBds + ' Bds)\nPatti: *' + sumSticks.toFixed(2) + ' kg* | Dust: *' + sumDust.toFixed(2) + ' kg*\nTotal Wastage: *' + sumTotal.toFixed(2) + ' kg* (Avg *' + avgPct + '%*)';
 
     } else if (activeConsolidatedType === 'parameters') {
       document.getElementById('repActiveTitle').value = 'Production Parameters & Speeds Report';
@@ -21743,6 +21756,33 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const shiftFull = /all/i.test(shRaw) ? 'All Shifts' : (shRaw.replace(/\s*shift$/i, '') + ' Shift');
     const shiftShort = /all/i.test(shRaw) ? 'ALL' : shRaw.replace(/\s*shift$/i, '').toUpperCase();
 
+    const woodGroupMap = new Map();
+    sampleRows.forEach(function(s) {
+      const key = String(s.wood || 'Unknown').trim() || 'Unknown';
+      const norm = key.toLowerCase();
+      if (!woodGroupMap.has(norm)) {
+        woodGroupMap.set(norm, { wood: key, samples: [], sumFirst: 0, sumSecond: 0, sumPct: 0 });
+      }
+      const g = woodGroupMap.get(norm);
+      g.samples.push(s);
+      g.sumFirst += Number(s.firstWt || 0);
+      g.sumSecond += Number(s.secondWt || 0);
+      g.sumPct += Number(s.pct || 0);
+    });
+    const woodGroups = Array.from(woodGroupMap.values()).map(function(g) {
+      const cnt = g.samples.length || 1;
+      const avgPct = g.sumPct / cnt;
+      return {
+        wood: g.wood,
+        count: g.samples.length,
+        avgFirst: g.sumFirst / cnt,
+        avgSecond: g.sumSecond / cnt,
+        avgPct: avgPct,
+        ok: avgPct < 50,
+        samples: g.samples
+      };
+    });
+
     return {
       periodTag: periodTag,
       dateFmt: dateFmt,
@@ -21760,6 +21800,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       avgSecond: avgSecond,
       isOk: overallAvg < 50,
       woodTypes: woodTypes,
+      woodGroups: woodGroups,
       sampleRows: sampleRows,
       logRows: logRows
     };
@@ -21794,7 +21835,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const bh = (v / yMax) * plotH;
       const bx = padL + idx * slotW + (slotW - barW) / 2;
       const by = padT + plotH - bh;
-      svg += '<rect x="' + bx + '" y="' + by + '" width="' + barW + '" height="' + Math.max(2, bh) + '" rx="3" fill="' + (v < 50 ? '#143356' : '#b91c1c') + '"/>';
+      svg += '<rect x="' + bx + '" y="' + by + '" width="' + barW + '" height="' + Math.max(2, bh) + '" rx="3" fill="' + (b.color || (v < 50 ? '#143356' : '#b91c1c')) + '"/>';
       svg += '<text x="' + (bx + barW / 2) + '" y="' + (by - 5) + '" text-anchor="middle" font-size="10.5" fill="#0f2947" font-weight="800">' + v.toFixed(2) + '%</text>';
       svg += '<text x="' + (bx + barW / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10" fill="#334155" font-weight="600">' + escapeHtml(String(b.label || '')) + '</text>';
     });
@@ -21811,14 +21852,45 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     const logoSrc = (typeof KMI_LOGO_BADGE !== 'undefined' && KMI_LOGO_BADGE) ? KMI_LOGO_BADGE : ((typeof KMI_LOGO_WATERMARK !== 'undefined' && KMI_LOGO_WATERMARK) ? KMI_LOGO_WATERMARK : '');
     const logoHtml = logoSrc ? ('<div class="fw-exec-logo-pill"><img src="' + logoSrc + '" alt="KMI"></div>') : '<div class="fw-exec-logo-pill"><strong style="color:#0f2947;font-size:16px;letter-spacing:0.5px;">KMI Group</strong></div>';
-    const avgBar = [{ label: 'Sample Avg', val: data.overallAvg }];
-    const distBars = data.sampleRows.length ? data.sampleRows.slice(0, 12).map(function(s) { return { label: s.no, val: s.pct }; }) : [{ label: 'No Data', val: 0 }];
+    const _hPal = [
+      { bar: '#b91c1c', tint: '#fee2e2', txt: '#b91c1c' },
+      { bar: '#2563eb', tint: '#dbeafe', txt: '#1d4ed8' },
+      { bar: '#0f766e', tint: '#ccfbf1', txt: '#0f766e' },
+      { bar: '#7c3aed', tint: '#ede9fe', txt: '#6d28d9' }
+    ];
+    const _hWgs = Array.isArray(data.woodGroups) ? data.woodGroups : [];
+    const _hColMap = {};
+    _hWgs.forEach(function(g, gi) { _hColMap[String(g.wood || '').toLowerCase()] = _hPal[gi % _hPal.length]; });
+    const avgBar = _hWgs.length > 0
+      ? _hWgs.map(function(g, gi) { return { label: g.wood + ' Avg', val: g.avgPct, color: _hPal[gi % _hPal.length].bar }; }).concat([{ label: 'Combined Avg', val: data.overallAvg, color: '#1e3a5f' }])
+      : [{ label: 'Sample Avg', val: data.overallAvg, color: data.isOk ? '#1e3a5f' : '#b91c1c' }];
+    const distBars = data.sampleRows.length ? data.sampleRows.slice(0, 12).map(function(s) {
+      const _pc = _hColMap[String(s.wood || '').toLowerCase()];
+      return { label: s.no, val: s.pct, color: _pc ? _pc.bar : '#1e3a5f' };
+    }) : [{ label: 'No Data', val: 0, color: '#94a3b8' }];
+
+    const woodGroupSummaryHtml = (Array.isArray(data.woodGroups) && data.woodGroups.length)
+      ? ('<div class="fw-exec-sec-title">WOOD TYPE MOISTURE SEGREGATION</div>' +
+         '<div class="fw-exec-tbl-wrap" style="margin-bottom:10px;"><table class="fw-exec-tbl"><thead><tr><th>WOOD TYPE</th><th>SAMPLES</th><th>AVG FIRST WT (g)</th><th>AVG SECOND WT (g)</th><th>MOISTURE AVG (%)</th><th>TARGET (&lt; 50%)</th><th>STATUS</th></tr></thead><tbody>' +
+         data.woodGroups.map(function(g) {
+           return '<tr><td><strong>' + escapeHtml(g.wood) + '</strong></td><td>' + g.count + '</td><td>' + g.avgFirst.toFixed(2) + '</td><td>' + g.avgSecond.toFixed(2) + '</td><td><strong>' + g.avgPct.toFixed(2) + '%</strong></td><td>&lt; 50%</td><td style="font-weight:800;color:' + (g.ok ? '#15803d' : '#b91c1c') + ';">' + (g.ok ? 'OK' : 'HIGH') + '</td></tr>';
+         }).join('') +
+         '<tr class="fw-avg-row"><td>COMBINED AVG</td><td>' + data.totalSamples + '</td><td>' + data.avgFirst.toFixed(2) + '</td><td>' + data.avgSecond.toFixed(2) + '</td><td>' + data.overallAvg.toFixed(2) + '%</td><td>&lt; 50%</td><td>' + (data.isOk ? 'OK' : 'HIGH') + '</td></tr>' +
+         '</tbody></table></div>')
+      : '';
 
     const sampleBodyHtml = data.sampleRows.length
-      ? data.sampleRows.map(function(s) {
-          return '<tr><td>' + escapeHtml(s.no) + '</td><td>' + escapeHtml(s.wood) + '</td><td>' + s.firstWt.toFixed(2) + '</td><td>' + s.secondWt.toFixed(2) + '</td><td>' + s.pct.toFixed(2) + '%</td><td>&lt; 50%</td><td style="font-weight:800;color:' + (s.ok ? '#15803d' : '#b91c1c') + ';">' + (s.ok ? 'OK' : 'HIGH') + '</td></tr>';
-        }).join('') +
-        '<tr class="fw-avg-row"><td>AVERAGE</td><td>' + escapeHtml(data.woodTypes) + '</td><td>' + data.avgFirst.toFixed(2) + '</td><td>' + data.avgSecond.toFixed(2) + '</td><td>' + data.overallAvg.toFixed(2) + '%</td><td>&lt; 50%</td><td>' + (data.isOk ? 'OK' : 'HIGH') + '</td></tr>'
+      ? ((Array.isArray(data.woodGroups) && data.woodGroups.length > 1)
+          ? data.woodGroups.map(function(g) {
+              return g.samples.map(function(s) {
+                return '<tr><td>' + escapeHtml(s.no) + '</td><td>' + escapeHtml(s.wood) + '</td><td>' + s.firstWt.toFixed(2) + '</td><td>' + s.secondWt.toFixed(2) + '</td><td>' + s.pct.toFixed(2) + '%</td><td>&lt; 50%</td><td style="font-weight:800;color:' + (s.ok ? '#15803d' : '#b91c1c') + ';">' + (s.ok ? 'OK' : 'HIGH') + '</td></tr>';
+              }).join('') +
+              '<tr style="background:#eef6ff;font-weight:800;"><td>' + escapeHtml(g.wood.toUpperCase()) + ' AVG</td><td>' + g.count + ' Samples</td><td>' + g.avgFirst.toFixed(2) + '</td><td>' + g.avgSecond.toFixed(2) + '</td><td>' + g.avgPct.toFixed(2) + '%</td><td>&lt; 50%</td><td style="color:' + (g.ok ? '#15803d' : '#b91c1c') + ';">' + (g.ok ? 'OK' : 'HIGH') + '</td></tr>';
+            }).join('')
+          : data.sampleRows.map(function(s) {
+              return '<tr><td>' + escapeHtml(s.no) + '</td><td>' + escapeHtml(s.wood) + '</td><td>' + s.firstWt.toFixed(2) + '</td><td>' + s.secondWt.toFixed(2) + '</td><td>' + s.pct.toFixed(2) + '%</td><td>&lt; 50%</td><td style="font-weight:800;color:' + (s.ok ? '#15803d' : '#b91c1c') + ';">' + (s.ok ? 'OK' : 'HIGH') + '</td></tr>';
+            }).join('')) +
+        '<tr class="fw-avg-row"><td>COMBINED AVG</td><td>' + escapeHtml(data.woodTypes) + ' (' + data.totalSamples + ')</td><td>' + data.avgFirst.toFixed(2) + '</td><td>' + data.avgSecond.toFixed(2) + '</td><td>' + data.overallAvg.toFixed(2) + '%</td><td>&lt; 50%</td><td>' + (data.isOk ? 'OK' : 'HIGH') + '</td></tr>'
       : '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:16px;">No individual chip sample records for selected filter.</td></tr>';
 
     const logBodyHtml = data.logRows.length
@@ -21857,8 +21929,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           '</div>' +
           '<div class="fw-exec-kpis">' +
             '<div class="fw-exec-kpi"><div class="k-lbl">MOISTURE REPORTS</div><div class="k-val">' + data.reportCount + '</div><div class="k-sub">Recorded Reports</div><div class="k-foot"><span class="fw-exec-pill-ok">ACTIVE</span>' + _fwSvgSparkline('#102a49') + '</div></div>' +
-            '<div class="fw-exec-kpi"><div class="k-lbl">TOTAL SAMPLES</div><div class="k-val">' + data.totalSamples + '</div><div class="k-sub">Tested Chip Samples</div><div class="k-foot"><span class="fw-exec-pill-ok">VERIFIED</span>' + _fwSvgSparkline('#102a49') + '</div></div>' +
-            '<div class="fw-exec-kpi"><div class="k-lbl">AVG MOISTURE %</div><div class="k-val">' + data.overallAvg.toFixed(2) + '%</div><div class="k-sub">Target Range: &lt; 50%</div><div class="k-foot"><span class="' + (data.isOk ? 'fw-exec-pill-ok' : 'fw-exec-pill-high') + '">' + (data.isOk ? 'OK' : 'HIGH') + '</span>' + _fwSvgSparkline(data.isOk ? '#16a34a' : '#dc2626') + '</div></div>' +
+            '<div class="fw-exec-kpi"><div class="k-lbl">TOTAL SAMPLES</div><div class="k-val">' + data.totalSamples + '</div><div class="k-sub">' + (_hWgs.length ? _hWgs.map(function(g, gi) { return '<span style="font-weight:700;color:' + _hPal[gi % _hPal.length].txt + ';">' + escapeHtml(g.wood) + ': ' + g.count + '</span>'; }).join(' | ') : 'Tested Chip Samples') + '</div><div class="k-foot"><span class="fw-exec-pill-ok">VERIFIED</span>' + _fwSvgSparkline('#102a49') + '</div></div>' +
+            '<div class="fw-exec-kpi"><div class="k-lbl">AVG MOISTURE %</div><div class="k-val">' + data.overallAvg.toFixed(2) + '%</div><div class="k-sub">' + (_hWgs.length ? _hWgs.map(function(g, gi) { return '<span style="font-weight:700;color:' + _hPal[gi % _hPal.length].txt + ';">' + escapeHtml(g.wood) + ': ' + g.avgPct.toFixed(2) + '%</span>'; }).join(' | ') : 'Target Range: &lt; 50%') + '</div><div class="k-foot"><span class="' + (data.isOk ? 'fw-exec-pill-ok' : 'fw-exec-pill-high') + '">' + (data.isOk ? 'OK' : 'HIGH') + '</span>' + _fwSvgSparkline(data.isOk ? '#16a34a' : '#dc2626') + '</div></div>' +
             '<div class="fw-exec-kpi"><div class="k-lbl">SHIFT</div><div class="k-val" style="font-size:21px;">' + escapeHtml(data.shiftFull) + '</div><div class="k-sub">Shift: ' + escapeHtml(data.shiftNameOnly) + '</div><div class="k-foot"><span class="fw-exec-pill-day">' + escapeHtml(data.shiftShort) + '</span></div></div>' +
           '</div>' +
           '<div class="fw-exec-subbar">Wood Type: ' + escapeHtml(data.woodTypes) + ' &nbsp;|&nbsp; Oven Temp: ' + escapeHtml(data.ovenTemp) + ' &nbsp;|&nbsp; Drying Time: ' + escapeHtml(data.dryingTime) + ' &nbsp;|&nbsp; Target Range: &lt; 50%</div>' +
@@ -21867,6 +21939,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             '<div class="fw-exec-chart-card"><div class="fw-exec-chart-hdr"><span>Average Wood Moisture % vs Target</span><span class="' + (data.isOk ? 'fw-exec-pill-ok' : 'fw-exec-pill-high') + '">' + (data.isOk ? 'OK' : 'HIGH') + '</span></div>' + _fwSvgBarChart(avgBar, 50, true) + '</div>' +
             '<div class="fw-exec-chart-card"><div class="fw-exec-chart-hdr"><span>Sample Moisture Distribution</span><span>' + data.overallAvg.toFixed(2) + '%</span></div>' + _fwSvgBarChart(distBars, 50, false) + '</div>' +
           '</div>' +
+          woodGroupSummaryHtml +
           '<div class="fw-exec-sec-title">INDIVIDUAL SAMPLE MOISTURE LOG</div>' +
           '<div class="fw-exec-tbl-wrap"><table class="fw-exec-tbl"><thead><tr><th>SAMPLE NO.</th><th>WOOD TYPE</th><th>FIRST WEIGHT (g)</th><th>SECOND WEIGHT (g)</th><th>MOISTURE (%)</th><th>TARGET (&lt; 50%)</th><th>STATUS</th></tr></thead><tbody>' + sampleBodyHtml + '</tbody></table></div>' +
           '<div class="fw-exec-sec-title">WOOD CHIP MOISTURE LOG</div>' +
@@ -21878,7 +21951,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   async function buildFreshWoodReportCanvases() {
     const data = _lastWoodReportData || _getWoodReportViewData(woodRecords || [], getConsolidatedDateBounds(), 'All Shifts');
-    const W = 1240, H = 1754, pad = 34;
+    const _wgExtra = (data && Array.isArray(data.woodGroups) && data.woodGroups.length) ? (120 + data.woodGroups.length * 42) : 0;
+    const W = 1240, H = 1754 + _wgExtra, pad = 34;
     const canvas = document.createElement('canvas');
     const _dpi = 2; canvas.width = W * _dpi; canvas.height = H * _dpi;
     const ctx = canvas.getContext('2d');
@@ -21947,10 +22021,23 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const gap = 16;
     const kw = (W - pad * 2 - gap * 3) / 4;
     const kh = 148;
+    const _wgList = Array.isArray(data.woodGroups) ? data.woodGroups : [];
+    const _wgPalette = [
+      { bar: '#b91c1c', tint: '#fee2e2', txt: '#b91c1c' },
+      { bar: '#2563eb', tint: '#dbeafe', txt: '#1d4ed8' },
+      { bar: '#0f766e', tint: '#ccfbf1', txt: '#0f766e' },
+      { bar: '#7c3aed', tint: '#ede9fe', txt: '#6d28d9' }
+    ];
+    const _wgColMap = {};
+    _wgList.forEach(function(g, gi) { _wgColMap[String(g.wood || '').toLowerCase()] = _wgPalette[gi % _wgPalette.length]; });
+    const _wgCountSub = _wgList.length ? _wgList.map(function(g) { return g.wood + ': ' + g.count; }).join('  |  ') : 'Tested Chip Samples';
+    const _wgAvgSub = _wgList.length ? _wgList.map(function(g) { return g.wood + ': ' + g.avgPct.toFixed(2) + '%'; }).join(' | ') : 'Target Range: < 50%';
+    const _wgTypesLbl = _wgList.length ? _wgList.map(function(g) { return g.wood + ' (' + g.count + ' Samples)'; }).join(', ') : data.woodTypes;
+
     const kpiDefs = [
       { lbl: 'MOISTURE REPORTS', val: String(data.reportCount), sub: 'Recorded Reports', badge: 'ACTIVE', bFill: '#dcfce7', bTxt: '#15803d' },
-      { lbl: 'TOTAL SAMPLES', val: String(data.totalSamples), sub: 'Tested Chip Samples', badge: 'VERIFIED', bFill: '#dcfce7', bTxt: '#15803d' },
-      { lbl: 'AVG MOISTURE %', val: data.overallAvg.toFixed(2) + '%', sub: 'Target Range: < 50%', badge: data.isOk ? 'OK' : 'HIGH', bFill: data.isOk ? '#dcfce7' : '#fee2e2', bTxt: data.isOk ? '#15803d' : '#b91c1c' },
+      { lbl: 'TOTAL SAMPLES', val: String(data.totalSamples), sub: _wgCountSub, badge: 'VERIFIED', bFill: '#dcfce7', bTxt: '#15803d' },
+      { lbl: 'AVG MOISTURE %', val: data.overallAvg.toFixed(2) + '%', sub: _wgAvgSub, badge: data.isOk ? 'OK' : 'HIGH', bFill: data.isOk ? '#dcfce7' : '#fee2e2', bTxt: data.isOk ? '#15803d' : '#b91c1c' },
       { lbl: 'SHIFT', val: data.shiftFull, sub: 'Shift: ' + data.shiftNameOnly, badge: data.shiftShort, bFill: '#dbeafe', bTxt: '#1e3a8a' }
     ];
     kpiDefs.forEach(function(k, idx) {
@@ -21968,7 +22055,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     y += kh + 12;
     rr(pad, y, W - pad * 2, 42, 8, '#f8fafc', '#d5e0ec');
     ctx.fillStyle = '#334155'; ctx.font = 'bold 15px Arial, sans-serif';
-    ctx.fillText('Wood Type: ' + data.woodTypes + '   |   Oven Temp: ' + data.ovenTemp + '   |   Drying Time: ' + data.dryingTime + '   |   Target Range: < 50%', pad + 18, y + 26);
+    ctx.fillText('Wood Types: ' + _wgTypesLbl + '   |   Oven Temp: ' + data.ovenTemp + '   |   Drying Time: ' + data.dryingTime + '   |   Target Range: < 50%', pad + 18, y + 26);
 
     // ADVANCED MOISTURE ANALYTICS
     y += 66;
@@ -22010,8 +22097,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const bh = (v / yMax) * pH;
         const rx = pL + idx * slot + (slot - bw) / 2;
         const ry = pB - bh;
-        rr(rx, ry, bw, Math.max(3, bh), 4, v < 50 ? '#143356' : '#b91c1c', null);
-        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 15px Arial, sans-serif';
+        const _bCol = b.color || (v < 50 ? '#143356' : '#b91c1c');
+        rr(rx, ry, bw, Math.max(3, bh), 4, _bCol, null);
+        ctx.fillStyle = _bCol; ctx.font = 'bold 14.5px Arial, sans-serif';
         const vl = v.toFixed(2) + '%';
         ctx.fillText(vl, rx + (bw - ctx.measureText(vl).width) / 2, ry - 8);
         ctx.fillStyle = '#334155'; ctx.font = '14px Arial, sans-serif';
@@ -22020,9 +22108,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
     };
 
-    drawBarCard(pad, y, 'Average Wood Moisture % vs Target', data.isOk ? 'OK' : 'HIGH', true, [{ label: 'Sample Avg', val: data.overallAvg }], 'Target Max < 50%');
-    const cBars = data.sampleRows.length ? data.sampleRows.slice(0, 10).map(function(s) { return { label: s.no, val: s.pct }; }) : [{ label: 'No Data', val: 0 }];
-    drawBarCard(pad + cw + 18, y, 'Sample Moisture Distribution', data.overallAvg.toFixed(2) + '%', false, cBars, '50%');
+    const _fwGrpBars = _wgList.length > 0
+      ? _wgList.map(function(g, gi) { return { label: String(g.wood || '').slice(0, 10) + ' Avg', val: g.avgPct, color: _wgPalette[gi % _wgPalette.length].bar }; }).concat([{ label: 'Combined Avg', val: data.overallAvg, color: '#1e3a5f' }])
+      : [{ label: 'Sample Avg', val: data.overallAvg, color: data.isOk ? '#1e3a5f' : '#b91c1c' }];
+    drawBarCard(pad, y, 'Average Wood Moisture % vs Target', data.isOk ? 'OK' : 'HIGH', true, _fwGrpBars, 'Target Max < 50%');
+    const cBars = data.sampleRows.length ? data.sampleRows.slice(0, 10).map(function(s) {
+      const _pc = _wgColMap[String(s.wood || '').toLowerCase()];
+      return { label: s.no, val: s.pct, color: _pc ? _pc.bar : '#1e3a5f' };
+    }) : [{ label: 'No Data', val: 0, color: '#94a3b8' }];
+    drawBarCard(pad + cw + 18, y, 'Sample Moisture Distribution', data.overallAvg.toFixed(2) + '%', false, cBars, 'Target Max < 50%');
 
     // Helper for tables
     const drawTable = (startY, titleTxt, cols, rows, avgRow) => {
@@ -22037,12 +22131,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       cols.forEach(function(c, i) { ctx.fillText(c, pad + i * colW + 12, ty + 26); });
       ty += 42;
       rows.forEach(function(r, ri) {
-        ctx.fillStyle = ri % 2 === 0 ? '#ffffff' : '#f8fafc';
+        const isObj = r && !Array.isArray(r) && Array.isArray(r.cells);
+        const cells = isObj ? r.cells : r;
+        const rBg = isObj && r.bg ? r.bg : (ri % 2 === 0 ? '#ffffff' : '#f8fafc');
+        const rBold = isObj && r.bold;
+        ctx.fillStyle = rBg;
         ctx.fillRect(pad, ty, tblW, rH);
-        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+        ctx.strokeStyle = isObj && r.stroke ? r.stroke : '#e2e8f0'; ctx.lineWidth = 1;
         ctx.strokeRect(pad, ty, tblW, rH);
-        ctx.fillStyle = '#1e293b'; ctx.font = '14px Arial, sans-serif';
-        r.forEach(function(cell, i) { ctx.fillText(String(cell).slice(0, 22), pad + i * colW + 12, ty + 24); });
+        cells.forEach(function(cell, i) {
+          const cCol = (isObj && r.colors && r.colors[i]) ? r.colors[i] : (isObj && r.fg ? r.fg : '#1e293b');
+          ctx.fillStyle = cCol;
+          ctx.font = (rBold ? 'bold ' : '') + '13.5px Arial, sans-serif';
+          ctx.fillText(String(cell).slice(0, 26), pad + i * colW + 12, ty + 24);
+        });
         ty += rH;
       });
       if (avgRow) {
@@ -22058,17 +22160,49 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     };
 
     y += ch + 38;
-    const sRows = data.sampleRows.slice(0, 10).map(function(s) {
-      return [s.no, s.wood, s.firstWt.toFixed(2), s.secondWt.toFixed(2), s.pct.toFixed(2) + '%', '< 50%', s.ok ? 'OK' : 'HIGH'];
+    const sRows = [];
+    data.sampleRows.slice(0, 12).forEach(function(s) {
+      const _pc = _wgColMap[String(s.wood || '').toLowerCase()] || _wgPalette[0];
+      sRows.push({
+        cells: [s.no, s.wood, s.firstWt.toFixed(2), s.secondWt.toFixed(2), s.pct.toFixed(2) + '%', '< 50%', s.ok ? 'OK' : 'HIGH'],
+        colors: ['#1e293b', _pc.txt, '#1e293b', '#1e293b', _pc.txt, '#334155', s.ok ? '#15803d' : '#b91c1c']
+      });
     });
-    const sAvg = ['AVERAGE', data.woodTypes, data.avgFirst.toFixed(2), data.avgSecond.toFixed(2), data.overallAvg.toFixed(2) + '%', '< 50%', data.isOk ? 'OK' : 'HIGH'];
+    _wgList.forEach(function(g, gi) {
+      const _pc = _wgPalette[gi % _wgPalette.length];
+      sRows.push({
+        cells: [g.wood.toUpperCase() + ' AVG (' + g.count + ')', g.wood, g.avgFirst.toFixed(2), g.avgSecond.toFixed(2), g.avgPct.toFixed(2) + '%', '< 50%', g.ok ? 'OK' : 'HIGH'],
+        bg: _pc.tint,
+        stroke: _pc.bar,
+        bold: true,
+        colors: [_pc.txt, _pc.txt, '#0f172a', '#0f172a', _pc.txt, '#334155', g.ok ? '#15803d' : '#b91c1c']
+      });
+    });
+    const sAvg = ['COMBINED AVG (' + data.totalSamples + ')', data.woodTypes, data.avgFirst.toFixed(2), data.avgSecond.toFixed(2), data.overallAvg.toFixed(2) + '%', '< 50%', data.isOk ? 'OK' : 'HIGH'];
     y = drawTable(y, 'INDIVIDUAL SAMPLE MOISTURE LOG', ['SAMPLE NO.', 'WOOD TYPE', 'FIRST WEIGHT (g)', 'SECOND WEIGHT (g)', 'MOISTURE (%)', 'TARGET (< 50%)', 'STATUS'], sRows, sRows.length ? sAvg : null);
 
-    y += 38;
-    const lRows = data.logRows.slice(0, 8).map(function(l) {
-      return [l.date, l.deptShift, l.ovenTime, String(l.samples), l.overallAvg.toFixed(2) + '%', l.ok ? 'OK' : 'HIGH', l.remarks];
+    y += 34;
+    const lRows = data.logRows.slice(0, 6).map(function(l) {
+      return {
+        cells: [l.date, l.deptShift, l.ovenTime, String(l.samples), l.overallAvg.toFixed(2) + '%', l.ok ? 'OK' : 'HIGH', l.remarks],
+        colors: ['#1e293b', '#1e293b', '#1e293b', '#1e293b', '#1e293b', l.ok ? '#15803d' : '#b91c1c', '#334155']
+      };
     });
-    const lAvg = ['AVERAGE', data.shiftFull, data.ovenTemp + ' / ' + data.dryingTime, String(data.totalSamples), data.overallAvg.toFixed(2) + '%', data.isOk ? 'OK' : 'HIGH', data.isOk ? 'Range < 50% OK' : 'Above 50% Target'];
+    _wgList.forEach(function(g, gi) {
+      const _pc = _wgPalette[gi % _wgPalette.length];
+      const _dv = g.avgPct - 50;
+      const _rem = _dv >= 0 ? ('Above 50% Target (+' + _dv.toFixed(2) + '%)') : ('Below 50% Target (' + _dv.toFixed(2) + '%)');
+      lRows.push({
+        cells: [g.wood.toUpperCase() + ' SUMMARY', data.shiftFull + ' (' + g.count + ' Spl)', data.ovenTemp + ' / ' + data.dryingTime, String(g.count), g.avgPct.toFixed(2) + '%', g.ok ? 'OK' : 'HIGH', _rem],
+        bg: _pc.tint,
+        stroke: _pc.bar,
+        bold: true,
+        colors: [_pc.txt, '#1e293b', '#1e293b', '#0f172a', _pc.txt, g.ok ? '#15803d' : '#b91c1c', '#334155']
+      });
+    });
+    const _allDv = data.overallAvg - 50;
+    const _allRem = _allDv >= 0 ? ('Above 50% Target (+' + _allDv.toFixed(2) + '%)') : ('Below 50% Target (' + _allDv.toFixed(2) + '%)');
+    const lAvg = ['COMBINED AVERAGE', data.shiftFull + ' (All Wood)', data.ovenTemp + ' / ' + data.dryingTime, String(data.totalSamples), data.overallAvg.toFixed(2) + '%', data.isOk ? 'OK' : 'HIGH', _allRem];
     drawTable(y, 'WOOD CHIP MOISTURE LOG', ['DATE', 'DEPT / SHIFT', 'OVEN / TIME', 'SAMPLES', 'OVERALL AVG', 'TARGET (< 50%)', 'REMARKS'], lRows, lRows.length ? lAvg : null);
 
     // Subtle KMI Watermark + Footer
@@ -28109,6 +28243,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       pwEl.value = (uObj && uObj.p) ? uObj.p : '';
       pwEl.type = 'password';
     }
+    const ltEl = document.getElementById('myAccLockTimeout');
+    if (ltEl && typeof getUserAppLockMinutes === 'function') ltEl.value = String(getUserAppLockMinutes());
     if (rlEl) rlEl.textContent = activeUserName + ' (' + String(activeUserRole || 'user').toUpperCase() + ')' + (curDesig ? (' • ' + curDesig) : '');
     applySidebarUserPhoto();
     m.style.display = 'flex';
@@ -28141,6 +28277,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     found.customU = (newUn.toLowerCase() === String(found.u).toLowerCase()) ? '' : newUn;
     found.p = newPw;
     found.desig = newDesig;
+    const _ltEl = document.getElementById('myAccLockTimeout');
+    if (_ltEl && typeof setUserAppLockMinutes === 'function') setUserAppLockMinutes(Number(_ltEl.value));
     if (typeof applyUserDesignationUI === 'function') applyUserDesignationUI(newDesig);
 
     const oldPhoto = getUserPhotoUrlFor(activeUserName, activeUserBaseName);
@@ -29786,9 +29924,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             loadActiveConversation(false);
           } else if (isNew && _msgFirstPollDone) {
             const sName = it.displayFrom || it.from || peerK;
-            if (isChatNotifEnabled()) {
+            if (isChatPopupEnabled() || isChatNotifEnabled()) {
               showMsgNotifBanner(peerK, sName, it.text || '');
-              if (typeof KMIToast === 'function') KMIToast('💬 ' + sName + ': ' + String(it.text || '').slice(0, 40));
             }
           }
         });
@@ -29809,7 +29946,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
   };
   setTimeout(pollMessengerInbox, 2500);
-  setInterval(function() { if (!document.hidden && navigator.onLine !== false) pollMessengerInbox(); }, 6000);
+  setInterval(function() { if (navigator.onLine !== false) pollMessengerInbox(); }, 6000);
+  document.addEventListener('visibilitychange', function() { if (!document.hidden && navigator.onLine !== false) pollMessengerInbox(); });
 
   // Hydrate large (>150KB) text datasets from IndexedDB into RAM on boot
   window._kmiKvHydratedPromise = Promise.race([
@@ -31748,20 +31886,88 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   // 5-MINUTE AUTO-LOCK FOR NON-ADMIN USERS + FINGERPRINT UNLOCK
   // =========================================================
   const IDLE_LOCK_MS = 5 * 60 * 1000;
+  const KEY_LOCK_DRAFT_SESSION = 'kmi_lock_form_draft_v1';
   let _idleLockTimer = null;
   let _isAppLocked = false;
+  let _lockDraftSnapshot = null;
+
+  function _lockUserKey() {
+    return String(activeUserBaseName || activeUserName || 'default').toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+  }
+  window.getUserAppLockMinutes = function() {
+    const raw = store.get('kmi_app_lock_min_' + _lockUserKey());
+    if (raw === null || raw === undefined || raw === '') return 5;
+    const n = Number(raw);
+    return Number.isFinite(n) && n >= 0 ? n : 5;
+  };
+  window.setUserAppLockMinutes = function(mins) {
+    const n = Number(mins);
+    const clean = Number.isFinite(n) && n >= 0 ? n : 5;
+    store.set('kmi_app_lock_min_' + _lockUserKey(), String(clean));
+    resetIdleLockTimer();
+  };
+
+  function saveVisibleFormDraft() {
+    try {
+      const activePane = document.querySelector('.view-pane.active');
+      if (!activePane) return;
+      const fields = {};
+      activePane.querySelectorAll('input, select, textarea').forEach(function(el) {
+        if (!el.id) return;
+        const tp = (el.type || '').toLowerCase();
+        if (tp === 'password' || tp === 'file' || tp === 'button' || tp === 'submit') return;
+        if (tp === 'checkbox' || tp === 'radio') {
+          fields[el.id] = { checked: !!el.checked, type: tp };
+        } else {
+          fields[el.id] = { value: el.value, type: tp || el.tagName.toLowerCase() };
+        }
+      });
+      _lockDraftSnapshot = { viewId: activePane.id || '', ts: Date.now(), fields: fields };
+      sessionStorage.setItem(KEY_LOCK_DRAFT_SESSION, JSON.stringify(_lockDraftSnapshot));
+    } catch (e) {}
+  }
+
+  function restoreVisibleFormDraft() {
+    try {
+      let snap = _lockDraftSnapshot;
+      if (!snap) {
+        const raw = sessionStorage.getItem(KEY_LOCK_DRAFT_SESSION);
+        if (raw) snap = JSON.parse(raw);
+      }
+      if (!snap || !snap.fields) return;
+      if (snap.viewId && typeof switchView === 'function') {
+        const curPane = document.querySelector('.view-pane.active');
+        if (!curPane || curPane.id !== snap.viewId) switchView(snap.viewId);
+      }
+      setTimeout(function() {
+        Object.keys(snap.fields).forEach(function(id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const item = snap.fields[id];
+          if (item.type === 'checkbox' || item.type === 'radio') {
+            el.checked = !!item.checked;
+          } else if (typeof item.value !== 'undefined') {
+            el.value = item.value;
+          }
+        });
+      }, 60);
+    } catch (e) {}
+  }
 
   function resetIdleLockTimer() {
     clearTimeout(_idleLockTimer);
     if (_isAppLocked) return;
     const authOpen = document.getElementById('authModal') && document.getElementById('authModal').style.display !== 'none';
     if (authOpen) return;
-    _idleLockTimer = setTimeout(function() { triggerAppLock(false); }, IDLE_LOCK_MS);
+    const mins = getUserAppLockMinutes();
+    if (mins <= 0) return;
+    _idleLockTimer = setTimeout(function() { triggerAppLock(false); }, mins * 60 * 1000);
   }
 
   function triggerAppLock(manual) {
     const authOpen = document.getElementById('authModal') && document.getElementById('authModal').style.display !== 'none';
     if (authOpen) return;
+    saveVisibleFormDraft();
     _isAppLocked = true;
     document.getElementById('lockUserLabel').textContent = 'User: ' + (activeUserName || 'User');
     document.getElementById('lockPassInput').value = '';
@@ -31775,8 +31981,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('lockEnableBioWrap').style.display = bioReady ? 'none' : 'flex';
     document.getElementById('appLockModal').style.display = 'flex';
     if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
-    if (typeof syncAllCloud === 'function') syncAllCloud(false);
-    if (manual && typeof KMIToast === 'function') KMIToast('🔒 KMI-MDF-1 ERP Locked');
+    if (manual && typeof KMIToast === 'function') KMIToast('🔒 KMI-MDF-1 ERP Locked (your unsaved input is preserved)');
   }
 
   async function unlockWithBiometric() {
@@ -31796,8 +32001,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
       _isAppLocked = false;
       document.getElementById('appLockModal').style.display = 'none';
+      restoreVisibleFormDraft();
       resetIdleLockTimer();
-      if (typeof syncAllCloud === 'function') syncAllCloud(false);
       if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
     } catch (e) {
       KMIToast('Fingerprint verification failed or cancelled.');
@@ -31820,7 +32025,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('lockErr').style.display = 'none';
     _isAppLocked = false;
     document.getElementById('appLockModal').style.display = 'none';
-    if (typeof syncAllCloud === 'function') syncAllCloud(false);
+    restoreVisibleFormDraft();
     if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
     const chk = document.getElementById('lockEnableBioChk');
     if (chk && chk.checked) {
@@ -36067,7 +36272,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     a.href = URL.createObjectURL(blob);
     a.download = 'KMI_Sanding_Yield_Report_' + (data.date || todayStr) + '.pdf';
     a.click();
-    KMIToast('📄 Full Sanding Yield Report PDF downloaded.');
+    KMIToast('📄 Sanding Sticks and Dust Weight Report PDF downloaded.');
   }
   async function downloadRepSandingJPEG() {
     if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('sanding', 'Sanding Report JPEG')) return;
@@ -36076,7 +36281,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const canvas = await buildSandingFullYieldCanvas(data);
     const items = await canvasesToJpegFiles([canvas], 'KMI_Sanding_Yield_Report_' + (data.date || todayStr));
     await triggerSequentialDownloads(items);
-    KMIToast('🖼 Full Sanding Yield Report JPEG downloaded.');
+    KMIToast('🖼 Sanding Sticks and Dust Weight Report JPEG downloaded.');
   }
   function exportRepSandingExcel() {
     if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('sanding', 'Sanding Report Excel')) return;
@@ -36100,7 +36305,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const state = getFilteredRepSanding();
     const data = getBoardWeightComparisonData(true);
     const pages = [await buildSandingFullYieldCanvas(data)];
-    const txt = '*🪚 KMI SANDING YIELD REPORT (' + state.label + ' | ' + state.effShift + ')*\nReports: ' + state.records.length + ' | Samples: ' + state.samples.length;
+    const txt = '*🪚 KMI SANDING STICKS AND DUST WEIGHT REPORT (' + state.label + ' | ' + state.effShift + ')*\nReports: ' + state.records.length + ' | Samples: ' + state.samples.length;
     if (fmt === 'pdf') {
       const blob = buildPdfBlobFromCanvases(pages);
       const fname = 'KMI_Sanding_Yield_Report_' + todayStr + '.pdf';
@@ -36158,7 +36363,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         sumPatti += st;
         sumDust += du;
       }
-      return { no: idx + 1, sheets: sh, u: u, s: s, st: st, du: du, d: d, combined: isCombined };
+      return { no: idx + 1, sheets: sh, u: u, s: s, st: st, du: du, d: d, combined: isCombined, unsandTh: Number(b.unsandTh || 0), sandTh: Number(b.sandTh || 0) };
     });
 
     const avgU = boardsU > 0 ? (sumU / boardsU) : 0;
@@ -36176,10 +36381,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const p = String(dateVal).split('-');
     const fmtDate = p.length === 3 ? (p[2] + '-' + p[1] + '-' + p[0]) : dateVal;
 
+    const _tEl = document.getElementById('sndTargetKg') || document.getElementById('dashSandingTargetKg');
+    const wasteTargetKg = Number((typeof sandingTargetKg !== 'undefined' && sandingTargetKg > 0) ? sandingTargetKg : (_tEl && Number(_tEl.value) > 0 ? _tEl.value : 0));
+    const hasWasteTarget = wasteTargetKg > 0;
+    const wasteDiffKg = hasWasteTarget ? (avgD - wasteTargetKg) : 0;
+    const wasteIsHigh = hasWasteTarget && avgD > wasteTargetKg;
+    const wasteIsLow = hasWasteTarget && avgD <= wasteTargetKg;
+    const wasteStatusLabel = !hasWasteTarget ? 'Target not set' : (wasteIsHigh ? ('HIGH +' + wasteDiffKg.toFixed(3) + ' kg') : ('LOW / OK ' + wasteDiffKg.toFixed(3) + ' kg'));
     return {
       dateVal, fmtDate, shiftVal, shiftHours, timeVal, avgUnsandTh, avgSandTh, avgMarginVal, marginPct,
       cleanRows, sumU, boardsU, sumS, boardsS, sumD, totalBoards, sumPatti, sumDust, sumCombined,
-      hasMultiBoard, avgU, avgS, avgD, avgPatti, avgDust, avgCombined, yieldPct, lossPct, pattiPct, dustPct, combinedPct
+      hasMultiBoard, avgU, avgS, avgD, avgPatti, avgDust, avgCombined, yieldPct, lossPct, pattiPct, dustPct, combinedPct,
+      wasteTargetKg, hasWasteTarget, wasteDiffKg, wasteIsHigh, wasteIsLow, wasteStatusLabel
     };
   }
 
@@ -36219,8 +36432,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 34px Arial';
-    ctx.fillText('MDF BOARD WEIGHT', 62, 74);
-    ctx.fillText('QUICK REPORT', 62, 114);
+    ctx.fillText('SANDING STICKS AND', 62, 74);
+    ctx.fillText('DUST WEIGHT REPORT', 62, 114);
     ctx.fillStyle = '#bae6fd';
     ctx.font = 'bold 16px Arial';
     ctx.fillText('QUALITY CONTROL DEPARTMENT  •  ' + m.totalBoards + ' BOARDS', 62, 146);
@@ -36247,12 +36460,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const kpis = [
       ['UN-SANDED AVG / BD', m.avgU.toFixed(3) + ' kg', 'Total: ' + m.sumU.toFixed(2) + ' kg (' + m.boardsU + ' Bds)', '#0f172a'],
       ['SANDED AVG / BD', m.avgS.toFixed(3) + ' kg', 'Total: ' + m.sumS.toFixed(2) + ' kg (' + m.yieldPct.toFixed(1) + '%)', '#0a4a82'],
-      ['TOTAL WASTAGE / BD', m.avgD.toFixed(3) + ' kg', (m.sumCombined > 0 && m.sumPatti === 0 && m.sumDust === 0 ? ('Patti+Dust (Combined): ' + m.avgCombined.toFixed(3) + ' kg') : ('Patti: ' + m.avgPatti.toFixed(3) + ' | Dust: ' + m.avgDust.toFixed(3) + ' kg')), '#15803d'],
+      ['TOTAL WASTAGE / BD', m.avgD.toFixed(3) + ' kg', (m.hasWasteTarget ? ('Target: ' + m.wasteTargetKg.toFixed(3) + ' kg | ' + (m.wasteIsHigh ? ('▲ HIGH +' + m.wasteDiffKg.toFixed(3)) : ('▼ OK ' + m.wasteDiffKg.toFixed(3)))) : (m.sumCombined > 0 && m.sumPatti === 0 && m.sumDust === 0 ? ('Patti+Dust (Combined): ' + m.avgCombined.toFixed(3) + ' kg') : ('Patti: ' + m.avgPatti.toFixed(3) + ' | Dust: ' + m.avgDust.toFixed(3) + ' kg'))), m.wasteIsHigh ? '#dc2626' : '#15803d'],
       ['AVG SANDING MARGIN', m.avgMarginVal.toFixed(2) + ' mm', 'Press: ' + m.avgUnsandTh.toFixed(2) + ' | Sand: ' + m.avgSandTh.toFixed(2) + ' mm', '#c2410c']
     ];
     kpis.forEach(function(k, i) {
       const kx = 56 + i * (kW + gap);
-      roundRect(kx, y, kW, 110, 12, '#f8fafc', '#cbd5e1');
+      const _isWasteCard = (i === 2 && m.hasWasteTarget);
+      roundRect(kx, y, kW, 110, 12, _isWasteCard ? (m.wasteIsHigh ? '#fef2f2' : '#f0fdf4') : '#f8fafc', _isWasteCard ? (m.wasteIsHigh ? '#ef4444' : '#22c55e') : '#cbd5e1');
       ctx.fillStyle = '#475569'; ctx.font = 'bold 12px Arial';
       ctx.fillText(k[0], kx + 14, y + 26);
       ctx.fillStyle = k[3]; ctx.font = 'bold 28px Arial';
@@ -36268,8 +36482,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     y += 14;
     roundRect(56, y, W - 112, 46, 10, '#0c2d52', null);
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
-    const bCols = [92, 178, 326, 488, 636, 780, 930];
-    ['S#', 'BOARDS', 'UN-SANDED (kg)', 'SANDED (kg)', 'PATTI (kg)', 'DUST (kg)', 'DIFF (kg)'].forEach(function(h, idx) {
+    const bCols = [78, 134, 240, 356, 474, 594, 710, 818, 940];
+    ctx.font = 'bold 12px Arial';
+    ['S#', 'BDS', 'UNSAND (kg)', 'SANDED (kg)', 'UNSAND (mm)', 'SANDED (mm)', 'PATTI', 'DUST', 'DIFF (kg)'].forEach(function(h, idx) {
       ctx.fillText(h, bCols[idx], y + 28);
     });
     y += 46;
@@ -36283,15 +36498,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         ctx.fillRect(56, y, W - 112, rowH);
         ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(56, y + rowH); ctx.lineTo(W - 56, y + rowH); ctx.stroke();
-        ctx.fillStyle = '#0f172a'; ctx.font = '16px Arial';
+        ctx.fillStyle = '#0f172a'; ctx.font = '14.5px Arial';
         ctx.fillText(String(r.no), bCols[0], y + 28);
         ctx.fillText(String(r.sheets), bCols[1], y + 28);
         ctx.fillText(r.u.toFixed(2), bCols[2], y + 28);
         ctx.fillText(r.s.toFixed(2), bCols[3], y + 28);
-        ctx.fillText(r.combined ? 'P+D' : r.st.toFixed(2), bCols[4], y + 28);
-        ctx.fillText(r.combined ? 'Comb' : r.du.toFixed(2), bCols[5], y + 28);
-        ctx.font = 'bold 16px Arial';
-        ctx.fillText(r.d.toFixed(2) + (r.combined ? '*' : ''), bCols[6], y + 28);
+        ctx.fillStyle = r.unsandTh > 0 ? '#0f172a' : '#94a3b8';
+        ctx.fillText(r.unsandTh > 0 ? r.unsandTh.toFixed(2) : '—', bCols[4], y + 28);
+        ctx.fillStyle = r.sandTh > 0 ? '#0f172a' : '#94a3b8';
+        ctx.fillText(r.sandTh > 0 ? r.sandTh.toFixed(2) : '—', bCols[5], y + 28);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(r.combined ? 'P+D' : r.st.toFixed(2), bCols[6], y + 28);
+        ctx.fillText(r.combined ? 'Comb' : r.du.toFixed(2), bCols[7], y + 28);
+        ctx.font = 'bold 14.5px Arial';
+        ctx.fillText(r.d.toFixed(2) + (r.combined ? '*' : ''), bCols[8], y + 28);
         y += rowH;
       });
     }
@@ -36363,14 +36583,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   async function buildSandingFullYieldCanvas(opts) {
     const m = _parseSandingReportMetrics(opts);
     const W = 1080;
-    const rowH = 40;
+    const rowH = 39;
     const tblExtra = Math.max(0, (m.cleanRows.length - 1) * rowH);
-    const H = 1480 + tblExtra;
+    const H = 1320 + tblExtra;
     const c = document.createElement('canvas');
     const _dpi = 3; c.width = W * _dpi; c.height = H * _dpi;
     const ctx = c.getContext('2d'); ctx.scale(_dpi, _dpi); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
 
-    function roundRect(x, y, w, h, r, fill, stroke) {
+    function roundRect(x, y, w, h, r, fill, stroke, lw) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
       ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -36379,239 +36599,328 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       ctx.arcTo(x, y, x + w, y, r);
       ctx.closePath();
       if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.4; ctx.stroke(); }
     }
+
+    function pill(x, y, w, h, bg, txt, fg, fsize) {
+      roundRect(x, y, w, h, h / 2, bg, null);
+      ctx.fillStyle = fg || '#ffffff';
+      ctx.font = 'bold ' + (fsize || 10.5) + 'px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(txt, x + w / 2, y + h / 2 + 3.5);
+      ctx.textAlign = 'left';
+    }
+
+    const hasTgt = m.hasWasteTarget;
+    const tgt = m.wasteTargetKg;
+    // Per-board wastage compliance stats
+    const perBoardStats = m.cleanRows.map(function(r, idx) {
+      const sh = Math.max(1, Number(r.sheets || 1));
+      const dPerBd = Number(r.d || 0) / sh;
+      const diff = hasTgt ? (dPerBd - tgt) : 0;
+      const isHigh = hasTgt && dPerBd > tgt;
+      return { r: r, idx: idx, label: 'B' + (idx + 1), dPerBd: dPerBd, diff: diff, isHigh: isHigh };
+    });
+    const highCount = perBoardStats.filter(function(p) { return p.isHigh; }).length;
+    const okCount = perBoardStats.length - highCount;
+    let minItem = null, maxItem = null;
+    perBoardStats.forEach(function(p) {
+      if (!minItem || p.dPerBd < minItem.dPerBd) minItem = p;
+      if (!maxItem || p.dPerBd > maxItem.dPerBd) maxItem = p;
+    });
 
     ctx.fillStyle = '#eef4fa';
     ctx.fillRect(0, 0, W, H);
-    roundRect(28, 22, W - 56, H - 44, 18, '#ffffff', '#cbd5e1');
+    roundRect(24, 20, W - 48, H - 40, 18, '#ffffff', '#cbd5e1', 1.5);
 
     // Deep Navy Executive Header
-    const hGrad = ctx.createLinearGradient(28, 22, W - 28, 175);
-    hGrad.addColorStop(0, '#082544'); hGrad.addColorStop(1, '#0f4477');
-    roundRect(28, 22, W - 56, 152, 18, hGrad, null);
-    ctx.fillStyle = '#0c355d'; ctx.fillRect(28, 130, W - 56, 44);
+    const hGrad = ctx.createLinearGradient(24, 20, W - 24, 152);
+    hGrad.addColorStop(0, '#06203d'); hGrad.addColorStop(1, '#0d4072');
+    roundRect(24, 20, W - 48, 134, 18, hGrad, null);
+    ctx.fillStyle = '#093158'; ctx.fillRect(24, 114, W - 48, 40);
 
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 33px Arial';
-    ctx.fillText('MDF BOARD WEIGHT &', 58, 70);
-    ctx.fillText('SANDING YIELD REPORT', 58, 109);
-    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 15px Arial';
-    ctx.fillText('QUALITY CONTROL DEPARTMENT  •  SOP: KMI-QC-005', 58, 136);
-    ctx.fillStyle = '#cbd5e1'; ctx.font = '12.5px Arial';
-    ctx.fillText('STANDARD OPERATING PROCEDURE  •  QUALITY ASSURANCE PROTOCOL', 58, 158);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px Arial';
+    ctx.fillText('SANDING STICKS AND', 50, 64);
+    ctx.fillText('DUST WEIGHT REPORT', 50, 98);
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 13.5px Arial';
+    ctx.fillText('QUALITY CONTROL DEPARTMENT  •  SOP: KMI-QC-005  •  STANDARD OPERATING PROCEDURE', 50, 138);
 
-    if (typeof drawKmiCanvasHeaderLogo === 'function') await drawKmiCanvasHeaderLogo(ctx, W - 432, 48, 152, 56);
+    // Header Right: KMI Logo + TIME + SHIFT + WASTAGE TARGET pill
+    if (typeof drawKmiCanvasHeaderLogo === 'function') await drawKmiCanvasHeaderLogo(ctx, W - 538, 42, 132, 54);
 
-    roundRect(W - 260, 48, 202, 58, 10, 'rgba(255,255,255,0.10)', '#7dd3fc');
-    ctx.strokeStyle = 'rgba(125,211,252,0.45)'; ctx.beginPath(); ctx.moveTo(W - 160, 56); ctx.lineTo(W - 160, 98); ctx.stroke();
-    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 12px Arial';
-    ctx.fillText('TIME:', W - 246, 68);
-    ctx.fillText('SHIFT:', W - 146, 68);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 19px Arial';
-    ctx.fillText(m.timeVal, W - 246, 93);
-    ctx.fillText(m.shiftVal, W - 146, 93);
+    // Time & Shift pills
+    roundRect(W - 394, 42, 82, 54, 8, 'rgba(255,255,255,0.09)', '#7dd3fc', 1.2);
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 10.5px Arial'; ctx.fillText('TIME:', W - 382, 60);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial'; ctx.fillText(m.timeVal, W - 382, 84);
 
-    // 4-Column Metadata Strip
-    let y = 192;
-    roundRect(54, y, W - 108, 60, 12, '#f8fafc', '#cbd5e1');
+    roundRect(W - 304, 42, 84, 54, 8, 'rgba(255,255,255,0.09)', '#7dd3fc', 1.2);
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 10.5px Arial'; ctx.fillText('SHIFT:', W - 292, 60);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial'; ctx.fillText(String(m.shiftVal || 'DAY').toUpperCase().slice(0, 6), W - 292, 84);
+
+    // Red-accented WASTAGE TARGET pill
+    roundRect(W - 212, 42, 166, 54, 8, 'rgba(185,28,28,0.28)', '#f87171', 1.5);
+    ctx.fillStyle = '#fecaca'; ctx.font = 'bold 10px Arial'; ctx.fillText('WASTAGE TARGET:', W - 199, 60);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial';
+    ctx.fillText(hasTgt ? ('≤ ' + tgt.toFixed(2) + ' kg/bd') : 'Not Set', W - 199, 84);
+
+    // 5-Column Metadata Strip (explicitly "1 BATCH (N BOARDS)")
+    let y = 172;
+    roundRect(48, y, W - 96, 68, 12, '#f8fafc', '#cbd5e1', 1.2);
+    const avgOk = !hasTgt || !m.wasteIsHigh;
     const mCols = [
-      ['DATE:', m.fmtDate, 74],
-      ['SHIFT:', m.shiftVal, 260],
-      ['BATCH SIZE:', m.totalBoards + ' BOARDS (' + m.cleanRows.length + ' BUNDLE' + (m.cleanRows.length > 1 ? 'S' : '') + ')', 420],
-      ['CALCULATION MODE:', (m.hasMultiBoard ? 'BUNDLE AUTO-CALC' : 'SINGLE BOARD') + ' (' + m.cleanRows.length + ' SPL)', 735]
+      { l: 'DATE:', v: m.fmtDate, x: 64 },
+      { l: 'SHIFT:', v: String(m.shiftVal || 'DAY').toUpperCase() + ' SHIFT', x: 222 },
+      { l: 'BATCH SIZE:', v: '1 BATCH (' + m.totalBoards + ' BOARD' + (m.totalBoards === 1 ? '' : 'S') + ')', x: 382 },
+      { l: 'WASTAGE TARGET:', v: hasTgt ? ('≤ ' + tgt.toFixed(2) + ' kg / Board') : 'Not Configured', x: 604 },
+      { l: 'AVG WASTAGE STATUS:', v: hasTgt ? ((avgOk ? 'IN TARGET' : 'HIGH') + ' (' + m.avgD.toFixed(3) + ' kg/bd)') : (m.avgD.toFixed(3) + ' kg/bd'), x: 808 }
     ];
     mCols.forEach(function(mc, idx) {
-      if (idx > 0) { ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(mc[2] - 18, y + 12); ctx.lineTo(mc[2] - 18, y + 48); ctx.stroke(); }
-      ctx.fillStyle = '#64748b'; ctx.font = '11.5px Arial'; ctx.fillText(mc[0], mc[2], y + 23);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial'; ctx.fillText(mc[1], mc[2], y + 44);
-    });
-
-    // BUNDLE & BOARD WEIGHT SUMMARY
-    y += 84;
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial';
-    ctx.fillText('BUNDLE & BOARD WEIGHT SUMMARY (' + m.totalBoards + ' BOARDS)', 54, y);
-    y += 12;
-    roundRect(54, y, W - 108, 42, 8, '#0c2d52', null);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
-    const fCols = [86, 152, 272, 412, 560, 725, 905];
-    ['S#', 'BOARDS', 'UN-SANDED WT (kg)', 'SANDED WT (kg)', 'PATTI / STICK (kg)', 'SANDING DUST (kg)', 'TOTAL DIFF / LOSS (kg)'].forEach(function(h, i) {
-      ctx.fillText(h, fCols[i], y + 26);
-    });
-    y += 42;
-    m.cleanRows.forEach(function(r, idx) {
-      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
-      ctx.fillRect(54, y, W - 108, rowH);
-      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(54, y + rowH); ctx.lineTo(W - 54, y + rowH); ctx.stroke();
-      ctx.fillStyle = '#0f172a'; ctx.font = '15px Arial';
-      ctx.fillText(String(r.no), fCols[0], y + 25);
-      ctx.fillText(String(r.sheets), fCols[1], y + 25);
-      ctx.fillText(r.u.toFixed(2), fCols[2], y + 25);
-      ctx.fillText(r.s.toFixed(2), fCols[3], y + 25);
-      ctx.fillText(r.combined ? 'P+D' : r.st.toFixed(2), fCols[4], y + 25);
-      ctx.fillText(r.combined ? 'Comb' : r.du.toFixed(2), fCols[5], y + 25);
-      ctx.font = 'bold 15px Arial';
-      ctx.fillText(r.d.toFixed(2) + (r.combined ? '*' : ''), fCols[6], y + 25);
-      y += rowH;
-    });
-    // Batch Totals Strip
-    ctx.fillStyle = '#eef4fa'; ctx.fillRect(54, y, W - 108, 38);
-    ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(54, y, W - 108, 38);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13.5px Arial';
-    ctx.fillText('BATCH TOTALS: ' + m.totalBoards + ' Boards  |  Raw Input: ' + m.sumU.toFixed(2) + ' kg  |  Finished Yield: ' + m.sumS.toFixed(2) + ' kg  |  Total Solid & Dust Waste: ' + m.sumD.toFixed(2) + ' kg', 72, y + 24);
-    y += 66;
-
-    // PER-BOARD WEIGHT & YIELD BREAKDOWN (2 Cards)
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial';
-    ctx.fillText('PER-BOARD WEIGHT & YIELD BREAKDOWN', 54, y);
-    y += 14;
-    const cW2 = (W - 108 - 18) / 2, cH2 = 228;
-    // Left Card
-    roundRect(54, y, cW2, cH2, 12, '#f8fafc', '#cbd5e1');
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14.5px Arial'; ctx.fillText('PER-BOARD WEIGHT METRICS', 74, y + 28);
-    const leftMetrics = [
-      ['Un-Sanded Avg / Board', m.avgU.toFixed(3) + ' kg/bd', '100.0% Base Weight', null, null],
-      ['Sanded Net Avg / Board', m.avgS.toFixed(3) + ' kg/bd', m.yieldPct.toFixed(2) + '% Net Yield', m.yieldPct.toFixed(2) + '% YIELD', '#10b981'],
-      ['Total Wastage Avg / Board', m.avgD.toFixed(3) + ' kg/bd', m.lossPct.toFixed(2) + '% Total Loss', m.lossPct.toFixed(2) + '% LOSS', '#f59e0b']
-    ];
-    leftMetrics.forEach(function(lm, idx) {
-      const ly = y + 54 + idx * 58;
-      if (idx > 0) { ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(74, ly - 10); ctx.lineTo(54 + cW2 - 20, ly - 10); ctx.stroke(); }
-      ctx.fillStyle = '#475569'; ctx.font = '13px Arial'; ctx.fillText(lm[0], 74, ly + 8);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 21px Arial'; ctx.fillText(lm[1], 74, ly + 33);
-      ctx.fillStyle = '#475569'; ctx.font = '12.5px Arial'; ctx.fillText(lm[2], 265, ly + 31);
-      if (lm[3]) {
-        roundRect(54 + cW2 - 118, ly + 11, 102, 24, 12, lm[4], null);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11.5px Arial'; ctx.textAlign = 'center';
-        ctx.fillText(lm[3], 54 + cW2 - 67, ly + 27);
-        ctx.textAlign = 'left';
+      if (idx > 0) { ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(mc.x - 14, y + 12); ctx.lineTo(mc.x - 14, y + 56); ctx.stroke(); }
+      ctx.fillStyle = '#64748b'; ctx.font = '10.5px Arial'; ctx.fillText(mc.l, mc.x, y + 22);
+      ctx.fillStyle = (idx === 4 && hasTgt) ? (avgOk ? '#0f766e' : '#b91c1c') : '#0f172a';
+      ctx.font = 'bold 13.5px Arial'; ctx.fillText(mc.v, mc.x, y + 40);
+      if (idx === 4 && hasTgt) {
+        const sign = m.wasteDiffKg > 0 ? '+' : '';
+        pill(mc.x, y + 45, 134, 18, avgOk ? '#10b981' : '#dc2626', sign + m.wasteDiffKg.toFixed(3) + ' kg vs Target', '#ffffff', 9.5);
       }
     });
 
-    // Right Card
-    const rx2 = 54 + cW2 + 18;
-    roundRect(rx2, y, cW2, cH2, 12, '#f8fafc', '#cbd5e1');
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14.5px Arial'; ctx.fillText('WASTAGE & BY-PRODUCT BREAKDOWN', rx2 + 20, y + 28);
-    const rightMetrics = [
-      (m.sumCombined > 0 && m.sumPatti === 0 && m.sumDust === 0
-        ? ['Patti + Dust (Combined)', m.avgCombined.toFixed(3) + ' kg/bd', m.combinedPct.toFixed(2) + '%  |  Total: ' + m.sumCombined.toFixed(2) + ' kg']
-        : ['Stick (Patti) Avg / Board', m.avgPatti.toFixed(3) + ' kg/bd', m.pattiPct.toFixed(2) + '%  |  Total: ' + m.sumPatti.toFixed(2) + ' kg']),
-      (m.sumCombined > 0 && m.sumPatti === 0 && m.sumDust === 0
-        ? ['Note', 'Patti not entered', 'Diff = Patti + Dust combined']
-        : ['Sanding Dust Avg / Board', m.avgDust.toFixed(3) + ' kg/bd', m.dustPct.toFixed(2) + '%  |  Total: ' + m.sumDust.toFixed(2) + ' kg']),
-      ['Verified Bundle Count', m.totalBoards + ' Boards', (m.hasMultiBoard ? 'Bundle Auto-Calc Mode' : 'Single Board Mode') + ' (' + m.cleanRows.length + ' Spl)']
+    // 4 KPI Cards Row
+    y += 86;
+    const gap = 14, kW = (W - 96 - gap * 3) / 4, kH = 122;
+    const kpiData = [
+      {
+        title: 'UN-SANDED AVG / BD',
+        val: m.avgU.toFixed(3) + ' kg',
+        sub: 'Total Raw Input: ' + m.sumU.toFixed(2) + ' kg (100%)',
+        sub2: '',
+        bg: '#f8fafc', brd: '#cbd5e1', valCol: '#0f172a', badge: null
+      },
+      {
+        title: 'SANDED NET AVG / BD',
+        val: m.avgS.toFixed(3) + ' kg',
+        sub: 'Total Yield: ' + m.sumS.toFixed(2) + ' kg (' + m.yieldPct.toFixed(2) + '% Yield)',
+        sub2: '',
+        bg: '#f8fafc', brd: '#cbd5e1', valCol: '#0f172a',
+        badge: { bg: '#10b981', txt: m.yieldPct.toFixed(2) + '% YIELD' }
+      },
+      {
+        title: 'TOTAL WASTAGE AVG / BD',
+        val: m.avgD.toFixed(3) + ' kg',
+        sub: hasTgt ? ('Target: ≤ ' + tgt.toFixed(2) + ' kg/bd | Total: ' + m.sumD.toFixed(2) + ' kg') : ('Total Loss: ' + m.sumD.toFixed(2) + ' kg (' + m.lossPct.toFixed(2) + '%)'),
+        sub2: m.lossPct.toFixed(2) + '% Total Loss',
+        bg: hasTgt ? (avgOk ? '#f0fdf4' : '#fef2f2') : '#f8fafc',
+        brd: hasTgt ? (avgOk ? '#86efac' : '#fca5a5') : '#cbd5e1',
+        valCol: hasTgt ? (avgOk ? '#0f172a' : '#b91c1c') : '#0f172a',
+        badge: hasTgt
+          ? { bg: avgOk ? '#10b981' : '#dc2626', txt: (avgOk ? 'IN TARGET (' : 'HIGH (+') + (m.wasteDiffKg > 0 && avgOk ? '+' : '') + m.wasteDiffKg.toFixed(3) + ' kg)' }
+          : { bg: '#f59e0b', txt: m.lossPct.toFixed(2) + '% LOSS' }
+      },
+      {
+        title: 'BOARD WASTAGE COMPLIANCE',
+        val: hasTgt ? (okCount + ' / ' + perBoardStats.length + ' IN TARGET') : (m.totalBoards + ' BOARDS'),
+        sub: hasTgt ? ('High (>' + tgt.toFixed(2) + ' kg): ' + highCount + '  |  Low/OK: ' + okCount) : ('Single/Bundle Mode (' + m.cleanRows.length + ' Spl)'),
+        sub2: 'Avg Sanding Margin: ' + m.avgMarginVal.toFixed(2) + ' mm',
+        bg: '#f8fafc', brd: '#cbd5e1', valCol: '#0f172a', badge: null
+      }
     ];
-    rightMetrics.forEach(function(rm, idx) {
-      const ly = y + 54 + idx * 58;
-      if (idx > 0) { ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(rx2 + 20, ly - 10); ctx.lineTo(rx2 + cW2 - 20, ly - 10); ctx.stroke(); }
-      ctx.fillStyle = '#475569'; ctx.font = '13px Arial'; ctx.fillText(rm[0], rx2 + 20, ly + 8);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 21px Arial'; ctx.fillText(rm[1], rx2 + 20, ly + 33);
-      ctx.fillStyle = '#475569'; ctx.font = '12.5px Arial'; ctx.fillText(rm[2], rx2 + 215, ly + 31);
+    kpiData.forEach(function(k, i) {
+      const kx = 48 + i * (kW + gap);
+      roundRect(kx, y, kW, kH, 11, k.bg, k.brd, 1.2);
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 10.5px Arial'; ctx.fillText(k.title, kx + 14, y + 23);
+      ctx.fillStyle = k.valCol; ctx.font = (i === 3 && hasTgt) ? 'bold 20px Arial' : 'bold 25px Arial';
+      ctx.fillText(k.val, kx + 14, y + 55);
+      ctx.fillStyle = '#475569'; ctx.font = '10.5px Arial'; ctx.fillText(k.sub, kx + 14, y + 77);
+      if (k.sub2) { ctx.fillStyle = '#64748b'; ctx.font = '10.5px Arial'; ctx.fillText(k.sub2, kx + 14, y + 95); }
+      if (k.badge) pill(kx + 14, y + 93, Math.min(kW - 28, 154), 20, k.badge.bg, k.badge.txt, '#ffffff', 9.8);
     });
-    y += cH2 + 30;
 
-    // THICKNESS & SANDING MARGIN ANALYSIS
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial';
-    ctx.fillText('THICKNESS & SANDING MARGIN ANALYSIS', 54, y);
+    // 8-Column BUNDLE & BOARD WEIGHT SUMMARY
+    y += kH + 26;
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15.5px Arial';
+    ctx.fillText('BUNDLE & BOARD WEIGHT SUMMARY (' + m.totalBoards + ' BOARDS)', 48, y);
+    y += 10;
+    roundRect(48, y, W - 96, 38, 8, '#0c2d52', null);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11.2px Arial'; ctx.textAlign = 'center';
+    const fCols = [68, 114, 198, 286, 376, 466, 560, 668, 788, 934];
+    const vsHdr = hasTgt ? ('VS TGT (' + tgt.toFixed(1) + ')') : 'LOSS %';
+    ctx.font = 'bold 9.8px Arial';
+    ['S#', 'BDS', 'UNSAND (kg)', 'SANDED (kg)', 'UNSAND (mm)', 'SANDED (mm)', 'PATTI+DUST', 'DIFF/WASTE', vsHdr, 'STATUS'].forEach(function(h, i) {
+      ctx.fillText(h, fCols[i], y + 23);
+    });
+    y += 38;
+    perBoardStats.forEach(function(p, idx) {
+      const r = p.r;
+      let rFill = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+      if (hasTgt && p.isHigh) rFill = '#fef2f2';
+      else if (hasTgt && idx === 1) rFill = '#f0fdf4';
+      ctx.fillStyle = rFill;
+      ctx.fillRect(48, y, W - 96, rowH);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(48, y + rowH); ctx.lineTo(W - 48, y + rowH); ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0f172a'; ctx.font = '12.5px Arial';
+      ctx.fillText(String(r.no), fCols[0], y + 24);
+      ctx.fillText(String(r.sheets), fCols[1], y + 24);
+      ctx.fillText(r.u.toFixed(2), fCols[2], y + 24);
+      ctx.fillText(r.s.toFixed(2), fCols[3], y + 24);
+      ctx.fillStyle = r.unsandTh > 0 ? '#0f172a' : '#94a3b8';
+      ctx.fillText(r.unsandTh > 0 ? r.unsandTh.toFixed(2) : '—', fCols[4], y + 24);
+      ctx.fillStyle = r.sandTh > 0 ? '#0f172a' : '#94a3b8';
+      ctx.fillText(r.sandTh > 0 ? r.sandTh.toFixed(2) : '—', fCols[5], y + 24);
+      ctx.fillStyle = '#334155';
+      ctx.fillText(r.combined ? 'P+D' : (r.st.toFixed(2) + '/' + r.du.toFixed(2)), fCols[6], y + 24);
+      ctx.font = 'bold 12.5px Arial';
+      ctx.fillStyle = (hasTgt && p.isHigh) ? '#b91c1c' : '#0f172a';
+      ctx.fillText(p.dPerBd.toFixed(2) + ' kg', fCols[7], y + 24);
+
+      if (hasTgt) {
+        ctx.fillStyle = p.isHigh ? '#dc2626' : '#15803d';
+        ctx.fillText((p.diff > 0 ? '+' : '') + p.diff.toFixed(2) + ' kg', fCols[8], y + 24);
+        pill(fCols[9] - 54, y + 9, 108, 21, p.isHigh ? '#ef4444' : '#10b981', p.isHigh ? 'HIGH WASTAGE' : 'LOW / IN TARGET', '#ffffff', 9.0);
+      } else {
+        const lp = r.u > 0 ? (r.d / r.u) * 100 : 0;
+        ctx.fillStyle = '#334155';
+        ctx.fillText(lp.toFixed(1) + '%', fCols[8], y + 24);
+        pill(fCols[9] - 48, y + 9, 96, 21, '#64748b', 'NO TARGET', '#ffffff', 9.0);
+      }
+      y += rowH;
+    });
+
+    // Bottom Yellow AVERAGE / TOTAL Summary Row
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(48, y, W - 96, 44);
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.4;
+    ctx.strokeRect(48, y, W - 96, 44);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px Arial';
+    ctx.fillText('AVERAGE', fCols[0], y + 19);
+    ctx.fillText('/ TOTAL', fCols[0], y + 34);
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText(String(m.totalBoards), fCols[1], y + 26);
+    ctx.fillText(m.avgU.toFixed(2), fCols[2], y + 20);
+    ctx.font = '9.8px Arial'; ctx.fillStyle = '#475569'; ctx.fillText('(' + m.sumU.toFixed(1) + ')', fCols[2], y + 34);
+    ctx.font = 'bold 12px Arial'; ctx.fillStyle = '#0f172a';
+    ctx.fillText(m.avgS.toFixed(2), fCols[3], y + 20);
+    ctx.font = '9.8px Arial'; ctx.fillStyle = '#475569'; ctx.fillText('(' + m.sumS.toFixed(1) + ')', fCols[3], y + 34);
+    ctx.font = 'bold 12px Arial'; ctx.fillStyle = '#0f172a';
+    ctx.fillText(m.avgUnsandTh > 0 ? m.avgUnsandTh.toFixed(2) : '—', fCols[4], y + 26);
+    ctx.fillText(m.avgSandTh > 0 ? m.avgSandTh.toFixed(2) : '—', fCols[5], y + 26);
+    ctx.font = 'bold 11px Arial'; ctx.fillStyle = '#0f172a';
+    ctx.fillText(m.sumCombined > 0 && m.sumPatti === 0 && m.sumDust === 0 ? 'Comb' : 'Split', fCols[6], y + 26);
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText(m.avgD.toFixed(3), fCols[7], y + 20);
+    ctx.font = '9.8px Arial'; ctx.fillStyle = '#475569'; ctx.fillText('(' + m.sumD.toFixed(1) + ')', fCols[7], y + 34);
+    if (hasTgt) {
+      ctx.font = 'bold 11.5px Arial'; ctx.fillStyle = avgOk ? '#15803d' : '#dc2626';
+      ctx.fillText((m.wasteDiffKg > 0 ? '+' : '') + m.wasteDiffKg.toFixed(3) + ' kg', fCols[8], y + 26);
+      pill(fCols[9] - 54, y + 11, 108, 22, avgOk ? '#10b981' : '#dc2626', avgOk ? 'AVG IN TARGET' : 'AVG HIGH', '#ffffff', 9.0);
+    } else {
+      ctx.font = 'bold 11.5px Arial'; ctx.fillStyle = '#0f172a';
+      ctx.fillText(m.lossPct.toFixed(2) + '%', fCols[8], y + 26);
+      pill(fCols[9] - 48, y + 11, 96, 22, '#f59e0b', 'TOTAL LOSS', '#ffffff', 9.0);
+    }
+    ctx.textAlign = 'left';
+
+    // Bottom 2-Card Section: Board-by-Board Bar Chart + Thickness & Mass Balance Breakdown
+    y += 70;
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15.5px Arial';
+    ctx.fillText(hasTgt ? ('PER-BOARD WASTAGE VS ' + tgt.toFixed(2) + ' KG TARGET & THICKNESS ANALYSIS') : 'PER-BOARD WASTAGE & THICKNESS ANALYSIS', 48, y);
     y += 12;
-    roundRect(54, y, W - 108, 40, 8, '#0c2d52', null);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13.5px Arial';
-    ctx.fillText('PARAMETER', 74, y + 25);
-    ctx.fillText('MEASURED VALUE', 450, y + 25);
-    ctx.fillText('SPECIFICATION / TECHNICAL NOTES', 625, y + 25);
-    y += 40;
-    const tSpecRows = [
+    const vW = (W - 96 - 18) / 2, vH = 266;
+
+    // Left Card: Board-by-Board Wastage Bar Chart
+    roundRect(48, y, vW, vH, 12, '#f8fafc', '#cbd5e1', 1.2);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Arial';
+    ctx.fillText(hasTgt ? ('Board-by-Board Wastage vs ' + tgt.toFixed(2) + ' kg Target') : 'Board-by-Board Wastage (kg/bd)', 68, y + 28);
+
+    const pL = 68, pR = 48 + vW - 22, pT = y + 54, pB = y + vH - 68;
+    const pW = pR - pL, pH = pB - pT;
+    const maxBar = Math.max(hasTgt ? tgt * 1.18 : 1, perBoardStats.reduce(function(mx, p) { return Math.max(mx, p.dPerBd); }, 0) * 1.16);
+    const barCnt = Math.max(1, perBoardStats.length);
+    const slotW = pW / barCnt;
+    const barW = Math.min(34, Math.max(14, slotW * 0.68));
+    // Grid base line
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
+
+    perBoardStats.forEach(function(p, idx) {
+      const bh = Math.max(4, (p.dPerBd / maxBar) * pH);
+      const bx = pL + idx * slotW + (slotW - barW) / 2;
+      const by = pB - bh;
+      roundRect(bx, by, barW, bh, 4, (hasTgt && p.isHigh) ? '#ef4444' : '#10b981', null);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px Arial';
+      ctx.fillText(p.dPerBd.toFixed(2), bx + barW / 2, by - 5);
+      ctx.fillStyle = '#475569'; ctx.font = '10.5px Arial';
+      ctx.fillText(p.label, bx + barW / 2, pB + 15);
+    });
+    if (hasTgt) {
+      const ty = pB - (tgt / maxBar) * pH;
+      ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pL, ty); ctx.lineTo(pR, ty); ctx.stroke(); ctx.restore();
+      ctx.textAlign = 'right'; ctx.fillStyle = '#dc2626'; ctx.font = 'bold 10.5px Arial';
+      ctx.fillText('Target Max ≤ ' + tgt.toFixed(2) + ' kg', pR, ty - 6);
+    }
+    ctx.textAlign = 'center';
+    if (hasTgt) {
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(108, pB + 30, 10, 10);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#334155'; ctx.font = '11px Arial';
+      ctx.fillText('High (> ' + tgt.toFixed(2) + ' kg)', 123, pB + 39);
+      ctx.fillStyle = '#10b981'; ctx.fillRect(236, pB + 30, 10, 10);
+      ctx.fillStyle = '#334155';
+      ctx.fillText('Low / In Target (≤ ' + tgt.toFixed(2) + ' kg)', 251, pB + 39);
+    }
+    if (minItem && maxItem) {
+      ctx.textAlign = 'center'; ctx.fillStyle = '#475569'; ctx.font = '11px Arial';
+      ctx.fillText('Min: ' + minItem.dPerBd.toFixed(2) + ' kg (' + minItem.label + ')  |  Max: ' + maxItem.dPerBd.toFixed(2) + ' kg (' + maxItem.label + ')', 48 + vW / 2, pB + 58);
+    }
+    ctx.textAlign = 'left';
+
+    // Right Card: Thickness & Mass Balance Breakdown
+    const rx2 = 48 + vW + 18;
+    roundRect(rx2, y, vW, vH, 12, '#f8fafc', '#cbd5e1', 1.2);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Arial';
+    ctx.fillText('Thickness & Mass Balance Breakdown', rx2 + 20, y + 28);
+    const kvRows = [
       ['After Press Average Thickness', m.avgUnsandTh.toFixed(2) + ' mm', 'Raw Pressed Board Thickness'],
       ['After Sanding Average Thickness', m.avgSandTh.toFixed(2) + ' mm', 'Finished Calibrated Thickness'],
-      ['Average Sanding Margin (Unsand - Sand)', m.avgMarginVal.toFixed(2) + ' mm', 'Stock Removal Allowance (' + m.marginPct.toFixed(2) + '% Reduction)']
+      ['Average Sanding Margin (Unsand - Sand)', m.avgMarginVal.toFixed(2) + ' mm', m.marginPct.toFixed(2) + '% Thickness Reduction'],
+      ['Net Sanded Yield', m.yieldPct.toFixed(2) + '%', m.avgS.toFixed(3) + ' kg/bd'],
+      ['Total Wastage (Patti + Dust)', m.lossPct.toFixed(2) + '%', hasTgt ? (m.avgD.toFixed(3) + ' kg/bd vs ' + tgt.toFixed(2) + ' kg target') : (m.avgD.toFixed(3) + ' kg/bd')]
     ];
-    tSpecRows.forEach(function(tr, idx) {
-      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
-      ctx.fillRect(54, y, W - 108, 40);
-      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(54, y + 40); ctx.lineTo(W - 54, y + 40); ctx.stroke();
-      ctx.fillStyle = '#0f172a'; ctx.font = '14.5px Arial'; ctx.fillText(tr[0], 74, y + 25);
-      ctx.font = 'bold 15px Arial'; ctx.fillText(tr[1], 460, y + 25);
-      ctx.font = '14px Arial'; ctx.fillStyle = '#334155'; ctx.fillText(tr[2], 625, y + 25);
-      y += 40;
-    });
-    y += 30;
-
-    // VISUAL WEIGHT & THICKNESS BALANCE
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial';
-    ctx.fillText('VISUAL WEIGHT & THICKNESS BALANCE', 54, y);
-    y += 14;
-    const vW = (W - 108 - 18) / 2, vH = 225;
-    // Left Visual: Per-Board Mass Balance
-    roundRect(54, y, vW, vH, 12, '#f8fafc', '#cbd5e1');
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
-    ctx.fillText('Per-Board Mass Balance (' + m.avgU.toFixed(3) + ' kg)', 54 + vW / 2, y + 28);
-    const barX = 82, barY = y + 92, barW = vW - 56, barH = 38;
-    const totPct = Math.max(1, m.yieldPct + m.dustPct + m.pattiPct);
-    const w1 = (m.yieldPct / totPct) * barW;
-    const w2 = (m.dustPct / totPct) * barW;
-    const w3 = Math.max(4, barW - w1 - w2);
-    ctx.fillStyle = '#1e4e79'; ctx.fillRect(barX, barY, w1, barH);
-    ctx.fillStyle = '#0d9488'; ctx.fillRect(barX + w1 + 2, barY, Math.max(2, w2 - 2), barH);
-    ctx.fillStyle = '#f59e0b'; ctx.fillRect(barX + w1 + w2 + 2, barY, Math.max(2, w3 - 2), barH);
-
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Arial';
-    ctx.fillText(m.avgS.toFixed(3) + ' kg (' + m.yieldPct.toFixed(1) + '%)', barX + w1 / 2, barY - 12);
-    ctx.fillText(m.avgDust.toFixed(3) + ' kg (' + m.dustPct.toFixed(1) + '%)', barX + w1 + w2 / 2, barY - 12);
-    ctx.fillText(m.avgPatti.toFixed(3) + ' kg (' + m.pattiPct.toFixed(1) + '%)', barX + barW - 22, barY + barH + 22);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px Arial';
-    if (w1 > 55) ctx.fillText(m.yieldPct.toFixed(1) + '%', barX + w1 / 2, barY + 24);
-    if (w2 > 38) ctx.fillText(m.dustPct.toFixed(1) + '%', barX + w1 + w2 / 2, barY + 24);
-
-    // Legend
-    ctx.textAlign = 'left'; ctx.font = '12.5px Arial';
-    [[ '#1e4e79', 'Sanded Board', 100 ], [ '#0d9488', 'Sanding Dust', 228 ], [ '#f59e0b', 'Stick (Patti)', 352 ]].forEach(function(lg) {
-      ctx.fillStyle = lg[0]; ctx.fillRect(lg[2], y + vH - 34, 12, 12);
-      ctx.fillStyle = '#334155'; ctx.fillText(lg[1], lg[2] + 18, y + vH - 23);
+    kvRows.forEach(function(kr, idx) {
+      const ky = y + 58 + idx * 41;
+      if (idx > 0) { ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(rx2 + 20, ky - 14); ctx.lineTo(rx2 + vW - 20, ky - 14); ctx.stroke(); }
+      ctx.fillStyle = '#334155'; ctx.font = '12.5px Arial'; ctx.fillText(kr[0], rx2 + 20, ky + 4);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = (idx === 4 && hasTgt && m.wasteIsHigh) ? '#b91c1c' : '#0f172a';
+      ctx.font = 'bold 13.5px Arial'; ctx.fillText(kr[1], rx2 + vW - 20, ky + 2);
+      ctx.fillStyle = '#64748b'; ctx.font = '10.5px Arial'; ctx.fillText(kr[2], rx2 + vW - 20, ky + 17);
+      ctx.textAlign = 'left';
     });
 
-    // Right Visual: Thickness Calibration
-    const vx2 = 54 + vW + 18;
-    roundRect(vx2, y, vW, vH, 12, '#f8fafc', '#cbd5e1');
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
-    ctx.fillText('Thickness Calibration', vx2 + vW / 2, y + 28);
-    const maxTh = Math.max(20, m.avgUnsandTh * 1.15, m.avgSandTh * 1.15);
-    const baseLineY = y + vH - 42;
-    ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(vx2 + 40, baseLineY); ctx.lineTo(vx2 + vW - 40, baseLineY); ctx.stroke();
-    const hPress = m.avgUnsandTh > 0 ? Math.max(12, (m.avgUnsandTh / maxTh) * 115) : 12;
-    const hSand = m.avgSandTh > 0 ? Math.max(12, (m.avgSandTh / maxTh) * 115) : 12;
-    ctx.fillStyle = '#0c2d52'; ctx.fillRect(vx2 + 100, baseLineY - hPress, 96, hPress);
-    ctx.fillStyle = '#0d9488'; ctx.fillRect(vx2 + 235, baseLineY - hSand, 96, hSand);
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Arial';
-    ctx.fillText(m.avgUnsandTh.toFixed(2) + ' mm', vx2 + 148, baseLineY - hPress - 10);
-    ctx.fillText(m.avgSandTh.toFixed(2) + ' mm', vx2 + 283, baseLineY - hSand - 10);
-    ctx.fillStyle = '#475569'; ctx.font = '12.5px Arial';
-    ctx.fillText('After Press', vx2 + 148, baseLineY + 18);
-    ctx.fillText('After Sanding', vx2 + 283, baseLineY + 18);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Arial';
-    ctx.fillText('-' + m.avgMarginVal.toFixed(2) + ' mm', vx2 + 348, baseLineY - hSand - 4);
-    ctx.font = '12px Arial'; ctx.fillStyle = '#475569';
-    ctx.fillText('Margin (' + m.marginPct.toFixed(2) + '%)', vx2 + 348, baseLineY - hSand + 13);
-
-    // Footer Sign-off
+    // Sign-off Footer
     y += vH + 22;
-    roundRect(54, y, W - 108, 56, 12, '#f8fafc', '#cbd5e1');
+    roundRect(48, y, W - 96, 56, 12, '#f8fafc', '#cbd5e1', 1.2);
     ctx.textAlign = 'center';
     [
-      ['PREPARED BY:', 'Quality Control Inspector', 54 + (W - 108) * 0.17],
-      ['VERIFIED BY:', 'Shift Supervisor', 54 + (W - 108) * 0.50],
-      ['APPROVED BY:', 'QC Manager', 54 + (W - 108) * 0.83]
+      ['PREPARED BY:', 'Quality Control Inspector', 48 + (W - 96) * 0.17],
+      ['VERIFIED BY:', 'Shift Supervisor', 48 + (W - 96) * 0.50],
+      ['APPROVED BY:', 'QC Manager', 48 + (W - 96) * 0.83]
     ].forEach(function(sg, idx) {
-      if (idx > 0) { const sx = 54 + (W - 108) * (idx === 1 ? 0.34 : 0.67); ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(sx, y + 10); ctx.lineTo(sx, y + 46); ctx.stroke(); }
-      ctx.fillStyle = '#64748b'; ctx.font = '11.5px Arial'; ctx.fillText(sg[0], sg[2], y + 22);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14.5px Arial'; ctx.fillText(sg[1], sg[2], y + 42);
+      if (idx > 0) { const sx = 48 + (W - 96) * (idx === 1 ? 0.34 : 0.67); ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(sx, y + 10); ctx.lineTo(sx, y + 46); ctx.stroke(); }
+      ctx.fillStyle = '#64748b'; ctx.font = '11px Arial'; ctx.fillText(sg[0], sg[2], y + 22);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Arial'; ctx.fillText(sg[1], sg[2], y + 42);
     });
-    ctx.fillStyle = '#64748b'; ctx.font = '12px Arial';
-    ctx.fillText('KMI Group Quality Assurance  •  Executive Manufacturing & Sanding Yield Report  •  Document Ref: KMI-QC-MDF-005-REV01', W / 2, y + 76);
+    ctx.fillStyle = '#64748b'; ctx.font = '11.5px Arial';
+    ctx.fillText('KMI Group Quality Assurance  •  Sanding Sticks and Dust Weight Report  •  Document Ref: KMI-QC-MDF-005-REV01', W / 2, y + 74);
     ctx.textAlign = 'left';
 
     if (typeof drawKmiCanvasWatermark === 'function') await drawKmiCanvasWatermark(ctx, W, H, false);
     return c;
   }
-
   function getBoardWeightComparisonData(fromReports) {
     if (fromReports && typeof getFilteredRepSanding === 'function') {
       const st = getFilteredRepSanding();
@@ -36655,7 +36964,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const canvas = await buildSandingFullYieldCanvas(data);
     const items = await canvasesToJpegFiles([canvas], 'KMI_Sanding_Yield_Full_Report_' + data.date);
     await triggerSequentialDownloads(items);
-    KMIToast('🖼 Full Sanding Yield Report JPEG downloaded.');
+    KMIToast('🖼 Sanding Sticks and Dust Weight Report JPEG downloaded.');
   }
 
   async function shareSandingWeightComparison(fmt, fromReports) {
@@ -49767,6 +50076,88 @@ setInterval(function() {
     background: #FFFFFF;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     flex-shrink: 0;
+  }
+</style>
+
+<style id="kmiChatTickerV2">
+  /* ── Sleek Compact Ticker-Box Chat Notification ── */
+  #msgNotifBanner {
+    width: min(320px, calc(100vw - 20px)) !important;
+    padding: 6px 9px !important;
+    border-radius: 999px !important;
+    gap: 4px !important;
+    bottom: 66px !important;
+    right: 10px !important;
+    background: rgba(15, 23, 42, 0.96) !important;
+    border: 1.5px solid #38BDF8 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42) !important;
+    backdrop-filter: blur(8px) !important;
+  }
+  #msgNotifBanner .mnb-top {
+    align-items: center !important;
+    gap: 7px !important;
+  }
+  #msgNotifBanner .mnb-logo {
+    width: 26px !important;
+    height: 26px !important;
+    border-width: 1.5px !important;
+  }
+  #msgNotifBanner .mnb-title-row {
+    gap: 4px !important;
+  }
+  #msgNotifBanner .mnb-title {
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+  }
+  #msgNotifBanner .mnb-time {
+    font-size: 8.5px !important;
+  }
+  #msgNotifBanner .mnb-text {
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    -webkit-line-clamp: 1 !important;
+    display: block !important;
+    color: #E2E8F0 !important;
+  }
+  #msgNotifBanner .mnb-actions {
+    gap: 5px !important;
+    margin-top: 2px !important;
+    justify-content: flex-end !important;
+  }
+  #msgNotifBanner .mnb-act-btn {
+    padding: 2px 8px !important;
+    font-size: 9.5px !important;
+    border-radius: 999px !important;
+    min-height: 20px !important;
+  }
+  #msgNotifBanner .mnb-close {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 10px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+  }
+  #msgNotifBanner .mnb-reply-box {
+    gap: 5px !important;
+    margin-top: 3px !important;
+    padding-top: 4px !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.25) !important;
+  }
+  #msgNotifBanner .mnb-reply-box input {
+    padding: 4px 9px !important;
+    font-size: 11px !important;
+    border-radius: 999px !important;
+    height: 28px !important;
+  }
+  #msgNotifBanner .mnb-send-btn {
+    padding: 3px 10px !important;
+    font-size: 10px !important;
+    border-radius: 999px !important;
+    height: 28px !important;
   }
 </style>
 </body>
