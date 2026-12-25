@@ -6557,6 +6557,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <button type="button" class="dock-tab sidebar-item" data-view="viewQcMech" onclick="switchView('viewQcMech', this)"><span class="sidebar-item-label">4. QC Mechanical</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewQcPhys" onclick="switchView('viewQcPhys', this)"><span class="sidebar-item-label">5. QC Physical &amp; Surface</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewWoodMoist" onclick="switchView('viewWoodMoist', this)"><span class="sidebar-item-label">6. Wood Moisture</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewAfterPressThick" onclick="switchView('viewAfterPressThick', this)"><span class="sidebar-item-label">17. After Press Thickness</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewSanding" onclick="switchView('viewSanding', this)"><span class="sidebar-item-label">10. Sanding Wastage</span></button>
         </div>
       </div>
@@ -6662,6 +6663,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <span class="shift-chip" id="topShiftBadge">SHIFT A • LIVE</span>
           <span class="clock-chip" id="topLiveClock">--:--</span>
           <button type="button" id="adminMissingAlertBtn" class="no-print" onclick="openMissingReportsModal()" title="Admin 24-Hour Missing Reports Alert">🔔 <span id="adminMissingAlertCount">0 Missing</span></button>
+          <button type="button" id="hdrTopProfileBtn" class="hdr-top-profile-btn" onclick="openMyAccountModal()" title="My Profile: Change Username, Password &amp; Photo">
+            <img id="hdrTopProfilePhoto" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:999px;">
+            <span id="hdrTopProfileFallback">👤</span>
+          </button>
           <button type="button" id="mobileHeaderToolsToggle" class="mob-header-arrow-btn" onclick="toggleMobileHeaderTools()" aria-expanded="false" title="Show/Hide Header Tools">Tools <span class="mob-arr">▾</span></button>
         </div>
 
@@ -7530,7 +7535,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     </div>
     <div id="hubConsumptionGrid" class="ai-col-grid" style="grid-template-columns: repeat(auto-fit, minmax(290px, 460px)); margin-bottom:14px;"></div>
     <div id="consStreamTabs" class="no-print" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-      <button type="button" id="consTabCaCO3" class="btn-primary btn-xs" onclick="focusConsumptionStream('caco3')">⚪ Calcium Carbonate Powder</button>
+      <button type="button" id="consTabAll" class="btn-outline btn-xs" style="display:none;" onclick="focusConsumptionStream('all')">← All Consumption</button>
+      <button type="button" id="consTabCaCO3" class="btn-primary btn-xs" onclick="focusConsumptionStream('caco3')">⚪ Calcium Carbonate</button>
       <button type="button" id="consTabGlue" class="btn-outline btn-xs" onclick="focusConsumptionStream('glue')">🧪 Glue Consumption</button>
       <button type="button" id="consTabElec" class="btn-outline btn-xs" onclick="focusConsumptionStream('electricity')">⚡ Electricity Consumption</button>
     </div>
@@ -7697,9 +7703,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <div class="sub" id="kpiGluePanelM3">Prod: 0.00 m³</div>
         </div>
         <div class="kpi-tile">
-          <div class="lbl">Glue Entries (Month)</div>
-          <div class="val" id="kpiGluePanelLogs" style="color:var(--accent);">0</div>
-          <div class="sub">From Production &amp; Stoppage</div>
+          <div class="lbl">Last 24h Glue Consumed</div>
+          <div class="val" id="kpiGluePanel24h" style="color:var(--rose);">0 kg</div>
+          <div class="sub" id="kpiGluePanelLogsSub">0 Month Entries</div>
         </div>
       </div>
 
@@ -7745,7 +7751,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <div class="sub" id="kpiElecShiftCnt">0 Shifts logged</div>
         </div>
         <div class="kpi-tile">
-          <div class="lbl">Daily / Weekly Total</div>
+          <div class="lbl">Last 24h / Weekly Total</div>
           <div class="val" id="kpiElecDaily" style="color:var(--emerald); font-size:18px;">0 kWh</div>
           <div class="sub" id="kpiElecWeekly">7-Day Weekly: 0 kWh</div>
         </div>
@@ -8163,6 +8169,131 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
     </div>
   </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 17: AFTER PRESS THICKNESS REPORT (25 BOARDS × 6 PTS) -->
+  <!-- ========================================================= -->
+  <section id="viewAfterPressThick" class="view-pane">
+    <div id="subStripQc4" class="sub-strip-host"></div>
+    <div class="card-3d" style="margin-bottom:14px; border-top:3px solid #0E4BA8;">
+      <div class="card-header">
+        <h2>📏 17. Board Thickness After Press Report (25 Boards × 6 Points)</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <span class="badge b-amber" id="aptEditModeBadge" style="display:none;">Editing Saved Report</span>
+          <button type="button" class="btn-xs" onclick="resetAfterPressThickForm()">↺ New / Clear 25 Rows</button>
+          <button type="button" class="btn-primary btn-xs" onclick="previewAfterPressThickLive()">👁 Preview Report</button>
+        </div>
+      </div>
+
+      <input type="hidden" id="editAptId" value="">
+      <div class="field-grid" style="margin-bottom:10px;">
+        <div class="f-group"><label>Date *</label><input type="date" id="aptDate" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}"></div>
+        <div class="f-group"><label>Shift *</label><select id="aptShift"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select></div>
+        <div class="f-group"><label>Production Thickness (mm) *</label>
+          <input type="text" id="aptProdThick" list="aptThickList" value="17" placeholder="e.g. 17 mm">
+          <datalist id="aptThickList">
+            <option value="2.5"></option><option value="3"></option><option value="4"></option><option value="5.5"></option>
+            <option value="6"></option><option value="8"></option><option value="10"></option><option value="12"></option>
+            <option value="15"></option><option value="16"></option><option value="17"></option><option value="18"></option>
+            <option value="22"></option><option value="25"></option>
+          </datalist>
+        </div>
+        <div class="f-group"><label>Time *</label><input type="time" id="aptTime"></div>
+        <div class="f-group"><label>Quality Controller Name *</label><input type="text" id="aptQcName" placeholder="e.g. Rashid Ali / Bilal"></div>
+        <div class="f-group"><label>Target Thickness Min (mm) *</label><input type="number" step="0.01" id="aptMinTarget" placeholder="e.g. 18.60" oninput="recalcAfterPressThick()"></div>
+        <div class="f-group"><label>Target Thickness Max (mm) *</label><input type="number" step="0.01" id="aptMaxTarget" placeholder="e.g. 19.40" oninput="recalcAfterPressThick()"></div>
+        <div class="f-group"><label>Press / Batch #</label><input type="text" id="aptBatchNo" placeholder="e.g. #01"></div>
+      </div>
+
+      <div class="apt-board-map">
+        <svg viewBox="0 0 640 132" style="width:100%; max-width:560px; height:auto;">
+          <rect x="70" y="24" width="500" height="84" rx="8" fill="#c89d72" stroke="#7c5329" stroke-width="2.5"/>
+          <text x="320" y="70" text-anchor="middle" font-size="13" font-weight="800" fill="#3e240e">MDF BOARD — 6 THICKNESS POINTS (mm)</text>
+          <text x="320" y="88" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5c3918">Front → Unloader Side | Loader Side → Back</text>
+          <rect x="24" y="54" width="76" height="24" rx="6" fill="#0c2d52"/>
+          <text x="62" y="70" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">FRONT CTR</text>
+          <rect x="135" y="10" width="128" height="22" rx="6" fill="#0284c7"/>
+          <text x="199" y="25" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">RIGHT UNLOADER</text>
+          <rect x="135" y="100" width="128" height="22" rx="6" fill="#0284c7"/>
+          <text x="199" y="115" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">LEFT UNLOADER</text>
+          <rect x="377" y="10" width="128" height="22" rx="6" fill="#0d9488"/>
+          <text x="441" y="25" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">RIGHT LOADER</text>
+          <rect x="377" y="100" width="128" height="22" rx="6" fill="#0d9488"/>
+          <text x="441" y="115" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">LEFT LOADER</text>
+          <rect x="540" y="54" width="76" height="24" rx="6" fill="#0c2d52"/>
+          <text x="578" y="70" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">BACK CTR</text>
+        </svg>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; font-size:11.5px;">
+        <span style="color:var(--text-2);">Enter thicknesses for Boards 1–25. Press <strong>Enter</strong> to jump down to the next board in the same column.</span>
+        <span style="display:flex; gap:10px; flex-wrap:wrap; font-weight:700;">
+          <span style="color:#b91c1c;">■ HIGH (&gt; Max Target)</span>
+          <span style="color:#b45309;">■ LOW (&lt; Min Target)</span>
+          <span style="color:#059669;">■ OK (In Range)</span>
+        </span>
+      </div>
+
+      <div class="apt-tbl-wrap">
+        <table class="apt-tbl">
+          <thead>
+            <tr>
+              <th>Board #</th>
+              <th>Front Center<br><span style="font-weight:400;opacity:0.85;">فرنٹ سنٹر</span></th>
+              <th>Left Unloader<br><span style="font-weight:400;opacity:0.85;">لیفٹ انلوڈر</span></th>
+              <th>Right Unloader<br><span style="font-weight:400;opacity:0.85;">رائٹ انلوڈر</span></th>
+              <th>Left Loader<br><span style="font-weight:400;opacity:0.85;">لیفٹ لوڈر</span></th>
+              <th>Right Loader<br><span style="font-weight:400;opacity:0.85;">رائٹ لوڈر</span></th>
+              <th>Back Center<br><span style="font-weight:400;opacity:0.85;">بیک سنٹر</span></th>
+              <th>Avg (mm)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="aptBoardBody"></tbody>
+        </table>
+      </div>
+
+      <div class="summary-strip" style="margin-top:12px;">
+        <div><span>Boards Filled</span><strong id="aptSumBoards">0 / 25</strong></div>
+        <div><span>Overall Avg</span><strong id="aptSumAvg" style="color:var(--accent);">0.00 mm</strong></div>
+        <div><span>Min / Max</span><strong id="aptSumMinMax">—</strong></div>
+        <div><span>High (&gt; Max)</span><strong id="aptSumHigh" style="color:#dc2626;">0 pts</strong></div>
+        <div><span>Low (&lt; Min)</span><strong id="aptSumLow" style="color:#d97706;">0 pts</strong></div>
+        <button type="button" class="btn-success" onclick="saveAfterPressThickRecord()">✔ Save &amp; Generate Report</button>
+      </div>
+    </div>
+
+    <div class="card-3d">
+      <div class="card-header">
+        <h2>📋 Saved After Press Thickness Reports</h2>
+        <span class="badge b-cyan" id="aptLedgerCount">0 Reports</span>
+      </div>
+      <div class="tbl-box">
+        <table>
+          <thead><tr><th>Date &amp; Shift</th><th>Prod Thick</th><th>Target (Min–Max)</th><th>QC Controller</th><th>Boards / Avg</th><th>High / Low</th><th class="no-print">Report / Edit / Del</th></tr></thead>
+          <tbody id="aptLedgerBody"><tr><td colspan="7">No After Press Thickness reports saved yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- AFTER PRESS THICKNESS REPORT PREVIEW MODAL -->
+  <div id="aptReportModal" class="apt-modal-backdrop no-print" onclick="if(event.target===this) closeAptReportModal();">
+    <div class="apt-modal-card">
+      <div class="apt-modal-head">
+        <strong style="font-size:13px; color:#0c2d52;">📄 After Press Thickness Report Preview (Ultra-HD 3×)</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-success btn-xs" onclick="shareAptReportCanvas('share')">📲 WhatsApp JPEG</button>
+          <button type="button" class="btn-primary btn-xs" onclick="shareAptReportCanvas('download')">⬇ Download JPEG</button>
+          <button type="button" class="btn-xs" onclick="printAptReportCanvas()">🖨 Print / PDF</button>
+          <button type="button" class="btn-danger btn-xs" onclick="closeAptReportModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="apt-modal-body">
+        <img id="aptReportPreviewImg" src="" alt="After Press Thickness Report">
+      </div>
+    </div>
+  </div>
   <!-- ========================================================= -->
   <!-- VIEW 7: MODULE 7 — LABOUR ATTENDANCE & SHIFT STRENGTH     -->
   <!-- ========================================================= -->
@@ -8660,17 +8791,27 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           </select>
         </div>
         <div class="f-group">
-          <label>Assigned Team</label>
+          <label>Section</label>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <select id="woSection" style="flex:1; min-width:0;"></select>
+            <button type="button" class="btn-xs" title="Add New Section" onclick="addCustomWoSection()">+</button>
+          </div>
+        </div>
+        <div class="f-group"><label>Fault Reported By</label><input type="text" id="woReportedBy" placeholder="e.g. Shift Incharge"></div>
+        <div class="f-group">
+          <label>Assigned To (Department)</label>
           <select id="woAssignDept">
-            <option value="Mechanical Team">Mechanical Team</option>
-            <option value="Electrical Team">Electrical Team</option>
+            <option value="Mechanical Department">Mechanical Department</option>
+            <option value="Electrical Department">Electrical Department</option>
             <option value="PLC & Instrumentation">PLC & Instrumentation</option>
             <option value="Boiler & Utilities">Boiler & Utilities</option>
             <option value="Workshop & Fabrication">Workshop & Fabrication</option>
             <option value="Mechanical & Electrical">Mechanical & Electrical</option>
+            <option value="Production Department">Production Department</option>
           </select>
         </div>
-        <div class="f-group"><label>Technician</label><input type="text" id="woAssignee" placeholder="Technician Name"></div>
+        <div class="f-group"><label>Responsible Name</label><input type="text" id="woAssignee" placeholder="e.g. Ali Raza / Engineer Name"></div>
+        <div class="f-group"><label>Attended &amp; Rectified By</label><input type="text" id="woAttendedBy" placeholder="e.g. Maintenance Engineer"></div>
         <div class="f-group">
           <label>Priority</label>
           <select id="woPriority">
@@ -8684,8 +8825,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
 
       <div class="field-grid" style="margin-bottom:10px;">
-        <div class="f-group" style="grid-column: span 2;"><label>Fault Description & Required Action *</label><input type="text" id="woTaskDesc" dir="auto" style="unicode-bidi:plaintext;" placeholder="Describe fault and corrective action"></div>
-        <div class="f-group" style="grid-column: span 2;"><label>Action Taken / Technician Remarks / Spare Parts Used</label><input type="text" id="woTechRemarks" dir="auto" style="unicode-bidi:plaintext;" placeholder="Optional completion notes, parts replaced, remarks..."></div>
+        <div class="f-group" style="grid-column: 1 / -1;"><label>Fault Description &amp; Required Action * (Full Detail • Urdu Supported)</label><textarea id="woTaskDesc" rows="3" dir="auto" style="unicode-bidi:plaintext; font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',Arial,sans-serif; font-size:15px; line-height:1.85; padding:8px 10px; border-radius:8px; border:1px solid var(--border-1); background:var(--surface-1); color:var(--text-1); width:100%;" placeholder="Describe complete fault detail and required action (English or Urdu)..."></textarea></div>
+        <div class="f-group" style="grid-column: 1 / -1;"><label>Action Taken &amp; Technician Remarks / Spare Parts Used</label><textarea id="woTechRemarks" rows="2" dir="auto" style="unicode-bidi:plaintext; font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',Arial,sans-serif; font-size:14.5px; line-height:1.75; padding:8px 10px; border-radius:8px; border:1px solid var(--border-1); background:var(--surface-1); color:var(--text-1); width:100%;" placeholder="Action taken, spare parts used, technician remarks..."></textarea></div>
+        <div class="f-group" style="grid-column: 1 / -1;"><label>Operator Remarks</label><textarea id="woOperatorRemarks" rows="2" dir="auto" style="unicode-bidi:plaintext; font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',Arial,sans-serif; font-size:14.5px; line-height:1.75; padding:8px 10px; border-radius:8px; border:1px solid var(--border-1); background:var(--surface-1); color:var(--text-1); width:100%;" placeholder="Operator feedback / running verification remarks..."></textarea></div>
       </div>
       <div class="field-grid">
         <div class="f-group"><label>Prepared By</label><input type="text" id="woPreparedBy" value="Maintenance Coordinator" placeholder="Maintenance Coordinator"></div>
@@ -10928,9 +11070,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             </div>
           </div>
         </div>
+        <div style="font-size:11px; color:var(--accent); font-weight:800; margin-bottom:6px;">SECTION-WISE QUICK PERMISSIONS (One-Click Apply):</div>
+        <div id="admSectionPermBar" class="rbac-sec-bar"></div>
         <div style="font-size:11px; color:var(--accent); font-weight:800; margin-bottom:6px;">APP MODULES (Read &amp; Write / Read-Only / Hidden):</div>
         <div id="admModulePermGrid" class="field-grid" style="margin-bottom:12px;"></div>
-        <div style="font-size:11px; color:var(--emerald); font-weight:800; margin-bottom:6px;">CONSOLIDATED REPORTS (Module 13 — Per-Report Access):</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <span style="font-size:11px; color:var(--emerald); font-weight:800;">CONSOLIDATED REPORTS (Module 13 — Per-Report Access):</span>
+          <span style="display:inline-flex; gap:5px;">
+            <button type="button" class="btn-success btn-xs" onclick="setSectionAdmPerms('__reports__','read')">All Reports Allow</button>
+            <button type="button" class="btn-danger btn-xs" onclick="setSectionAdmPerms('__reports__','none')">All Reports Hide</button>
+          </span>
+        </div>
         <div id="admReportPermGrid" class="field-grid"></div>
       </div>
 
@@ -11107,10 +11257,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           </div>
           <button type="button" class="btn-danger btn-xs" onclick="clearPendingMsgVoice()">✕</button>
         </div>
+        <div id="msgEmojiPicker" class="msg-emoji-picker" style="display:none;"></div>
         <div class="msg-compose-bar">
           <input type="file" id="msgImgInput" accept="image/*" style="display:none;" onchange="handleMsgImagePick(this)">
           <button type="button" class="msg-attach-btn" id="msgAttachBtn" title="Attach Picture" onclick="if(!this.disabled) document.getElementById('msgImgInput').click();" disabled>📷</button>
           <button type="button" class="msg-mic-btn" id="msgMicBtn" title="Record Voice Message" onclick="toggleMsgVoiceRec()" disabled>🎤</button>
+          <button type="button" class="msg-emoji-btn" id="msgEmojiBtn" title="Add Emoji" onclick="toggleMsgEmojiPicker()" disabled>😊</button>
           <input type="text" id="msgComposeInput" placeholder="Select a user or group first..." disabled onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessengerMessage();}">
           <button type="button" id="msgSendBtn" onclick="sendMessengerMessage()" disabled>Send ➤</button>
         </div>
@@ -11145,6 +11297,39 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <span class="badge b-cyan" id="oeeStatusBadge">Live Plant Calc</span>
           <button type="button" class="btn-xs" onclick="exportOeeCostCSV()">📄 Export OEE CSV</button>
           <button type="button" class="btn-primary btn-xs" onclick="renderOeeCostModule()">↻ Recalculate</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px; padding:10px 12px; border-radius:10px; background:rgba(16,185,129,0.07); border:1px solid rgba(16,185,129,0.3);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <strong style="font-size:12px; color:var(--emerald);">🎯 Plant Targets &amp; Set Points (Synced Everywhere)</strong>
+          <button type="button" class="btn-success btn-xs ro-hide" onclick="saveAllOeeTargets()">✔ Save All Targets</button>
+        </div>
+        <div class="field-grid">
+          <div class="f-group ro-hide">
+            <label>Quality Target (%)</label>
+            <div class="oee-tgt-row"><input type="number" step="0.5" min="0" max="100" id="oeeTgtQuality" value="92"><button type="button" class="btn-primary btn-xs" onclick="saveOeeSingleTarget('quality')">Set</button></div>
+          </div>
+          <div class="f-group ro-hide">
+            <label>Running Eff / OEE Target (%)</label>
+            <div class="oee-tgt-row"><input type="number" step="0.5" min="0" max="100" id="oeeTgtEff" value="92"><button type="button" class="btn-primary btn-xs" onclick="saveOeeSingleTarget('eff')">Set</button></div>
+          </div>
+          <div class="f-group ro-hide">
+            <label>Daily Target (m³)</label>
+            <div class="oee-tgt-row"><input type="number" step="1" min="1" id="oeeTgtDailyM3" value="180"><button type="button" class="btn-primary btn-xs" onclick="saveOeeSingleTarget('daily')">Set</button></div>
+          </div>
+          <div class="f-group ro-hide">
+            <label>Shift Target (m³)</label>
+            <div class="oee-tgt-row"><input type="number" step="0.5" min="1" id="oeeTgtShiftM3" value="90"><button type="button" class="btn-primary btn-xs" onclick="saveOeeSingleTarget('shift')">Set</button></div>
+          </div>
+          <div class="f-group ro-hide">
+            <label>Sanding Wastage Target (kg/bd)</label>
+            <div class="oee-tgt-row"><input type="number" step="0.01" min="0" id="oeeTgtSandingKg" placeholder="e.g. 2.50"><button type="button" class="btn-primary btn-xs" onclick="saveOeeSingleTarget('sanding')">Set</button></div>
+          </div>
+          <div class="f-group ro-hide">
+            <label>Wood Moisture Max Target (%)</label>
+            <div class="oee-tgt-row"><input type="number" step="0.5" min="1" max="100" id="oeeTgtWoodMoist" value="50"><button type="button" class="btn-primary btn-xs" onclick="saveOeeSingleTarget('wood')">Set</button></div>
+          </div>
         </div>
       </div>
 
@@ -11439,6 +11624,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const KEY_QC1 = 'kmi_qc_v8';
   const KEY_QC2 = 'kmi_qc2_v1';
   const KEY_WOOD = 'kmi_fresh_wood_moisture_v2';
+  const KEY_APT = 'kmi_after_press_thick_v1';
   const KEY_SANDING = 'kmi_sanding_wastage_v1';
   const KEY_PARAM = 'board_plant_params_erp_v3';
   const KEY_DEPTS = 'board_erp_stop_departments_v1';
@@ -11464,6 +11650,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const URL_QC1 = BASE_DB + "kmi_qc_lab_data.json";
   const URL_QC2 = BASE_DB + "kmi_qc_lab_2_data.json";
   const URL_WOOD = BASE_DB + "kmi_fresh_wood_moisture_data.json";
+  const URL_APT = BASE_DB + "kmi_after_press_thick_data.json";
   const URL_SANDING = BASE_DB + "kmi_sanding_wastage_data.json";
   const URL_PARAM = BASE_DB + "kmi_process_parameters_data.json";
   const URL_WO = BASE_DB + "kmi_maint_work_orders_data.json";
@@ -11680,6 +11867,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   let qc1Records = JSON.parse(store.get(KEY_QC1) || '[]');
   let qc2Records = JSON.parse(store.get(KEY_QC2) || '[]');
   let woodRecords = JSON.parse(store.get(KEY_WOOD) || '[]');
+  let aptRecords = JSON.parse(store.get(KEY_APT) || '[]');
   let sandingRecords = JSON.parse(store.get(KEY_SANDING) || '[]');
   let paramRecords = JSON.parse(store.get(KEY_PARAM) || '[]');
   let workOrders = JSON.parse(store.get(KEY_WO) || '[]');
@@ -11795,6 +11983,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { id: 'viewQcMech', label: '🔬 4. QC Mechanical' },
     { id: 'viewQcPhys', label: '🧱 5. QC Physical' },
     { id: 'viewWoodMoist', label: '🌲 6. Wood Moisture' },
+    { id: 'viewAfterPressThick', label: '📏 17. After Press Thickness' },
     { id: 'viewLabour', label: '👷 7. Labour Attendance' },
     { id: 'viewStaff', label: '👔 8. Operating Staff' },
     { id: 'viewParams', label: '⚙️ 9. PLC Parameters' },
@@ -11855,7 +12044,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return ['viewProdEntry', 'viewSorting', 'viewParams', 'viewSanding', 'viewOeeCost', 'viewShiftHandover', 'viewShiftLeaderboard'].some(function(id) { return getModulePerm(id) !== 'none'; });
     }
     if (viewId === 'viewHubQcLab') {
-      return ['viewQcMech', 'viewQcPhys', 'viewWoodMoist'].some(function(id) { return getModulePerm(id) !== 'none'; });
+      return ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick'].some(function(id) { return getModulePerm(id) !== 'none'; });
     }
     if (viewId === 'viewHubStaff') {
       return ['viewLabour', 'viewStaff'].some(function(id) { return getModulePerm(id) !== 'none'; });
@@ -12147,6 +12336,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     viewQcMech: 'QC LAB • MECHANICAL',
     viewQcPhys: 'QC LAB • PHYSICAL & SURFACE',
     viewWoodMoist: 'WOOD MOISTURE LAB',
+    viewAfterPressThick: 'AFTER PRESS THICKNESS REPORT',
     viewLabour: 'LABOUR ATTENDANCE',
     viewStaff: 'OPERATING STAFF',
     viewParams: 'PROCESS & PLC PARAMETERS',
@@ -13136,7 +13326,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         _qCounts.push('No sorting data');
       }
     }
-    const _qTargetPct = 85;
+    const _qTargetPct = (typeof getQualityTargetPct === 'function') ? getQualityTargetPct() : 92;
     if (chartDailyProd) chartDailyProd.destroy();
     chartDailyProd = new Chart(document.getElementById('dailyQualityPctChart'), {
       type: 'bar',
@@ -13239,7 +13429,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
 
     const shiftMins = SHIFT_HRS * 60;
-    const effTargetPct = 92;
+    const effTargetPct = (typeof getEffTargetPct === 'function') ? getEffTargetPct() : 92;
     const dayEffData = sorted.map(function(r) { return Number((((r.day && r.day.runMins ? r.day.runMins : 0) / shiftMins) * 100).toFixed(1)); });
     const nightEffData = sorted.map(function(r) { return Number((((r.night && r.night.runMins ? r.night.runMins : 0) / shiftMins) * 100).toFixed(1)); });
     const dailyRunEffData = sorted.map(function(r) {
@@ -13255,7 +13445,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           { label: 'Daily Running Eff %', data: dailyRunEffData, borderColor: '#0E4BA8', backgroundColor: 'rgba(14,75,168,0.12)', pointBackgroundColor: dailyRunEffData.map(function(v){ return v >= effTargetPct ? '#10b981' : '#f43f5e'; }), pointRadius: 4, borderWidth: 2.5, fill: true, tension: 0.35 },
           { label: 'Day Eff %', data: dayEffData, borderColor: '#f59e0b', pointBackgroundColor: dayEffData.map(function(v){ return v >= effTargetPct ? '#10b981' : '#f43f5e'; }), pointRadius: 3, borderWidth: 1.5, tension: 0.35 },
           { label: 'Night Eff %', data: nightEffData, borderColor: '#38bdf8', pointBackgroundColor: nightEffData.map(function(v){ return v >= effTargetPct ? '#10b981' : '#f43f5e'; }), pointRadius: 3, borderWidth: 1.5, tension: 0.35 },
-          { label: 'Target Running Eff (92%)', data: (labels.length ? labels : ['No Data']).map(function() { return effTargetPct; }), borderColor: '#10b981', borderDash: [6, 4], borderWidth: 2.5, pointRadius: 0, fill: false }
+          { label: 'Target Running Eff (' + effTargetPct + '%)', data: (labels.length ? labels : ['No Data']).map(function() { return effTargetPct; }), borderColor: '#10b981', borderDash: [6, 4], borderWidth: 2.5, pointRadius: 0, fill: false }
         ]
       },
       options: {
@@ -13642,7 +13832,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             { label: 'A-Grade Boards', data: cKeys.map(function(k) { return chartMap[k].ag; }), backgroundColor: 'rgba(16, 185, 129, 0.8)' },
             { label: 'B/C/SB Grade', data: cKeys.map(function(k) { return chartMap[k].b; }), backgroundColor: 'rgba(245, 158, 11, 0.75)' },
             { label: 'Burst / Reject', data: cKeys.map(function(k) { return chartMap[k].burst; }), backgroundColor: 'rgba(244, 63, 94, 0.8)' },
-            { label: 'Target A-Grade (85%)', data: cKeys.map(function(k) { return Math.round((chartMap[k].ag + chartMap[k].b + chartMap[k].burst) * 0.85); }), type: 'line', borderColor: '#38bdf8', borderDash: [6, 4], borderWidth: 2, pointRadius: 3, fill: false, stack: 'target' }
+            { label: 'Target A-Grade (' + ((typeof getQualityTargetPct === 'function') ? getQualityTargetPct() : 92) + '%)', data: cKeys.map(function(k) { return Math.round((chartMap[k].ag + chartMap[k].b + chartMap[k].burst) * (((typeof getQualityTargetPct === 'function') ? getQualityTargetPct() : 92) / 100)); }), type: 'line', borderColor: '#38bdf8', borderDash: [6, 4], borderWidth: 2, pointRadius: 3, fill: false, stack: 'target' }
           ]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: cc.text } } }, scales: { x: { stacked: true, ticks: { color: cc.text }, grid: { color: cc.grid } }, y: { stacked: true, ticks: { color: cc.text }, grid: { color: cc.grid } } } }
@@ -15494,6 +15684,532 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     pushWoodCloud();
     pushProdSortCloud();
   }
+
+
+  // =========================================================
+  // MODULE 17: BOARD THICKNESS AFTER PRESS REPORT (25 × 6)
+  // =========================================================
+  const APT_COLS = [
+    { key: 'fc', label: 'Front Center' },
+    { key: 'lu', label: 'Left Unloader' },
+    { key: 'ru', label: 'Right Unloader' },
+    { key: 'll', label: 'Left Loader' },
+    { key: 'rl', label: 'Right Loader' },
+    { key: 'bc', label: 'Back Center' }
+  ];
+  let _aptLastCanvas = null;
+  let _aptLastRec = null;
+
+  function buildAfterPressThickRows(rowsData) {
+    const tbody = document.getElementById('aptBoardBody');
+    if (!tbody) return;
+    const list = Array.isArray(rowsData) ? rowsData : [];
+    let htmlRows = '';
+    for (let i = 1; i <= 25; i++) {
+      const d = list[i - 1] || {};
+      htmlRows += '<tr data-bnum="' + i + '">' +
+        '<td class="apt-bnum-cell"><strong>Board #' + i + '</strong></td>' +
+        APT_COLS.map(function(col) {
+          const val = (d[col.key] !== undefined && d[col.key] !== null && d[col.key] !== '') ? d[col.key] : '';
+          return '<td data-label="' + col.label + '"><input type="number" step="0.01" inputmode="decimal" class="apt-inp apt-' + col.key + '" data-row="' + i + '" data-col="' + col.key + '" value="' + val + '" placeholder="mm" oninput="recalcAfterPressThick()" onkeydown="aptHandleKeyNav(event, ' + i + ', \'' + col.key + '\')"></td>';
+        }).join('') +
+        '<td class="apt-row-avg" style="font-weight:700; color:var(--accent);">—</td>' +
+        '<td class="apt-row-status"><span style="color:var(--text-3);font-size:11px;">—</span></td>' +
+      '</tr>';
+    }
+    tbody.innerHTML = htmlRows;
+  }
+
+  window.aptHandleKeyNav = function(ev, rowIdx, colKey) {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      const next = document.querySelector('#aptBoardBody input[data-row="' + (rowIdx + 1) + '"][data-col="' + colKey + '"]');
+      if (next) { next.focus(); next.select(); }
+    }
+  };
+
+  function collectAfterPressThickFromForm() {
+    const minRaw = String((document.getElementById('aptMinTarget') || {}).value || '').trim();
+    const maxRaw = String((document.getElementById('aptMaxTarget') || {}).value || '').trim();
+    const minT = minRaw !== '' ? parseFloat(minRaw) : null;
+    const maxT = maxRaw !== '' ? parseFloat(maxRaw) : null;
+    const rows = [];
+    let allSum = 0, allCnt = 0, filledBoards = 0;
+    let highCnt = 0, lowCnt = 0, okCnt = 0, oosBoards = 0;
+    let minVal = null, minMeta = '', maxVal = null, maxMeta = '';
+    const sideSums = { fc: 0, lu: 0, ru: 0, ll: 0, rl: 0, bc: 0 };
+    const sideCnts = { fc: 0, lu: 0, ru: 0, ll: 0, rl: 0, bc: 0 };
+
+    document.querySelectorAll('#aptBoardBody tr').forEach(function(tr, idx) {
+      const bNum = idx + 1;
+      const rObj = { boardNo: bNum, fc: '', lu: '', ru: '', ll: '', rl: '', bc: '', avg: null, status: '' };
+      let rSum = 0, rCnt = 0, rHigh = 0, rLow = 0;
+      APT_COLS.forEach(function(col) {
+        const inp = tr.querySelector('.apt-' + col.key);
+        const raw = inp ? String(inp.value || '').trim() : '';
+        if (inp) inp.classList.remove('apt-high', 'apt-low', 'apt-ok');
+        if (raw === '') return;
+        const v = parseFloat(raw);
+        if (isNaN(v) || v <= 0) return;
+        rObj[col.key] = Number(v.toFixed(2));
+        rSum += v; rCnt++;
+        allSum += v; allCnt++;
+        sideSums[col.key] += v; sideCnts[col.key]++;
+        if (minVal === null || v < minVal) { minVal = v; minMeta = 'Board #' + bNum + ' (' + col.label + ')'; }
+        if (maxVal === null || v > maxVal) { maxVal = v; maxMeta = 'Board #' + bNum + ' (' + col.label + ')'; }
+        const isHigh = (maxT !== null && !isNaN(maxT) && v > maxT);
+        const isLow = (minT !== null && !isNaN(minT) && v < minT);
+        if (isHigh) { rHigh++; highCnt++; if (inp) inp.classList.add('apt-high'); }
+        else if (isLow) { rLow++; lowCnt++; if (inp) inp.classList.add('apt-low'); }
+        else if (minT !== null || maxT !== null) { okCnt++; if (inp) inp.classList.add('apt-ok'); }
+      });
+      if (rCnt > 0) {
+        filledBoards++;
+        rObj.avg = Number((rSum / rCnt).toFixed(2));
+        if (rHigh > 0 && rLow > 0) { rObj.status = 'H/L'; oosBoards++; }
+        else if (rHigh > 0) { rObj.status = 'HIGH'; oosBoards++; }
+        else if (rLow > 0) { rObj.status = 'LOW'; oosBoards++; }
+        else if (minT !== null || maxT !== null) { rObj.status = 'OK'; }
+      }
+      const avgCell = tr.querySelector('.apt-row-avg');
+      const stCell = tr.querySelector('.apt-row-status');
+      if (avgCell) avgCell.textContent = rObj.avg !== null ? rObj.avg.toFixed(2) : '—';
+      if (stCell) {
+        if (rObj.status === 'HIGH') stCell.innerHTML = '<span style="background:rgba(239,68,68,0.16);color:#dc2626;padding:2px 6px;border-radius:6px;font-weight:800;font-size:10px;">HIGH</span>';
+        else if (rObj.status === 'LOW') stCell.innerHTML = '<span style="background:rgba(245,158,11,0.2);color:#b45309;padding:2px 6px;border-radius:6px;font-weight:800;font-size:10px;">LOW</span>';
+        else if (rObj.status === 'H/L') stCell.innerHTML = '<span style="background:rgba(220,38,38,0.16);color:#b91c1c;padding:2px 6px;border-radius:6px;font-weight:800;font-size:10px;">H / L</span>';
+        else if (rObj.status === 'OK') stCell.innerHTML = '<span style="background:rgba(16,185,129,0.16);color:#059669;padding:2px 6px;border-radius:6px;font-weight:800;font-size:10px;">OK</span>';
+        else stCell.innerHTML = '<span style="color:var(--text-3);font-size:11px;">—</span>';
+      }
+      rows.push(rObj);
+    });
+
+    const sideAvgs = {};
+    APT_COLS.forEach(function(col) {
+      sideAvgs[col.key] = sideCnts[col.key] > 0 ? Number((sideSums[col.key] / sideCnts[col.key]).toFixed(2)) : null;
+    });
+    const overallAvg = allCnt > 0 ? Number((allSum / allCnt).toFixed(2)) : 0;
+
+    return {
+      date: (document.getElementById('aptDate') || {}).value || todayStr,
+      shift: (document.getElementById('aptShift') || {}).value || 'Day Shift',
+      prodThick: String((document.getElementById('aptProdThick') || {}).value || '').trim(),
+      time: (document.getElementById('aptTime') || {}).value || new Date().toTimeString().slice(0, 5),
+      qcName: String((document.getElementById('aptQcName') || {}).value || '').trim() || activeUserName || 'QC Controller',
+      minTarget: minT !== null && !isNaN(minT) ? Number(minT.toFixed(2)) : null,
+      maxTarget: maxT !== null && !isNaN(maxT) ? Number(maxT.toFixed(2)) : null,
+      batchNo: String((document.getElementById('aptBatchNo') || {}).value || '').trim(),
+      rows: rows,
+      filledBoards: filledBoards,
+      totalReadings: allCnt,
+      overallAvg: overallAvg,
+      minVal: minVal !== null ? Number(minVal.toFixed(2)) : null,
+      minMeta: minMeta,
+      maxVal: maxVal !== null ? Number(maxVal.toFixed(2)) : null,
+      maxMeta: maxMeta,
+      highCnt: highCnt,
+      lowCnt: lowCnt,
+      okCnt: okCnt,
+      oosBoards: oosBoards,
+      sideAvgs: sideAvgs
+    };
+  }
+
+  window.recalcAfterPressThick = function() {
+    const res = collectAfterPressThickFromForm();
+    if (document.getElementById('aptSumBoards')) document.getElementById('aptSumBoards').textContent = res.filledBoards + ' / 25';
+    if (document.getElementById('aptSumAvg')) document.getElementById('aptSumAvg').textContent = res.overallAvg > 0 ? (res.overallAvg.toFixed(2) + ' mm') : '0.00 mm';
+    if (document.getElementById('aptSumMinMax')) document.getElementById('aptSumMinMax').textContent = (res.minVal !== null && res.maxVal !== null) ? (res.minVal.toFixed(2) + ' – ' + res.maxVal.toFixed(2) + ' mm') : '—';
+    if (document.getElementById('aptSumHigh')) document.getElementById('aptSumHigh').textContent = res.highCnt + ' pts';
+    if (document.getElementById('aptSumLow')) document.getElementById('aptSumLow').textContent = res.lowCnt + ' pts';
+    return res;
+  };
+
+  window.resetAfterPressThickForm = function() {
+    if (document.getElementById('editAptId')) document.getElementById('editAptId').value = '';
+    if (document.getElementById('aptEditModeBadge')) document.getElementById('aptEditModeBadge').style.display = 'none';
+    if (document.getElementById('aptDate')) document.getElementById('aptDate').value = todayStr;
+    if (document.getElementById('aptTime')) document.getElementById('aptTime').value = new Date().toTimeString().slice(0, 5);
+    if (document.getElementById('aptQcName') && !document.getElementById('aptQcName').value) document.getElementById('aptQcName').value = activeUserName || '';
+    buildAfterPressThickRows([]);
+    recalcAfterPressThick();
+  };
+
+  window.saveAfterPressThickRecord = async function() {
+    if (getModulePerm('viewAfterPressThick') !== 'write') return KMIToast('🔒 Read-Only Access');
+    const calc = recalcAfterPressThick();
+    if (calc.filledBoards === 0) return KMIToast('Enter thickness readings for at least 1 board.');
+    const editId = (document.getElementById('editAptId') || {}).value || '';
+    const rec = Object.assign({
+      id: editId ? (Number(editId) || editId) : Date.now(),
+      updatedAt: Date.now()
+    }, calc);
+    if (editId) {
+      const idx = aptRecords.findIndex(function(r) { return String(r.id) === String(editId); });
+      if (idx >= 0) aptRecords[idx] = rec;
+      else aptRecords.unshift(rec);
+    } else {
+      aptRecords.unshift(rec);
+    }
+    store.set(KEY_APT, JSON.stringify(aptRecords));
+    if (document.getElementById('editAptId')) document.getElementById('editAptId').value = '';
+    if (document.getElementById('aptEditModeBadge')) document.getElementById('aptEditModeBadge').style.display = 'none';
+    renderAfterPressThickLedger();
+    publishActivity('viewAfterPressThick', '17. After Press Thickness', editId ? 'updated' : 'added', rec.date);
+    pushAptCloud();
+    KMIToast('✔ After Press Thickness report saved!');
+    await openAptReportPreview(rec);
+  };
+
+  window.editAfterPressThickRecord = function(id) {
+    if (!guardOldReportEdit()) return;
+    const r = aptRecords.find(function(x) { return String(x.id) === String(id); });
+    if (!r) return;
+    if (document.getElementById('editAptId')) document.getElementById('editAptId').value = r.id;
+    if (document.getElementById('aptEditModeBadge')) document.getElementById('aptEditModeBadge').style.display = 'inline-block';
+    if (document.getElementById('aptDate')) document.getElementById('aptDate').value = r.date || todayStr;
+    if (document.getElementById('aptShift')) document.getElementById('aptShift').value = r.shift || 'Day Shift';
+    if (document.getElementById('aptProdThick')) document.getElementById('aptProdThick').value = r.prodThick || '';
+    if (document.getElementById('aptTime')) document.getElementById('aptTime').value = r.time || '';
+    if (document.getElementById('aptQcName')) document.getElementById('aptQcName').value = r.qcName || '';
+    if (document.getElementById('aptMinTarget')) document.getElementById('aptMinTarget').value = r.minTarget !== null && r.minTarget !== undefined ? r.minTarget : '';
+    if (document.getElementById('aptMaxTarget')) document.getElementById('aptMaxTarget').value = r.maxTarget !== null && r.maxTarget !== undefined ? r.maxTarget : '';
+    if (document.getElementById('aptBatchNo')) document.getElementById('aptBatchNo').value = r.batchNo || '';
+    buildAfterPressThickRows(r.rows || []);
+    recalcAfterPressThick();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.deleteAfterPressThickRecord = function(id) {
+    if (!guardOldReportEdit()) return;
+    const _old = aptRecords.find(function(r) { return String(r.id) === String(id); });
+    if (typeof recordAuditLog === 'function' && _old) recordAuditLog('After Press Thickness', 'DELETE', _old.date || id, _old, null);
+    markRecordDeleted(id);
+    aptRecords = aptRecords.filter(function(r) { return String(r.id) !== String(id); });
+    store.set(KEY_APT, JSON.stringify(aptRecords));
+    renderAfterPressThickLedger();
+    pushAptCloud();
+  };
+
+  function renderAfterPressThickLedger() {
+    const tbody = document.getElementById('aptLedgerBody');
+    const badge = document.getElementById('aptLedgerCount');
+    if (!tbody) return;
+    const month = (document.getElementById('reportMonth') || {}).value || '';
+    const filtered = (aptRecords || []).filter(function(r) { return !month || String(r.date || '').indexOf(month) === 0; });
+    if (badge) badge.textContent = filtered.length + ' Reports';
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="7">No After Press Thickness reports saved yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map(function(r) {
+      const tgtStr = (r.minTarget !== null && r.maxTarget !== null) ? (Number(r.minTarget).toFixed(2) + ' – ' + Number(r.maxTarget).toFixed(2) + ' mm') : (r.minTarget !== null ? '≥ ' + Number(r.minTarget).toFixed(2) : (r.maxTarget !== null ? '≤ ' + Number(r.maxTarget).toFixed(2) : '—'));
+      return '<tr>' +
+        '<td><strong>' + escapeHtml(r.date || '-') + '</strong><br><span class="badge b-amber">' + escapeHtml(r.shift || '-') + '</span></td>' +
+        '<td><strong>' + escapeHtml((r.prodThick || '-') + (r.prodThick ? ' mm' : '')) + '</strong>' + (r.batchNo ? '<br><span style="font-size:10px;color:var(--text-3);">' + escapeHtml(r.batchNo) + '</span>' : '') + '</td>' +
+        '<td>' + escapeHtml(tgtStr) + '</td>' +
+        '<td>' + escapeHtml(r.qcName || '-') + '<br><span style="font-size:10px;color:var(--text-3);">' + escapeHtml(r.time || '') + '</span></td>' +
+        '<td><strong>' + (r.filledBoards || 0) + ' Bds</strong><br><span style="color:var(--accent);font-weight:700;">Avg: ' + (r.overallAvg ? Number(r.overallAvg).toFixed(2) : '0.00') + ' mm</span></td>' +
+        '<td><span style="color:#dc2626;font-weight:800;">H: ' + (r.highCnt || 0) + '</span> &nbsp;|&nbsp; <span style="color:#d97706;font-weight:800;">L: ' + (r.lowCnt || 0) + '</span></td>' +
+        '<td class="no-print">' +
+          '<button type="button" class="btn-success btn-xs" onclick="viewSavedAptReport(\'' + r.id + '\')">📲 Report</button> ' +
+          '<button type="button" class="btn-primary btn-xs" onclick="editAfterPressThickRecord(\'' + r.id + '\')">✏</button> ' +
+          '<button type="button" class="btn-danger btn-xs" onclick="deleteAfterPressThickRecord(\'' + r.id + '\')">🗑</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function renderAfterPressThickModule() {
+    const tbody = document.getElementById('aptBoardBody');
+    if (tbody && !tbody.children.length) {
+      resetAfterPressThickForm();
+    } else {
+      recalcAfterPressThick();
+    }
+    renderAfterPressThickLedger();
+  }
+
+  window.previewAfterPressThickLive = async function() {
+    const rec = recalcAfterPressThick();
+    await openAptReportPreview(rec);
+  };
+
+  window.viewSavedAptReport = async function(id) {
+    const r = aptRecords.find(function(x) { return String(x.id) === String(id); });
+    if (!r) return;
+    await openAptReportPreview(r);
+  };
+
+  window.closeAptReportModal = function() {
+    const m = document.getElementById('aptReportModal');
+    if (m) m.style.display = 'none';
+  };
+
+  async function buildAfterPressThickCanvas(rec) {
+    const W = 1080;
+    const rows = (rec.rows || []).filter(function(r) { return r && (r.avg !== null || r.fc !== '' || r.lu !== '' || r.ru !== '' || r.ll !== '' || r.rl !== '' || r.bc !== ''); });
+    const displayRows = rows.length ? rows : (rec.rows || []).slice(0, 25);
+    const rowH = 38;
+    const tableH = 48 + Math.max(1, displayRows.length) * rowH;
+    const H = Math.max(1520, 740 + tableH + 340);
+
+    const c = document.createElement('canvas');
+    const _dpi = 3;
+    c.width = W * _dpi;
+    c.height = H * _dpi;
+    const ctx = c.getContext('2d');
+    ctx.scale(_dpi, _dpi);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    function rr(x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+    }
+
+    // Background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // Header gradient (matching IMG-20261225-WA0023.jpg)
+    const grad = ctx.createLinearGradient(0, 0, W, 165);
+    grad.addColorStop(0, '#0a2547');
+    grad.addColorStop(1, '#0e4e85');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, 165);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 38px Arial';
+    ctx.fillText('MDF BOARD THICKNESS', 56, 62);
+    ctx.fillText('AFTER PRESS REPORT', 56, 108);
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = 'bold 17px Arial';
+    ctx.fillText('QUALITY CONTROL DEPARTMENT • ' + (rec.filledBoards || 0) + ' BOARDS' + (rec.prodThick ? (' • ' + rec.prodThick + ' MM') : ''), 56, 142);
+
+    // Logo card
+    rr(W - 434, 34, 168, 72, 10, '#ffffff', null);
+    if (typeof drawKmiCanvasHeaderLogo === 'function') {
+      await drawKmiCanvasHeaderLogo(ctx, W - 426, 40, 152, 60);
+    } else {
+      ctx.fillStyle = '#0c2d52'; ctx.font = 'bold 26px Arial'; ctx.textAlign = 'center';
+      ctx.fillText('KMI', W - 350, 79);
+      ctx.textAlign = 'left';
+    }
+
+    // Shift box
+    rr(W - 252, 34, 198, 72, 10, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.45)');
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'left';
+    ctx.fillText('SHIFT:', W - 236, 60);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 21px Arial';
+    ctx.fillText(String(rec.shift || 'DAY SHIFT').toUpperCase(), W - 236, 89);
+
+    // Info strip
+    let y = 184;
+    rr(54, y, W - 108, 52, 12, '#f8fafc', '#cbd5e1');
+    const p = String(rec.date || todayStr).split('-');
+    const fmtDate = p.length === 3 ? (p[2] + '-' + p[1] + '-' + p[0]) : (rec.date || todayStr);
+    const tgtStr = (rec.minTarget !== null && rec.maxTarget !== null)
+      ? (Number(rec.minTarget).toFixed(2) + ' – ' + Number(rec.maxTarget).toFixed(2) + ' mm')
+      : (rec.minTarget !== null ? ('Min ' + Number(rec.minTarget).toFixed(2)) : (rec.maxTarget !== null ? ('Max ' + Number(rec.maxTarget).toFixed(2)) : 'Not Set'));
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial';
+    ctx.fillText('DATE:  ' + fmtDate, 74, y + 32);
+    ctx.fillText('TIME:  ' + (rec.time || '-'), 300, y + 32);
+    ctx.fillText('QC:  ' + String(rec.qcName || '-').slice(0, 18), 470, y + 32);
+    ctx.fillText('TARGET:  ' + tgtStr, 740, y + 32);
+
+    // 4 KPI Cards
+    y += 68;
+    const gap = 14, kW = (W - 108 - gap * 3) / 4;
+    const kpis = [
+      ['OVERALL AVG THICKNESS', (rec.overallAvg ? Number(rec.overallAvg).toFixed(2) : '0.00') + ' mm', 'Prod Thick: ' + (rec.prodThick || '-') + ' mm' + (rec.batchNo ? (' | ' + rec.batchNo) : ''), '#0f172a'],
+      ['MIN / MAX MEASURED', (rec.minVal !== null ? Number(rec.minVal).toFixed(2) : '-') + ' / ' + (rec.maxVal !== null ? Number(rec.maxVal).toFixed(2) : '-'), 'Spread: ' + (rec.minVal !== null && rec.maxVal !== null ? (rec.maxVal - rec.minVal).toFixed(2) : '0.00') + ' mm', '#0a4a82'],
+      ['HIGH READINGS (> MAX)', String(rec.highCnt || 0) + ' pts', (rec.maxTarget !== null ? ('Limit: ' + Number(rec.maxTarget).toFixed(2) + ' mm') : 'No Max Set'), '#dc2626'],
+      ['LOW READINGS (< MIN)', String(rec.lowCnt || 0) + ' pts', (rec.minTarget !== null ? ('Limit: ' + Number(rec.minTarget).toFixed(2) + ' mm') : 'No Min Set'), '#d97706']
+    ];
+    kpis.forEach(function(k, i) {
+      const kx = 54 + i * (kW + gap);
+      rr(kx, y, kW, 108, 12, '#f8fafc', '#cbd5e1');
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 11.5px Arial';
+      ctx.fillText(k[0], kx + 14, y + 26);
+      ctx.fillStyle = k[3]; ctx.font = 'bold 25px Arial';
+      ctx.fillText(k[1], kx + 14, y + 66);
+      ctx.fillStyle = '#64748b'; ctx.font = '12px Arial';
+      ctx.fillText(k[2], kx + 14, y + 92);
+    });
+
+    // 25-Board Table
+    y += 134;
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial';
+    ctx.fillText('BOARD-WISE THICKNESS MEASUREMENTS (' + displayRows.length + ' BOARDS • 6 POINTS EACH)', 54, y);
+    y += 12;
+    rr(54, y, W - 108, 46, 10, '#0c2d52', null);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12.5px Arial'; ctx.textAlign = 'center';
+    const colX = [86, 178, 294, 412, 528, 644, 760, 868, 972];
+    const colW = [64, 112, 116, 116, 116, 116, 112, 98, 96];
+    ['B#', 'FRONT CTR', 'L-UNLOADER', 'R-UNLOADER', 'L-LOADER', 'R-LOADER', 'BACK CTR', 'AVG', 'STATUS'].forEach(function(h, idx) {
+      ctx.fillText(h, colX[idx], y + 28);
+    });
+    y += 46;
+
+    const minT = (rec.minTarget !== null && rec.minTarget !== undefined) ? Number(rec.minTarget) : null;
+    const maxT = (rec.maxTarget !== null && rec.maxTarget !== undefined) ? Number(rec.maxTarget) : null;
+
+    displayRows.forEach(function(r, idx) {
+      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f1f6fc';
+      ctx.fillRect(54, y, W - 108, rowH);
+
+      // Highlight individual cells high/low
+      APT_COLS.forEach(function(col, ci) {
+        const val = r[col.key];
+        const num = (val !== '' && val !== null && val !== undefined) ? Number(val) : null;
+        const cx = colX[ci + 1];
+        const cw = colW[ci + 1];
+        if (num !== null && !isNaN(num)) {
+          const isHigh = maxT !== null && num > maxT;
+          const isLow = minT !== null && num < minT;
+          if (isHigh) {
+            ctx.fillStyle = '#fee2e2';
+            ctx.fillRect(cx - cw / 2 + 2, y + 2, cw - 4, rowH - 4);
+            ctx.fillStyle = '#b91c1c';
+            ctx.font = 'bold 14.5px Arial';
+          } else if (isLow) {
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(cx - cw / 2 + 2, y + 2, cw - 4, rowH - 4);
+            ctx.fillStyle = '#b45309';
+            ctx.font = 'bold 14.5px Arial';
+          } else {
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '14.5px Arial';
+          }
+          ctx.fillText(num.toFixed(2), cx, y + 24);
+        } else {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '13px Arial';
+          ctx.fillText('—', cx, y + 24);
+        }
+      });
+
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(54, y + rowH); ctx.lineTo(W - 54, y + rowH); ctx.stroke();
+
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14.5px Arial';
+      ctx.fillText(String(r.boardNo || (idx + 1)), colX[0], y + 24);
+      ctx.fillStyle = '#0a4a82'; ctx.font = 'bold 14.5px Arial';
+      ctx.fillText(r.avg !== null && r.avg !== undefined ? Number(r.avg).toFixed(2) : '—', colX[7], y + 24);
+
+      if (r.status === 'HIGH' || r.status === 'H/L') {
+        rr(colX[8] - 34, y + 8, 68, 22, 6, '#fee2e2', '#fca5a5');
+        ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 11.5px Arial';
+        ctx.fillText(r.status, colX[8], y + 23);
+      } else if (r.status === 'LOW') {
+        rr(colX[8] - 34, y + 8, 68, 22, 6, '#fef3c7', '#fcd34d');
+        ctx.fillStyle = '#b45309'; ctx.font = 'bold 11.5px Arial';
+        ctx.fillText('LOW', colX[8], y + 23);
+      } else if (r.status === 'OK') {
+        rr(colX[8] - 34, y + 8, 68, 22, 6, '#dcfce7', '#86efac');
+        ctx.fillStyle = '#15803d'; ctx.font = 'bold 11.5px Arial';
+        ctx.fillText('OK', colX[8], y + 23);
+      } else {
+        ctx.fillStyle = '#94a3b8'; ctx.font = '12px Arial';
+        ctx.fillText('—', colX[8], y + 24);
+      }
+      y += rowH;
+    });
+
+    // Legend strip
+    y += 14;
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillStyle = '#b91c1c'; ctx.fillRect(56, y, 14, 14);
+    ctx.fillStyle = '#334155'; ctx.fillText('HIGH (Above Max Target)', 76, y + 12);
+    ctx.fillStyle = '#d97706'; ctx.fillRect(265, y, 14, 14);
+    ctx.fillStyle = '#334155'; ctx.fillText('LOW (Below Min Target)', 285, y + 12);
+    ctx.fillStyle = '#15803d'; ctx.fillRect(470, y, 14, 14);
+    ctx.fillStyle = '#334155'; ctx.fillText('OK (Within Target Range)', 490, y + 12);
+
+    // Summary Breakdown Table
+    y += 38;
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial';
+    ctx.fillText('THICKNESS SUMMARY & POSITION AVERAGES', 54, y);
+    y += 12;
+    rr(54, y, W - 108, 42, 8, '#0c2d52', null);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px Arial';
+    ctx.fillText('PARAMETER', 78, y + 26);
+    ctx.fillText('VALUE', 480, y + 26);
+    ctx.fillText('DETAILS / POSITION', 720, y + 26);
+    y += 42;
+    const sa = rec.sideAvgs || {};
+    const sumRows = [
+      ['Overall Average Thickness', (rec.overallAvg ? Number(rec.overallAvg).toFixed(2) : '0.00') + ' mm', 'Across ' + (rec.totalReadings || 0) + ' total readings'],
+      ['Highest Reading Found', rec.maxVal !== null ? Number(rec.maxVal).toFixed(2) + ' mm' : '—', rec.maxMeta || '—'],
+      ['Lowest Reading Found', rec.minVal !== null ? Number(rec.minVal).toFixed(2) + ' mm' : '—', rec.minMeta || '—'],
+      ['Out-of-Spec Boards', String(rec.oosBoards || 0) + ' / ' + String(rec.filledBoards || 0), 'High: ' + (rec.highCnt || 0) + ' pts  |  Low: ' + (rec.lowCnt || 0) + ' pts'],
+      ['Unloader Side Avg (L / R)', (sa.lu != null ? sa.lu.toFixed(2) : '—') + ' / ' + (sa.ru != null ? sa.ru.toFixed(2) : '—') + ' mm', 'Front Ctr Avg: ' + (sa.fc != null ? sa.fc.toFixed(2) : '—') + ' mm'],
+      ['Loader Side Avg (L / R)', (sa.ll != null ? sa.ll.toFixed(2) : '—') + ' / ' + (sa.rl != null ? sa.rl.toFixed(2) : '—') + ' mm', 'Back Ctr Avg: ' + (sa.bc != null ? sa.bc.toFixed(2) : '—') + ' mm']
+    ];
+    sumRows.forEach(function(sr, idx) {
+      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+      ctx.fillRect(54, y, W - 108, 40);
+      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(54, y + 40); ctx.lineTo(W - 54, y + 40); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = '14.5px Arial'; ctx.fillText(sr[0], 78, y + 25);
+      ctx.font = 'bold 14.5px Arial'; ctx.fillText(sr[1], 480, y + 25);
+      ctx.font = '13.5px Arial'; ctx.fillStyle = '#475569'; ctx.fillText(sr[2], 720, y + 25);
+      y += 40;
+    });
+
+    if (typeof drawKmiCanvasWatermark === 'function') await drawKmiCanvasWatermark(ctx, W, H, false);
+    return c;
+  }
+
+  async function openAptReportPreview(rec) {
+    _aptLastRec = rec;
+    const canvas = await buildAfterPressThickCanvas(rec);
+    _aptLastCanvas = canvas;
+    const img = document.getElementById('aptReportPreviewImg');
+    if (img) img.src = canvas.toDataURL('image/jpeg', 0.96);
+    const modal = document.getElementById('aptReportModal');
+    if (modal) modal.style.display = 'flex';
+  }
+
+  window.shareAptReportCanvas = function(mode) {
+    if (!_aptLastCanvas || !_aptLastRec) return KMIToast('Generate report first.');
+    const r = _aptLastRec;
+    const fname = 'KMI_AfterPress_Thickness_' + (r.date || todayStr) + '_' + String(r.shift || 'Shift').replace(/\s+/g, '') + '.jpg';
+    const caption = 'KMI After Press Thickness Report\nDate: ' + (r.date || todayStr) + ' | Shift: ' + (r.shift || '-') + '\nProd Thick: ' + (r.prodThick || '-') + ' mm | Avg: ' + (r.overallAvg || 0) + ' mm\nHigh: ' + (r.highCnt || 0) + ' pts | Low: ' + (r.lowCnt || 0) + ' pts';
+    _aptLastCanvas.toBlob(async function(blob) {
+      if (!blob) return;
+      if (mode === 'share' && typeof File !== 'undefined') {
+        const file = new File([blob], fname, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: 'KMI After Press Thickness Report', text: caption }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
+      if (mode === 'share') window.open('https://wa.me/?text=' + encodeURIComponent(caption), '_blank');
+      else KMIToast('✔ Report JPEG downloaded!');
+    }, 'image/jpeg', 0.98);
+  };
+
+  window.printAptReportCanvas = function() {
+    if (!_aptLastCanvas) return;
+    const dataUrl = _aptLastCanvas.toDataURL('image/jpeg', 0.98);
+    const w = window.open('', '_blank');
+    if (!w) return KMIToast('Allow pop-ups to print.');
+    w.document.write('<html><head><title>After Press Thickness Report</title><style>body{margin:0;text-align:center;}img{max-width:100%;height:auto;}</style></head><body><img src="' + dataUrl + '" onload="window.print()"></body></html>');
+    w.document.close();
+  };
 
   function renderWoodMoistModule() {
     const month = document.getElementById('reportMonth').value;
@@ -17602,7 +18318,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       '<td><input type="number" step="0.01" class="sn-unsand" value="' + (data.unsand || '') + '" placeholder="kg" oninput="onSandingRowInput(this, \'unsand\')"></td>' +
       '<td><input type="number" step="0.01" class="sn-sand" value="' + (data.sand || '') + '" placeholder="kg" oninput="onSandingRowInput(this, \'sand\')"></td>' +
       '<td><input type="number" step="0.01" class="sn-sticks" value="' + (data.sticks != null ? data.sticks : '') + '" placeholder="Patti kg" oninput="onSandingRowInput(this, \'sticks\')"></td>' +
-      '<td><input type="number" step="0.01" class="sn-dust" value="' + (data.dust != null ? data.dust : '') + '" placeholder="Auto Dust" oninput="onSandingRowInput(this, \'dust\')"></td>' +
+      '<td><input type="number" step="0.01" class="sn-dust" value="' + (data.dust != null ? data.dust : '') + '" placeholder="Dust (if patti)" oninput="onSandingRowInput(this, \'dust\')"></td>' +
       '<td class="sn-tot" style="font-weight:700; color:var(--rose);">0.00 kg</td>' +
       '<td class="sn-wpct" style="color:var(--amber); font-weight:700;">0.00%</td>' +
       '<td><button type="button" class="btn-danger btn-xs" onclick="this.closest(\'tr\').remove(); recalcSanding();">✕</button></td>';
@@ -17623,13 +18339,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         tr.querySelector('.sn-dust').value = remDust.toFixed(2);
       } else if (field === 'sticks' && pattiRaw === '') {
         tr.querySelector('.sn-dust').value = '';
+      } else if (pattiRaw === '') {
+        // Without patti weight, keep dust blank so diff is treated as combined Patti + Dust
+        tr.querySelector('.sn-dust').value = '';
       }
     }
     recalcSanding();
   }
 
   function recalcSanding() {
-    let sticks = 0, dust = 0, grand = 0, totalBoards = 0, totUnsandWt = 0, totSandWt = 0;
+    let sticks = 0, dust = 0, combinedWt = 0, grand = 0, totalBoards = 0, totUnsandWt = 0, totSandWt = 0;
     let boardsU = 0, boardsS = 0;
     let sumUnsandTh = 0, cUnsandTh = 0, sumSandTh = 0, cSandTh = 0, sumDiffTh = 0, cDiffTh = 0;
     const bundles = [];
@@ -17647,20 +18366,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const unsandWt = parseFloat(tr.querySelector('.sn-unsand').value) || 0;
       const sandWt = parseFloat(tr.querySelector('.sn-sand').value) || 0;
       const pattiRaw = String(tr.querySelector('.sn-sticks').value || '').trim();
-      const st = parseFloat(pattiRaw) || 0;
-      let du = parseFloat(tr.querySelector('.sn-dust').value) || 0;
-      if (unsandWt > 0 && sandWt > 0 && pattiRaw !== '' && tr.querySelector('.sn-dust').value === '') {
+      const dustRaw = String(tr.querySelector('.sn-dust').value || '').trim();
+      const pattiEntered = pattiRaw !== '';
+      const dustEntered = dustRaw !== '';
+      const st = pattiEntered ? (parseFloat(pattiRaw) || 0) : 0;
+      let du = dustEntered ? (parseFloat(dustRaw) || 0) : 0;
+      if (unsandWt > 0 && sandWt > 0 && pattiEntered && !dustEntered) {
         du = Math.max(0, Math.max(0, unsandWt - sandWt) - st);
         tr.querySelector('.sn-dust').value = du.toFixed(2);
       }
+      const isCombined = (unsandWt > 0 && sandWt > 0 && !pattiEntered && !dustEntered);
       const tot = (unsandWt > 0 && sandWt > 0) ? Math.max(0, unsandWt - sandWt) : (st + du);
       const wpct = unsandWt > 0 ? (tot / unsandWt) * 100 : 0;
 
-      tr.querySelector('.sn-tot').textContent = tot.toFixed(2) + ' kg';
+      tr.querySelector('.sn-tot').textContent = tot.toFixed(2) + ' kg' + (isCombined && tot > 0 ? ' (P+D)' : '');
       tr.querySelector('.sn-wpct').textContent = wpct.toFixed(2) + '%';
 
       sticks += st;
-      dust += du;
+      dust += isCombined ? 0 : du;
+      if (isCombined) combinedWt += tot;
       grand += tot;
       totalBoards += rowBds;
       if (unsandWt > 0) { totUnsandWt += unsandWt; boardsU += rowBds; }
@@ -17671,7 +18395,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
       bundles.push({
         time: timeVal, sheets: rowBds, unsandTh: unsandTh, sandTh: sandTh, diffTh: Number(diffTh.toFixed(2)),
-        unsand: unsandWt, sand: sandWt, sticks: st, dust: Number(du.toFixed(2)),
+        unsand: unsandWt, sand: sandWt,
+        sticks: pattiEntered ? st : '',
+        dust: isCombined ? '' : Number(du.toFixed(2)),
+        combined: isCombined,
+        combinedWt: isCombined ? Number(tot.toFixed(2)) : 0,
         tot: Number(tot.toFixed(2)), wpct: Number(wpct.toFixed(2))
       });
     });
@@ -17680,6 +18408,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const avgBundleWastage = bCount > 0 ? grand / bCount : 0;
     const avgPatti = totalBoards > 0 ? sticks / totalBoards : 0;
     const avgDust = totalBoards > 0 ? dust / totalBoards : 0;
+    const avgCombined = totalBoards > 0 ? combinedWt / totalBoards : 0;
     const avgUnsandWt = boardsU > 0 ? totUnsandWt / boardsU : 0;
     const avgSandWt = boardsS > 0 ? totSandWt / boardsS : 0;
     const avgShiftPct = totUnsandWt > 0 ? (grand / totUnsandWt) * 100 : 0;
@@ -17690,7 +18419,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('sndShiftBundleStats').textContent = bCount + ' Samples | ' + totalBoards + ' Boards';
     document.getElementById('sndAvgThickStats').textContent = avgUnsandTh.toFixed(2) + ' → ' + avgSandTh.toFixed(2) + ' mm (Margin: ' + avgMargin.toFixed(2) + ' mm)';
     if (document.getElementById('sndAvgWtStats')) document.getElementById('sndAvgWtStats').textContent = avgUnsandWt.toFixed(2) + ' → ' + avgSandWt.toFixed(2) + ' kg/bd';
-    document.getElementById('sndTotSticksDust').textContent = avgPatti.toFixed(3) + ' / ' + avgDust.toFixed(3) + ' kg/bd';
+    document.getElementById('sndTotSticksDust').textContent = combinedWt > 0 && sticks === 0 && dust === 0
+      ? ('Combined P+D: ' + avgCombined.toFixed(3) + ' kg/bd')
+      : (avgPatti.toFixed(3) + ' / ' + avgDust.toFixed(3) + ' kg/bd' + (combinedWt > 0 ? (' (+' + avgCombined.toFixed(3) + ' P+D)') : ''));
     const avgPerBoardLive = totalBoards > 0 ? (grand / totalBoards) : 0;
     const sndDateVal = (document.getElementById('sndDate') && document.getElementById('sndDate').value) || todayStr;
     const sndShiftVal = (document.getElementById('sndShift') && document.getElementById('sndShift').value) || 'Day Shift';
@@ -17855,9 +18586,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             '<td><strong>' + bCnt + ' Samples</strong><br><span style="font-size:10px;color:var(--accent);">' + totBds + ' Boards</span></td>' +
             '<td style="color:var(--accent); font-weight:700;">' + thickStr + '</td>' +
             '<td style="font-weight:700;">' + wtStr + '</td>' +
-            '<td>' + patPerBd.toFixed(2) + '</td>' +
-            '<td>' + dstPerBd.toFixed(2) + '</td>' +
-            '<td style="color:var(--emerald);font-weight:700;">' + wstPerBd.toFixed(2) + ' kg/bd' + (rowPct > 0 ? ' (' + rowPct.toFixed(2) + '%)' : '') +
+            '<td>' + (sumPatR === 0 && sumDstR === 0 && sumTotR > 0 ? '<span style="font-size:10px;color:var(--amber);">P+D</span>' : patPerBd.toFixed(2)) + '</td>' +
+            '<td>' + (sumPatR === 0 && sumDstR === 0 && sumTotR > 0 ? '<span style="font-size:10px;color:var(--amber);">Comb</span>' : dstPerBd.toFixed(2)) + '</td>' +
+            '<td style="color:var(--emerald);font-weight:700;">' + wstPerBd.toFixed(2) + ' kg/bd' + (sumPatR === 0 && sumDstR === 0 && sumTotR > 0 ? ' <span style="font-size:9.5px;color:var(--amber);">(P+D)</span>' : '') + (rowPct > 0 ? ' (' + rowPct.toFixed(2) + '%)' : '') +
               (function() {
                 const prR = (prodRecords || []).find(function(p) { return p.date === r.date; });
                 const shBds = prR ? (String(r.shift || '').toLowerCase().indexOf('night') >= 0 ? Number((prR.night && prR.night.boards) || 0) : Number((prR.day && prR.day.boards) || 0)) : 0;
@@ -18541,14 +19272,51 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       KMIToast('❌ Share failed: ' + (err && err.message ? err.message : 'Unable to export JPEG'));
     }
   }
+  const KEY_WO_SECTIONS = 'kmi_wo_sections_v1';
+  const DEFAULT_WO_SECTIONS = ['Wood Yard & Chipper', 'Defibrator / Refiner', 'Dryer & Forming', 'Hot Press', 'Sanding & Trim Saw', 'Boiler & Energy Plant', 'Glue Kitchen', 'PLC & Electrical Room', 'Main Line'];
+  function getWoSectionsList() {
+    try {
+      const saved = JSON.parse(store.get(KEY_WO_SECTIONS) || '[]');
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch (e) {}
+    return DEFAULT_WO_SECTIONS.slice();
+  }
+  function renderWoSectionOptions(selectedVal) {
+    const sel = document.getElementById('woSection');
+    if (!sel) return;
+    const list = getWoSectionsList();
+    if (selectedVal && list.indexOf(selectedVal) === -1) list.push(selectedVal);
+    sel.innerHTML = '<option value="">-- Select Section --</option>' + list.map(function(s) {
+      return '<option value="' + escapeHtml(s) + '"' + (s === selectedVal ? ' selected' : '') + '>' + escapeHtml(s) + '</option>';
+    }).join('');
+  }
+  window.addCustomWoSection = function() {
+    const name = prompt('Enter new Section name:');
+    if (!name || !name.trim()) return;
+    const clean = name.trim();
+    const list = getWoSectionsList();
+    if (list.indexOf(clean) === -1) {
+      list.push(clean);
+      store.set(KEY_WO_SECTIONS, JSON.stringify(list));
+    }
+    renderWoSectionOptions(clean);
+    KMIToast('✔ Section "' + clean + '" added!');
+  };
+  setTimeout(function() { renderWoSectionOptions(''); }, 300);
+
   function resetWorkOrderForm() {
     document.getElementById('editWoId').value = '';
     if (document.getElementById('woNo')) document.getElementById('woNo').value = '';
     document.getElementById('woEditModeBadge').style.display = 'none';
     document.getElementById('woMachine').value = '';
     document.getElementById('woLocation').value = '';
+    renderWoSectionOptions('');
+    if (document.getElementById('woReportedBy')) document.getElementById('woReportedBy').value = '';
+    if (document.getElementById('woAssignee')) document.getElementById('woAssignee').value = '';
+    if (document.getElementById('woAttendedBy')) document.getElementById('woAttendedBy').value = '';
     document.getElementById('woTaskDesc').value = '';
     if (document.getElementById('woTechRemarks')) document.getElementById('woTechRemarks').value = '';
+    if (document.getElementById('woOperatorRemarks')) document.getElementById('woOperatorRemarks').value = '';
     if (document.getElementById('woPreparedBy')) document.getElementById('woPreparedBy').value = 'Maintenance Coordinator';
     if (document.getElementById('woVerifiedBy')) document.getElementById('woVerifiedBy').value = 'Shift Engineer';
     if (document.getElementById('woApprovedBy')) document.getElementById('woApprovedBy').value = 'Maintenance Manager';
@@ -18572,12 +19340,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       dueDate: document.getElementById('woDueDate').value || todayStr,
       machine: machine,
       location: location || 'Main Line',
+      section: (document.getElementById('woSection') && document.getElementById('woSection').value) || '',
+      reportedBy: (document.getElementById('woReportedBy') && document.getElementById('woReportedBy').value.trim()) || '',
       faultDept: document.getElementById('woFaultDept').value,
       assignDept: document.getElementById('woAssignDept').value,
-      assignee: document.getElementById('woAssignee').value.trim() || 'Shift Duty Team',
+      assignee: (document.getElementById('woAssignee') && document.getElementById('woAssignee').value.trim()) || '',
+      attendedBy: (document.getElementById('woAttendedBy') && document.getElementById('woAttendedBy').value.trim()) || '',
       priority: document.getElementById('woPriority').value,
       task: task,
       techRemarks: (document.getElementById('woTechRemarks') && document.getElementById('woTechRemarks').value.trim()) || '',
+      operatorRemarks: (document.getElementById('woOperatorRemarks') && document.getElementById('woOperatorRemarks').value.trim()) || '',
       preparedBy: (document.getElementById('woPreparedBy') && document.getElementById('woPreparedBy').value.trim()) || 'Maintenance Coordinator',
       verifiedBy: (document.getElementById('woVerifiedBy') && document.getElementById('woVerifiedBy').value.trim()) || 'Shift Engineer',
       approvedBy: (document.getElementById('woApprovedBy') && document.getElementById('woApprovedBy').value.trim()) || 'Maintenance Manager',
@@ -18617,12 +19389,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('woDueDate').value = w.dueDate || todayStr;
     document.getElementById('woMachine').value = w.machine || '';
     document.getElementById('woLocation').value = w.location || '';
+    renderWoSectionOptions(w.section || '');
+    if (document.getElementById('woReportedBy')) document.getElementById('woReportedBy').value = w.reportedBy || '';
     document.getElementById('woFaultDept').value = w.faultDept || 'Mechanical';
-    document.getElementById('woAssignDept').value = w.assignDept || 'Mechanical Team';
-    document.getElementById('woAssignee').value = w.assignee || '';
+    document.getElementById('woAssignDept').value = w.assignDept || 'Mechanical Department';
+    document.getElementById('woAssignee').value = (w.assignee && w.assignee !== 'Shift Duty Team') ? w.assignee : '';
+    if (document.getElementById('woAttendedBy')) document.getElementById('woAttendedBy').value = w.attendedBy || '';
     document.getElementById('woPriority').value = w.priority || 'MEDIUM';
     document.getElementById('woTaskDesc').value = w.task || '';
     if (document.getElementById('woTechRemarks')) document.getElementById('woTechRemarks').value = w.techRemarks || '';
+    if (document.getElementById('woOperatorRemarks')) document.getElementById('woOperatorRemarks').value = w.operatorRemarks || '';
     if (document.getElementById('woPreparedBy')) document.getElementById('woPreparedBy').value = w.preparedBy || 'Maintenance Coordinator';
     if (document.getElementById('woVerifiedBy')) document.getElementById('woVerifiedBy').value = w.verifiedBy || 'Shift Engineer';
     if (document.getElementById('woApprovedBy')) document.getElementById('woApprovedBy').value = w.approvedBy || 'Maintenance Manager';
@@ -19392,9 +20168,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
       const grand = sumAraw + sumAl + sumSl + sumRej;
       const aPct = grand > 0 ? (((sumAraw + sumAl) / grand) * 100).toFixed(1) : '0.0';
-      const sortTargetOk = Number(aPct) >= 85;
+      const _sortQTgt = (typeof getQualityTargetPct === 'function') ? getQualityTargetPct() : 92;
+    const sortTargetOk = Number(aPct) >= _sortQTgt;
       strip.innerHTML = '<div><span>Total Sorted</span><strong>' + grand + ' Bds</strong></div>' +
-        '<div><span>A-Raw / A-Lam (Target ≥85%)</span><strong style="color:' + (sortTargetOk ? 'var(--emerald)' : 'var(--amber)') + ';">' + sumAraw + ' / ' + sumAl + ' (' + aPct + '% • ' + (sortTargetOk ? 'PASS' : 'BELOW 85%') + ')</strong></div>' +
+        '<div><span>A-Raw / A-Lam (Target ≥' + _sortQTgt + '%)</span><strong style="color:' + (sortTargetOk ? 'var(--emerald)' : 'var(--amber)') + ';">' + sumAraw + ' / ' + sumAl + ' (' + aPct + '% • ' + (sortTargetOk ? 'PASS' : 'BELOW 85%') + ')</strong></div>' +
         '<div><span>SL Grade</span><strong style="color:var(--amber);">' + sumSl + '</strong></div>' +
         '<div><span>Rejected</span><strong style="color:var(--rose);">' + sumRej + '</strong></div>';
 
@@ -19410,7 +20187,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         { label: 'A-Lam', data: dKeys.map(function(d) { return byDate[d].al; }), backgroundColor: 'rgba(56,189,248,0.85)', borderRadius: 4 },
         { label: 'SL', data: dKeys.map(function(d) { return byDate[d].sl; }), backgroundColor: 'rgba(245,158,11,0.85)', borderRadius: 4 },
         { label: 'Reject', data: dKeys.map(function(d) { return byDate[d].rej; }), backgroundColor: 'rgba(244,63,94,0.85)', borderRadius: 4 },
-        { label: 'Target A-Grade (85%)', data: dKeys.map(function(d) { return Math.round((byDate[d].araw + byDate[d].al + byDate[d].sl + byDate[d].rej) * 0.85); }), type: 'line', borderColor: '#ffffff', borderDash: [6, 4], borderWidth: 2, pointRadius: 3, fill: false }
+        { label: 'Target A-Grade (' + _sortQTgt + '%)', data: dKeys.map(function(d) { return Math.round((byDate[d].araw + byDate[d].al + byDate[d].sl + byDate[d].rej) * (_sortQTgt / 100)); }), type: 'line', borderColor: '#ffffff', borderDash: [6, 4], borderWidth: 2, pointRadius: 3, fill: false }
       ];
       lastReportShareText = '*🪵 KMI SORTING & GRADING REPORT (' + bounds.label + ')*\nTotal Sorted: *' + grand + ' Bds* (A-Grade: *' + aPct + '%*)\nA-Raw: *' + sumAraw + '* | A-Lam: *' + sumAl + '* | SL: *' + sumSl + '* | Reject: *' + sumRej + '*';
 
@@ -21342,115 +22119,180 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 21px Arial, sans-serif';
     ctx.fillText(String(dt).slice(0, 10), W - 170, 136);
 
+    const cleanRespName = (wo.assignee && String(wo.assignee).trim() && String(wo.assignee).trim() !== 'Shift Duty Team') ? String(wo.assignee).trim() : '';
+    const assignedDisplay = cleanRespName || (wo.assignDept || 'Maintenance Department');
+    const reportedByTxt = String(wo.reportedBy || 'Shift Incharge').trim();
+    const attendedByTxt = String(wo.attendedBy || cleanRespName || 'Maintenance Engineer').trim();
+    const sectionTxt = String(wo.section || wo.location || 'Main Line').trim();
+
+    const _hasUrdu = function(s) { return /[؀-ۿ]/.test(String(s || '')); };
+    const _wrapTextLines = function(txt, maxW, fontSpec) {
+      const raw = String(txt || '').trim();
+      if (!raw) return [];
+      ctx.save();
+      ctx.font = fontSpec;
+      const lines = [];
+      raw.split(/\r?\n/).forEach(function(para) {
+        const words = para.split(/\s+/).filter(Boolean);
+        let cur = '';
+        words.forEach(function(wd) {
+          const test = cur ? (cur + ' ' + wd) : wd;
+          if (ctx.measureText(test).width > maxW && cur) {
+            lines.push(cur);
+            cur = wd;
+          } else {
+            cur = test;
+          }
+        });
+        if (cur) lines.push(cur);
+      });
+      ctx.restore();
+      return lines;
+    };
+    const _drawWrappedBlock = function(txt, boxX, boxY, boxW, padX, startYOff, lineH, fontUr, fontEn) {
+      const isUr = _hasUrdu(txt);
+      const fontSpec = isUr ? fontUr : fontEn;
+      const lines = _wrapTextLines(txt, boxW - padX * 2, fontSpec);
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = fontSpec;
+      if (isUr) {
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'right';
+        lines.forEach(function(ln, i) {
+          ctx.fillText(ln, boxX + boxW - padX, boxY + startYOff + i * lineH);
+        });
+      } else {
+        ctx.direction = 'ltr';
+        ctx.textAlign = 'left';
+        lines.forEach(function(ln, i) {
+          ctx.fillText(ln, boxX + padX, boxY + startYOff + i * lineH);
+        });
+      }
+      ctx.restore();
+      return lines.length;
+    };
+
     // Status Strip
     let y = 248;
     _woRR(ctx, pad, y, W - pad * 2, 76, 10, '#f1f5f9', '#cbd5e1', 1.4);
-    const sCols = [['STATUS:', stInfo.label], ['PRIORITY:', String(wo.priority || 'MEDIUM').toUpperCase()], ['ASSIGNEE:', assignee.toUpperCase()]];
+    const sCols = [['STATUS:', stInfo.label], ['PRIORITY:', String(wo.priority || 'MEDIUM').toUpperCase()], ['RESPONSIBLE:', assignedDisplay.toUpperCase()]];
     sCols.forEach(function(sc, i) {
       const sx = pad + 26 + i * ((W - pad * 2) / 3);
       if (i > 0) { ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(pad + i * ((W - pad * 2) / 3), y + 16); ctx.lineTo(pad + i * ((W - pad * 2) / 3), y + 60); ctx.stroke(); }
       ctx.fillStyle = '#475569'; ctx.font = 'bold 14px Arial, sans-serif'; ctx.fillText(sc[0], sx, y + 30);
-      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 21px Arial, sans-serif'; ctx.fillText(String(sc[1]).slice(0, 20), sx, y + 58);
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 20px Arial, sans-serif'; ctx.fillText(String(sc[1]).slice(0, 24), sx, y + 58);
     });
 
     // Section Banner Helper
     const drawSecBar = (by, txt) => {
-      _woRR(ctx, pad, by, W - pad * 2, 52, 8, '#163a5f', null);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px Arial, sans-serif';
-      ctx.fillText(txt, pad + 22, by + 34);
+      _woRR(ctx, pad, by, W - pad * 2, 48, 8, '#163a5f', null);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.fillText(txt, pad + 22, by + 31);
     };
 
-    // WORK ORDER OVERVIEW & CLASSIFICATION
-    y += 108;
+    // WORK ORDER OVERVIEW & CLASSIFICATION (Shown ONCE here — never repeated below!)
+    y += 98;
     drawSecBar(y, 'WORK ORDER OVERVIEW & CLASSIFICATION');
-    y += 68;
-    const gap = 18;
+    y += 62;
+    const gap = 16;
     const cw = (W - pad * 2 - gap * 2) / 3;
-    const ch = 138;
+    const ch = 124;
     const cards = [
-      { lbl: 'WORK ORDER ID', val: woNo, sub: 'Issue Date: ' + (dt || '-'), color: '#0f2947' },
-      { lbl: 'TARGET MACHINE', val: wo.machine || '-', sub: wo.location || 'Production Line', color: '#0f2947' },
+      { lbl: 'WORK ORDER ID', val: woNo, sub: 'Issue: ' + (dt || '-') + '  |  Due: ' + (wo.dueDate || dt || '-'), color: '#0f2947' },
+      { lbl: 'TARGET MACHINE', val: wo.machine || '-', sub: 'Section: ' + sectionTxt, color: '#0f2947' },
       { lbl: 'FAULT DEPARTMENT', val: wo.faultDept || '-', sub: 'Assigned Trade', color: '#0f2947' },
       { lbl: 'PRIORITY LEVEL', val: String(wo.priority || 'MEDIUM').toUpperCase(), sub: prInfo.sub, color: prInfo.text, badge: String(wo.priority || 'MEDIUM').toUpperCase(), bBg: prInfo.bg, bFg: prInfo.fg },
-      { lbl: 'ASSIGNED TO', val: assignee, sub: wo.assignDept || 'Maintenance Team', color: '#0f2947' },
+      { lbl: 'ASSIGNED TO', val: assignedDisplay, sub: cleanRespName ? (wo.assignDept || 'Maintenance Department') : 'Responsible Person', color: '#0f2947' },
       { lbl: 'CURRENT STATUS', val: stInfo.label, sub: stInfo.sub, color: stInfo.text, badge: stInfo.label, bBg: stInfo.bg, bFg: stInfo.fg }
     ];
     cards.forEach(function(c, idx) {
       const col = idx % 3, row = Math.floor(idx / 3);
       const cx = pad + col * (cw + gap), cy = y + row * (ch + gap);
       _woRR(ctx, cx, cy, cw, ch, 12, '#ffffff', '#cbd5e1', 1.4);
-      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 16px Arial, sans-serif';
-      ctx.fillText(c.lbl, cx + 22, cy + 36);
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 14.5px Arial, sans-serif';
+      ctx.fillText(c.lbl, cx + 20, cy + 32);
       if (c.badge) {
-        ctx.font = 'bold 13px Arial, sans-serif';
-        const bw = Math.max(70, ctx.measureText(c.badge).width + 24);
-        _woRR(ctx, cx + cw - bw - 16, cy + 16, bw, 28, 6, c.bBg, null);
+        ctx.font = 'bold 12px Arial, sans-serif';
+        const bw = Math.max(66, ctx.measureText(c.badge).width + 22);
+        _woRR(ctx, cx + cw - bw - 14, cy + 14, bw, 26, 6, c.bBg, null);
         ctx.fillStyle = c.bFg;
-        ctx.fillText(c.badge, cx + cw - bw - 4, cy + 35);
+        ctx.fillText(c.badge, cx + cw - bw - 3, cy + 31);
       }
-      ctx.fillStyle = c.color; ctx.font = 'bold 31px Arial, sans-serif';
-      ctx.fillText(String(c.val).slice(0, 16), cx + 22, cy + 84);
-      ctx.fillStyle = '#475569'; ctx.font = '16px Arial, sans-serif';
-      ctx.fillText(String(c.sub).slice(0, 28), cx + 22, cy + 114);
+      ctx.fillStyle = c.color; ctx.font = 'bold 26px Arial, sans-serif';
+      ctx.fillText(String(c.val).slice(0, 20), cx + 20, cy + 74);
+      ctx.fillStyle = '#475569'; ctx.font = '14.5px Arial, sans-serif';
+      ctx.fillText(String(c.sub).slice(0, 34), cx + 20, cy + 102);
     });
 
-    // TASK & FAULT SPECIFICATION
-    y += ch * 2 + gap + 44;
-    drawSecBar(y, 'TASK & FAULT SPECIFICATION');
-    y += 68;
+    // RESPONSIBILITY TABLE (Fault Reported By / Assigned To / Attended & Rectified By)
     const tW = W - pad * 2;
     const col1W = Math.round(tW * 0.34);
-    const specRows = [
-      ['Machine / Equipment', wo.machine || '-'],
-      ['Fault Department', wo.faultDept || '-'],
-      ['Reported Task / Issue', wo.task || '-'],
-      ['Scheduled Date', wo.dueDate || dt || '-'],
-      ['Work Order Status', stInfo.label]
+    y += ch * 2 + gap + 30;
+    const respRows = [
+      ['Fault Reported By', reportedByTxt],
+      ['Assigned To', (wo.assignDept || 'Mechanical Department') + (cleanRespName ? (' — ' + cleanRespName) : '')],
+      ['Attended & Rectified By', attendedByTxt]
     ];
-    ctx.fillStyle = '#143356';
-    ctx.fillRect(pad, y, tW, 50);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial, sans-serif';
-    ctx.fillText('FIELD', pad + 18, y + 32);
-    ctx.fillText('SPECIFICATION / DETAILS', pad + col1W + 18, y + 32);
-    y += 50;
-    specRows.forEach(function(r, idx) {
-      const rH = 56;
+    respRows.forEach(function(r, idx) {
+      const rH = 44;
       ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f1f5f9';
       ctx.fillRect(pad, y, tW, rH);
       ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
       ctx.strokeRect(pad, y, tW, rH);
       ctx.beginPath(); ctx.moveTo(pad + col1W, y); ctx.lineTo(pad + col1W, y + rH); ctx.stroke();
-      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 18px Arial, sans-serif';
-      ctx.fillText(r[0], pad + 18, y + 35);
-      ctx.fillStyle = '#1e293b'; ctx.font = '19px "Noto Nastaliq Urdu", Arial, sans-serif';
-      ctx.fillText(String(r[1]).slice(0, 56), pad + col1W + 18, y + 35);
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 17px Arial, sans-serif';
+      ctx.fillText(r[0], pad + 18, y + 29);
+      ctx.fillStyle = '#1e293b'; ctx.font = 'bold 17px Arial, sans-serif';
+      ctx.fillText(String(r[1]), pad + col1W + 18, y + 29);
       y += rH;
     });
 
+    // FULL FAULT DETAIL (NO truncation — wraps 1 to 10+ lines in Jameel Noori Nastaleeq RTL for Urdu!)
+    y += 28;
+    drawSecBar(y, 'FULL FAULT DETAIL');
+    y += 58;
+    const faultTxt = String(wo.task || '-').trim();
+    const faultFontUr = '28px "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", Arial, sans-serif';
+    const faultFontEn = '20px Arial, sans-serif';
+    const faultLineH = _hasUrdu(faultTxt) ? 46 : 30;
+    const faultLinesCnt = Math.max(1, _wrapTextLines(faultTxt, tW - 48, _hasUrdu(faultTxt) ? faultFontUr : faultFontEn).length);
+    const faultBoxH = Math.max(120, Math.min(480, 44 + faultLinesCnt * faultLineH));
+    _woRR(ctx, pad, y, tW, faultBoxH, 12, '#ffffff', '#cbd5e1', 1.5);
+    _drawWrappedBlock(faultTxt, pad, y, tW, 24, _hasUrdu(faultTxt) ? 46 : 36, faultLineH, faultFontUr, faultFontEn);
+    y += faultBoxH;
+
     // ACTION TAKEN & TECHNICIAN REMARKS
-    y += 42;
+    y += 28;
     drawSecBar(y, 'ACTION TAKEN & TECHNICIAN REMARKS');
-    y += 68;
-    _woRR(ctx, pad, y, tW, 240, 12, '#ffffff', '#cbd5e1', 1.5);
-    ctx.fillStyle = '#0f2947'; ctx.font = 'bold 18px Arial, sans-serif';
-    ctx.fillText('Technician Notes / Spare Parts Used / Completion Remarks:', pad + 24, y + 40);
+    y += 58;
+    const techBoxH = 185;
+    _woRR(ctx, pad, y, tW, techBoxH, 12, '#ffffff', '#cbd5e1', 1.5);
     const notesTxt = String(wo.techRemarks || '').trim();
     if (notesTxt) {
-      ctx.fillStyle = '#1e293b'; ctx.font = '19px "Noto Nastaliq Urdu", Arial, sans-serif';
-      const words = notesTxt.split(/\s+/);
-      let line = '', ly = y + 84;
-      words.forEach(function(wd) {
-        const test = line ? (line + ' ' + wd) : wd;
-        if (ctx.measureText(test).width > tW - 60 && line) {
-          ctx.fillText(line, pad + 24, ly);
-          line = wd; ly += 38;
-        } else line = test;
-      });
-      if (line && ly < y + 225) ctx.fillText(line, pad + 24, ly);
+      _drawWrappedBlock(notesTxt, pad, y, tW, 24, _hasUrdu(notesTxt) ? 44 : 36, _hasUrdu(notesTxt) ? 40 : 28, '24px "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", Arial, sans-serif', '18px Arial, sans-serif');
     }
     ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
     for (let li = 0; li < 4; li++) {
-      const ly = y + 88 + li * 40;
+      const ly = y + 48 + li * 38;
+      ctx.beginPath(); ctx.moveTo(pad + 24, ly); ctx.lineTo(W - pad - 24, ly); ctx.stroke();
+    }
+    ctx.restore();
+    y += techBoxH;
+
+    // OPERATOR REMARKS
+    y += 28;
+    drawSecBar(y, 'OPERATOR REMARKS');
+    y += 58;
+    const opBoxH = 148;
+    _woRR(ctx, pad, y, tW, opBoxH, 12, '#ffffff', '#cbd5e1', 1.5);
+    const opTxt = String(wo.operatorRemarks || '').trim();
+    if (opTxt) {
+      _drawWrappedBlock(opTxt, pad, y, tW, 24, _hasUrdu(opTxt) ? 44 : 36, _hasUrdu(opTxt) ? 40 : 28, '24px "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", Arial, sans-serif', '18px Arial, sans-serif');
+    }
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
+    for (let li = 0; li < 3; li++) {
+      const ly = y + 48 + li * 38;
       ctx.beginPath(); ctx.moveTo(pad + 24, ly); ctx.lineTo(W - pad - 24, ly); ctx.stroke();
     }
     ctx.restore();
@@ -21464,8 +22306,53 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   async function buildExecWorkOrdersReportCanvases(list, periodLabel) {
     const W = 1240, H = 1754, pad = 42;
     const rows = Array.isArray(list) ? list : [];
-    const perPage = 18;
-    const totalPages = Math.max(1, Math.ceil(rows.length / perPage));
+    const _execHasUrdu = function(s) { return /[\u0600-\u06FF]/.test(String(s || '')); };
+    const _execWrap = function(ctxM, txt, maxW, fontSpec) {
+      const raw = String(txt || '-').trim() || '-';
+      ctxM.save();
+      ctxM.font = fontSpec;
+      const out = [];
+      raw.split(/\r?\n/).forEach(function(para) {
+        const words = para.split(/\s+/).filter(Boolean);
+        let cur = '';
+        words.forEach(function(wd) {
+          const test = cur ? (cur + ' ' + wd) : wd;
+          if (ctxM.measureText(test).width > maxW && cur) { out.push(cur); cur = wd; }
+          else cur = test;
+        });
+        if (cur) out.push(cur);
+      });
+      ctxM.restore();
+      return out.length ? out : ['-'];
+    };
+    const _measCanvas = document.createElement('canvas');
+    const _measCtx = _measCanvas.getContext('2d');
+    const _tW = W - pad * 2;
+    const _colWidths = [88, 102, 138, 128, 96, 122, 92, _tW - 766];
+    const _taskMaxW = _colWidths[7] - 18;
+    const _rowMeta = rows.map(function(w) {
+      const tTxt = String(w.task || '-').trim() || '-';
+      const isUr = _execHasUrdu(tTxt);
+      const fontSpec = isUr ? '17px "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", Arial, sans-serif' : '13px Arial, sans-serif';
+      const lineH = isUr ? 27 : 18;
+      const lines = _execWrap(_measCtx, tTxt, _taskMaxW, fontSpec);
+      const rH = Math.max(46, 18 + lines.length * lineH);
+      return { w: w, isUr: isUr, fontSpec: fontSpec, lineH: lineH, lines: lines, rH: rH };
+    });
+    const _chunks = [];
+    let _curPage = [], _curY = 740;
+    const _maxY = H - 175;
+    _rowMeta.forEach(function(rm) {
+      if (_curPage.length && (_curY + rm.rH > _maxY)) {
+        _chunks.push(_curPage);
+        _curPage = [];
+        _curY = 390;
+      }
+      _curPage.push(rm);
+      _curY += rm.rH;
+    });
+    if (_curPage.length || !_chunks.length) _chunks.push(_curPage);
+    const totalPages = _chunks.length;
     const openC = rows.filter(function(w) { return String(w.status || 'OPEN').toUpperCase() === 'OPEN'; }).length;
     const progC = rows.filter(function(w) { return String(w.status || '').toUpperCase() === 'IN_PROGRESS' || String(w.status || '').toUpperCase() === 'IN PROGRESS'; }).length;
     const doneC = rows.filter(function(w) { return String(w.status || '').toUpperCase() === 'COMPLETED'; }).length;
@@ -21480,7 +22367,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     const pages = [];
     for (let pIdx = 0; pIdx < totalPages; pIdx++) {
-      const chunk = rows.slice(pIdx * perPage, (pIdx + 1) * perPage);
+      const chunkMeta = _chunks[pIdx] || []; const chunk = chunkMeta.map(function(m) { return m.w; });
       const canvas = document.createElement('canvas');
       const _dpi = 2; canvas.width = W * _dpi; canvas.height = H * _dpi;
       const ctx = canvas.getContext('2d');
@@ -21580,52 +22467,71 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       }
 
       // Log Table
-      const firstNo = chunk.length ? (getDisplayWoNo(chunk[0]) || ('#' + (pIdx * perPage + 1))) : '-';
-      const lastNo = chunk.length ? (getDisplayWoNo(chunk[chunk.length - 1]) || ('#' + (pIdx * perPage + chunk.length))) : '-';
+      const firstNo = chunk.length ? (getDisplayWoNo(chunk[0]) || ('#' + (pIdx + 1))) : '-';
+      const lastNo = chunk.length ? (getDisplayWoNo(chunk[chunk.length - 1]) || ('#' + chunk.length)) : '-';
       ctx.fillStyle = '#0f2947'; ctx.font = 'bold 20px Arial, sans-serif';
       ctx.fillText('MAINTENANCE WORK ORDERS LOG (PART ' + (pIdx + 1) + ': ' + firstNo + ' TO ' + lastNo + ')', pad, y);
       y += 12;
 
-      const tW = W - pad * 2;
-      const colWidths = [105, 118, 155, 145, 108, 128, 115, tW - 874];
-      const headers = ['WO ID', 'DATE', 'MACHINE', 'FAULT DEPT', 'PRIORITY', 'ASSIGNEE', 'STATUS', 'TASK'];
+      const tW = _tW;
+      const colWidths = _colWidths;
+      const headers = ['WO ID', 'DATE', 'MACHINE', 'FAULT DEPT', 'PRIORITY', 'RESPONSIBLE', 'STATUS', 'FULL FAULT DETAIL'];
       ctx.fillStyle = '#143356';
       ctx.fillRect(pad, y, tW, 38);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px Arial, sans-serif';
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Arial, sans-serif';
       let cx = pad;
-      headers.forEach(function(h, i) { ctx.fillText(h, cx + 8, y + 24); cx += colWidths[i]; });
+      headers.forEach(function(h, i) { ctx.fillText(h, cx + 6, y + 24); cx += colWidths[i]; });
       y += 38;
 
-      const rH = pIdx === 0 ? 36 : 50;
-      chunk.forEach(function(w, ri) {
+      chunkMeta.forEach(function(rm, ri) {
+        const w = rm.w;
+        const rH = rm.rH;
         ctx.fillStyle = ri % 2 === 0 ? '#ffffff' : '#f8fafc';
         ctx.fillRect(pad, y, tW, rH);
         ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
         ctx.strokeRect(pad, y, tW, rH);
         const pr = _woPrioColors(w.priority);
         const st = _woStatusColors(w.status);
+        const midY = y + Math.min(28, rH * 0.55);
         let x = pad;
-        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 13px Arial, sans-serif';
-        ctx.fillText(String(getDisplayWoNo(w) || '-').slice(0, 12), x + 8, y + rH * 0.62); x += colWidths[0];
-        ctx.fillStyle = '#334155'; ctx.font = '13px Arial, sans-serif';
-        ctx.fillText(String(w.date || '-').slice(0, 10), x + 8, y + rH * 0.62); x += colWidths[1];
-        ctx.fillText(String(w.machine || '-').slice(0, 17), x + 8, y + rH * 0.62); x += colWidths[2];
-        ctx.fillText(String(w.faultDept || '-').slice(0, 15), x + 8, y + rH * 0.62); x += colWidths[3];
+        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 12px Arial, sans-serif';
+        ctx.fillText(String(getDisplayWoNo(w) || '-').slice(0, 11), x + 6, midY); x += colWidths[0];
+        ctx.fillStyle = '#334155'; ctx.font = '12px Arial, sans-serif';
+        ctx.fillText(String(w.date || '-').slice(0, 10), x + 6, midY); x += colWidths[1];
+        ctx.fillText(String(w.machine || '-').slice(0, 17), x + 6, midY); x += colWidths[2];
+        ctx.fillText(String(w.faultDept || '-').slice(0, 15), x + 6, midY); x += colWidths[3];
         // Priority pill
-        _woRR(ctx, x + 8, y + (rH - 22) / 2, 86, 22, 5, pr.bg, null);
-        ctx.fillStyle = pr.fg; ctx.font = 'bold 11px Arial, sans-serif';
+        _woRR(ctx, x + 4, y + 10, 82, 22, 5, pr.bg, null);
+        ctx.fillStyle = pr.fg; ctx.font = 'bold 10.5px Arial, sans-serif';
         const pt = String(w.priority || 'MEDIUM').toUpperCase();
-        ctx.fillText(pt, x + 8 + (86 - ctx.measureText(pt).width) / 2, y + (rH - 22) / 2 + 15);
+        ctx.fillText(pt, x + 4 + (82 - ctx.measureText(pt).width) / 2, y + 25);
         x += colWidths[4];
-        ctx.fillStyle = '#334155'; ctx.font = '13px Arial, sans-serif';
-        ctx.fillText(String(w.assignee || 'Shift Duty').slice(0, 14), x + 8, y + rH * 0.62); x += colWidths[5];
+        const respName = (w.assignee && String(w.assignee).trim() && String(w.assignee).trim() !== 'Shift Duty Team') ? String(w.assignee).trim() : (w.assignDept || '-');
+        ctx.fillStyle = '#334155'; ctx.font = '12px Arial, sans-serif';
+        ctx.fillText(respName.slice(0, 15), x + 6, midY); x += colWidths[5];
         // Status pill
-        _woRR(ctx, x + 8, y + (rH - 22) / 2, 96, 22, 5, st.pillBg, st.text, 0.8);
-        ctx.fillStyle = st.text; ctx.font = 'bold 10.5px Arial, sans-serif';
-        ctx.fillText(st.label, x + 8 + (96 - ctx.measureText(st.label).width) / 2, y + (rH - 22) / 2 + 15);
+        _woRR(ctx, x + 4, y + 10, 80, 22, 5, st.pillBg, st.text, 0.8);
+        ctx.fillStyle = st.text; ctx.font = 'bold 10px Arial, sans-serif';
+        ctx.fillText(st.label, x + 4 + (80 - ctx.measureText(st.label).width) / 2, y + 25);
         x += colWidths[6];
-        ctx.fillStyle = '#1e293b'; ctx.font = '14px "Noto Nastaliq Urdu", Arial, sans-serif';
-        ctx.fillText(String(w.task || '-').slice(0, 26), x + 8, y + rH * 0.62);
+        // Full multi-line wrapped fault detail (Urdu Nastaleeq RTL when Urdu detected!)
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = rm.fontSpec;
+        if (rm.isUr) {
+          ctx.direction = 'rtl';
+          ctx.textAlign = 'right';
+          rm.lines.forEach(function(ln, li) {
+            ctx.fillText(ln, x + colWidths[7] - 10, y + 26 + li * rm.lineH);
+          });
+        } else {
+          ctx.direction = 'ltr';
+          ctx.textAlign = 'left';
+          rm.lines.forEach(function(ln, li) {
+            ctx.fillText(ln, x + 8, y + 22 + li * rm.lineH);
+          });
+        }
+        ctx.restore();
         y += rH;
       });
 
@@ -23084,6 +23990,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const editOldSel = document.getElementById('admPermEditOld');
     if (editOldSel) editOldSel.value = (curPerms.editOldReports === 'none') ? 'none' : 'allow';
     const defOther = defaultRole === 'readonly' ? 'read' : 'write';
+    const secBar = document.getElementById('admSectionPermBar');
+    if (secBar) {
+      const RBAC_SECTIONS = [
+        { key: 'hub', label: '🏠 Hub & Home' },
+        { key: 'production', label: '🏭 Production' },
+        { key: 'consumption', label: '🧪 Consumption' },
+        { key: 'qc', label: '🔬 QC Lab' },
+        { key: 'staff', label: '👷 Staff' },
+        { key: 'maint', label: '🛠️ Maint & Mech' },
+        { key: 'tech', label: '📐 Tech Data' }
+      ];
+      secBar.innerHTML = RBAC_SECTIONS.map(function(s) {
+        return '<div class="rbac-sec-item"><span>' + s.label + '</span>' +
+          '<button type="button" class="btn-success btn-xs" onclick="setSectionAdmPerms(\'' + s.key + '\',\'write\')">R&amp;W</button>' +
+          '<button type="button" class="btn-primary btn-xs" onclick="setSectionAdmPerms(\'' + s.key + '\',\'read\')">Read</button>' +
+          '<button type="button" class="btn-danger btn-xs" onclick="setSectionAdmPerms(\'' + s.key + '\',\'none\')">Hide</button>' +
+          '</div>';
+      }).join('');
+    }
     const modGrid = document.getElementById('admModulePermGrid');
     const repGrid = document.getElementById('admReportPermGrid');
     if (modGrid) {
@@ -23116,6 +24041,32 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     syncRbacClickBoxes();
   }
 
+  const RBAC_SECTION_MODULES = {
+    hub: ['viewHome', 'viewDashboard', 'viewReports'],
+    production: ['viewProdEntry', 'viewSorting', 'viewParams', 'viewSanding', 'viewShiftHandover', 'viewShiftLeaderboard', 'viewOeeCost'],
+    consumption: ['viewPowder'],
+    qc: ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick'],
+    staff: ['viewLabour', 'viewStaff'],
+    maint: ['viewMaint', 'viewMechDemands', 'viewVibration'],
+    tech: ['viewElecMotors', 'viewMechDrawings', 'viewMechMachineData']
+  };
+  window.setSectionAdmPerms = function(secKey, mode) {
+    if (secKey === '__reports__') {
+      document.querySelectorAll('#admReportPermGrid .adm-perm-sel').forEach(function(sel) {
+        sel.value = (mode === 'none') ? 'none' : 'read';
+      });
+      syncRbacClickBoxes();
+      return;
+    }
+    const mods = RBAC_SECTION_MODULES[secKey] || [];
+    mods.forEach(function(mId) {
+      const sel = document.querySelector('#admModulePermGrid .adm-perm-sel[data-mod="' + mId + '"]');
+      if (!sel) return;
+      if (mId === 'viewHome' && mode === 'none') sel.value = 'read';
+      else sel.value = mode;
+    });
+    syncRbacClickBoxes();
+  };
   function setAllAdmPermDropdowns(mode) {
     document.querySelectorAll('#admModulePermGrid .adm-perm-sel').forEach(function(sel) {
       const mId = sel.getAttribute('data-mod');
@@ -23559,6 +24510,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
   function pushWoodCloud() {
     return pushArraySafeCloud('wood', URL_WOOD, function() { return woodRecords; }, function(v) { woodRecords = v; }, KEY_WOOD);
+  }
+  function pushAptCloud() {
+    return pushArraySafeCloud('apt', URL_APT, function() { return aptRecords; }, function(v) { aptRecords = v; }, KEY_APT);
   }
   function pushSandingCloud() {
     return pushArraySafeCloud('sanding', URL_SANDING, function() { return sandingRecords; }, function(v) { sandingRecords = v; }, KEY_SANDING);
@@ -24575,6 +25529,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     viewQcMech: function() { renderQcMechModule(); },
     viewQcPhys: function() { renderQcPhysModule(); },
     viewWoodMoist: function() { renderWoodMoistModule(); },
+      viewAfterPressThick: function() { renderAfterPressThickModule(); },
     viewLabour: function() { renderAttendanceModule(); },
     viewStaff: function() { renderStaffAttendanceModule(); },
     viewParams: function() { renderParamModule(); },
@@ -25262,13 +26217,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function focusConsumptionStream(streamType) {
+    const hubGrid = document.getElementById('hubConsumptionGrid');
     const pCa = document.getElementById('consPanelCaCO3');
     const pGl = document.getElementById('consPanelGlue');
     const pEl = document.getElementById('consPanelElectricity');
+    const tAll = document.getElementById('consTabAll');
     const tCa = document.getElementById('consTabCaCO3');
     const tGl = document.getElementById('consTabGlue');
     const tEl = document.getElementById('consTabElec');
-    const mode = (streamType === 'glue' || streamType === 'electricity') ? streamType : 'caco3';
+    const mode = (streamType === 'glue' || streamType === 'electricity' || streamType === 'all') ? streamType : 'caco3';
+    if (hubGrid) hubGrid.style.display = (mode === 'all') ? '' : 'none';
+    if (tAll) tAll.style.display = (mode === 'all') ? 'none' : 'inline-flex';
     if (pCa) pCa.style.display = (mode === 'caco3') ? 'block' : 'none';
     if (pGl) pGl.style.display = (mode === 'glue') ? 'block' : 'none';
     if (pEl) pEl.style.display = (mode === 'electricity') ? 'block' : 'none';
@@ -25277,14 +26236,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (tEl) tEl.className = (mode === 'electricity') ? 'btn-primary btn-xs' : 'btn-outline btn-xs';
     if (mode === 'glue') {
       if (typeof renderGlueModule === 'function') renderGlueModule();
+      const el24 = document.getElementById('kpiGluePanel24h');
+      const subEl = document.getElementById('kpiGluePanelLogsSub');
+      if (el24 && typeof powderState !== 'undefined' && Array.isArray(powderState.glueLogs)) {
+        const refDate = (typeof todayStr !== 'undefined' && todayStr) ? todayStr : '';
+        const yest = refDate ? new Date(new Date(refDate + 'T00:00:00').getTime() - 86400000).toISOString().slice(0, 10) : '';
+        const sum24 = powderState.glueLogs.filter(function(g) { return g && (g.date === refDate || g.date === yest); }).reduce(function(s, g) { return s + Number(g.consumed || 0); }, 0);
+        el24.textContent = Math.round(sum24).toLocaleString() + ' kg';
+        if (subEl) subEl.textContent = (powderState.glueLogs.length || 0) + ' Total Entries';
+      }
       if (pGl) pGl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       const d = document.getElementById('glueDate'); if (d && !d.value) d.value = (typeof todayStr !== 'undefined' ? todayStr : '');
     } else if (mode === 'electricity') {
       if (typeof renderElecModule === 'function') renderElecModule();
       if (pEl) pEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       const d = document.getElementById('elecDate'); if (d && !d.value) d.value = (typeof todayStr !== 'undefined' ? todayStr : '');
-    } else {
+    } else if (mode === 'caco3') {
       if (pCa) pCa.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      if (hubGrid) hubGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
@@ -26224,6 +27194,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             ]
           }),
           renderAiColumnCard({
+            target: 'viewAfterPressThick', permId: 'viewAfterPressThick',
+            title: '17. After Press Thickness', pillClass: 'ai-pill-cyan',
+            pillText: (typeof aptRecords !== 'undefined' ? aptRecords.length : 0) + ' SAVED REPORTS',
+            svg: 'qcPhys', sparkColor: '#0E4BA8',
+            kpis: [
+              { l: 'Latest Avg:', v: (typeof aptRecords !== 'undefined' && aptRecords.length && aptRecords[0].overallAvg) ? Number(aptRecords[0].overallAvg).toFixed(2) + ' mm' : '—' },
+              { l: 'Latest Thick:', v: (typeof aptRecords !== 'undefined' && aptRecords.length && aptRecords[0].prodThick) ? aptRecords[0].prodThick + ' mm' : '—' },
+              { l: 'Board Grid:', v: '25 Boards × 6 Pts' }
+            ]
+          }),
+          renderAiColumnCard({
             target: 'viewSanding', permId: 'viewSanding',
             title: '10. Sanding Wastage', pillClass: 'ai-pill-green',
             pillText: sandTotSamples + ' TOTAL SAMPLES',
@@ -26395,11 +27376,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         { target: 'viewQcMech', permId: 'viewQcMech', title: '4. QC Mechanical', sub: 'Density, BS & IB', live: (avgDens ? avgDens.toFixed(1) : '—') + ' kg/m³ (' + qc1Src.length + ')', svg: 'qc' },
         { target: 'viewQcPhys', permId: 'viewQcPhys', title: '5. QC Physical & Surface', sub: 'Screw, Swell & Absorb', live: 'Swell 2h: ' + (avgTs2 ? avgTs2.toFixed(2) + '%' : '—') + ' (' + qc2Src.length + ')', svg: 'qcPhys' },
         { target: 'viewWoodMoist', permId: 'viewWoodMoist', title: '6. Wood Moisture', sub: 'Oven 105°C Samples', live: (avgMoist ? avgMoist.toFixed(2) : '—') + '% Avg (' + woodSrc.length + ')', svg: 'moisture' },
+          { target: 'viewAfterPressThick', permId: 'viewAfterPressThick', title: '17. After Press Thickness', sub: '25 Boards × 6 Pts', live: (typeof aptRecords !== 'undefined' ? aptRecords.length : 0) + ' Reports', svg: 'qcPhys' },
         { target: 'viewSanding', permId: 'viewSanding', title: '10. Sanding Wastage', sub: '5-Head & Dust %', live: 'Wastage: ' + sandAvg.toFixed(2) + '% | ' + sandTotSamples + ' spl', svg: 'sanding' },
       ];
       renderSubStrip('subStripQc1', qcStripItems, 'viewQcMech');
       renderSubStrip('subStripQc2', qcStripItems, 'viewQcPhys');
       renderSubStrip('subStripQc3', qcStripItems, 'viewWoodMoist');
+        renderSubStrip('subStripQc4', qcStripItems, 'viewAfterPressThick');
       
 
       const staffStripItems = [
@@ -27520,6 +28503,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (att) att.disabled = false;
     const micG = document.getElementById('msgMicBtn');
     if (micG) micG.disabled = false;
+    const emG = document.getElementById('msgEmojiBtn');
+    if (emG) emG.disabled = false;
     if (inp) { inp.disabled = false; inp.placeholder = 'Message ' + grp.name + '...'; setTimeout(function() { inp.focus(); }, 60); }
     if (snd) snd.disabled = false;
     if (_msgInboxMap[grp.id] && _msgInboxMap[grp.id].ts) msgSetSeen(grp.id, _msgInboxMap[grp.id].ts);
@@ -27555,6 +28540,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (attBtn) attBtn.disabled = false;
     const micU = document.getElementById('msgMicBtn');
     if (micU) micU.disabled = false;
+    const emU = document.getElementById('msgEmojiBtn');
+    if (emU) emU.disabled = false;
     if (inp) { inp.disabled = false; inp.placeholder = 'Type message to ' + peer.displayName + '...'; setTimeout(function() { inp.focus(); }, 60); }
     if (snd) snd.disabled = false;
     if (_msgInboxMap[peer.key] && _msgInboxMap[peer.key].ts) {
@@ -27564,80 +28551,282 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     renderMessengerUserList();
     loadActiveConversation(false);
   };
+  const KEY_MSG_OUTBOX = 'kmi_msg_outbox_v1';
+  const KEY_MSG_CACHE = 'kmi_msg_thread_cache_v1';
+  const URL_CHAT_RECEIPTS_BASE = BASE_DB + 'kmi_chat_receipts/';
+  let _msgOutboxFlushing = false;
+  let _msgEmojiInited = false;
+  const MSG_EMOJIS = ['👍','✅','❌','⚠️','🔧','⚙️','🔥','📦','🪵','🪚','📊','🎯','🙏','😊','😄','😂','🤝','👏','💯','⭐','⏱️','📞','👷','🏭','💡','❤️','🚀','📌','📝','🔔','😅','😎','👌','🙌','❗','❓'];
+
+  window.toggleMsgEmojiPicker = function() {
+    const box = document.getElementById('msgEmojiPicker');
+    if (!box) return;
+    if (!_msgEmojiInited) {
+      box.innerHTML = MSG_EMOJIS.map(function(em) {
+        return '<button type="button" class="msg-emoji-item" onclick="insertMsgEmoji(\'' + em + '\')">' + em + '</button>';
+      }).join('');
+      _msgEmojiInited = true;
+    }
+    box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+  };
+  window.insertMsgEmoji = function(em) {
+    const inp = document.getElementById('msgComposeInput');
+    if (!inp || inp.disabled) return;
+    const s = inp.selectionStart != null ? inp.selectionStart : inp.value.length;
+    const e = inp.selectionEnd != null ? inp.selectionEnd : inp.value.length;
+    inp.value = inp.value.slice(0, s) + em + inp.value.slice(e);
+    inp.focus();
+    try { inp.setSelectionRange(s + em.length, s + em.length); } catch (err) {}
+  };
+  function msgGetOutbox() {
+    try { return JSON.parse(store.get(KEY_MSG_OUTBOX) || '[]') || []; } catch (e) { return []; }
+  }
+  function msgSaveOutbox(arr) {
+    try { store.set(KEY_MSG_OUTBOX, JSON.stringify(Array.isArray(arr) ? arr : [])); } catch (e) {}
+  }
+  function msgGetCacheMap() {
+    try { return JSON.parse(store.get(KEY_MSG_CACHE) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function msgSaveCacheConv(convId, msgs) {
+    try {
+      const mp = msgGetCacheMap();
+      mp[convId] = (msgs || []).slice(-80);
+      store.set(KEY_MSG_CACHE, JSON.stringify(mp));
+    } catch (e) {}
+  }
+  function msgTickHtml(m, mine, receipts, peerKey) {
+    if (!mine) return '';
+    if (m._queued || m.status === 'queued') return '<span class="msg-tick queued" title="Queued offline — will send when online">🕒</span>';
+    const ts = Number(m.ts || 0);
+    let readTs = 0, recvTs = 0;
+    if (receipts && typeof receipts === 'object') {
+      if (_msgActiveIsGroup) {
+        const myK = msgMyKey();
+        Object.keys(receipts).forEach(function(k) {
+          if (msgNormKey(k) === myK) return;
+          const r = receipts[k] || {};
+          if (Number(r.readTs || 0) > readTs) readTs = Number(r.readTs || 0);
+          if (Number(r.recvTs || 0) > recvTs) recvTs = Number(r.recvTs || 0);
+        });
+      } else {
+        const r = receipts[msgNormKey(peerKey)] || {};
+        readTs = Number(r.readTs || 0);
+        recvTs = Number(r.recvTs || 0);
+      }
+    }
+    if (readTs >= ts && ts > 0) return '<span class="msg-tick read" title="Read">✓✓</span>';
+    if ((recvTs >= ts && ts > 0) || m.delivered) return '<span class="msg-tick delivered" title="Received">✓✓</span>';
+    return '<span class="msg-tick sent" title="Sent">✓</span>';
+  }
+  function msgRenderThreadMessages(msgs, receipts) {
+    const body = document.getElementById('msgThreadBody');
+    if (!body) return;
+    if (!msgs.length) {
+      const targetName = (_msgActivePeerInfo && (_msgActivePeerInfo.name || _msgActivePeerInfo.displayName)) || _msgActivePeerKey;
+      body.innerHTML = '<div style="margin:auto; text-align:center; color:var(--text-3); font-size:12px;">No messages yet. Say hello or attach a picture in <strong>' + escapeHtml(targetName) + '</strong>!</div>';
+      return;
+    }
+    const myK = msgMyKey();
+    body.innerHTML = msgs.slice(-120).map(function(m) {
+      const mine = msgNormKey(m.from) === myK;
+      const tStr = m.timeStr || (m.ts ? new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+      let imgHtml = '';
+      if (m.imgId && !m._queued) {
+        const fName = escapeHtml(m.imgName || ('KMI_Photo_' + (m.ts || '') + '.jpg')).replace(/'/g, '&#39;');
+        const safeId = escapeHtml(m.imgId).replace(/'/g, '&#39;');
+        const sizeLbl = m.imgKB ? (m.imgKB + ' KB') : 'Cloud';
+        const isDl = !!_msgDownloadedCache[m.imgId];
+        const thumbSrc = m.thumb || m.img || '';
+        imgHtml = '<div class="msg-media-card">' +
+          (thumbSrc ? ('<img class="msg-bubble-img" src="' + thumbSrc + '" alt="Thumbnail" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',false,null)">') : '') +
+          '<div class="msg-media-meta"><span>☁ ' + escapeHtml(sizeLbl) + '</span><span>' + (isDl ? 'Saved' : 'Tap to load') + '</span></div>' +
+          '<div class="msg-media-actions">' +
+            '<button type="button" class="msg-media-btn" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',true,this)">⬇ Download</button>' +
+            '<button type="button" class="msg-media-btn" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',false,this)">👁 View</button>' +
+          '</div>' +
+        '</div>';
+      } else if (m.thumb || m.img) {
+        imgHtml = '<img class="msg-bubble-img" src="' + (m.thumb || m.img) + '" alt="Photo" onclick="openMsgImgZoom(this.src,\'KMI_Photo.jpg\')">';
+      }
+      const senderTag = (!mine && _msgActiveIsGroup) ? ('<div class="msg-sender-tag">' + escapeHtml(m.displayFrom || m.from) + '</div>') : '';
+      let voiceHtml = '';
+      if (m.voiceId) {
+        const vSafe = escapeHtml(m.voiceId).replace(/'/g, '&#39;');
+        const vFile = escapeHtml(m.voiceName || ('KMI_Voice_' + (m.ts || '') + '.webm')).replace(/'/g, '&#39;');
+        const vSlot = 'vslot_' + vSafe.replace(/[^a-zA-Z0-9_]/g, '_');
+        const vCached = _msgDownloadedCache[m.voiceId];
+        voiceHtml = '<div class="msg-voice-card">' +
+          '<div class="msg-media-meta"><span>🎤 Voice • ' + escapeHtml(m.voiceDur || '0:00') + '</span><span>☁ ' + escapeHtml((m.voiceKB || '?') + ' KB') + '</span></div>' +
+          (m._queued ? '<div style="font-size:10px;opacity:0.85;">Queued offline — waiting for internet</div>' :
+          '<div class="msg-media-actions">' +
+            '<button type="button" class="msg-media-btn" onclick="fetchCloudChatVoice(\'' + vSafe + '\',\'' + vFile + '\',false,this,\'' + vSlot + '\')">▶ Play</button>' +
+            '<button type="button" class="msg-media-btn" onclick="fetchCloudChatVoice(\'' + vSafe + '\',\'' + vFile + '\',true,this,\'' + vSlot + '\')">⬇ Save</button>' +
+          '</div>') +
+          '<div id="' + vSlot + '">' + (vCached ? ('<audio controls src="' + vCached + '"></audio>') : '') + '</div>' +
+        '</div>';
+      }
+      const txtHtml = m.text ? ('<div>' + escapeHtml(m.text) + '</div>') : '';
+      const ticks = msgTickHtml(m, mine, receipts, _msgActivePeerKey);
+      return '<div class="msg-bubble-row ' + (mine ? 'mine' : 'theirs') + '">' +
+        '<div class="msg-bubble">' + senderTag + imgHtml + voiceHtml + txtHtml + '</div>' +
+        '<div class="msg-meta-time">' + (mine ? 'You' : escapeHtml(m.displayFrom || m.from)) + ' • ' + escapeHtml(tStr) + (ticks ? (' ' + ticks) : '') + '</div>' +
+      '</div>';
+    }).join('');
+    body.scrollTop = body.scrollHeight;
+  }
+  function msgPostReceipt(convId, recvTs, readTs) {
+    if (navigator.onLine === false) return Promise.resolve();
+    const myK = msgMyKey();
+    if (!myK || !convId) return Promise.resolve();
+    const body = { updatedAt: Date.now() };
+    if (recvTs > 0) body.recvTs = recvTs;
+    if (readTs > 0) body.readTs = readTs;
+    return fetch(URL_CHAT_RECEIPTS_BASE + encodeURIComponent(convId) + '/' + encodeURIComponent(myK) + '.json', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).catch(function() {});
+  }
+  function msgMergeWithOutbox(convId, cloudMsgs) {
+    const outbox = msgGetOutbox().filter(function(q) { return q && q.convId === convId; });
+    const list = (cloudMsgs || []).slice();
+    outbox.forEach(function(q) {
+      if (q.payload) list.push(Object.assign({}, q.payload, { _queued: true }));
+    });
+    list.sort(function(a, b) { return Number(a.ts || 0) - Number(b.ts || 0); });
+    return list;
+  }
+  window.flushMsgOutbox = function() {
+    if (_msgOutboxFlushing || navigator.onLine === false) return Promise.resolve();
+    const queue = msgGetOutbox();
+    if (!queue.length) return Promise.resolve();
+    _msgOutboxFlushing = true;
+    const remaining = [];
+    let sentCount = 0;
+    const runNext = function(i) {
+      if (i >= queue.length) {
+        msgSaveOutbox(remaining);
+        _msgOutboxFlushing = false;
+        if (sentCount > 0) {
+          if (typeof KMIToast === 'function') KMIToast('✔ Sent ' + sentCount + ' queued message' + (sentCount > 1 ? 's' : ''));
+          if (_msgActivePeerKey) loadActiveConversation(false);
+        }
+        return Promise.resolve();
+      }
+      const item = queue[i];
+      if (!item || !item.convId || !item.payload) return runNext(i + 1);
+      return msgDispatchCloudItem(item).then(function() {
+        sentCount++;
+        return runNext(i + 1);
+      }).catch(function() {
+        remaining.push(item);
+        return runNext(i + 1);
+      });
+    };
+    return runNext(0);
+  };
+  function msgDispatchCloudItem(item) {
+    const uploads = [];
+    const payload = item.payload;
+    if (item.imgId && item.imgData) {
+      uploads.push(fetch(URL_CHAT_MEDIA_BASE + encodeURIComponent(item.imgId) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.imgId, name: payload.imgName, kb: payload.imgKB, ts: payload.ts, data: item.imgData })
+      }).then(function(r) {
+        if (!r.ok) throw new Error('img upload failed');
+        _msgDownloadedCache[item.imgId] = item.imgData;
+      }));
+    }
+    if (item.voiceId && item.voiceData) {
+      uploads.push(fetch(URL_CHAT_MEDIA_BASE + encodeURIComponent(item.voiceId) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.voiceId, name: payload.voiceName, mime: item.voiceMime || 'audio/webm', kb: payload.voiceKB, dur: payload.voiceDur, ts: payload.ts, data: item.voiceData })
+      }).then(function(r) {
+        if (!r.ok) throw new Error('voice upload failed');
+        _msgDownloadedCache[item.voiceId] = item.voiceData;
+      }));
+    }
+    const uploadFirst = uploads.length ? Promise.all(uploads) : Promise.resolve();
+    return uploadFirst.then(function() {
+      return fetch(URL_CHAT_MSGS_BASE + encodeURIComponent(item.convId) + '.json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }).then(function(r) {
+      if (!r.ok) throw new Error('msg send failed');
+      const myK = msgNormKey(payload.from);
+      if (item.isGroup) {
+        const recipients = Array.isArray(item.recipients) ? item.recipients : [];
+        const inboxBody = JSON.stringify({
+          from: payload.from,
+          displayFrom: (item.groupName || 'Group') + ' • ' + payload.displayFrom,
+          text: item.previewTxt,
+          ts: payload.ts,
+          convId: item.convId,
+          isGroup: true,
+          groupId: item.convId
+        });
+        return Promise.all(recipients.map(function(rk) {
+          return fetch(URL_CHAT_INBOX_BASE + encodeURIComponent(msgNormKey(rk)) + '/' + encodeURIComponent(item.convId) + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: inboxBody
+          }).catch(function() {});
+        }));
+      }
+      return fetch(URL_CHAT_INBOX_BASE + encodeURIComponent(item.peerKey) + '/' + encodeURIComponent(myK) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: payload.from, displayFrom: payload.displayFrom, text: item.previewTxt, ts: payload.ts, convId: item.convId, isGroup: false })
+      });
+    });
+  }
+  window.addEventListener('online', function() {
+    setTimeout(flushMsgOutbox, 800);
+  });
+  setInterval(function() {
+    if (navigator.onLine !== false && msgGetOutbox().length > 0) flushMsgOutbox();
+  }, 8000);
+
   window.loadActiveConversation = function(showToast) {
     if (!_msgActivePeerKey) return Promise.resolve();
     const convId = _msgActiveIsGroup ? _msgActivePeerKey : msgConvId(msgMyKey(), _msgActivePeerKey);
-    const body = document.getElementById('msgThreadBody');
-    return fetch(URL_CHAT_MSGS_BASE + encodeURIComponent(convId) + '.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function(r) { return r.ok ? r.json() : null; })
-      .then(function(data) {
-        const msgs = [];
-        if (data && typeof data === 'object') {
-          Object.values(data).forEach(function(m) {
-            if (m && (m.text !== undefined || m.img || m.imgId || m.voiceId)) msgs.push(m);
-          });
-        }
-        msgs.sort(function(a, b) { return Number(a.ts || 0) - Number(b.ts || 0); });
-        if (body) {
-          if (!msgs.length) {
-            const targetName = (_msgActivePeerInfo && (_msgActivePeerInfo.name || _msgActivePeerInfo.displayName)) || _msgActivePeerKey;
-            body.innerHTML = '<div style="margin:auto; text-align:center; color:var(--text-3); font-size:12px;">No messages yet. Say hello or attach a picture in <strong>' + escapeHtml(targetName) + '</strong>!</div>';
-          } else {
-            const myK = msgMyKey();
-            body.innerHTML = msgs.slice(-120).map(function(m) {
-              const mine = msgNormKey(m.from) === myK;
-              const tStr = m.timeStr || (m.ts ? new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
-              let imgHtml = '';
-              if (m.imgId) {
-                const fName = escapeHtml(m.imgName || ('KMI_Photo_' + (m.ts || '') + '.jpg')).replace(/'/g, '&#39;');
-                const safeId = escapeHtml(m.imgId).replace(/'/g, '&#39;');
-                const sizeLbl = m.imgKB ? (m.imgKB + ' KB') : 'Cloud';
-                const isDl = !!_msgDownloadedCache[m.imgId];
-                const thumbSrc = m.thumb || m.img || '';
-                imgHtml = '<div class="msg-media-card">' +
-                  (thumbSrc ? ('<img class="msg-bubble-img" src="' + thumbSrc + '" alt="Thumbnail" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',false,null)">') : '') +
-                  '<div class="msg-media-meta"><span>☁ ' + escapeHtml(sizeLbl) + '</span><span>' + (isDl ? 'Saved' : 'Tap to load') + '</span></div>' +
-                  '<div class="msg-media-actions">' +
-                    '<button type="button" class="msg-media-btn" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',true,this)">⬇ Download</button>' +
-                    '<button type="button" class="msg-media-btn" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',false,this)">👁 View</button>' +
-                  '</div>' +
-                '</div>';
-              } else if (m.img) {
-                imgHtml = '<img class="msg-bubble-img" src="' + m.img + '" alt="Photo" onclick="openMsgImgZoom(this.src,\'KMI_Photo.jpg\')">';
-              }
-              const senderTag = (!mine && _msgActiveIsGroup) ? ('<div class="msg-sender-tag">' + escapeHtml(m.displayFrom || m.from) + '</div>') : '';
-              let voiceHtml = '';
-              if (m.voiceId) {
-                const vSafe = escapeHtml(m.voiceId).replace(/'/g, '&#39;');
-                const vFile = escapeHtml(m.voiceName || ('KMI_Voice_' + (m.ts || '') + '.webm')).replace(/'/g, '&#39;');
-                const vSlot = 'vslot_' + vSafe.replace(/[^a-zA-Z0-9_]/g, '_');
-                const vCached = _msgDownloadedCache[m.voiceId];
-                voiceHtml = '<div class="msg-voice-card">' +
-                  '<div class="msg-media-meta"><span>🎤 Voice • ' + escapeHtml(m.voiceDur || '0:00') + '</span><span>☁ ' + escapeHtml((m.voiceKB || '?') + ' KB') + '</span></div>' +
-                  '<div class="msg-media-actions">' +
-                    '<button type="button" class="msg-media-btn" onclick="fetchCloudChatVoice(\'' + vSafe + '\',\'' + vFile + '\',false,this,\'' + vSlot + '\')">▶ Play</button>' +
-                    '<button type="button" class="msg-media-btn" onclick="fetchCloudChatVoice(\'' + vSafe + '\',\'' + vFile + '\',true,this,\'' + vSlot + '\')">⬇ Save</button>' +
-                  '</div>' +
-                  '<div id="' + vSlot + '">' + (vCached ? ('<audio controls src="' + vCached + '"></audio>') : '') + '</div>' +
-                '</div>';
-              }
-              const txtHtml = m.text ? ('<div>' + escapeHtml(m.text) + '</div>') : '';
-              return '<div class="msg-bubble-row ' + (mine ? 'mine' : 'theirs') + '">' +
-                '<div class="msg-bubble">' + senderTag + imgHtml + voiceHtml + txtHtml + '</div>' +
-                '<div class="msg-meta-time">' + (mine ? 'You' : escapeHtml(m.displayFrom || m.from)) + ' • ' + escapeHtml(tStr) + '</div>' +
-              '</div>';
-            }).join('');
-            body.scrollTop = body.scrollHeight;
-          }
-          const latest = msgs.length ? msgs[msgs.length - 1] : null;
-          if (latest && latest.ts) {
-            msgSetSeen(_msgActivePeerKey, latest.ts);
-            msgUpdateBadges();
-            renderMessengerUserList();
-          }
-        }
-        if (showToast && typeof KMIToast === 'function') KMIToast('✔ Chat synced');
-      }).catch(function() {});
+    if (navigator.onLine === false) {
+      const cached = (msgGetCacheMap()[convId]) || [];
+      msgRenderThreadMessages(msgMergeWithOutbox(convId, cached), {});
+      return Promise.resolve();
+    }
+    return Promise.all([
+      fetch(URL_CHAT_MSGS_BASE + encodeURIComponent(convId) + '.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+      fetch(URL_CHAT_RECEIPTS_BASE + encodeURIComponent(convId) + '.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
+    ]).then(function(pair) {
+      const data = pair[0];
+      const receipts = (pair[1] && typeof pair[1] === 'object') ? pair[1] : {};
+      const msgs = [];
+      if (data && typeof data === 'object') {
+        Object.values(data).forEach(function(m) {
+          if (m && (m.text !== undefined || m.img || m.imgId || m.voiceId)) msgs.push(m);
+        });
+      }
+      msgs.sort(function(a, b) { return Number(a.ts || 0) - Number(b.ts || 0); });
+      msgSaveCacheConv(convId, msgs);
+      const merged = msgMergeWithOutbox(convId, msgs);
+      msgRenderThreadMessages(merged, receipts);
+      const latest = msgs.length ? msgs[msgs.length - 1] : null;
+      if (latest && latest.ts) {
+        msgSetSeen(_msgActivePeerKey, latest.ts);
+        msgPostReceipt(convId, latest.ts, latest.ts);
+        msgUpdateBadges();
+        renderMessengerUserList();
+      }
+      if (showToast && typeof KMIToast === 'function') KMIToast('✔ Chat synced');
+    }).catch(function() {
+      const cached = (msgGetCacheMap()[convId]) || [];
+      msgRenderThreadMessages(msgMergeWithOutbox(convId, cached), {});
+    });
   };
   window.sendMessengerMessage = function() {
     if (!_msgActivePeerKey) return KMIToast('Select a user or group first');
@@ -27681,69 +28870,50 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       ts: ts,
       timeStr: new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
-    const uploads = [];
-    if (imgId) {
-      KMIToast('☁ Uploading picture to cloud...');
-      uploads.push(fetch(URL_CHAT_MEDIA_BASE + encodeURIComponent(imgId) + '.json', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: imgId, name: imgName, kb: imgKB, ts: ts, data: imgData })
-      }).then(function(r) {
-        if (!r.ok) throw new Error('img upload failed');
-        _msgDownloadedCache[imgId] = imgData;
-      }));
-    }
-    if (voiceId) {
-      KMIToast('☁ Uploading voice message to cloud...');
-      uploads.push(fetch(URL_CHAT_MEDIA_BASE + encodeURIComponent(voiceId) + '.json', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: voiceId, name: voiceName, mime: voiceMime, kb: voiceKB, dur: voiceDur, ts: ts, data: voiceData })
-      }).then(function(r) {
-        if (!r.ok) throw new Error('voice upload failed');
-        _msgDownloadedCache[voiceId] = voiceData;
-      }));
-    }
-    const uploadCloudFirst = uploads.length ? Promise.all(uploads) : Promise.resolve();
-    uploadCloudFirst.then(function() {
-      return fetch(URL_CHAT_MSGS_BASE + encodeURIComponent(convId) + '.json', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(function() {
-      if (isGrp) {
-        const grp = _msgActivePeerInfo || {};
-        const memRaw = Array.isArray(grp.members) ? grp.members : ['*'];
-        const recipients = (memRaw.indexOf('*') !== -1)
+    const ep = document.getElementById('msgEmojiPicker');
+    if (ep) ep.style.display = 'none';
+    const grpInfo = isGrp ? (_msgActivePeerInfo || {}) : {};
+    const memRaw = isGrp && Array.isArray(grpInfo.members) ? grpInfo.members : ['*'];
+    const recipients = isGrp
+      ? ((memRaw.indexOf('*') !== -1)
           ? msgBuildDirectory().map(function(p) { return p.key; })
-          : memRaw.filter(function(k) { return msgNormKey(k) !== myK; });
-        const inboxBody = JSON.stringify({
-          from: payload.from,
-          displayFrom: (grp.name || 'Group') + ' • ' + payload.displayFrom,
-          text: previewTxt,
-          ts: ts,
-          convId: convId,
-          isGroup: true,
-          groupId: convId
-        });
-        return Promise.all(recipients.map(function(rk) {
-          return fetch(URL_CHAT_INBOX_BASE + encodeURIComponent(msgNormKey(rk)) + '/' + encodeURIComponent(convId) + '.json', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: inboxBody
-          }).catch(function() {});
-        }));
-      }
-      return fetch(URL_CHAT_INBOX_BASE + encodeURIComponent(_msgActivePeerKey) + '/' + encodeURIComponent(myK) + '.json', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: payload.from, displayFrom: payload.displayFrom, text: previewTxt, ts: ts, convId: convId, isGroup: false })
-      });
-    }).then(function() {
+          : memRaw.filter(function(k) { return msgNormKey(k) !== myK; }))
+      : [];
+    const outboxItem = {
+      id: 'q_' + ts + '_' + Math.random().toString(36).slice(2, 6),
+      convId: convId,
+      isGroup: isGrp,
+      groupName: grpInfo.name || 'Group',
+      peerKey: _msgActivePeerKey,
+      recipients: recipients,
+      previewTxt: previewTxt,
+      payload: payload,
+      imgId: imgId,
+      imgData: imgData,
+      voiceId: voiceId,
+      voiceData: voiceData,
+      voiceMime: voiceMime
+    };
+    if (navigator.onLine === false) {
+      const q = msgGetOutbox();
+      q.push(outboxItem);
+      msgSaveOutbox(q);
+      const cached = (msgGetCacheMap()[convId]) || [];
+      msgRenderThreadMessages(msgMergeWithOutbox(convId, cached), {});
+      if (typeof KMIToast === 'function') KMIToast('🕒 Offline — message queued & will send automatically');
+      return;
+    }
+    if (imgId) KMIToast('☁ Uploading picture to cloud...');
+    if (voiceId) KMIToast('☁ Uploading voice message to cloud...');
+    msgDispatchCloudItem(outboxItem).then(function() {
       loadActiveConversation(false);
-    });
     }).catch(function() {
-      if (typeof KMIToast === 'function') KMIToast('Could not send message — check internet.');
+      const q = msgGetOutbox();
+      q.push(outboxItem);
+      msgSaveOutbox(q);
+      const cached = (msgGetCacheMap()[convId]) || [];
+      msgRenderThreadMessages(msgMergeWithOutbox(convId, cached), {});
+      if (typeof KMIToast === 'function') KMIToast('🕒 Network issue — message queued to retry automatically');
     });
   };
   const KEY_CHAT_NOTIF_ENABLED = 'kmi_chat_notif_enabled_v1';
@@ -27816,6 +28986,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     msgPlayChime();
     sendMobileChatStatusBarNotif(senderKey, senderName, text);
   }
+  function syncTopProfileAvatarBtn() {
+    const srcImg = document.getElementById('headerUserPhoto');
+    const srcEmoji = document.getElementById('headerUserEmoji');
+    const dstImg = document.getElementById('hdrTopProfilePhoto');
+    const dstFb = document.getElementById('hdrTopProfileFallback');
+    if (!dstImg || !dstFb) return;
+    const hasSrc = srcImg && srcImg.getAttribute('src') && srcImg.style.display !== 'none';
+    if (hasSrc) {
+      dstImg.src = srcImg.getAttribute('src');
+      dstImg.style.display = 'block';
+      dstFb.style.display = 'none';
+    } else {
+      dstImg.style.display = 'none';
+      dstFb.style.display = 'inline';
+      dstFb.textContent = (srcEmoji && srcEmoji.textContent) ? srcEmoji.textContent : '👤';
+    }
+  }
+  setInterval(syncTopProfileAvatarBtn, 1500);
+  setTimeout(syncTopProfileAvatarBtn, 250);
   setTimeout(syncChatNotifUI, 300);
   window.openMsgNotifBannerSender = function() {
     const b = document.getElementById('msgNotifBanner');
@@ -27843,6 +29032,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           const isNew = Number(it.ts) > prevTs && Number(it.ts) > Number(seen[peerK] || 0);
           const msgPane = document.getElementById('viewMessenger');
           const viewingThisPeer = msgPane && msgPane.classList.contains('active') && _msgActivePeerKey === peerK;
+          if (it.convId && Number(it.ts) > 0) {
+            msgPostReceipt(it.convId, Number(it.ts), 0);
+          }
           if (viewingThisPeer && Number(it.ts) > Number(seen[peerK] || 0)) {
             loadActiveConversation(false);
           } else if (isNew && _msgFirstPollDone) {
@@ -34125,23 +35317,37 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const avgMarginVal = (avgUnsandTh > 0 && avgSandTh > 0) ? Math.max(0, avgUnsandTh - avgSandTh) : 0;
 
     let sumU = 0, boardsU = 0, sumS = 0, boardsS = 0, sumD = 0, totalBoards = 0;
-    let sumPatti = 0, sumDust = 0, hasMultiBoard = false;
+    let sumPatti = 0, sumDust = 0, sumCombined = 0, hasMultiBoard = false;
 
     const cleanRows = rows.map(function(b, idx) {
       const sh = Math.max(1, Number(b.sheets || 1));
       if (sh > 1) hasMultiBoard = true;
       const u = Number(b.unsand || 0);
       const s = Number(b.sand || 0);
-      const st = Number(b.sticks || 0);
-      const du = (b.dust !== '' && b.dust != null && Number(b.dust) >= 0) ? Number(b.dust) : ((u > 0 && s > 0) ? Math.max(0, Math.max(0, u - s) - st) : 0);
-      const d = (u > 0 && s > 0) ? Math.max(0, u - s) : (st + du);
+      const pattiEntered = (b.sticks !== '' && b.sticks != null && !isNaN(Number(b.sticks)) && Number(b.sticks) > 0) || (b.sticks === 0 || b.sticks === '0');
+      const dustRawVal = (b.dust !== '' && b.dust != null && !isNaN(Number(b.dust))) ? Number(b.dust) : null;
+      const st = (b.sticks !== '' && b.sticks != null && !isNaN(Number(b.sticks))) ? Number(b.sticks) : 0;
+      const isCombined = !!(b.combined || (u > 0 && s > 0 && !pattiEntered && (dustRawVal === null || dustRawVal === 0)));
+      const d = (u > 0 && s > 0) ? Math.max(0, u - s) : (st + (dustRawVal || 0));
+      let du = 0;
+      if (isCombined) {
+        du = 0;
+      } else if (dustRawVal !== null && dustRawVal >= 0) {
+        du = dustRawVal;
+      } else if (pattiEntered && u > 0 && s > 0) {
+        du = Math.max(0, Math.max(0, u - s) - st);
+      }
       totalBoards += sh;
       if (u > 0) { sumU += u; boardsU += sh; }
       if (s > 0) { sumS += s; boardsS += sh; }
       if (u > 0 || s > 0 || d > 0) sumD += d;
-      sumPatti += st;
-      sumDust += du;
-      return { no: idx + 1, sheets: sh, u: u, s: s, st: st, du: du, d: d };
+      if (isCombined) {
+        sumCombined += d;
+      } else {
+        sumPatti += st;
+        sumDust += du;
+      }
+      return { no: idx + 1, sheets: sh, u: u, s: s, st: st, du: du, d: d, combined: isCombined };
     });
 
     const avgU = boardsU > 0 ? (sumU / boardsU) : 0;
@@ -34149,18 +35355,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const avgD = totalBoards > 0 ? (sumD / totalBoards) : 0;
     const avgPatti = totalBoards > 0 ? (sumPatti / totalBoards) : 0;
     const avgDust = totalBoards > 0 ? (sumDust / totalBoards) : 0;
+    const avgCombined = totalBoards > 0 ? (sumCombined / totalBoards) : 0;
     const yieldPct = avgU > 0 ? ((avgS / avgU) * 100) : 0;
     const lossPct = avgU > 0 ? ((avgD / avgU) * 100) : 0;
     const pattiPct = avgU > 0 ? ((avgPatti / avgU) * 100) : 0;
     const dustPct = avgU > 0 ? ((avgDust / avgU) * 100) : 0;
+    const combinedPct = avgU > 0 ? ((avgCombined / avgU) * 100) : 0;
     const marginPct = avgUnsandTh > 0 ? ((avgMarginVal / avgUnsandTh) * 100) : 0;
     const p = String(dateVal).split('-');
     const fmtDate = p.length === 3 ? (p[2] + '-' + p[1] + '-' + p[0]) : dateVal;
 
     return {
       dateVal, fmtDate, shiftVal, shiftHours, timeVal, avgUnsandTh, avgSandTh, avgMarginVal, marginPct,
-      cleanRows, sumU, boardsU, sumS, boardsS, sumD, totalBoards, sumPatti, sumDust,
-      hasMultiBoard, avgU, avgS, avgD, avgPatti, avgDust, yieldPct, lossPct, pattiPct, dustPct
+      cleanRows, sumU, boardsU, sumS, boardsS, sumD, totalBoards, sumPatti, sumDust, sumCombined,
+      hasMultiBoard, avgU, avgS, avgD, avgPatti, avgDust, avgCombined, yieldPct, lossPct, pattiPct, dustPct, combinedPct
     };
   }
 
@@ -34228,7 +35436,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const kpis = [
       ['UN-SANDED AVG / BD', m.avgU.toFixed(3) + ' kg', 'Total: ' + m.sumU.toFixed(2) + ' kg (' + m.boardsU + ' Bds)', '#0f172a'],
       ['SANDED AVG / BD', m.avgS.toFixed(3) + ' kg', 'Total: ' + m.sumS.toFixed(2) + ' kg (' + m.yieldPct.toFixed(1) + '%)', '#0a4a82'],
-      ['TOTAL WASTAGE / BD', m.avgD.toFixed(3) + ' kg', 'Patti: ' + m.avgPatti.toFixed(3) + ' | Dust: ' + m.avgDust.toFixed(3) + ' kg', '#15803d'],
+      ['TOTAL WASTAGE / BD', m.avgD.toFixed(3) + ' kg', (m.sumCombined > 0 && m.sumPatti === 0 && m.sumDust === 0 ? ('Patti+Dust (Combined): ' + m.avgCombined.toFixed(3) + ' kg') : ('Patti: ' + m.avgPatti.toFixed(3) + ' | Dust: ' + m.avgDust.toFixed(3) + ' kg')), '#15803d'],
       ['AVG SANDING MARGIN', m.avgMarginVal.toFixed(2) + ' mm', 'Press: ' + m.avgUnsandTh.toFixed(2) + ' | Sand: ' + m.avgSandTh.toFixed(2) + ' mm', '#c2410c']
     ];
     kpis.forEach(function(k, i) {
@@ -34269,10 +35477,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         ctx.fillText(String(r.sheets), bCols[1], y + 28);
         ctx.fillText(r.u.toFixed(2), bCols[2], y + 28);
         ctx.fillText(r.s.toFixed(2), bCols[3], y + 28);
-        ctx.fillText(r.st.toFixed(2), bCols[4], y + 28);
-        ctx.fillText(r.du.toFixed(2), bCols[5], y + 28);
+        ctx.fillText(r.combined ? 'P+D' : r.st.toFixed(2), bCols[4], y + 28);
+        ctx.fillText(r.combined ? 'Comb' : r.du.toFixed(2), bCols[5], y + 28);
         ctx.font = 'bold 16px Arial';
-        ctx.fillText(r.d.toFixed(2), bCols[6], y + 28);
+        ctx.fillText(r.d.toFixed(2) + (r.combined ? '*' : ''), bCols[6], y + 28);
         y += rowH;
       });
     }
@@ -34292,10 +35500,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const pbRows = [
       ['Un-Sanded Board Weight', m.avgU.toFixed(3) + ' kg/bd', m.sumU.toFixed(2) + ' kg'],
       ['Sanded Net Board Weight', m.avgS.toFixed(3) + ' kg/bd', m.sumS.toFixed(2) + ' kg'],
-      ['Stick (Patti) Weight', m.avgPatti.toFixed(3) + ' kg/bd', m.sumPatti.toFixed(2) + ' kg'],
-      ['Sanding Dust Weight', m.avgDust.toFixed(3) + ' kg/bd', m.sumDust.toFixed(2) + ' kg'],
+      ['Stick (Patti) Weight', m.sumCombined > 0 && m.sumPatti === 0 ? 'Not entered' : (m.avgPatti.toFixed(3) + ' kg/bd'), m.sumCombined > 0 && m.sumPatti === 0 ? 'Combined below' : (m.sumPatti.toFixed(2) + ' kg')],
+      ['Sanding Dust Weight', m.sumCombined > 0 && m.sumDust === 0 ? 'Not split' : (m.avgDust.toFixed(3) + ' kg/bd'), m.sumCombined > 0 && m.sumDust === 0 ? 'Combined below' : (m.sumDust.toFixed(2) + ' kg')],
+      (m.sumCombined > 0 ? ['Patti + Dust (Combined)', m.avgCombined.toFixed(3) + ' kg/bd', m.sumCombined.toFixed(2) + ' kg'] : null),
       ['Total Wastage (Diff)', m.avgD.toFixed(3) + ' kg/bd', m.sumD.toFixed(2) + ' kg']
-    ];
+    ].filter(Boolean);
     pbRows.forEach(function(pr, idx) {
       ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
       ctx.fillRect(56, y, W - 112, 44);
@@ -34427,10 +35636,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       ctx.fillText(String(r.sheets), fCols[1], y + 25);
       ctx.fillText(r.u.toFixed(2), fCols[2], y + 25);
       ctx.fillText(r.s.toFixed(2), fCols[3], y + 25);
-      ctx.fillText(r.st.toFixed(2), fCols[4], y + 25);
-      ctx.fillText(r.du.toFixed(2), fCols[5], y + 25);
+      ctx.fillText(r.combined ? 'P+D' : r.st.toFixed(2), fCols[4], y + 25);
+      ctx.fillText(r.combined ? 'Comb' : r.du.toFixed(2), fCols[5], y + 25);
       ctx.font = 'bold 15px Arial';
-      ctx.fillText(r.d.toFixed(2), fCols[6], y + 25);
+      ctx.fillText(r.d.toFixed(2) + (r.combined ? '*' : ''), fCols[6], y + 25);
       y += rowH;
     });
     // Batch Totals Strip
@@ -34472,8 +35681,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     roundRect(rx2, y, cW2, cH2, 12, '#f8fafc', '#cbd5e1');
     ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14.5px Arial'; ctx.fillText('WASTAGE & BY-PRODUCT BREAKDOWN', rx2 + 20, y + 28);
     const rightMetrics = [
-      ['Stick (Patti) Avg / Board', m.avgPatti.toFixed(3) + ' kg/bd', m.pattiPct.toFixed(2) + '%  |  Total: ' + m.sumPatti.toFixed(2) + ' kg'],
-      ['Sanding Dust Avg / Board', m.avgDust.toFixed(3) + ' kg/bd', m.dustPct.toFixed(2) + '%  |  Total: ' + m.sumDust.toFixed(2) + ' kg'],
+      (m.sumCombined > 0 && m.sumPatti === 0 && m.sumDust === 0
+        ? ['Patti + Dust (Combined)', m.avgCombined.toFixed(3) + ' kg/bd', m.combinedPct.toFixed(2) + '%  |  Total: ' + m.sumCombined.toFixed(2) + ' kg']
+        : ['Stick (Patti) Avg / Board', m.avgPatti.toFixed(3) + ' kg/bd', m.pattiPct.toFixed(2) + '%  |  Total: ' + m.sumPatti.toFixed(2) + ' kg']),
+      (m.sumCombined > 0 && m.sumPatti === 0 && m.sumDust === 0
+        ? ['Note', 'Patti not entered', 'Diff = Patti + Dust combined']
+        : ['Sanding Dust Avg / Board', m.avgDust.toFixed(3) + ' kg/bd', m.dustPct.toFixed(2) + '%  |  Total: ' + m.sumDust.toFixed(2) + ' kg']),
       ['Verified Bundle Count', m.totalBoards + ' Boards', (m.hasMultiBoard ? 'Bundle Auto-Calc Mode' : 'Single Board Mode') + ' (' + m.cleanRows.length + ' Spl)']
     ];
     rightMetrics.forEach(function(rm, idx) {
@@ -35880,7 +37093,124 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
     return rows;
   }
+  const KEY_QUALITY_TARGET = 'kmi_quality_target_pct_v1';
+  const KEY_EFF_TARGET = 'kmi_eff_target_pct_v1';
+  const KEY_WOOD_MOIST_TARGET = 'kmi_wood_moist_target_pct_v1';
+  window.getQualityTargetPct = function() {
+    const v = Number(store.get(KEY_QUALITY_TARGET));
+    return (v > 0 && v <= 100) ? v : 92;
+  };
+  window.getEffTargetPct = function() {
+    const v = Number(store.get(KEY_EFF_TARGET));
+    return (v > 0 && v <= 100) ? v : 92;
+  };
+  window.getWoodMoistTargetPct = function() {
+    const v = Number(store.get(KEY_WOOD_MOIST_TARGET));
+    return (v > 0 && v <= 100) ? v : 50;
+  };
+  function syncOeeTargetInputsUI() {
+    const qEl = document.getElementById('oeeTgtQuality');
+    const eEl = document.getElementById('oeeTgtEff');
+    const dEl = document.getElementById('oeeTgtDailyM3');
+    const sEl = document.getElementById('oeeTgtShiftM3');
+    const snEl = document.getElementById('oeeTgtSandingKg');
+    const wEl = document.getElementById('oeeTgtWoodMoist');
+    if (qEl && document.activeElement !== qEl) qEl.value = getQualityTargetPct();
+    if (eEl && document.activeElement !== eEl) eEl.value = getEffTargetPct();
+    if (dEl && document.activeElement !== dEl) dEl.value = (typeof dailyTargetM3 !== 'undefined' && dailyTargetM3 > 0) ? dailyTargetM3 : 180;
+    if (sEl && document.activeElement !== sEl) sEl.value = Number(store.get('kmi_lb_shift_target_m3_v1')) || (Math.round(((dailyTargetM3 || 180) / 2) * 10) / 10);
+    if (snEl && document.activeElement !== snEl) snEl.value = (typeof sandingTargetKg !== 'undefined' && sandingTargetKg > 0) ? sandingTargetKg : '';
+    if (wEl && document.activeElement !== wEl) wEl.value = getWoodMoistTargetPct();
+  }
+  window.saveOeeSingleTarget = function(kind) {
+    if (getModulePerm('viewOeeCost') !== 'write') return KMIToast('🔒 Read-Only Access');
+    if (kind === 'quality') {
+      const v = Number((document.getElementById('oeeTgtQuality') || {}).value);
+      if (!(v > 0 && v <= 100)) return KMIToast('Enter Quality Target between 1 and 100%.');
+      store.set(KEY_QUALITY_TARGET, String(v));
+      if (typeof renderSortingModule === 'function') renderSortingModule();
+      if (typeof renderProdModule === 'function') renderProdModule();
+      KMIToast('✔ Quality Target set to ' + v + '%');
+    } else if (kind === 'eff') {
+      const v = Number((document.getElementById('oeeTgtEff') || {}).value);
+      if (!(v > 0 && v <= 100)) return KMIToast('Enter Efficiency Target between 1 and 100%.');
+      store.set(KEY_EFF_TARGET, String(v));
+      if (typeof renderProdModule === 'function') renderProdModule();
+      KMIToast('✔ Running Eff / OEE Target set to ' + v + '%');
+    } else if (kind === 'daily') {
+      const v = Number((document.getElementById('oeeTgtDailyM3') || {}).value);
+      if (!(v > 0)) return KMIToast('Enter valid Daily Target (m³).');
+      dailyTargetM3 = v;
+      const shT = Math.round((v / 2) * 10) / 10;
+      if (typeof persistPlantTargetCloud === 'function') persistPlantTargetCloud(v, shT);
+      if (typeof applyPlantTargetsToUI === 'function') applyPlantTargetsToUI();
+      if (typeof renderProdModule === 'function') renderProdModule();
+      if (typeof renderShiftLeaderboard === 'function') renderShiftLeaderboard();
+      KMIToast('✔ Daily Target set to ' + v + ' m³');
+    } else if (kind === 'shift') {
+      const v = Number((document.getElementById('oeeTgtShiftM3') || {}).value);
+      if (!(v > 0)) return KMIToast('Enter valid Shift Target (m³).');
+      dailyTargetM3 = Math.round(v * 2 * 10) / 10;
+      if (typeof persistPlantTargetCloud === 'function') persistPlantTargetCloud(dailyTargetM3, v);
+      if (typeof applyPlantTargetsToUI === 'function') applyPlantTargetsToUI();
+      if (typeof renderProdModule === 'function') renderProdModule();
+      if (typeof renderShiftLeaderboard === 'function') renderShiftLeaderboard();
+      KMIToast('✔ Shift Target set to ' + v + ' m³');
+    } else if (kind === 'sanding') {
+      const raw = Number((document.getElementById('oeeTgtSandingKg') || {}).value);
+      if (isNaN(raw) || raw < 0) return KMIToast('Enter valid Sanding Target (kg/bd).');
+      sandingTargetKg = raw;
+      if (typeof persistSandingTargetCloud === 'function') persistSandingTargetCloud(raw);
+      if (typeof applySandingTargetToUI === 'function') applySandingTargetToUI();
+      if (typeof renderDashWastageBox === 'function') renderDashWastageBox();
+      if (typeof recalcSanding === 'function') recalcSanding();
+      KMIToast(raw > 0 ? ('✔ Sanding Target set to ' + raw.toFixed(2) + ' kg/bd') : 'Sanding Target cleared.');
+    } else if (kind === 'wood') {
+      const v = Number((document.getElementById('oeeTgtWoodMoist') || {}).value);
+      if (!(v > 0 && v <= 100)) return KMIToast('Enter Wood Moisture Max between 1 and 100%.');
+      store.set(KEY_WOOD_MOIST_TARGET, String(v));
+      KMIToast('✔ Wood Moisture Max Target set to ' + v + '%');
+    }
+    syncOeeTargetInputsUI();
+    renderOeeCostModule();
+  };
+  window.saveAllOeeTargets = function() {
+    if (getModulePerm('viewOeeCost') !== 'write') return KMIToast('🔒 Read-Only Access');
+    const q = Number((document.getElementById('oeeTgtQuality') || {}).value);
+    const e = Number((document.getElementById('oeeTgtEff') || {}).value);
+    const d = Number((document.getElementById('oeeTgtDailyM3') || {}).value);
+    const s = Number((document.getElementById('oeeTgtShiftM3') || {}).value);
+    const sn = Number((document.getElementById('oeeTgtSandingKg') || {}).value);
+    const w = Number((document.getElementById('oeeTgtWoodMoist') || {}).value);
+    if (q > 0 && q <= 100) store.set(KEY_QUALITY_TARGET, String(q));
+    if (e > 0 && e <= 100) store.set(KEY_EFF_TARGET, String(e));
+    if (w > 0 && w <= 100) store.set(KEY_WOOD_MOIST_TARGET, String(w));
+    if (d > 0) {
+      dailyTargetM3 = d;
+      const shT = s > 0 ? s : Math.round((d / 2) * 10) / 10;
+      if (typeof persistPlantTargetCloud === 'function') persistPlantTargetCloud(d, shT);
+      if (typeof applyPlantTargetsToUI === 'function') applyPlantTargetsToUI();
+    } else if (s > 0) {
+      dailyTargetM3 = Math.round(s * 2 * 10) / 10;
+      if (typeof persistPlantTargetCloud === 'function') persistPlantTargetCloud(dailyTargetM3, s);
+      if (typeof applyPlantTargetsToUI === 'function') applyPlantTargetsToUI();
+    }
+    if (!isNaN(sn) && sn >= 0) {
+      sandingTargetKg = sn;
+      if (typeof persistSandingTargetCloud === 'function') persistSandingTargetCloud(sn);
+      if (typeof applySandingTargetToUI === 'function') applySandingTargetToUI();
+    }
+    if (typeof renderProdModule === 'function') renderProdModule();
+    if (typeof renderSortingModule === 'function') renderSortingModule();
+    if (typeof renderShiftLeaderboard === 'function') renderShiftLeaderboard();
+    if (typeof renderDashWastageBox === 'function') renderDashWastageBox();
+    if (typeof recalcSanding === 'function') recalcSanding();
+    syncOeeTargetInputsUI();
+    renderOeeCostModule();
+    KMIToast('✔ All Plant Targets saved & synced!');
+  };
   function renderOeeCostModule() {
+    syncOeeTargetInputsUI();
     const tb = document.getElementById('oeeTableBody');
     if (!tb) return;
     const rows = computeOeeRows();
@@ -35903,7 +37233,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       tb.innerHTML = '<tr><td colspan="12" style="text-align:center; color:var(--text-3);">No production records found for the selected month. Add Production &amp; Stoppage entries to compute live OEE &amp; Cost/Board.</td></tr>';
     } else {
       tb.innerHTML = rows.slice(0, 60).map(function(r) {
-        const oeeColor = r.oee >= 75 ? 'var(--emerald)' : (r.oee >= 55 ? '#f59e0b' : '#fb7185');
+        const _effT = (typeof getEffTargetPct === 'function') ? getEffTargetPct() : 92;
+        const oeeColor = r.oee >= _effT ? 'var(--emerald)' : (r.oee >= Math.max(55, _effT - 20) ? '#f59e0b' : '#fb7185');
         return '<tr>' +
           '<td><strong>' + escapeHtml(r.date) + '</strong></td>' +
           '<td>' + escapeHtml(r.shift) + '</td>' +
@@ -43644,6 +44975,346 @@ setInterval(function() {
     color: var(--text-3, #64748B);
     margin-top: 2px;
     padding: 0 3px;
+  }
+  #viewMessenger .msg-tick {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    margin-left: 3px;
+    vertical-align: middle;
+  }
+  #viewMessenger .msg-tick.queued { color: #94a3b8; font-size: 10px; letter-spacing: 0; }
+  #viewMessenger .msg-tick.sent { color: #94a3b8; }
+  #viewMessenger .msg-tick.delivered { color: #cbd5e1; }
+  #viewMessenger .msg-tick.read { color: #38bdf8; }
+  #viewMessenger .msg-emoji-btn {
+    min-height: 38px;
+    width: 38px;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 17px !important;
+    cursor: pointer !important;
+    border: 1.5px solid #CBD5E1 !important;
+    background: #F8FAFC !important;
+    flex-shrink: 0;
+  }
+  #viewMessenger .msg-emoji-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--border-1, #CBD5E1);
+    background: var(--surface-1, #FFFFFF);
+    max-height: 112px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  #viewMessenger .msg-emoji-item {
+    width: 34px;
+    height: 32px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #viewMessenger .msg-emoji-item:hover {
+    background: rgba(14,75,168,0.12);
+    border-color: rgba(14,75,168,0.3);
+  }
+  .rbac-sec-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(14,75,168,0.06);
+    border: 1px solid rgba(14,75,168,0.22);
+  }
+  .rbac-sec-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 7px;
+    border-radius: 8px;
+    background: var(--surface-1, #ffffff);
+    border: 1px solid var(--border-1, #cbd5e1);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-1, #0f172a);
+  }
+  .rbac-sec-item .btn-xs {
+    padding: 2px 6px !important;
+    font-size: 9.5px !important;
+    min-height: 22px !important;
+  }
+  .oee-tgt-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .oee-tgt-row input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .oee-tgt-row button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .apt-board-map {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 10px 0 12px 0;
+    padding: 8px;
+    border-radius: 10px;
+    background: var(--surface-2, #f8fafc);
+    border: 1px solid var(--border-1, #cbd5e1);
+  }
+  .apt-tbl-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border-1, #cbd5e1);
+  }
+  .apt-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 780px;
+  }
+  .apt-tbl th {
+    background: #0c2d52;
+    color: #fff;
+    font-size: 11px;
+    padding: 8px 6px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .apt-tbl td {
+    padding: 4px 5px;
+    border-bottom: 1px solid var(--border-1, #e2e8f0);
+    text-align: center;
+    font-size: 12px;
+  }
+  .apt-tbl input.apt-inp {
+    width: 78px;
+    padding: 6px 6px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-1, #cbd5e1);
+    background: var(--surface-1, #ffffff);
+    color: var(--text-1, #0f172a);
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .apt-tbl input.apt-inp.apt-high {
+    background: rgba(239, 68, 68, 0.18) !important;
+    border-color: #dc2626 !important;
+    color: #b91c1c !important;
+  }
+  .apt-tbl input.apt-inp.apt-low {
+    background: rgba(245, 158, 11, 0.22) !important;
+    border-color: #d97706 !important;
+    color: #b45309 !important;
+  }
+  .apt-tbl input.apt-inp.apt-ok {
+    background: rgba(16, 185, 129, 0.08) !important;
+    border-color: rgba(16, 185, 129, 0.45) !important;
+  }
+  html[data-theme="black"] .apt-tbl input.apt-inp.apt-high,
+  html[data-theme="glass"] .apt-tbl input.apt-inp.apt-high {
+    color: #fecaca !important;
+    background: rgba(220, 38, 38, 0.34) !important;
+  }
+  html[data-theme="black"] .apt-tbl input.apt-inp.apt-low,
+  html[data-theme="glass"] .apt-tbl input.apt-inp.apt-low {
+    color: #fde68a !important;
+    background: rgba(217, 119, 6, 0.34) !important;
+  }
+  .apt-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.82);
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    overflow-y: auto;
+  }
+  .apt-modal-card {
+    background: var(--surface-1, #ffffff);
+    border-radius: 14px;
+    max-width: 920px;
+    width: 100%;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+  .apt-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-1, #cbd5e1);
+    background: var(--surface-2, #f8fafc);
+  }
+  .apt-modal-body {
+    overflow-y: auto;
+    padding: 12px;
+    text-align: center;
+    background: #e2e8f0;
+  }
+  .apt-modal-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.18);
+  }
+  .hdr-top-profile-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    border: 2px solid #0E4BA8 !important;
+    background: var(--surface-1, #ffffff) !important;
+    color: #0E4BA8 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 16px !important;
+    overflow: hidden;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(14,75,168,0.2);
+  }
+  .hdr-top-profile-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  @media (max-width: 768px) {
+    html, body {
+      overflow-x: hidden !important;
+      max-width: 100vw !important;
+    }
+    .view-pane {
+      padding-bottom: 118px !important;
+    }
+    .apt-tbl-wrap {
+      overflow-x: visible !important;
+      border: none !important;
+    }
+    .apt-tbl {
+      min-width: 0 !important;
+      width: 100% !important;
+      display: block !important;
+    }
+    .apt-tbl thead {
+      display: none !important;
+    }
+    .apt-tbl tbody {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+      width: 100% !important;
+    }
+    .apt-tbl tbody tr {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px 10px !important;
+      padding: 10px !important;
+      border-radius: 12px !important;
+      background: var(--surface-1, #ffffff) !important;
+      border: 1.5px solid var(--border-1, #cbd5e1) !important;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.06) !important;
+    }
+    .apt-tbl tbody td {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      text-align: left !important;
+      padding: 0 !important;
+      border: none !important;
+      font-size: 11px !important;
+    }
+    .apt-tbl tbody td.apt-bnum-cell {
+      grid-column: 1 / -1 !important;
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      padding-bottom: 6px !important;
+      border-bottom: 1px solid var(--border-1, #e2e8f0) !important;
+      font-size: 13px !important;
+      color: #0c2d52 !important;
+    }
+    .apt-tbl tbody td[data-label]::before {
+      content: attr(data-label);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-2, #475569);
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+    .apt-tbl tbody td.apt-row-avg::before {
+      content: "Board Avg: ";
+      font-weight: 600;
+      color: var(--text-2, #475569);
+    }
+    .apt-tbl tbody td.apt-row-avg {
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 4px !important;
+      padding-top: 4px !important;
+    }
+    .apt-tbl tbody td.apt-row-status {
+      align-items: flex-end !important;
+      justify-content: center !important;
+      padding-top: 4px !important;
+    }
+    .apt-tbl input.apt-inp {
+      width: 100% !important;
+      min-height: 40px !important;
+      font-size: 14px !important;
+      padding: 6px 8px !important;
+    }
+    .tbl-box {
+      max-width: 100% !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    .field-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    .summary-strip {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    .summary-strip button {
+      grid-column: 1 / -1 !important;
+      width: 100% !important;
+      min-height: 42px !important;
+    }
+    #viewPowder .kpi-grid-5 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
   }
   #viewMessenger .msg-compose-bar {
     padding: 10px 12px;
