@@ -10485,7 +10485,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div class="card-3d" style="margin-bottom:12px;">
       <div class="card-header" style="margin-bottom:0; padding-bottom:0; border-bottom:none;">
         <h2>🚀 NEW PROJECT TRACKER — MAINTENANCE &amp; KMI ENGINEERING</h2>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-outline btn-xs" onclick="exportNewJobsProjectsReport('pdf')">📄 Download PDF</button>
+          <button type="button" class="btn-outline btn-xs" onclick="exportNewJobsProjectsReport('jpeg')">🖼 HD JPEG</button>
+          <button type="button" class="btn-success btn-xs" onclick="exportNewJobsProjectsReport('whatsapp')">📲 Share WhatsApp JPEG</button>
           <button type="button" class="btn-outline btn-xs" onclick="switchView('viewMaint')">← Maintenance WOs</button>
           <button type="button" class="btn-primary btn-xs" onclick="switchView('viewHubMechanical')">← KMI Engineering</button>
         </div>
@@ -10527,6 +10530,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <textarea id="njDesc" rows="2" dir="auto" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-1); background:var(--surface-1); color:var(--text-1); font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',Arial,sans-serif; font-size:14.5px; line-height:1.65; unicode-bidi:plaintext;" placeholder="Describe the new job in detail..."></textarea>
           </div>
           <div class="f-group">
+            <label>Section</label>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <select id="njSection" style="flex:1; min-width:0;"></select>
+              <button type="button" class="btn-xs" title="Add New Section" onclick="addCustomNpSection()">+</button>
+            </div>
+          </div>
+          <div class="f-group">
             <label>Assigned Department *</label>
             <div style="display:flex; gap:4px; align-items:center;">
               <select id="njDept" style="flex:1; min-width:0;"></select>
@@ -10560,6 +10570,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="field-grid" style="margin-bottom:10px;">
           <div class="f-group"><label>Project Name *</label><input type="text" id="npName" placeholder="e.g. New Chipper Conveyor Line"></div>
           <div class="f-group">
+            <label>Section</label>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <select id="npSection" style="flex:1; min-width:0;"></select>
+              <button type="button" class="btn-xs" title="Add New Section" onclick="addCustomNpSection()">+</button>
+            </div>
+          </div>
+          <div class="f-group">
             <label>Department</label>
             <div style="display:flex; gap:4px; align-items:center;">
               <select id="npDept" style="flex:1; min-width:0;"></select>
@@ -10580,17 +10597,71 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     <div class="card-3d">
       <div class="card-header" style="flex-wrap:wrap; gap:8px;">
-        <h2>📋 Saved Jobs &amp; Projects List</h2>
-        <div style="display:inline-flex; gap:6px; align-items:center;" class="no-print">
+        <h2>📋 Saved Jobs &amp; Projects List <span class="badge b-cyan" id="npFilterCountBadge" style="margin-left:6px;">0 Items</span></h2>
+        <div style="display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap;" class="no-print">
           <button type="button" id="npFilterAll" class="btn-primary btn-xs" onclick="setNpListFilter('all')">All</button>
           <button type="button" id="npFilterJob" class="btn-outline btn-xs" onclick="setNpListFilter('job')">🔧 New Jobs</button>
           <button type="button" id="npFilterProj" class="btn-outline btn-xs" onclick="setNpListFilter('project')">🚀 New Projects</button>
         </div>
       </div>
+      <!-- Complete Filtration Bar (applies to List + PDF / HD JPEG / WhatsApp Share) -->
+      <div class="no-print" style="margin-bottom:12px; padding:10px 12px; border-radius:10px; background:var(--surface-2,rgba(15,23,42,0.45)); border:1px solid var(--border-1);">
+        <div class="field-grid" style="margin-bottom:8px;">
+          <div class="f-group">
+            <label>From Date</label>
+            <input type="date" id="npFilterFrom" onchange="renderNewProjectModule()">
+          </div>
+          <div class="f-group">
+            <label>To Date</label>
+            <input type="date" id="npFilterTo" onchange="renderNewProjectModule()">
+          </div>
+          <div class="f-group">
+            <label>Section Filter</label>
+            <select id="npFilterSection" onchange="renderNewProjectModule()">
+              <option value="ALL">All Sections</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label>Department Filter</label>
+            <select id="npFilterDept" onchange="renderNewProjectModule()">
+              <option value="ALL">All Departments</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label>Demand Filter</label>
+            <select id="npFilterDemand" onchange="renderNewProjectModule()">
+              <option value="ALL">All Demand Status</option>
+              <option value="SENT">Demand Sent (All)</option>
+              <option value="NOT_SENT">Not Sent</option>
+              <option value="RECEIVED">Demand Received</option>
+              <option value="PARTIAL_RECEIVED">Partial Received</option>
+              <option value="NOT_RECEIVED">Not Received</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label>Completion Filter</label>
+            <select id="npFilterComp" onchange="renderNewProjectModule()">
+              <option value="ALL">All Statuses</option>
+              <option value="PENDING">Pending (All &lt; 100%)</option>
+              <option value="NOT_STARTED">Not Started (0%)</option>
+              <option value="PARTIAL">Partial / Running (1–99%)</option>
+              <option value="COMPLETED">Completed (100%)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-outline btn-xs" onclick="exportNewJobsProjectsReport('pdf')">📄 Download Filtered PDF</button>
+            <button type="button" class="btn-outline btn-xs" onclick="exportNewJobsProjectsReport('jpeg')">🖼 Filtered HD JPEG</button>
+            <button type="button" class="btn-success btn-xs" onclick="exportNewJobsProjectsReport('whatsapp')">📲 Share Filtered WhatsApp</button>
+          </div>
+          <button type="button" class="btn-xs" onclick="resetNpFilters()">↺ Reset Filters</button>
+        </div>
+      </div>
       <div class="tbl-box">
         <table>
-          <thead><tr><th>Type</th><th>Job Description / Project Name</th><th>Assigned Dept</th><th>Demand Status</th><th>Latest Daily Status</th><th>Status</th><th>Progress</th><th class="no-print">Daily Update / Edit / Del</th></tr></thead>
-          <tbody id="npTableBody"><tr><td colspan="8">No jobs or projects saved yet.</td></tr></tbody>
+          <thead><tr><th>Type</th><th>Job Description / Project Name</th><th>Section</th><th>Assigned Dept</th><th>Demand Status</th><th>Latest Daily Status</th><th>Status</th><th>Progress</th><th class="no-print">Daily Update / Edit / Del</th></tr></thead>
+          <tbody id="npTableBody"><tr><td colspan="9">No jobs or projects saved yet.</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -49550,6 +49621,70 @@ setInterval(function() {
     });
   };
 
+  const KEY_NP_SECTIONS = 'kmi_np_custom_sections_v1';
+  const DEFAULT_NP_SECTIONS = [
+    'Wood Yard & Chipper',
+    'Defibrator / Refiner',
+    'Dryer & Forming',
+    'Pre-Press',
+    'Hot Press',
+    'Sanding & Trim Saw',
+    'Boiler & Energy Plant',
+    'Glue Kitchen',
+    'PLC & Electrical Room',
+    'Main Line'
+  ];
+  function _getNpSectionsList() {
+    let saved = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(KEY_NP_SECTIONS) || '[]');
+      if (Array.isArray(parsed)) saved = parsed;
+    } catch (e) {}
+    const merged = DEFAULT_NP_SECTIONS.slice();
+    try {
+      if (typeof getWoSectionsList === 'function') {
+        getWoSectionsList().forEach(function(s) {
+          if (s && !merged.some(function(x) { return x.toLowerCase() === String(s).toLowerCase(); })) merged.push(s);
+        });
+      }
+    } catch (e) {}
+    saved.forEach(function(s) {
+      const clean = String(s || '').trim();
+      if (clean && !merged.some(function(x) { return x.toLowerCase() === clean.toLowerCase(); })) merged.push(clean);
+    });
+    return merged;
+  }
+  window.renderNpSectionOptions = function(selectedJobSec, selectedProjSec) {
+    const list = _getNpSectionsList();
+    ['njSection', 'npSection'].forEach(function(id, idx) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const wanted = idx === 0
+        ? (selectedJobSec !== undefined ? selectedJobSec : sel.value)
+        : (selectedProjSec !== undefined ? selectedProjSec : sel.value);
+      const localList = list.slice();
+      if (wanted && !localList.some(function(x) { return x.toLowerCase() === String(wanted).toLowerCase(); })) {
+        localList.push(wanted);
+      }
+      sel.innerHTML = '<option value="">-- Select Section --</option>' + localList.map(function(s) {
+        const isSel = wanted && s.toLowerCase() === String(wanted).toLowerCase();
+        return '<option value="' + escapeHtml(s) + '"' + (isSel ? ' selected' : '') + '>' + escapeHtml(s) + '</option>';
+      }).join('');
+    });
+  };
+  window.addCustomNpSection = function() {
+    const name = prompt('Enter new Section name:');
+    if (!name || !name.trim()) return;
+    const clean = name.trim();
+    const list = _getNpSectionsList();
+    if (!list.some(function(x) { return x.toLowerCase() === clean.toLowerCase(); })) {
+      list.push(clean);
+      try { localStorage.setItem(KEY_NP_SECTIONS, JSON.stringify(list)); } catch (e) {}
+    }
+    window.renderNpSectionOptions(clean, clean);
+    if (typeof KMIToast === 'function') KMIToast('✔ Section "' + clean + '" added!');
+  };
+
   window.addCustomNpDept = function() {
     const name = prompt('Enter new Department name:');
     if (!name || !name.trim()) return;
@@ -49616,6 +49751,7 @@ setInterval(function() {
     if (document.getElementById('njDemandReceipt')) document.getElementById('njDemandReceipt').value = 'Not Received';
     if (document.getElementById('npStatus')) document.getElementById('npStatus').value = 'Planned';
     window.renderNpDeptOptions('Maintenance', 'KMI Engineering');
+    window.renderNpSectionOptions('', '');
     window.toggleNjDemandReceipt();
   };
 
@@ -49634,6 +49770,7 @@ setInterval(function() {
         id: editId || ('job_' + Date.now()),
         entryType: 'job',
         name: desc,
+        section: (document.getElementById('njSection') || {}).value || '',
         dept: (document.getElementById('njDept') || {}).value || 'Maintenance',
         demandSent: dSent,
         demandReceipt: dRec,
@@ -49654,6 +49791,7 @@ setInterval(function() {
         id: editId || ('proj_' + Date.now()),
         entryType: 'project',
         name: name,
+        section: (document.getElementById('npSection') || {}).value || '',
         dept: (document.getElementById('npDept') || {}).value || 'KMI Engineering',
         demandSent: existing ? (existing.demandSent || '') : '',
         demandReceipt: existing ? (existing.demandReceipt || '') : '',
@@ -49690,6 +49828,7 @@ setInterval(function() {
     document.getElementById('npEditBadge').style.display = 'inline-block';
     if (isJob) {
       window.renderNpDeptOptions(p.dept || 'Maintenance', undefined);
+      window.renderNpSectionOptions(p.section || '', undefined);
       document.getElementById('njDesc').value = p.name || '';
       document.getElementById('njDemandSent').value = p.demandSent === 'Demand Sent' ? 'Demand Sent' : 'Not Sent';
       window.toggleNjDemandReceipt();
@@ -49699,6 +49838,7 @@ setInterval(function() {
       if (document.getElementById('njProgress')) document.getElementById('njProgress').value = Number(p.progress || 0);
     } else {
       window.renderNpDeptOptions(undefined, p.dept || 'KMI Engineering');
+      window.renderNpSectionOptions(undefined, p.section || '');
       document.getElementById('npName').value = p.name || '';
       document.getElementById('npTargetDate').value = p.targetDate || '';
       document.getElementById('npStatus').value = p.status || 'Planned';
@@ -49812,8 +49952,260 @@ setInterval(function() {
     }).join('');
   };
 
+  function _getNpItemDate(p) {
+    if (p && Array.isArray(p.dailyUpdates) && p.dailyUpdates.length && p.dailyUpdates[0].date) {
+      return String(p.dailyUpdates[0].date);
+    }
+    if (p && p.targetDate) return String(p.targetDate);
+    const ts = Number((p && p.updatedAt) || 0);
+    if (ts > 0) {
+      try { return new Date(ts).toISOString().slice(0, 10); } catch (e) {}
+    }
+    return '';
+  }
+
+  function _populateNpListFilters() {
+    const secSel = document.getElementById('npFilterSection');
+    if (secSel) {
+      const prevS = secSel.value || 'ALL';
+      const secMap = {};
+      (newProjectsList || []).forEach(function(p) {
+        const s = String(p.section || '').trim();
+        if (s && !secMap[s.toLowerCase()]) secMap[s.toLowerCase()] = s;
+      });
+      if (typeof _getNpSectionsList === 'function') {
+        _getNpSectionsList().forEach(function(s) {
+          const cs = String(s || '').trim();
+          if (cs && !secMap[cs.toLowerCase()]) secMap[cs.toLowerCase()] = cs;
+        });
+      }
+      const secs = Object.keys(secMap).map(function(k) { return secMap[k]; }).sort();
+      secSel.innerHTML = '<option value="ALL">All Sections (' + secs.length + ')</option>' +
+        secs.map(function(s) { return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>'; }).join('');
+      if (prevS === 'ALL' || secs.some(function(s) { return s.toLowerCase() === prevS.toLowerCase(); })) {
+        secSel.value = prevS === 'ALL' ? 'ALL' : (secs.find(function(s) { return s.toLowerCase() === prevS.toLowerCase(); }) || 'ALL');
+      }
+    }
+    const deptSel = document.getElementById('npFilterDept');
+    if (deptSel) {
+      const prevD = deptSel.value || 'ALL';
+      const dMap = {};
+      (newProjectsList || []).forEach(function(p) {
+        const d = String(p.dept || '').trim();
+        if (d && !dMap[d.toLowerCase()]) dMap[d.toLowerCase()] = d;
+      });
+      const depts = Object.keys(dMap).map(function(k) { return dMap[k]; }).sort();
+      deptSel.innerHTML = '<option value="ALL">All Departments (' + depts.length + ')</option>' +
+        depts.map(function(d) { return '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + '</option>'; }).join('');
+      if (prevD === 'ALL' || depts.some(function(d) { return d.toLowerCase() === prevD.toLowerCase(); })) {
+        deptSel.value = prevD === 'ALL' ? 'ALL' : (depts.find(function(d) { return d.toLowerCase() === prevD.toLowerCase(); }) || 'ALL');
+      }
+    }
+  }
+
+  function _getFilteredNewJobsProjects() {
+    const fFrom = (document.getElementById('npFilterFrom') && document.getElementById('npFilterFrom').value) || '';
+    const fTo = (document.getElementById('npFilterTo') && document.getElementById('npFilterTo').value) || '';
+    const fSec = (document.getElementById('npFilterSection') && document.getElementById('npFilterSection').value) || 'ALL';
+    const fDept = (document.getElementById('npFilterDept') && document.getElementById('npFilterDept').value) || 'ALL';
+    const fDem = (document.getElementById('npFilterDemand') && document.getElementById('npFilterDemand').value) || 'ALL';
+    const fComp = (document.getElementById('npFilterComp') && document.getElementById('npFilterComp').value) || 'ALL';
+
+    return (newProjectsList || []).filter(function(p) {
+      if (_npListFilter === 'job' && p.entryType !== 'job') return false;
+      if (_npListFilter === 'project' && p.entryType === 'job') return false;
+
+      if (fFrom || fTo) {
+        const dt = _getNpItemDate(p);
+        const dailyDates = (Array.isArray(p.dailyUpdates) ? p.dailyUpdates : []).map(function(u) { return String(u.date || ''); });
+        const anyDateMatch = function(d) {
+          if (!d) return false;
+          if (fFrom && d < fFrom) return false;
+          if (fTo && d > fTo) return false;
+          return true;
+        };
+        if (!anyDateMatch(dt) && !dailyDates.some(anyDateMatch)) return false;
+      }
+
+      if (fSec !== 'ALL' && String(p.section || '').trim().toLowerCase() !== fSec.toLowerCase()) return false;
+      if (fDept !== 'ALL' && String(p.dept || '').trim().toLowerCase() !== fDept.toLowerCase()) return false;
+
+      if (fDem !== 'ALL') {
+        const sent = String(p.demandSent || '');
+        const rec = String(p.demandReceipt || '');
+        if (fDem === 'SENT' && sent !== 'Demand Sent') return false;
+        if (fDem === 'NOT_SENT' && sent === 'Demand Sent') return false;
+        if (fDem === 'RECEIVED' && !(sent === 'Demand Sent' && rec === 'Received')) return false;
+        if (fDem === 'PARTIAL_RECEIVED' && !(sent === 'Demand Sent' && rec === 'Partial Received')) return false;
+        if (fDem === 'NOT_RECEIVED' && !(sent === 'Demand Sent' && (rec === 'Not Received' || !rec))) return false;
+      }
+
+      if (fComp !== 'ALL') {
+        const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
+        const isDone = pct >= 100 || p.status === 'Completed';
+        if (fComp === 'PENDING' && isDone) return false;
+        if (fComp === 'NOT_STARTED' && (pct > 0 || isDone)) return false;
+        if (fComp === 'PARTIAL' && (pct <= 0 || isDone)) return false;
+        if (fComp === 'COMPLETED' && !isDone) return false;
+      }
+      return true;
+    }).sort(function(a, b) {
+      return String(_getNpItemDate(b)).localeCompare(String(_getNpItemDate(a))) || (Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+    });
+  }
+
+  function _getNpFilterLabelSummary() {
+    const parts = [];
+    const base = _npListFilter === 'job' ? 'NEW JOBS' : (_npListFilter === 'project' ? 'NEW PROJECTS' : 'JOBS & PROJECTS');
+    parts.push(base);
+    const fSec = (document.getElementById('npFilterSection') && document.getElementById('npFilterSection').value) || 'ALL';
+    const fDept = (document.getElementById('npFilterDept') && document.getElementById('npFilterDept').value) || 'ALL';
+    const fDem = (document.getElementById('npFilterDemand') && document.getElementById('npFilterDemand').value) || 'ALL';
+    const fComp = (document.getElementById('npFilterComp') && document.getElementById('npFilterComp').value) || 'ALL';
+    const fFrom = (document.getElementById('npFilterFrom') && document.getElementById('npFilterFrom').value) || '';
+    const fTo = (document.getElementById('npFilterTo') && document.getElementById('npFilterTo').value) || '';
+    if (fSec !== 'ALL') parts.push(fSec);
+    if (fDept !== 'ALL') parts.push(fDept);
+    if (fDem !== 'ALL') parts.push(fDem.replace(/_/g, ' '));
+    if (fComp !== 'ALL') parts.push(fComp.replace(/_/g, ' '));
+    if (fFrom || fTo) parts.push((fFrom || 'Start') + ' to ' + (fTo || 'Today'));
+    return parts.join(' • ');
+  }
+
+  window.resetNpFilters = function() {
+    if (document.getElementById('npFilterFrom')) document.getElementById('npFilterFrom').value = '';
+    if (document.getElementById('npFilterTo')) document.getElementById('npFilterTo').value = '';
+    if (document.getElementById('npFilterSection')) document.getElementById('npFilterSection').value = 'ALL';
+    if (document.getElementById('npFilterDept')) document.getElementById('npFilterDept').value = 'ALL';
+    if (document.getElementById('npFilterDemand')) document.getElementById('npFilterDemand').value = 'ALL';
+    if (document.getElementById('npFilterComp')) document.getElementById('npFilterComp').value = 'ALL';
+    _npListFilter = 'all';
+    ['all', 'job', 'project'].forEach(function(k) {
+      const m = { all: 'npFilterAll', job: 'npFilterJob', project: 'npFilterProj' };
+      const b = document.getElementById(m[k]);
+      if (b) b.className = (k === 'all' ? 'btn-primary' : 'btn-outline') + ' btn-xs';
+    });
+    window.renderNewProjectModule();
+  };
+
+  window.exportNewJobsProjectsReport = async function(mode) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewNewProject', 'New Jobs & Projects Report')) return;
+    const shown = _getFilteredNewJobsProjects();
+    if (!shown.length) {
+      if (typeof KMIToast === 'function') KMIToast('No Jobs or Projects available to export.');
+      return;
+    }
+    if (typeof buildExecWorkOrdersReportCanvases !== 'function') {
+      if (typeof KMIToast === 'function') KMIToast('Report engine not available.');
+      return;
+    }
+    let jIdx = 0, pIdx = 0;
+    const mappedRows = shown.map(function(p) {
+      const isJob = p.entryType === 'job';
+      const idLbl = isJob ? ('JOB-' + (++jIdx)) : ('PRJ-' + (++pIdx));
+      const latest = (Array.isArray(p.dailyUpdates) && p.dailyUpdates.length) ? p.dailyUpdates[0] : null;
+      const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
+      const stNorm = pct >= 100 || p.status === 'Completed' ? 'COMPLETED' : (pct > 0 || p.status === 'In Progress' ? 'IN_PROGRESS' : 'OPEN');
+      const demandTxt = isJob
+        ? (p.demandSent === 'Demand Sent' ? ('Sent • ' + (p.demandReceipt || 'Not Received')) : 'Not Sent')
+        : (p.targetDate ? ('Due ' + p.targetDate) : 'PROJECT');
+      const prioTag = isJob
+        ? (p.demandSent === 'Demand Sent' ? (p.demandReceipt === 'Received' ? 'LOW' : (p.demandReceipt === 'Partial Received' ? 'MEDIUM' : 'HIGH')) : 'MEDIUM')
+        : 'MEDIUM';
+      const fullTask = String(p.name || '-') +
+        (isJob ? ('\n[Demand: ' + demandTxt + ' | Progress: ' + pct + '%]') : ('\n[Project • Progress: ' + pct + '%' + (p.owner ? ' • Owner: ' + p.owner : '') + ']')) +
+        (latest ? ('\nLatest (' + latest.date + '): ' + latest.status) : '');
+      return {
+        id: p.id,
+        woNo: idLbl,
+        date: latest ? latest.date : (p.targetDate || (typeof todayStr !== 'undefined' ? todayStr : '')),
+        dueDate: p.targetDate || '',
+        machine: p.section || (isJob ? 'New Job' : 'New Project'),
+        section: p.section || '',
+        location: p.section || '',
+        faultDept: p.dept || '-',
+        assignDept: p.dept || '-',
+        assignee: pct + '%',
+        priority: prioTag,
+        status: stNorm,
+        task: fullTask
+      };
+    });
+    const label = _getNpFilterLabelSummary();
+    const period = (typeof todayStr !== 'undefined' && todayStr) ? todayStr.slice(0, 7) : '';
+    const res = await buildExecWorkOrdersReportCanvases(mappedRows, period + ' • ' + label);
+    const shareTxt = '*🛠️ KMI ' + label + ' REPORT (' + period + ')*\nTotal Items: *' + mappedRows.length + '*\nCompleted: *' + mappedRows.filter(function(x){return x.status==='COMPLETED';}).length + '* | Active: *' + mappedRows.filter(function(x){return x.status!=='COMPLETED';}).length + '*';
+    if (mode === 'pdf') {
+      const blob = buildPdfBlobFromCanvases(res.pages);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'KMI_' + label.replace(/[^A-Z0-9]+/g, '_') + '_Report_' + (typeof todayStr !== 'undefined' ? todayStr : '') + '.pdf';
+      a.click();
+      if (typeof KMIToast === 'function') KMIToast('📄 ' + label + ' Report PDF downloaded (Maintenance List format).');
+    } else if (mode === 'jpeg') {
+      const items = await canvasesToJpegFiles(res.pages, 'KMI_' + label.replace(/[^A-Z0-9]+/g, '_') + '_Report_' + (typeof todayStr !== 'undefined' ? todayStr : ''));
+      await triggerSequentialDownloads(items);
+      if (typeof KMIToast === 'function') KMIToast('🖼 ' + label + ' HD JPEG downloaded (Maintenance List format).');
+    } else {
+      return shareOrDownloadJpegPages(res.pages, 'KMI_' + label.replace(/[^A-Z0-9]+/g, '_') + '_Report_' + (typeof todayStr !== 'undefined' ? todayStr : ''), label + ' Report', shareTxt);
+    }
+  };
+
+  window.shareSingleNewJobProject = async function(id, mode) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewNewProject', 'Single Job/Project')) return;
+    const p = newProjectsList.find(function(x) { return String(x.id) === String(id); });
+    if (!p) return;
+    const isJob = p.entryType === 'job';
+    const latest = (Array.isArray(p.dailyUpdates) && p.dailyUpdates.length) ? p.dailyUpdates[0] : null;
+    const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
+    const demandTxt = isJob
+      ? (p.demandSent === 'Demand Sent' ? ('Demand Sent • ' + (p.demandReceipt || 'Not Received')) : 'Demand Not Sent')
+      : (p.targetDate ? ('Target: ' + p.targetDate) : 'New Project');
+    const stNorm = pct >= 100 || p.status === 'Completed' ? 'COMPLETED' : (pct > 0 || p.status === 'In Progress' ? 'IN_PROGRESS' : 'OPEN');
+    const fullTask = String(p.name || '-') +
+      '\n[' + demandTxt + ' | Completion: ' + pct + '%]' +
+      (latest ? ('\nLatest Update (' + latest.date + '): ' + latest.status) : '');
+    const mapped = {
+      id: p.id,
+      woNo: isJob ? 'NEW-JOB' : 'PROJECT',
+      date: latest ? latest.date : (p.targetDate || (typeof todayStr !== 'undefined' ? todayStr : '')),
+      dueDate: p.targetDate || '',
+      machine: p.section || (isJob ? 'New Job' : 'New Project'),
+      section: p.section || '',
+      location: p.section || '',
+      faultDept: p.dept || '-',
+      assignDept: p.dept || '-',
+      assignee: pct + '% Complete',
+      reportedBy: p.owner || 'Maintenance Coordinator',
+      priority: isJob ? (p.demandReceipt === 'Received' ? 'LOW' : 'HIGH') : 'MEDIUM',
+      status: stNorm,
+      task: fullTask,
+      techRemarks: (Array.isArray(p.dailyUpdates) && p.dailyUpdates.length)
+        ? p.dailyUpdates.slice(0, 6).map(function(u) { return u.date + ' (' + u.percent + '%): ' + u.status; }).join('\n')
+        : ''
+    };
+    const res = await buildIndividualWorkOrderCanvas(mapped);
+    const baseName = 'KMI_' + (isJob ? 'Job' : 'Project') + '_' + String(p.id).replace(/[^a-zA-Z0-9_-]/g, '');
+    const txt = '*🛠️ KMI ' + (isJob ? 'NEW JOB' : 'NEW PROJECT') + '*\n' +
+      'Section: *' + (p.section || '-') + '* | Dept: *' + (p.dept || '-') + '*\n' +
+      demandTxt + ' | Progress: *' + pct + '%*\n' +
+      String(p.name || '-');
+    if (mode === 'pdf') {
+      const blob = buildPdfBlobFromCanvases(res.pages || [res]);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = baseName + '.pdf';
+      a.click();
+      if (typeof KMIToast === 'function') KMIToast('📄 PDF downloaded.');
+    } else {
+      return shareOrDownloadJpegPages(res.pages || [res], baseName, isJob ? 'New Job' : 'New Project', txt);
+    }
+  };
+
   window.renderNewProjectModule = function() {
     window.renderNpDeptOptions();
+    window.renderNpSectionOptions();
+    _populateNpListFilters();
     const st = window.getNewProjectStats();
     if (document.getElementById('npKpiTotal')) document.getElementById('npKpiTotal').textContent = st.total;
     if (document.getElementById('npKpiActive')) document.getElementById('npKpiActive').textContent = st.active;
@@ -49821,11 +50213,9 @@ setInterval(function() {
     if (document.getElementById('npKpiBudget')) document.getElementById('npKpiBudget').textContent = Math.round(st.budget).toLocaleString();
     const tb = document.getElementById('npTableBody');
     if (tb) {
-      const shown = newProjectsList.filter(function(p) {
-        if (_npListFilter === 'job') return p.entryType === 'job';
-        if (_npListFilter === 'project') return p.entryType !== 'job';
-        return true;
-      });
+      const shown = _getFilteredNewJobsProjects();
+      const cntBadge = document.getElementById('npFilterCountBadge');
+      if (cntBadge) cntBadge.textContent = shown.length + ' Item' + (shown.length === 1 ? '' : 's');
       tb.innerHTML = shown.length
         ? shown.map(function(p) {
             const isJob = p.entryType === 'job';
@@ -49852,6 +50242,7 @@ setInterval(function() {
             return '<tr>' +
               '<td><span class="badge ' + (isJob ? 'b-amber' : 'b-cyan') + '">' + (isJob ? '🔧 Job' : '🚀 Project') + '</span></td>' +
               '<td dir="auto" style="text-align:left; white-space:normal; max-width:260px;"><strong>' + escapeHtml(p.name) + '</strong>' + (!isJob && p.notes ? ('<div style="font-size:10.5px; color:var(--text-2); margin-top:2px;">' + escapeHtml(p.notes) + '</div>') : '') + '</td>' +
+              '<td>' + (p.section ? '<span class="badge b-amber">' + escapeHtml(p.section) + '</span>' : '<span style="color:var(--text-3);">—</span>') + '</td>' +
               '<td>' + escapeHtml(p.dept) + '</td>' +
               '<td>' + demandHtml + '</td>' +
               '<td>' + dailyHtml + '</td>' +
@@ -49859,16 +50250,19 @@ setInterval(function() {
               '<td style="min-width:85px;"><strong>' + pct + '%</strong><div style="height:5px; border-radius:999px; background:rgba(148,163,184,0.25); overflow:hidden; margin-top:3px;"><div style="width:' + pct + '%; height:100%; background:' + barCol + ';"></div></div></td>' +
               '<td class="no-print" style="white-space:nowrap;">' +
                 '<button type="button" class="btn-amber btn-xs" title="Add Daily Status & %" onclick="openJobDailyModal(\'' + p.id + '\')">📅 Daily</button> ' +
+                '<button type="button" class="btn-success btn-xs" title="Share WhatsApp HD JPEG" onclick="shareSingleNewJobProject(\'' + p.id + '\', \'whatsapp\')">📲</button> ' +
+                '<button type="button" class="btn-outline btn-xs" title="Download PDF" onclick="shareSingleNewJobProject(\'' + p.id + '\', \'pdf\')">📄</button> ' +
                 '<button type="button" class="btn-primary btn-xs" onclick="editNewProject(\'' + p.id + '\')">✏</button> ' +
                 '<button type="button" class="btn-danger btn-xs" onclick="deleteNewProject(\'' + p.id + '\')">🗑</button>' +
               '</td></tr>';
           }).join('')
-        : '<tr><td colspan="8">No entries saved for this filter yet.</td></tr>';
+        : '<tr><td colspan="9">No entries saved for this filter yet.</td></tr>';
     }
   };
   document.addEventListener('DOMContentLoaded', function() {
     setTimeout(function() {
       window.renderNpDeptOptions('Maintenance', 'KMI Engineering');
+      window.renderNpSectionOptions('', '');
       window.setNpEntryType('job');
       window.renderNewProjectModule();
     }, 350);
