@@ -6090,7 +6090,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <label style="margin:0;">Password</label>
           <button type="button" id="authAutofillBtn" class="btn-xs" style="padding:2px 8px; font-size:10px; background:#FEF9C3 !important; color:#163A8C !important; border:1px solid #FDE047 !important; font-weight:700;" onclick="autoFetchSavedPassword()" title="Fetch saved password into field">🔑 Auto-Fetch</button>
         </div>
-        <input type="password" id="authPass" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Enter password">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="password" id="authPass" name="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Enter password" style="flex:1; margin:0;">
+          <button type="button" class="btn-xs" onclick="var i=document.getElementById('authPass');if(i){i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'👁':'🙈';}" title="Show/Hide Password" style="min-height:36px; padding:0 10px; border-radius:8px;">👁</button>
+        </div>
       </div>
       <label style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:11.5px; color:#047857 !important; font-weight:700; cursor:pointer;"><input type="checkbox" id="authAutoFetchChk" style="width:auto; min-height:auto; accent-color:#163A8C;" checked> 🔑 Save &amp; Auto-Fetch Password (requires Unlock)</label>
       <label style="display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:11.5px; color:#163A8C !important; font-weight:700; cursor:pointer;"><input type="checkbox" id="authEnableBio" style="width:auto; min-height:auto; accent-color:#163A8C;"> 👆 Enable Fingerprint / FaceID on this device</label>
@@ -12848,6 +12851,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     };
     let found = findUser(usersList);
     if (!found && u === 'admin' && p === 'kmi786') found = { u: 'admin', p: 'kmi786', r: 'admin' };
+    if (!found && typeof store !== 'undefined' && typeof KEY_SAVED_AUTH !== 'undefined') {
+      try {
+        const sa = JSON.parse(store.get(KEY_SAVED_AUTH) || 'null');
+        if (sa && String(sa.p || '').trim() === p) {
+          const sau = String(sa.u || '').trim().toLowerCase();
+          const sab = String(sa.baseU || '').trim().toLowerCase();
+          if (sau === u || sab === u) {
+            found = { u: sa.baseU || sa.u, customU: sa.u !== sa.baseU ? sa.u : '', p: sa.p, r: (sau === 'admin' || sab === 'admin') ? 'admin' : 'input' };
+          }
+        }
+      } catch (e) {}
+    }
     let cloudFetchFailed = false;
     if (!found && navigator.onLine !== false) {
       _loginInFlight = true;
@@ -12870,9 +12885,21 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     if (!found) {
       const errEl = document.getElementById('authErr');
+      const userExists = (Array.isArray(usersList) ? usersList : []).some(function(x) {
+        if (!x || typeof x !== 'object') return false;
+        const bu = String(x.u || '').trim().toLowerCase();
+        const cu = String(x.customU || '').trim().toLowerCase();
+        return bu === u || (cu && cu === u);
+      });
       if (errEl) {
-        errEl.textContent = cloudFetchFailed ? 'Could not reach cloud users — check internet & tap Launch again.' : 'Invalid username or password!';
-        errEl.style.color = 'var(--rose)';
+        if (cloudFetchFailed) {
+          errEl.textContent = 'Could not reach cloud users — check internet & try again.';
+        } else if (userExists) {
+          errEl.textContent = 'Incorrect password for "' + document.getElementById('authUser').value.trim() + '" — tap 👁 to check caps/spaces.';
+        } else {
+          errEl.textContent = 'Username "' + document.getElementById('authUser').value.trim() + '" not found. Check spelling or sign in as admin.';
+        }
+        errEl.style.color = '#B91C1C';
         errEl.style.display = 'block';
       }
       return;
@@ -32095,14 +32122,32 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function unlockWithPassword() {
-    const p = document.getElementById('lockPassInput').value.trim();
-    const u = String(activeUserName || '').toLowerCase();
-    let found = usersList.find(function(x) {
-      const bu = String(x.u || '').toLowerCase();
-      const cu = String(x.customU || '').toLowerCase();
-      return (bu === u || (cu && cu === u)) && String(x.p || '') === p;
+    const p = String((document.getElementById('lockPassInput') || {}).value || '').trim();
+    const u = String(activeUserName || '').trim().toLowerCase();
+    const baseU = String((typeof activeUserBaseName !== 'undefined' ? activeUserBaseName : '') || '').trim().toLowerCase();
+    let found = (Array.isArray(usersList) ? usersList : []).find(function(x) {
+      if (!x || typeof x !== 'object') return false;
+      const bu = String(x.u || '').trim().toLowerCase();
+      const cu = String(x.customU || '').trim().toLowerCase();
+      const xp = String(x.p != null ? x.p : '').trim();
+      const userMatch = (bu === u || (cu && cu === u) || (baseU && (bu === baseU || (cu && cu === baseU))));
+      return userMatch && xp === p;
     });
-    if (!found && u === 'admin' && p === 'kmi786') found = { u: 'admin', p: 'kmi786', r: 'admin' };
+    if (!found && (u === 'admin' || baseU === 'admin' || activeUserRole === 'admin') && p === 'kmi786') {
+      found = { u: 'admin', p: 'kmi786', r: 'admin' };
+    }
+    if (!found && typeof store !== 'undefined' && typeof KEY_SAVED_AUTH !== 'undefined') {
+      try {
+        const sa = JSON.parse(store.get(KEY_SAVED_AUTH) || 'null');
+        if (sa && String(sa.p || '').trim() === p) {
+          const sau = String(sa.u || '').trim().toLowerCase();
+          const sab = String(sa.baseU || '').trim().toLowerCase();
+          if (sau === u || sab === u || (baseU && (sab === baseU || sau === baseU))) {
+            found = { u: sa.baseU || sa.u || activeUserName, p: sa.p, r: activeUserRole || 'input' };
+          }
+        }
+      } catch (e) {}
+    }
     if (!found) {
       document.getElementById('lockErr').style.display = 'block';
       return;
@@ -50372,10 +50417,8 @@ setInterval(function() {
       const pInp = document.getElementById('authPass');
       if (uInp && !uInp.value) uInp.value = saved.baseU || saved.u;
       if (pInp && !pInp.value && saved.p) pInp.value = saved.p;
-      if (saved.u && saved.p && typeof submitAuth === 'function') {
-        submitAuth();
-      } else if (saved.u && saved.p && typeof handleAuthLogin === 'function') {
-        handleAuthLogin();
+      if (saved.u && saved.p && typeof erpLogin === 'function') {
+        erpLogin();
       }
       const lastV = sessionStorage.getItem(KEY_LAST_VIEW);
       if (lastV && typeof switchView === 'function') {
@@ -50456,9 +50499,16 @@ setInterval(function() {
     });
     // Mark unlocked flag on successful login click
     document.addEventListener('click', function(e) {
-      const b = e.target && e.target.closest ? e.target.closest('#authModal button') : null;
+      const b = e.target && e.target.closest ? e.target.closest('#authModal button[type="submit"]') : null;
       if (b) localStorage.setItem(KEY_UNLOCKED_FLAG, '1');
     }, true);
+    ['authUser', 'authPass'].forEach(function(fid) {
+      const el = document.getElementById(fid);
+      if (el) el.addEventListener('input', function() {
+        const er = document.getElementById('authErr');
+        if (er) er.style.display = 'none';
+      });
+    });
   } catch (e) {}
 })();
 </script>
