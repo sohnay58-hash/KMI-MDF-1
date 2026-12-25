@@ -10559,8 +10559,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             </select>
           </div>
           <div class="f-group">
+            <label>Responsible Name</label>
+            <input type="text" id="njOwner" placeholder="e.g. Munawer Sb / Bilal">
+          </div>
+          <div class="f-group">
             <label>Initial Progress (%)</label>
             <input type="number" min="0" max="100" id="njProgress" placeholder="0" value="0">
+          </div>
+          <div class="f-group" style="grid-column:1 / -1;">
+            <label>Remarks (English or Urdu)</label>
+            <textarea id="njRemarks" rows="2" dir="auto" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-1); background:var(--surface-1); color:var(--text-1); font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',Arial,sans-serif; font-size:14.5px; line-height:1.6; unicode-bidi:plaintext;" placeholder="Add any remarks or special notes..."></textarea>
           </div>
         </div>
       </div>
@@ -49743,7 +49751,7 @@ setInterval(function() {
   window.resetNewProjectForm = function() {
     if (document.getElementById('editNpId')) document.getElementById('editNpId').value = '';
     if (document.getElementById('npEditBadge')) document.getElementById('npEditBadge').style.display = 'none';
-    ['npName', 'npTargetDate', 'npOwner', 'npBudget', 'npProgress', 'npNotes', 'njDesc'].forEach(function(id) {
+    ['npName', 'npTargetDate', 'npOwner', 'npBudget', 'npProgress', 'npNotes', 'njDesc', 'njOwner', 'njRemarks'].forEach(function(id) {
       const el = document.getElementById(id); if (el) el.value = '';
     });
     if (document.getElementById('njProgress')) document.getElementById('njProgress').value = '0';
@@ -49776,10 +49784,10 @@ setInterval(function() {
         demandReceipt: dRec,
         targetDate: existing ? (existing.targetDate || '') : '',
         status: prog >= 100 ? 'Completed' : (prog > 0 ? 'In Progress' : (existing ? existing.status : 'Planned')),
-        owner: existing ? (existing.owner || '') : '',
+        owner: ((document.getElementById('njOwner') || {}).value || '').trim(),
         budget: existing ? Number(existing.budget || 0) : 0,
         progress: prog,
-        notes: existing ? (existing.notes || '') : '',
+        notes: ((document.getElementById('njRemarks') || {}).value || '').trim(),
         dailyUpdates: (existing && Array.isArray(existing.dailyUpdates)) ? existing.dailyUpdates : [],
         updatedAt: Date.now()
       };
@@ -49836,6 +49844,8 @@ setInterval(function() {
         document.getElementById('njDemandReceipt').value = p.demandReceipt || 'Not Received';
       }
       if (document.getElementById('njProgress')) document.getElementById('njProgress').value = Number(p.progress || 0);
+      if (document.getElementById('njOwner')) document.getElementById('njOwner').value = p.owner || '';
+      if (document.getElementById('njRemarks')) document.getElementById('njRemarks').value = p.notes || '';
     } else {
       window.renderNpDeptOptions(undefined, p.dept || 'KMI Engineering');
       window.renderNpSectionOptions(undefined, p.section || '');
@@ -50088,6 +50098,375 @@ setInterval(function() {
     window.renderNewProjectModule();
   };
 
+  window.buildExecNewJobsProjectsReportCanvases = async function(items, periodLabel, filterSummary) {
+    const W = 1240, H = 1754, pad = 42, tW = W - pad * 2;
+    const rows = Array.isArray(items) ? items : [];
+    const hasUr = function(s) { return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(String(s || '')); };
+    const rr = function(ctx, x, y, w, h, r, fill, stroke, lw) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.2; ctx.stroke(); }
+    };
+    const wrapTxt = function(ctxM, txt, maxW, fontSpec) {
+      ctxM.save(); ctxM.font = fontSpec;
+      const out = [];
+      String(txt || '-').replace(/\r/g, '').split('\n').forEach(function(para) {
+        const words = para.trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return;
+        let cur = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const cand = cur + ' ' + words[i];
+          if (ctxM.measureText(cand).width <= maxW) cur = cand;
+          else { out.push(cur); cur = words[i]; }
+        }
+        if (cur) out.push(cur);
+      });
+      ctxM.restore();
+      return out.length ? out : ['-'];
+    };
+
+    // Counts for KPI cards
+    const totalC = rows.length;
+    let openC = 0, progC = 0, doneC = 0;
+    let demRecC = 0, demPartC = 0, demNotRecC = 0, demNotSentC = 0;
+    const deptCounts = {};
+
+    let jIdx = 0, pIdx = 0;
+    const enriched = rows.map(function(p) {
+      const isJob = p.entryType === 'job';
+      const idLbl = isJob ? ('JOB-' + (++jIdx)) : ('PRJ-' + (++pIdx));
+      const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
+      const st = pct >= 100 || p.status === 'Completed' ? 'COMPLETED' : (pct > 0 || p.status === 'In Progress' ? 'IN_PROGRESS' : 'OPEN');
+      if (st === 'COMPLETED') doneC++;
+      else if (st === 'IN_PROGRESS') progC++;
+      else openC++;
+
+      let demLbl = 'PROJECT', demBg = '#475569';
+      if (isJob) {
+        if (p.demandSent === 'Demand Sent') {
+          const rc = String(p.demandReceipt || 'Not Received');
+          if (rc === 'Received') { demLbl = 'RECEIVED'; demBg = '#16a34a'; demRecC++; }
+          else if (rc === 'Partial Received') { demLbl = 'PARTIAL'; demBg = '#d97706'; demPartC++; }
+          else { demLbl = 'NOT REC\'D'; demBg = '#dc2626'; demNotRecC++; }
+        } else {
+          demLbl = 'NOT SENT'; demBg = '#0284c7'; demNotSentC++;
+        }
+      }
+      const deptKey = String(p.dept || 'Unspecified').trim() || 'Unspecified';
+      deptCounts[deptKey] = (deptCounts[deptKey] || 0) + 1;
+
+      const latest = (Array.isArray(p.dailyUpdates) && p.dailyUpdates.length) ? p.dailyUpdates[0] : null;
+      const dt = latest ? latest.date : (p.targetDate || (typeof todayStr !== 'undefined' ? todayStr : ''));
+      const fullLines = [String(p.name || '-').trim()];
+      if (latest && latest.status) fullLines.push('Update (' + latest.date + ' • ' + Number(latest.percent || 0) + '%): ' + latest.status);
+      if (p.notes) fullLines.push('Remarks: ' + p.notes);
+      return {
+        p: p, isJob: isJob, idLbl: idLbl, pct: pct, st: st,
+        demLbl: demLbl, demBg: demBg, deptKey: deptKey, dt: dt,
+        detailText: fullLines.join('\n')
+      };
+    });
+
+    // Columns: ID | DATE | SECTION | ASSIGNED DEPT | DEMAND | RESPONSIBLE | STATUS / % | FULL JOB / PROJECT DETAIL
+    const colW = [82, 92, 114, 134, 96, 114, 108, tW - 740];
+    const mCan = document.createElement('canvas');
+    const mCtx = mCan.getContext('2d');
+    const rowMeta = enriched.map(function(e) {
+      const isUr = hasUr(e.detailText);
+      const dFont = isUr ? '17px "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", Arial, sans-serif' : '13px Arial, sans-serif';
+      const dLH = isUr ? 28 : 19;
+      const dLines = wrapTxt(mCtx, e.detailText, colW[7] - 18, dFont);
+      const deptLines = wrapTxt(mCtx, e.deptKey, colW[3] - 14, '12px Arial, sans-serif');
+      const secLines = wrapTxt(mCtx, String(e.p.section || '-'), colW[2] - 14, '12px Arial, sans-serif');
+      const rH = Math.max(52, Math.max(dLines.length * dLH, deptLines.length * 16, secLines.length * 16) + 20);
+      return { e: e, isUr: isUr, dFont: dFont, dLH: dLH, dLines: dLines, deptLines: deptLines, secLines: secLines, rH: rH };
+    });
+
+    // Paginate cleanly with generous footer reserve (NEVER overlaps footer!)
+    const deptEntries = Object.entries(deptCounts).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 7);
+    const chartBoxH = deptEntries.length ? (48 + deptEntries.length * 28 + 18) : 90;
+    const firstPageTableTop = 580 + chartBoxH + 46;
+    const contPageTableTop = 215 + 46;
+    const bottomLimitY = H - 155;
+
+    const chunks = [];
+    let curPage = [], curY = firstPageTableTop;
+    rowMeta.forEach(function(rm) {
+      if (curPage.length && curY + rm.rH > bottomLimitY) {
+        chunks.push(curPage);
+        curPage = [];
+        curY = contPageTableTop;
+      }
+      curPage.push(rm);
+      curY += rm.rH;
+    });
+    if (curPage.length || !chunks.length) chunks.push(curPage);
+    const totalPages = chunks.length;
+
+    let logoImg = null;
+    try { if (typeof loadKmiLogoImage === 'function') logoImg = await loadKmiLogoImage(); } catch (e) {}
+    const genDate = new Date().toLocaleDateString('en-US');
+    const canvases = [];
+
+    for (let pi = 0; pi < totalPages; pi++) {
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, 0, W, H);
+
+      // Diagonal faint watermark
+      ctx.save();
+      ctx.globalAlpha = 0.04;
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(-Math.PI / 7);
+      ctx.fillStyle = '#0f2947';
+      ctx.font = 'bold 120px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('KMI GROUP', 0, 0);
+      ctx.restore();
+
+      // Header Banner
+      const hdrH = 180;
+      const grad = ctx.createLinearGradient(0, 0, W, hdrH);
+      grad.addColorStop(0, '#0b2545');
+      grad.addColorStop(1, '#1d406b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, hdrH);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 42px Arial, sans-serif';
+      ctx.fillText('NEW PROJECTS / NEW JOBS REPORT', pad, 78);
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = 'bold 19px Arial, sans-serif';
+      ctx.fillText('KMI ENGINEERING & MAINTENANCE  •  PROJECT & JOB TRACKER', pad, 118);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '14.5px Arial, sans-serif';
+      ctx.fillText('STANDARD OPERATING PROCEDURE  •  DEMAND, EXECUTION & COMPLETION PROTOCOL', pad, 148);
+
+      // Right Period/Generated Box + Logo
+      const bW = 285, bH = 82, bX = W - pad - bW, bY = 48;
+      rr(ctx, bX, bY, bW, bH, 12, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.45)', 1.5);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 12.5px Arial, sans-serif';
+      ctx.fillText('PERIOD:', bX + 18, bY + 28);
+      ctx.fillText('GENERATED:', bX + 150, bY + 28);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 19px Arial, sans-serif';
+      ctx.fillText(String(periodLabel || '-'), bX + 18, bY + 58);
+      ctx.fillText(genDate, bX + 150, bY + 58);
+
+      if (logoImg) {
+        rr(ctx, bX - 196, bY, 178, bH, 12, '#ffffff', null);
+        try { ctx.drawImage(logoImg, bX - 186, bY + 10, 158, bH - 20); } catch (e) {}
+      }
+
+      let y = hdrH + 22;
+
+      if (pi === 0) {
+        // 3-Column Filter / Meta Strip
+        rr(ctx, pad, y, tW, 74, 12, '#ffffff', '#cbd5e1', 1.3);
+        const fTxt = String(filterSummary || 'ALL JOBS & PROJECTS').toUpperCase();
+        ctx.fillStyle = '#64748b'; ctx.font = 'bold 12.5px Arial, sans-serif';
+        ctx.fillText('ACTIVE FILTER:', pad + 24, y + 26);
+        ctx.fillText('TOTAL ITEMS:', pad + 420, y + 26);
+        ctx.fillText('STATUS SUMMARY:', pad + 600, y + 26);
+
+        let fs = 17.5;
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold ' + fs + 'px Arial, sans-serif';
+        while (fs > 12 && ctx.measureText(fTxt).width > 375) { fs -= 0.5; ctx.font = 'bold ' + fs + 'px Arial, sans-serif'; }
+        ctx.fillText(fTxt, pad + 24, y + 54);
+        ctx.font = 'bold 20px Arial, sans-serif';
+        ctx.fillText(String(totalC), pad + 420, y + 54);
+        ctx.font = 'bold 17.5px Arial, sans-serif';
+        ctx.fillText(openC + ' OPEN  •  ' + progC + ' IN PROGRESS  •  ' + doneC + ' COMPLETED', pad + 600, y + 54);
+        y += 90;
+
+        // Section Heading: Summary & Metrics
+        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 18px Arial, sans-serif';
+        ctx.fillText('NEW JOBS & PROJECTS SUMMARY & METRICS', pad, y + 18);
+        y += 28;
+
+        // 2 rows x 3 KPI cards
+        const kGap = 16, kW = (tW - kGap * 2) / 3, kH = 98;
+        const kpis = [
+          { lbl: 'TOTAL JOBS / PROJECTS', val: String(totalC), sub: 'Period: ' + periodLabel, col: '#0f2947' },
+          { lbl: 'OPEN / PENDING', val: String(openC), sub: totalC ? Math.round(((openC + progC) / totalC) * 100) + '% Pending Action' : '0%', col: '#dc2626' },
+          { lbl: 'IN PROGRESS / COMPLETED', val: progC + ' / ' + doneC, sub: 'Running & Closed', col: '#0f2947' },
+          { lbl: 'DEMAND NOT RECEIVED', val: String(demNotRecC), sub: 'Awaiting Store / Purchase', col: '#dc2626' },
+          { lbl: 'DEMAND PARTIAL RECEIVED', val: String(demPartC), sub: 'Partially Supplied', col: '#d97706' },
+          { lbl: 'RECEIVED / NOT SENT', val: demRecC + ' / ' + demNotSentC, sub: demRecC + ' Received • ' + demNotSentC + ' Not Sent', col: '#15803d' }
+        ];
+        kpis.forEach(function(k, ki) {
+          const col = ki % 3, row = Math.floor(ki / 3);
+          const kx = pad + col * (kW + kGap), ky = y + row * (kH + 14);
+          rr(ctx, kx, ky, kW, kH, 12, '#ffffff', '#cbd5e1', 1.3);
+          ctx.fillStyle = '#0f2947'; ctx.font = 'bold 13px Arial, sans-serif';
+          ctx.fillText(k.lbl, kx + 20, ky + 26);
+          ctx.fillStyle = k.col; ctx.font = 'bold 34px Arial, sans-serif';
+          ctx.fillText(k.val, kx + 20, ky + 64);
+          ctx.fillStyle = '#64748b'; ctx.font = '13.5px Arial, sans-serif';
+          ctx.fillText(k.sub, kx + 20, ky + 86);
+        });
+        y += (kH + 14) * 2 + 16;
+
+        // Horizontal Bar Chart: By Assigned Department (FULL department labels — no cutoff!)
+        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 18px Arial, sans-serif';
+        ctx.fillText('JOBS & PROJECTS BY ASSIGNED DEPARTMENT', pad, y + 18);
+        y += 28;
+        rr(ctx, pad, y, tW, chartBoxH - 28, 12, '#ffffff', '#cbd5e1', 1.3);
+        const maxCnt = Math.max(1, deptEntries.length ? deptEntries[0][1] : 1);
+        const labelX = pad + 240, barMaxW = tW - 310;
+        const barColors = ['#0f2947', '#1e4a7a', '#3b82f6', '#0ea5e9', '#64748b', '#94a3b8', '#475569'];
+        deptEntries.forEach(function(de, di) {
+          const by = y + 18 + di * 28;
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#1e293b'; ctx.font = 'bold 13px Arial, sans-serif';
+          const lbl = de[0].length > 29 ? de[0].slice(0, 28) + '…' : de[0];
+          ctx.fillText(lbl, labelX - 14, by + 15);
+          ctx.textAlign = 'left';
+          const bw = Math.max(10, (de[1] / maxCnt) * barMaxW);
+          rr(ctx, labelX, by + 2, bw, 17, 4, barColors[di % barColors.length], null);
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Arial, sans-serif';
+          ctx.fillText(String(de[1]), labelX + bw + 8, by + 16);
+        });
+        y += chartBoxH - 12;
+      }
+
+      // Section Heading: Log Table
+      const pRows = chunks[pi] || [];
+      const firstId = pRows.length ? pRows[0].e.idLbl : '-';
+      const lastId = pRows.length ? pRows[pRows.length - 1].e.idLbl : '-';
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 18px Arial, sans-serif';
+      ctx.fillText('NEW JOBS & PROJECTS LOG (PART ' + (pi + 1) + ': ' + firstId + ' TO ' + lastId + ')', pad, y + 20);
+      y += 30;
+
+      // Table Header
+      const headers = ['ID', 'DATE', 'SECTION', 'ASSIGNED DEPT', 'DEMAND', 'RESPONSIBLE', 'STATUS / %', 'FULL JOB / PROJECT DETAIL'];
+      ctx.fillStyle = '#0f2947';
+      ctx.fillRect(pad, y, tW, 34);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11.5px Arial, sans-serif';
+      let hx = pad;
+      headers.forEach(function(hd, hi) {
+        ctx.textAlign = (hi === 4 || hi === 6) ? 'center' : 'left';
+        ctx.fillText(hd, (hi === 4 || hi === 6) ? (hx + colW[hi] / 2) : (hx + 8), y + 22);
+        hx += colW[hi];
+      });
+      ctx.textAlign = 'left';
+      y += 34;
+
+      // Table Rows
+      if (!pRows.length) {
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(pad, y, tW, 54);
+        ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad, y, tW, 54);
+        ctx.fillStyle = '#64748b'; ctx.font = '15px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No Jobs or Projects match the selected filters.', W / 2, y + 32);
+        ctx.textAlign = 'left';
+      } else {
+        pRows.forEach(function(rm, ri) {
+          const e = rm.e;
+          ctx.fillStyle = ri % 2 === 0 ? '#ffffff' : '#f8fafc';
+          ctx.fillRect(pad, y, tW, rm.rH);
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+          ctx.strokeRect(pad, y, tW, rm.rH);
+
+          let rx = pad;
+          // ID
+          ctx.fillStyle = '#0f2947'; ctx.font = 'bold 12px Arial, sans-serif';
+          ctx.fillText(e.idLbl, rx + 8, y + 24);
+          rx += colW[0];
+
+          // Date
+          ctx.fillStyle = '#334155'; ctx.font = '12px Arial, sans-serif';
+          ctx.fillText(String(e.dt || '-'), rx + 6, y + 24);
+          rx += colW[1];
+
+          // Section
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Arial, sans-serif';
+          rm.secLines.forEach(function(ln, li) { ctx.fillText(ln, rx + 6, y + 22 + li * 16); });
+          rx += colW[2];
+
+          // Assigned Dept (wrapped — never truncated!)
+          ctx.fillStyle = '#334155'; ctx.font = '12px Arial, sans-serif';
+          rm.deptLines.forEach(function(ln, li) { ctx.fillText(ln, rx + 6, y + 22 + li * 16); });
+          rx += colW[3];
+
+          // Demand badge
+          rr(ctx, rx + 8, y + 12, colW[4] - 16, 22, 6, e.demBg, null);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(e.demLbl, rx + colW[4] / 2, y + 27);
+          ctx.textAlign = 'left';
+          rx += colW[4];
+
+          // Responsible
+          ctx.fillStyle = '#1e293b'; ctx.font = '12px Arial, sans-serif';
+          const respS = String(e.p.owner || '-').slice(0, 16);
+          ctx.fillText(respS, rx + 6, y + 24);
+          rx += colW[5];
+
+          // Status / % pill
+          const sBg = e.st === 'COMPLETED' ? '#dcfce7' : (e.st === 'IN_PROGRESS' ? '#fef3c7' : '#dbeafe');
+          const sFg = e.st === 'COMPLETED' ? '#15803d' : (e.st === 'IN_PROGRESS' ? '#b45309' : '#1d4ed8');
+          const sLbl = (e.st === 'COMPLETED' ? 'DONE ' : (e.st === 'IN_PROGRESS' ? 'RUN ' : 'OPEN ')) + e.pct + '%';
+          rr(ctx, rx + 8, y + 12, colW[6] - 16, 22, 6, sBg, sFg, 1);
+          ctx.fillStyle = sFg; ctx.font = 'bold 10px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(sLbl, rx + colW[6] / 2, y + 27);
+          ctx.textAlign = 'left';
+          rx += colW[6];
+
+          // Full Job / Project Detail (English & Urdu RTL wrapped)
+          ctx.fillStyle = '#0f172a'; ctx.font = rm.dFont;
+          rm.dLines.forEach(function(ln, li) {
+            const ly = y + (rm.isUr ? 25 : 22) + li * rm.dLH;
+            if (rm.isUr) { ctx.textAlign = 'right'; ctx.fillText(ln, rx + colW[7] - 10, ly); ctx.textAlign = 'left'; }
+            else { ctx.fillText(ln, rx + 8, ly); }
+          });
+
+          y += rm.rH;
+        });
+      }
+
+      // Footer Signature Strip
+      const fy = H - 122;
+      rr(ctx, pad, fy, tW, 64, 10, '#f8fafc', '#cbd5e1', 1.2);
+      [
+        { l: 'PREPARED BY:', v: 'Maintenance Coordinator' },
+        { l: 'VERIFIED BY:', v: 'Shift Engineer' },
+        { l: 'APPROVED BY:', v: 'Maintenance Manager' }
+      ].forEach(function(fc, fi) {
+        const fx = pad + (fi + 0.5) * (tW / 3);
+        if (fi > 0) {
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(pad + fi * (tW / 3), fy + 10); ctx.lineTo(pad + fi * (tW / 3), fy + 54); ctx.stroke();
+        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#64748b'; ctx.font = 'bold 12px Arial, sans-serif';
+        ctx.fillText(fc.l, fx, fy + 24);
+        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 16px Arial, sans-serif';
+        ctx.fillText(fc.v, fx, fy + 48);
+      });
+      ctx.fillStyle = '#64748b'; ctx.font = '13.5px Arial, sans-serif';
+      ctx.fillText('KMI Group Engineering & Maintenance  •  New Projects / New Jobs Report  •  Page ' + (pi + 1) + ' of ' + totalPages, W / 2, H - 28);
+      ctx.textAlign = 'left';
+
+      canvases.push(canvas);
+    }
+
+    return { pages: canvases };
+  };
+
   window.exportNewJobsProjectsReport = async function(mode) {
     if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewNewProject', 'New Jobs & Projects Report')) return;
     const shown = _getFilteredNewJobsProjects();
@@ -50099,41 +50478,14 @@ setInterval(function() {
       if (typeof KMIToast === 'function') KMIToast('Report engine not available.');
       return;
     }
-    let jIdx = 0, pIdx = 0;
-    const mappedRows = shown.map(function(p) {
-      const isJob = p.entryType === 'job';
-      const idLbl = isJob ? ('JOB-' + (++jIdx)) : ('PRJ-' + (++pIdx));
-      const latest = (Array.isArray(p.dailyUpdates) && p.dailyUpdates.length) ? p.dailyUpdates[0] : null;
-      const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
-      const stNorm = pct >= 100 || p.status === 'Completed' ? 'COMPLETED' : (pct > 0 || p.status === 'In Progress' ? 'IN_PROGRESS' : 'OPEN');
-      const demandTxt = isJob
-        ? (p.demandSent === 'Demand Sent' ? ('Sent • ' + (p.demandReceipt || 'Not Received')) : 'Not Sent')
-        : (p.targetDate ? ('Due ' + p.targetDate) : 'PROJECT');
-      const prioTag = isJob
-        ? (p.demandSent === 'Demand Sent' ? (p.demandReceipt === 'Received' ? 'LOW' : (p.demandReceipt === 'Partial Received' ? 'MEDIUM' : 'HIGH')) : 'MEDIUM')
-        : 'MEDIUM';
-      const fullTask = String(p.name || '-') +
-        (isJob ? ('\n[Demand: ' + demandTxt + ' | Progress: ' + pct + '%]') : ('\n[Project • Progress: ' + pct + '%' + (p.owner ? ' • Owner: ' + p.owner : '') + ']')) +
-        (latest ? ('\nLatest (' + latest.date + '): ' + latest.status) : '');
-      return {
-        id: p.id,
-        woNo: idLbl,
-        date: latest ? latest.date : (p.targetDate || (typeof todayStr !== 'undefined' ? todayStr : '')),
-        dueDate: p.targetDate || '',
-        machine: p.section || (isJob ? 'New Job' : 'New Project'),
-        section: p.section || '',
-        location: p.section || '',
-        faultDept: p.dept || '-',
-        assignDept: p.dept || '-',
-        assignee: pct + '%',
-        priority: prioTag,
-        status: stNorm,
-        task: fullTask
-      };
-    });
     const label = _getNpFilterLabelSummary();
     const period = (typeof todayStr !== 'undefined' && todayStr) ? todayStr.slice(0, 7) : '';
-    const res = await buildExecWorkOrdersReportCanvases(mappedRows, period + ' • ' + label);
+    const mappedRows = shown.map(function(p) {
+      const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
+      const stNorm = pct >= 100 || p.status === 'Completed' ? 'COMPLETED' : (pct > 0 || p.status === 'In Progress' ? 'IN_PROGRESS' : 'OPEN');
+      return { status: stNorm };
+    });
+    const res = await window.buildExecNewJobsProjectsReportCanvases(shown, period, label);
     const shareTxt = '*🛠️ KMI ' + label + ' REPORT (' + period + ')*\nTotal Items: *' + mappedRows.length + '*\nCompleted: *' + mappedRows.filter(function(x){return x.status==='COMPLETED';}).length + '* | Active: *' + mappedRows.filter(function(x){return x.status!=='COMPLETED';}).length + '*';
     if (mode === 'pdf') {
       const blob = buildPdfBlobFromCanvases(res.pages);
@@ -50151,54 +50503,361 @@ setInterval(function() {
     }
   };
 
+  window.buildIndividualNewJobProjectCanvas = async function(p) {
+    const W = 1240, pad = 42, tW = W - pad * 2;
+    const isJob = p.entryType === 'job';
+    const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
+    const statusLabel = pct >= 100 || p.status === 'Completed' ? 'COMPLETED' : (pct > 0 || p.status === 'In Progress' ? 'IN PROGRESS' : 'OPEN');
+    const stBg = statusLabel === 'COMPLETED' ? '#16a34a' : (statusLabel === 'IN PROGRESS' ? '#d97706' : '#0284c7');
+    const stTxtCol = statusLabel === 'COMPLETED' ? '#15803d' : (statusLabel === 'IN PROGRESS' ? '#b45309' : '#0369a1');
+    const dt = (Array.isArray(p.dailyUpdates) && p.dailyUpdates.length && p.dailyUpdates[0].date)
+      ? p.dailyUpdates[0].date
+      : (p.targetDate || (typeof todayStr !== 'undefined' ? todayStr : new Date().toISOString().slice(0, 10)));
+    const demandVal = isJob
+      ? (p.demandSent === 'Demand Sent' ? 'Demand Sent' : 'Not Sent')
+      : 'New Project';
+    const demandSub = isJob
+      ? (p.demandSent === 'Demand Sent' ? (p.demandReceipt || 'Not Received') : 'No Demand Sent')
+      : (p.targetDate ? ('Target: ' + p.targetDate) : 'Capital / Plant Project');
+    const demandBadge = isJob
+      ? (p.demandSent === 'Demand Sent' ? String(p.demandReceipt || 'NOT RECEIVED').toUpperCase() : 'NOT SENT')
+      : 'PROJECT';
+    const demandBg = (demandBadge === 'RECEIVED') ? '#16a34a'
+      : (demandBadge === 'PARTIAL RECEIVED' ? '#d97706'
+      : (demandBadge === 'NOT RECEIVED' ? '#dc2626' : '#475569'));
+    const demandFgCol = (demandBadge === 'RECEIVED') ? '#15803d'
+      : (demandBadge === 'PARTIAL RECEIVED' ? '#b45309'
+      : (demandBadge === 'NOT RECEIVED' ? '#b91c1c' : '#334155'));
+    const respName = String(p.owner || '').trim() || '-';
+    const sectionVal = String(p.section || '').trim() || '-';
+    const deptVal = String(p.dept || '').trim() || '-';
+    const jobTxt = String(p.name || '-').trim();
+    const remarksTxt = String(p.notes || '').trim();
+    const histList = Array.isArray(p.dailyUpdates) ? p.dailyUpdates.slice().sort(function(a, b) {
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    }) : [];
+
+    const hasUr = function(s) { return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(String(s || '')); };
+    const rr = function(ctx, x, y, w, h, r, fill, stroke, lw) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.2; ctx.stroke(); }
+    };
+    const wrapLines = function(ctx, txt, maxW, fontSpec) {
+      ctx.save(); ctx.font = fontSpec;
+      const out = [];
+      String(txt || '-').replace(/\r/g, '').split('\n').forEach(function(para) {
+        const words = para.trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return;
+        let cur = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const cand = cur + ' ' + words[i];
+          if (ctx.measureText(cand).width <= maxW) cur = cand;
+          else { out.push(cur); cur = words[i]; }
+        }
+        if (cur) out.push(cur);
+      });
+      ctx.restore();
+      return out.length ? out : ['-'];
+    };
+
+    // Measure dynamic heights so nothing ever truncates
+    const mCan = document.createElement('canvas');
+    const mCtx = mCan.getContext('2d');
+    const jobUr = hasUr(jobTxt);
+    const jobFont = jobUr ? '28px "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", Arial, sans-serif' : '21px Arial, sans-serif';
+    const jobLineH = jobUr ? 46 : 32;
+    const jobLines = wrapLines(mCtx, jobTxt, tW - 48, jobFont);
+    const jobBoxH = Math.max(115, 36 + jobLines.length * jobLineH);
+
+    // Measure Job Status History height
+    let histH = 120;
+    const histMeta = histList.map(function(u) {
+      const sUr = hasUr(u.status);
+      const sFont = sUr ? '22px "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", Arial, sans-serif' : '16.5px Arial, sans-serif';
+      const sLH = sUr ? 36 : 24;
+      const lines = wrapLines(mCtx, u.status || '-', tW - 210, sFont);
+      const rh = Math.max(48, 22 + lines.length * sLH);
+      return { u: u, sUr: sUr, sFont: sFont, sLH: sLH, lines: lines, rh: rh };
+    });
+    if (histMeta.length) {
+      histH = 20 + histMeta.reduce(function(sum, hm) { return sum + hm.rh + 8; }, 0);
+    }
+
+    // Measure Remarks height
+    const remUr = hasUr(remarksTxt);
+    const remFont = remUr ? '24px "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", Arial, sans-serif' : '18px Arial, sans-serif';
+    const remLH = remUr ? 38 : 27;
+    const remLines = remarksTxt ? wrapLines(mCtx, remarksTxt, tW - 48, remFont) : [];
+    const remBoxH = Math.max(115, remLines.length ? (36 + remLines.length * remLH) : 115);
+
+    const H = Math.max(1754, 830 + jobBoxH + histH + remBoxH + 170);
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Light executive background
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(0, 0, W, H);
+
+    // Diagonal faint watermark
+    ctx.save();
+    ctx.globalAlpha = 0.04;
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(-Math.PI / 7);
+    ctx.fillStyle = '#0f2947';
+    ctx.font = 'bold 120px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('KMI GROUP', 0, 0);
+    ctx.restore();
+
+    // Header banner
+    const hdrH = 185;
+    const grad = ctx.createLinearGradient(0, 0, W, hdrH);
+    grad.addColorStop(0, '#0b2545');
+    grad.addColorStop(1, '#1d406b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, hdrH);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 46px Arial, sans-serif';
+    ctx.fillText('NEW PROJECT / NEW JOB', pad, 86);
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = 'bold 20px Arial, sans-serif';
+    ctx.fillText('KMI ENGINEERING & MAINTENANCE  •  ' + (isJob ? 'NEW JOB TRACKING FORM' : 'NEW PROJECT TRACKING FORM'), pad, 126);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '15px Arial, sans-serif';
+    ctx.fillText('STANDARD OPERATING PROCEDURE  •  PROJECT, FABRICATION & JOB EXECUTION PROTOCOL', pad, 155);
+
+    // Top-right badge + logo
+    const bW = 280, bH = 84, bX = W - pad - bW, bY = 50;
+    rr(ctx, bX, bY, bW, bH, 12, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.45)', 1.5);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 13px Arial, sans-serif';
+    ctx.fillText('TYPE:', bX + 18, bY + 28);
+    ctx.fillText('DATE:', bX + 150, bY + 28);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.fillText(isJob ? 'NEW JOB' : 'NEW PROJECT', bX + 18, bY + 58);
+    ctx.fillText(dt, bX + 150, bY + 58);
+
+    let logoImg = null;
+    try { if (typeof loadKmiLogoImage === 'function') logoImg = await loadKmiLogoImage(); } catch (e) {}
+    if (logoImg) {
+      rr(ctx, bX - 196, bY, 178, bH, 12, '#ffffff', null);
+      try { ctx.drawImage(logoImg, bX - 186, bY + 10, 158, bH - 20); } catch (e) {}
+    }
+
+    let y = hdrH + 26;
+
+    // 3-Column Meta Strip
+    rr(ctx, pad, y, tW, 82, 12, '#ffffff', '#cbd5e1', 1.3);
+    const metaCols = [
+      { lbl: 'STATUS:', val: statusLabel + ' (' + pct + '%)' },
+      { lbl: 'DEMAND:', val: isJob ? (demandVal.toUpperCase() + ' • ' + demandSub.toUpperCase()) : 'NEW PROJECT' },
+      { lbl: 'RESPONSIBLE:', val: respName.toUpperCase() }
+    ];
+    metaCols.forEach(function(mc, i) {
+      const mx = pad + 24 + i * (tW / 3);
+      ctx.fillStyle = '#64748b'; ctx.font = 'bold 13.5px Arial, sans-serif';
+      ctx.fillText(mc.lbl, mx, y + 29);
+      let fs = 20;
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold ' + fs + 'px Arial, sans-serif';
+      while (fs > 13 && ctx.measureText(mc.val).width > (tW / 3 - 34)) {
+        fs -= 1; ctx.font = 'bold ' + fs + 'px Arial, sans-serif';
+      }
+      ctx.fillText(mc.val, mx, y + 60);
+    });
+    y += 102;
+
+    function drawSecBar(title) {
+      rr(ctx, pad, y, tW, 44, 9, '#0f2947', null);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px Arial, sans-serif';
+      ctx.fillText(title, pad + 18, y + 29);
+      y += 56;
+    }
+
+    // Overview & Classification
+    drawSecBar(isJob ? 'NEW JOB OVERVIEW & CLASSIFICATION' : 'NEW PROJECT OVERVIEW & CLASSIFICATION');
+    const gap = 16, cw = (tW - gap * 2) / 3, ch = 124;
+    const cards = [
+      { lbl: isJob ? 'NEW JOB' : 'NEW PROJECT', val: isJob ? 'New Job' : 'New Project', sub: 'Date: ' + dt + (p.targetDate ? ('  |  Due: ' + p.targetDate) : ''), color: '#0f2947' },
+      { lbl: 'SECTION', val: sectionVal, sub: 'Plant Section', color: '#0f2947' },
+      { lbl: 'ASSIGNED DEPARTMENT', val: deptVal, sub: 'Assigned Team', color: '#0f2947' },
+      { lbl: 'DEMAND STATUS', val: demandVal, sub: demandSub, color: demandFgCol, badge: demandBadge, bBg: demandBg, bFg: '#ffffff' },
+      { lbl: 'ASSIGNED TO', val: deptVal, sub: respName !== '-' ? ('Responsible: ' + respName) : 'Responsible Person', color: '#0f2947' },
+      { lbl: 'CURRENT STATUS', val: statusLabel, sub: 'Completion: ' + pct + '%', color: stTxtCol, badge: pct + '%', bBg: stBg, bFg: '#ffffff' }
+    ];
+    cards.forEach(function(c, idx) {
+      const col = idx % 3, row = Math.floor(idx / 3);
+      const cx = pad + col * (cw + gap), cy = y + row * (ch + gap);
+      rr(ctx, cx, cy, cw, ch, 12, '#ffffff', '#cbd5e1', 1.3);
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 14px Arial, sans-serif';
+      ctx.fillText(c.lbl, cx + 20, cy + 31);
+      if (c.badge) {
+        ctx.font = 'bold 11.5px Arial, sans-serif';
+        const bw = Math.max(58, ctx.measureText(c.badge).width + 20);
+        rr(ctx, cx + cw - bw - 14, cy + 14, bw, 25, 6, c.bBg, null);
+        ctx.fillStyle = c.bFg;
+        ctx.fillText(c.badge, cx + cw - bw - 4, cy + 30);
+      }
+      const maxCW = cw - 36;
+      let vs = 25;
+      ctx.fillStyle = c.color; ctx.font = 'bold ' + vs + 'px Arial, sans-serif';
+      while (vs > 14 && ctx.measureText(String(c.val)).width > maxCW) {
+        vs -= 1; ctx.font = 'bold ' + vs + 'px Arial, sans-serif';
+      }
+      ctx.fillText(String(c.val), cx + 20, cy + 74);
+      let ss = 14.5;
+      ctx.fillStyle = '#475569'; ctx.font = ss + 'px Arial, sans-serif';
+      while (ss > 10.5 && ctx.measureText(String(c.sub)).width > maxCW) {
+        ss -= 0.5; ctx.font = ss + 'px Arial, sans-serif';
+      }
+      ctx.fillText(String(c.sub), cx + 20, cy + 102);
+    });
+    y += ch * 2 + gap + 24;
+
+    // 2-row Responsibility summary table
+    const col1W = Math.round(tW * 0.34);
+    [
+      ['Responsible Name', respName],
+      ['Assigned To', deptVal + (respName !== '-' ? (' — ' + respName) : '')]
+    ].forEach(function(r, ri) {
+      const rH = 44;
+      ctx.fillStyle = ri % 2 === 0 ? '#ffffff' : '#f1f5f9';
+      ctx.fillRect(pad, y, tW, rH);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
+      ctx.strokeRect(pad, y, tW, rH);
+      ctx.beginPath(); ctx.moveTo(pad + col1W, y); ctx.lineTo(pad + col1W, y + rH); ctx.stroke();
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 17px Arial, sans-serif';
+      ctx.fillText(r[0], pad + 18, y + 29);
+      ctx.fillStyle = '#1e293b'; ctx.font = 'bold 17px Arial, sans-serif';
+      ctx.fillText(String(r[1]), pad + col1W + 18, y + 29);
+      y += rH;
+    });
+    y += 26;
+
+    // FULL JOB DETAIL (NO Demand / 0% suffix appended!)
+    drawSecBar(isJob ? 'FULL JOB DETAIL' : 'FULL PROJECT DETAIL');
+    rr(ctx, pad, y, tW, jobBoxH, 12, '#ffffff', '#cbd5e1', 1.3);
+    ctx.fillStyle = '#0f172a'; ctx.font = jobFont;
+    jobLines.forEach(function(ln, li) {
+      const ly = y + (jobUr ? 48 : 38) + li * jobLineH;
+      if (jobUr) { ctx.textAlign = 'right'; ctx.fillText(ln, pad + tW - 24, ly); ctx.textAlign = 'left'; }
+      else { ctx.fillText(ln, pad + 24, ly); }
+    });
+    y += jobBoxH + 26;
+
+    // JOB STATUS HISTORY (WITH DATE & COMPLETION %)
+    drawSecBar('JOB STATUS WITH DATE (COMPLETION HISTORY)');
+    rr(ctx, pad, y, tW, histH, 12, '#ffffff', '#cbd5e1', 1.3);
+    if (!histMeta.length) {
+      ctx.fillStyle = '#64748b'; ctx.font = '16px Arial, sans-serif';
+      ctx.fillText('No daily status updates logged yet. Current completion: ' + pct + '%.', pad + 24, y + 48);
+      ctx.strokeStyle = '#e2e8f0'; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(pad + 24, y + 86); ctx.lineTo(pad + tW - 24, y + 86); ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      let hy = y + 12;
+      histMeta.forEach(function(hm, idx) {
+        rr(ctx, pad + 14, hy, tW - 28, hm.rh, 8, idx % 2 === 0 ? '#f8fafc' : '#eff6ff', '#cbd5e1', 1);
+        // Date & % pill
+        ctx.fillStyle = '#0f2947'; ctx.font = 'bold 14.5px Arial, sans-serif';
+        ctx.fillText('📅 ' + hm.u.date, pad + 28, hy + 28);
+        const pTxt = Number(hm.u.percent || 0) + '%';
+        rr(ctx, pad + 28, hy + 36, 68, 22, 6, Number(hm.u.percent || 0) >= 100 ? '#16a34a' : '#d97706', null);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Arial, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText(pTxt, pad + 62, hy + 51); ctx.textAlign = 'left';
+        // Status text
+        ctx.fillStyle = '#0f172a'; ctx.font = hm.sFont;
+        hm.lines.forEach(function(ln, li) {
+          const ly = hy + (hm.sUr ? 32 : 28) + li * hm.sLH;
+          if (hm.sUr) { ctx.textAlign = 'right'; ctx.fillText(ln, pad + tW - 30, ly); ctx.textAlign = 'left'; }
+          else { ctx.fillText(ln, pad + 178, ly); }
+        });
+        hy += hm.rh + 8;
+      });
+    }
+    y += histH + 26;
+
+    // REMARKS
+    drawSecBar('REMARKS');
+    rr(ctx, pad, y, tW, remBoxH, 12, '#ffffff', '#cbd5e1', 1.3);
+    if (remLines.length) {
+      ctx.fillStyle = '#0f172a'; ctx.font = remFont;
+      remLines.forEach(function(ln, li) {
+        const ly = y + (remUr ? 44 : 36) + li * remLH;
+        if (remUr) { ctx.textAlign = 'right'; ctx.fillText(ln, pad + tW - 24, ly); ctx.textAlign = 'left'; }
+        else { ctx.fillText(ln, pad + 24, ly); }
+      });
+    } else {
+      ctx.strokeStyle = '#e2e8f0'; ctx.setLineDash([5, 5]);
+      for (let li = 1; li <= 2; li++) {
+        ctx.beginPath(); ctx.moveTo(pad + 24, y + li * 38); ctx.lineTo(pad + tW - 24, y + li * 38); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    // Footer Signature Strip
+    const fy = H - 122;
+    rr(ctx, pad, fy, tW, 64, 10, '#f8fafc', '#cbd5e1', 1.2);
+    const fCols = [
+      { l: 'PREPARED BY:', v: 'Maintenance Coordinator' },
+      { l: 'VERIFIED BY:', v: 'Shift Engineer' },
+      { l: 'APPROVED BY:', v: 'Maintenance Manager' }
+    ];
+    fCols.forEach(function(fc, i) {
+      const fx = pad + (i + 0.5) * (tW / 3);
+      if (i > 0) {
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pad + i * (tW / 3), fy + 10); ctx.lineTo(pad + i * (tW / 3), fy + 54); ctx.stroke();
+      }
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748b'; ctx.font = 'bold 12px Arial, sans-serif';
+      ctx.fillText(fc.l, fx, fy + 24);
+      ctx.fillStyle = '#0f2947'; ctx.font = 'bold 16px Arial, sans-serif';
+      ctx.fillText(fc.v, fx, fy + 48);
+    });
+    ctx.fillStyle = '#64748b'; ctx.font = '13.5px Arial, sans-serif';
+    ctx.fillText('KMI Group Engineering & Maintenance  •  New Project / New Job Report', W / 2, H - 28);
+    ctx.textAlign = 'left';
+
+    return { pages: [canvas] };
+  };
+
   window.shareSingleNewJobProject = async function(id, mode) {
     if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewNewProject', 'Single Job/Project')) return;
     const p = newProjectsList.find(function(x) { return String(x.id) === String(id); });
     if (!p) return;
     const isJob = p.entryType === 'job';
-    const latest = (Array.isArray(p.dailyUpdates) && p.dailyUpdates.length) ? p.dailyUpdates[0] : null;
     const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
     const demandTxt = isJob
-      ? (p.demandSent === 'Demand Sent' ? ('Demand Sent • ' + (p.demandReceipt || 'Not Received')) : 'Demand Not Sent')
-      : (p.targetDate ? ('Target: ' + p.targetDate) : 'New Project');
-    const stNorm = pct >= 100 || p.status === 'Completed' ? 'COMPLETED' : (pct > 0 || p.status === 'In Progress' ? 'IN_PROGRESS' : 'OPEN');
-    const fullTask = String(p.name || '-') +
-      '\n[' + demandTxt + ' | Completion: ' + pct + '%]' +
-      (latest ? ('\nLatest Update (' + latest.date + '): ' + latest.status) : '');
-    const mapped = {
-      id: p.id,
-      woNo: isJob ? 'NEW-JOB' : 'PROJECT',
-      date: latest ? latest.date : (p.targetDate || (typeof todayStr !== 'undefined' ? todayStr : '')),
-      dueDate: p.targetDate || '',
-      machine: p.section || (isJob ? 'New Job' : 'New Project'),
-      section: p.section || '',
-      location: p.section || '',
-      faultDept: p.dept || '-',
-      assignDept: p.dept || '-',
-      assignee: pct + '% Complete',
-      reportedBy: p.owner || 'Maintenance Coordinator',
-      priority: isJob ? (p.demandReceipt === 'Received' ? 'LOW' : 'HIGH') : 'MEDIUM',
-      status: stNorm,
-      task: fullTask,
-      techRemarks: (Array.isArray(p.dailyUpdates) && p.dailyUpdates.length)
-        ? p.dailyUpdates.slice(0, 6).map(function(u) { return u.date + ' (' + u.percent + '%): ' + u.status; }).join('\n')
-        : ''
-    };
-    const res = await buildIndividualWorkOrderCanvas(mapped);
-    const baseName = 'KMI_' + (isJob ? 'Job' : 'Project') + '_' + String(p.id).replace(/[^a-zA-Z0-9_-]/g, '');
+      ? (p.demandSent === 'Demand Sent' ? ('Demand Sent • ' + (p.demandReceipt || 'Not Received')) : 'Not Sent')
+      : 'New Project';
+    const res = await window.buildIndividualNewJobProjectCanvas(p);
+    const baseName = 'KMI_' + (isJob ? 'New_Job' : 'New_Project') + '_' + String(p.id).replace(/[^a-zA-Z0-9_-]/g, '');
     const txt = '*🛠️ KMI ' + (isJob ? 'NEW JOB' : 'NEW PROJECT') + '*\n' +
       'Section: *' + (p.section || '-') + '* | Dept: *' + (p.dept || '-') + '*\n' +
-      demandTxt + ' | Progress: *' + pct + '%*\n' +
+      (p.owner ? ('Responsible: *' + p.owner + '*\n') : '') +
+      demandTxt + ' | Completion: *' + pct + '%*\n' +
       String(p.name || '-');
     if (mode === 'pdf') {
-      const blob = buildPdfBlobFromCanvases(res.pages || [res]);
+      const blob = buildPdfBlobFromCanvases(res.pages);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = baseName + '.pdf';
       a.click();
       if (typeof KMIToast === 'function') KMIToast('📄 PDF downloaded.');
     } else {
-      return shareOrDownloadJpegPages(res.pages || [res], baseName, isJob ? 'New Job' : 'New Project', txt);
+      return shareOrDownloadJpegPages(res.pages, baseName, isJob ? 'New Job' : 'New Project', txt);
     }
   };
 
