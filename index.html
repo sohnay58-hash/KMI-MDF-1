@@ -50467,39 +50467,70 @@ setInterval(function() {
     return { pages: canvases };
   };
 
+  function _safeNpFileBase(label) {
+    const dt = (typeof todayStr !== 'undefined' && todayStr) ? todayStr : new Date().toISOString().slice(0, 10);
+    const slug = String(label || 'Jobs_Projects')
+      .replace(/[^A-Za-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 48) || 'Jobs_Projects';
+    return 'KMI_' + slug + '_Report_' + dt;
+  }
+
+  function _downloadBlobSafe(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
+  }
+
   window.exportNewJobsProjectsReport = async function(mode) {
-    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewNewProject', 'New Jobs & Projects Report')) return;
-    const shown = _getFilteredNewJobsProjects();
-    if (!shown.length) {
-      if (typeof KMIToast === 'function') KMIToast('No Jobs or Projects available to export.');
-      return;
-    }
-    if (typeof buildExecWorkOrdersReportCanvases !== 'function') {
-      if (typeof KMIToast === 'function') KMIToast('Report engine not available.');
-      return;
-    }
-    const label = _getNpFilterLabelSummary();
-    const period = (typeof todayStr !== 'undefined' && todayStr) ? todayStr.slice(0, 7) : '';
-    const mappedRows = shown.map(function(p) {
-      const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
-      const stNorm = pct >= 100 || p.status === 'Completed' ? 'COMPLETED' : (pct > 0 || p.status === 'In Progress' ? 'IN_PROGRESS' : 'OPEN');
-      return { status: stNorm };
-    });
-    const res = await window.buildExecNewJobsProjectsReportCanvases(shown, period, label);
-    const shareTxt = '*🛠️ KMI ' + label + ' REPORT (' + period + ')*\nTotal Items: *' + mappedRows.length + '*\nCompleted: *' + mappedRows.filter(function(x){return x.status==='COMPLETED';}).length + '* | Active: *' + mappedRows.filter(function(x){return x.status!=='COMPLETED';}).length + '*';
-    if (mode === 'pdf') {
-      const blob = buildPdfBlobFromCanvases(res.pages);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'KMI_' + label.replace(/[^A-Z0-9]+/g, '_') + '_Report_' + (typeof todayStr !== 'undefined' ? todayStr : '') + '.pdf';
-      a.click();
-      if (typeof KMIToast === 'function') KMIToast('📄 ' + label + ' Report PDF downloaded (Maintenance List format).');
-    } else if (mode === 'jpeg') {
-      const items = await canvasesToJpegFiles(res.pages, 'KMI_' + label.replace(/[^A-Z0-9]+/g, '_') + '_Report_' + (typeof todayStr !== 'undefined' ? todayStr : ''));
-      await triggerSequentialDownloads(items);
-      if (typeof KMIToast === 'function') KMIToast('🖼 ' + label + ' HD JPEG downloaded (Maintenance List format).');
-    } else {
-      return shareOrDownloadJpegPages(res.pages, 'KMI_' + label.replace(/[^A-Z0-9]+/g, '_') + '_Report_' + (typeof todayStr !== 'undefined' ? todayStr : ''), label + ' Report', shareTxt);
+    try {
+      if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewNewProject', 'New Jobs & Projects Report')) return;
+      const shown = _getFilteredNewJobsProjects();
+      if (!shown.length) {
+        if (typeof KMIToast === 'function') KMIToast('No Jobs or Projects match the selected filters.');
+        return;
+      }
+      if (typeof window.buildExecNewJobsProjectsReportCanvases !== 'function') {
+        if (typeof KMIToast === 'function') KMIToast('Report engine not available.');
+        return;
+      }
+      if (typeof KMIToast === 'function') KMIToast('⏳ Preparing HD report (' + shown.length + ' item' + (shown.length === 1 ? '' : 's') + ')...');
+      const label = _getNpFilterLabelSummary();
+      const period = (typeof todayStr !== 'undefined' && todayStr) ? todayStr.slice(0, 7) : new Date().toISOString().slice(0, 7);
+      const baseName = _safeNpFileBase(label);
+      const mappedRows = shown.map(function(p) {
+        const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
+        const stNorm = pct >= 100 || p.status === 'Completed' ? 'COMPLETED' : (pct > 0 || p.status === 'In Progress' ? 'IN_PROGRESS' : 'OPEN');
+        return { status: stNorm };
+      });
+      const res = await window.buildExecNewJobsProjectsReportCanvases(shown, period, label);
+      if (!res || !res.pages || !res.pages.length) {
+        if (typeof KMIToast === 'function') KMIToast('⚠️ Could not generate report pages.');
+        return;
+      }
+      const shareTxt = '*🛠️ KMI ' + label + ' REPORT (' + period + ')*\nTotal Items: *' + mappedRows.length + '*\nCompleted: *' + mappedRows.filter(function(x){return x.status==='COMPLETED';}).length + '* | Active: *' + mappedRows.filter(function(x){return x.status!=='COMPLETED';}).length + '*';
+      if (mode === 'pdf') {
+        const blob = buildPdfBlobFromCanvases(res.pages);
+        if (!blob) throw new Error('PDF generation returned empty file.');
+        _downloadBlobSafe(blob, baseName + '.pdf');
+        if (typeof KMIToast === 'function') KMIToast('📄 ' + label + ' PDF downloaded.');
+      } else if (mode === 'jpeg') {
+        const items = await canvasesToJpegFiles(res.pages, baseName);
+        if (!items || !items.length) throw new Error('JPEG generation returned empty file.');
+        await triggerSequentialDownloads(items);
+        if (typeof KMIToast === 'function') KMIToast('🖼 ' + label + ' HD JPEG downloaded.');
+      } else {
+        return await shareOrDownloadJpegPages(res.pages, baseName, label + ' Report', shareTxt);
+      }
+    } catch (err) {
+      console.error('exportNewJobsProjectsReport error:', err);
+      if (typeof KMIToast === 'function') KMIToast('⚠️ Export error: ' + (err && err.message ? err.message : String(err)));
     }
   };
 
@@ -50851,10 +50882,7 @@ setInterval(function() {
       String(p.name || '-');
     if (mode === 'pdf') {
       const blob = buildPdfBlobFromCanvases(res.pages);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = baseName + '.pdf';
-      a.click();
+      _downloadBlobSafe(blob, baseName + '.pdf');
       if (typeof KMIToast === 'function') KMIToast('📄 PDF downloaded.');
     } else {
       return shareOrDownloadJpegPages(res.pages, baseName, isJob ? 'New Job' : 'New Project', txt);
