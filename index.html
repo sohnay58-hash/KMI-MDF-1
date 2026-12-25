@@ -12001,6 +12001,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const URL_SANDING = BASE_DB + "kmi_sanding_wastage_data.json";
   const URL_PARAM = BASE_DB + "kmi_process_parameters_data.json";
   const URL_WO = BASE_DB + "kmi_maint_work_orders_data.json";
+  const URL_NEW_PROJECTS = BASE_DB + "kmi_new_projects_data.json";
+  const URL_SANDING_PROD = BASE_DB + "kmi_sanding_prod_data.json";
+  const URL_SANDING_CONS = BASE_DB + "kmi_sanding_consumption_data.json";
+  const URL_RECORD_NOTES = BASE_DB + "kmi_record_notes_data.json";
+  const URL_SHARED_SETTINGS = BASE_DB + "kmi_shared_settings_data.json";
   const URL_MECH_DEMANDS = BASE_DB + "kmi_mech_demands_data.json";
   const URL_VIBRATION = BASE_DB + "kmi_vibration_reports_data.json";
   const URL_ELEC_MOTORS = BASE_DB + "kmi_elec_motors_data.json";
@@ -25696,6 +25701,42 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function pushWorkOrdersCloud() {
     return pushArraySafeCloud('wo', URL_WO, function() { return workOrders; }, function(v) { workOrders = v; }, KEY_WO);
   }
+  function pushNewProjectsCloud() {
+    try {
+      if (typeof newProjectsList === 'undefined' || !Array.isArray(newProjectsList)) return;
+      return pushArraySafeCloud('newprojects', URL_NEW_PROJECTS, function() { return newProjectsList; }, function(v) { newProjectsList = v; }, KEY_NEW_PROJECTS);
+    } catch (e) {}
+  }
+  window.pushNewProjectsCloud = pushNewProjectsCloud;
+  function pushSandingProdCloud() {
+    try {
+      if (typeof sandingProdRecords === 'undefined' || !Array.isArray(sandingProdRecords)) return;
+      return pushArraySafeCloud('sandingprod', URL_SANDING_PROD, function() { return sandingProdRecords; }, function(v) { sandingProdRecords = v; }, KEY_SANDING_PROD);
+    } catch (e) {}
+  }
+  window.pushSandingProdCloud = pushSandingProdCloud;
+
+  function pushSandingConsCloud() {
+    try {
+      if (typeof sandingConsRecords === 'undefined' || !Array.isArray(sandingConsRecords)) return;
+      return pushArraySafeCloud('sandingcons', URL_SANDING_CONS, function() { return sandingConsRecords; }, function(v) { sandingConsRecords = v; }, KEY_SANDING_CONS);
+    } catch (e) {}
+  }
+  window.pushSandingConsCloud = pushSandingConsCloud;
+
+  async function pushRecordNotesCloud(mapObj) {
+    try {
+      if (typeof URL_RECORD_NOTES === 'undefined' || !URL_RECORD_NOTES) return;
+      const payload = (mapObj && typeof mapObj === 'object') ? mapObj : (typeof getRecordNotesMap === 'function' ? getRecordNotesMap() : {});
+      if (!payload || typeof payload !== 'object') return;
+      await fetch(URL_RECORD_NOTES, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {}
+  }
+  window.pushRecordNotesCloud = pushRecordNotesCloud;
   function pushMechDemandsCloud() {
     if (stripMechDemandImages(mechDemands)) store.set(KEY_MECH_DEMANDS, JSON.stringify(mechDemands));
     return pushArraySafeCloud('mech', URL_MECH_DEMANDS, function() { return mechDemands; }, function(v) { stripMechDemandImages(v); mechDemands = v; }, KEY_MECH_DEMANDS);
@@ -31338,6 +31379,65 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     _rtStreams.push(attachRealtimeStream(URL_WO, 'wo', function(data) {
       const arr = normalizeArrayResponse(data);
       if (arr.length) { workOrders = syncArrayWithCloud(workOrders, arr, false); store.set(KEY_WO, JSON.stringify(workOrders)); scheduleRealtimeUiRefresh(); }
+    }));
+  }
+
+  // Stream 4b: New Jobs & New Projects (Live Cloud Sync for all devices & users)
+  if (typeof URL_NEW_PROJECTS !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_NEW_PROJECTS, 'newprojects', function(data) {
+      const arr = normalizeArrayResponse(data);
+      if (arr.length && typeof newProjectsList !== 'undefined') {
+        newProjectsList = syncArrayWithCloud(newProjectsList, arr, false);
+        try { localStorage.setItem(KEY_NEW_PROJECTS, JSON.stringify(newProjectsList)); } catch (e) {}
+        if (typeof window.renderNewProjectModule === 'function') window.renderNewProjectModule();
+        scheduleRealtimeUiRefresh();
+      }
+    }));
+  }
+
+  // Stream 4c: Sanding Production Records (Live Cloud Sync)
+  if (typeof URL_SANDING_PROD !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_SANDING_PROD, 'sandingprod', function(data) {
+      const arr = normalizeArrayResponse(data);
+      if (arr.length && typeof sandingProdRecords !== 'undefined') {
+        sandingProdRecords = syncArrayWithCloud(sandingProdRecords, arr, false);
+        try { localStorage.setItem(KEY_SANDING_PROD, JSON.stringify(sandingProdRecords)); } catch (e) {}
+        if (typeof renderSandingProdModule === 'function') { try { renderSandingProdModule(); } catch (e) {} }
+        if (typeof renderSandingHub === 'function') { try { renderSandingHub(); } catch (e) {} }
+        scheduleRealtimeUiRefresh();
+      }
+    }));
+  }
+
+  // Stream 4d: Sanding Consumption Records (Live Cloud Sync)
+  if (typeof URL_SANDING_CONS !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_SANDING_CONS, 'sandingcons', function(data) {
+      const arr = normalizeArrayResponse(data);
+      if (arr.length && typeof sandingConsRecords !== 'undefined') {
+        sandingConsRecords = syncArrayWithCloud(sandingConsRecords, arr, false);
+        try { localStorage.setItem(KEY_SANDING_CONS, JSON.stringify(sandingConsRecords)); } catch (e) {}
+        if (typeof renderSandingConsumptionModule === 'function') { try { renderSandingConsumptionModule(); } catch (e) {} }
+        if (typeof renderSandingHub === 'function') { try { renderSandingHub(); } catch (e) {} }
+        scheduleRealtimeUiRefresh();
+      }
+    }));
+  }
+
+  // Stream 4e: Per-Record Notes Map (Live Cloud Sync)
+  if (typeof URL_RECORD_NOTES !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_RECORD_NOTES, 'recordnotes', function(data) {
+      if (data && typeof data === 'object' && typeof window._mergeCloudRecordNotes === 'function') {
+        window._mergeCloudRecordNotes(data);
+      }
+    }));
+  }
+
+  // Stream 4f: Shared Settings, Custom Lists & Targets (Live Cloud Sync)
+  if (typeof URL_SHARED_SETTINGS !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_SHARED_SETTINGS, 'sharedsettings', function(data) {
+      if (data && typeof data === 'object' && typeof window._applyCloudSharedSettings === 'function') {
+        window._applyCloudSharedSettings(data);
+      }
     }));
   }
 
@@ -39121,6 +39221,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
   function saveRecordNotesMap(m) {
     try { store.set(KEY_RECORD_NOTES, JSON.stringify(m)); } catch (e) {}
+    if (typeof pushRecordNotesCloud === 'function') pushRecordNotesCloud(m);
   }
 
   function openDetailDrawer(type, id) {
@@ -43083,6 +43184,7 @@ setInterval(function() {
       updatedAt: Date.now()
     });
     try { localStorage.setItem(KEY_SANDING_PROD, JSON.stringify(sandingProdRecords)); } catch (e) {}
+    if (typeof pushSandingProdCloud === 'function') pushSandingProdCloud();
     clearSandingProdForm();
     renderSandingProdModule();
     renderSandingHub();
@@ -43092,6 +43194,7 @@ setInterval(function() {
   function deleteSandingProdRecord(id) {
     sandingProdRecords = sandingProdRecords.filter(function(r) { return r.id !== id; });
     try { localStorage.setItem(KEY_SANDING_PROD, JSON.stringify(sandingProdRecords)); } catch (e) {}
+    if (typeof pushSandingProdCloud === 'function') pushSandingProdCloud();
     renderSandingProdModule();
     renderSandingHub();
   }
@@ -43193,6 +43296,7 @@ setInterval(function() {
       updatedAt: Date.now()
     });
     try { localStorage.setItem(KEY_SANDING_CONS, JSON.stringify(sandingConsRecords)); } catch (e) {}
+    if (typeof pushSandingConsCloud === 'function') pushSandingConsCloud();
     clearSandingConsumptionForm();
     renderSandingConsumptionModule();
     renderSandingHub();
@@ -43202,6 +43306,7 @@ setInterval(function() {
   function deleteSandingConsumptionRecord(id) {
     sandingConsRecords = sandingConsRecords.filter(function(r) { return r.id !== id; });
     try { localStorage.setItem(KEY_SANDING_CONS, JSON.stringify(sandingConsRecords)); } catch (e) {}
+    if (typeof pushSandingConsCloud === 'function') pushSandingConsCloud();
     renderSandingConsumptionModule();
     renderSandingHub();
   }
@@ -49932,7 +50037,8 @@ setInterval(function() {
     window.resetNewProjectForm();
     window.renderNewProjectModule();
     if (typeof renderSectionHubs === 'function') renderSectionHubs();
-    if (typeof KMIToast === 'function') KMIToast(_npActiveEntryType === 'job' ? '✔ New Job saved!' : '✔ New Project saved!');
+    if (typeof pushNewProjectsCloud === 'function') pushNewProjectsCloud();
+    if (typeof KMIToast === 'function') KMIToast(_npActiveEntryType === 'job' ? '✔ New Job saved & synced!' : '✔ New Project saved & synced!');
   };
 
   window.editNewProject = function(id) {
@@ -49972,6 +50078,7 @@ setInterval(function() {
     if (!confirm('Delete this entry?')) return;
     newProjectsList = newProjectsList.filter(function(x) { return String(x.id) !== String(id); });
     try { localStorage.setItem(KEY_NEW_PROJECTS, JSON.stringify(newProjectsList)); } catch (e) {}
+    if (typeof pushNewProjectsCloud === 'function') pushNewProjectsCloud();
     window.renderNewProjectModule();
     if (typeof renderSectionHubs === 'function') renderSectionHubs();
   };
@@ -50026,7 +50133,8 @@ setInterval(function() {
     window.renderJobDailyHistory(p.id);
     window.renderNewProjectModule();
     if (typeof renderSectionHubs === 'function') renderSectionHubs();
-    if (typeof KMIToast === 'function') KMIToast('✔ Daily status saved (' + date + ' • ' + pct + '%)');
+    if (typeof pushNewProjectsCloud === 'function') pushNewProjectsCloud();
+    if (typeof KMIToast === 'function') KMIToast('✔ Daily status saved & synced (' + date + ' • ' + pct + '%)');
   };
 
   window.deleteJobDailyEntry = function(itemId, date) {
@@ -50040,6 +50148,7 @@ setInterval(function() {
     }
     p.updatedAt = Date.now();
     try { localStorage.setItem(KEY_NEW_PROJECTS, JSON.stringify(newProjectsList)); } catch (e) {}
+    if (typeof pushNewProjectsCloud === 'function') pushNewProjectsCloud();
     window.renderJobDailyHistory(itemId);
     window.renderNewProjectModule();
   };
@@ -54046,5 +54155,312 @@ setInterval(function() {
   };
 })();
 </script>
+
+<script id="kmiNewProjectsCloudPullV1">
+(function() {
+  async function pullNewProjectsFromCloud() {
+    try {
+      if (typeof URL_NEW_PROJECTS === 'undefined' || !URL_NEW_PROJECTS) return;
+      const resp = await fetch(URL_NEW_PROJECTS + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!resp.ok) return;
+      const raw = await resp.json();
+      const arr = (typeof normalizeArrayResponse === 'function')
+        ? normalizeArrayResponse(raw)
+        : (Array.isArray(raw) ? raw.filter(Boolean) : (raw && typeof raw === 'object' ? Object.values(raw).filter(Boolean) : []));
+      if (!arr.length && (!Array.isArray(newProjectsList) || !newProjectsList.length)) return;
+      if (typeof newProjectsList !== 'undefined' && typeof syncArrayWithCloud === 'function') {
+        const localCount = Array.isArray(newProjectsList) ? newProjectsList.length : 0;
+        newProjectsList = syncArrayWithCloud(newProjectsList, arr, false);
+        try { localStorage.setItem(KEY_NEW_PROJECTS, JSON.stringify(newProjectsList)); } catch (e) {}
+        if (typeof window.renderNewProjectModule === 'function') window.renderNewProjectModule();
+        if (typeof renderSectionHubs === 'function') { try { renderSectionHubs(); } catch (e) {} }
+        // If this device had local-only New Jobs not yet uploaded to cloud, push them up!
+        if (localCount > arr.length && typeof pushNewProjectsCloud === 'function') {
+          pushNewProjectsCloud();
+        }
+      }
+    } catch (e) {}
+  }
+  window.pullNewProjectsFromCloud = pullNewProjectsFromCloud;
+  setTimeout(pullNewProjectsFromCloud, 1200);
+  window.addEventListener('online', pullNewProjectsFromCloud);
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) pullNewProjectsFromCloud();
+  });
+})();
+</script>
+
+<script id="kmiUniversalCloudSyncV1">
+(function() {
+  const SHARED_KEYS = [
+    'kmi_wo_depts_v1',
+    'kmi_wo_sections_v1',
+    'kmi_np_custom_depts_v1',
+    'kmi_np_custom_sections_v1',
+    'board_erp_stop_departments_v1',
+    'board_erp_stop_sections_v1',
+    'kmi_daily_kpi_meta_v1',
+    'kmi_eff_target_pct_v1',
+    'kmi_quality_target_pct_v1',
+    'kmi_wood_moist_target_pct_v1',
+    'kmi_lb_shift_target_m3_v1',
+    'KMI_oee_config_v1',
+    'kmi_md_plants_v1',
+    'kmi_md_sites_v1',
+    'kmi_mech_rem_cfg_v1'
+  ];
+  const SHARED_SET = {};
+  SHARED_KEYS.forEach(function(k) { SHARED_SET[k] = true; });
+  const TS_STORAGE_KEY = 'kmi_shared_settings_ts_v1';
+
+  let _applyingCloudSettings = false;
+  let _pushTimer = null;
+  const _pendingPushKeys = {};
+
+  function _getLocalTsMap() {
+    try { return JSON.parse(localStorage.getItem(TS_STORAGE_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function _saveLocalTsMap(m) {
+    try { localStorage.setItem(TS_STORAGE_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+
+  function _safeJsonFieldKey(k) {
+    return String(k).replace(/[^A-Za-z0-9_]/g, '_');
+  }
+
+  function _pushSharedSettingKeySoon(key, value) {
+    if (_applyingCloudSettings) return;
+    if (!SHARED_SET[key]) return;
+    if (typeof URL_SHARED_SETTINGS === 'undefined' || !URL_SHARED_SETTINGS) return;
+    const now = Date.now();
+    const tsMap = _getLocalTsMap();
+    tsMap[key] = now;
+    _saveLocalTsMap(tsMap);
+    _pendingPushKeys[_safeJsonFieldKey(key)] = { key: key, value: value, updatedAt: now };
+    clearTimeout(_pushTimer);
+    _pushTimer = setTimeout(async function() {
+      const batch = Object.assign({}, _pendingPushKeys);
+      Object.keys(_pendingPushKeys).forEach(function(k) { delete _pendingPushKeys[k]; });
+      if (!Object.keys(batch).length) return;
+      try {
+        await fetch(URL_SHARED_SETTINGS, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(batch)
+        });
+      } catch (e) {}
+    }, 350);
+  }
+
+  // Intercept localStorage.setItem once for shared settings/custom lists/targets
+  if (!window.__kmiSharedSyncHooked && typeof Storage !== 'undefined' && Storage.prototype && Storage.prototype.setItem) {
+    window.__kmiSharedSyncHooked = true;
+    const _origSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, val) {
+      const res = _origSetItem.call(this, key, val);
+      try {
+        if (this === window.localStorage && SHARED_SET[key] && !_applyingCloudSettings) {
+          _pushSharedSettingKeySoon(key, val);
+        }
+      } catch (e) {}
+      return res;
+    };
+  }
+
+  function _applyCloudSharedSettings(cloudObj) {
+    if (!cloudObj || typeof cloudObj !== 'object') return false;
+    const tsMap = _getLocalTsMap();
+    let changed = false;
+    const toUpload = {};
+    _applyingCloudSettings = true;
+    try {
+      SHARED_KEYS.forEach(function(key) {
+        const safeKey = _safeJsonFieldKey(key);
+        const entry = cloudObj[safeKey];
+        const localVal = localStorage.getItem(key);
+        const localTs = Number(tsMap[key] || 0);
+        if (entry && typeof entry === 'object' && entry.value !== undefined) {
+          const cloudTs = Number(entry.updatedAt || 0);
+          if (cloudTs > localTs || (localVal === null && entry.value !== null)) {
+            if (localVal !== entry.value) {
+              localStorage.setItem(key, String(entry.value));
+              changed = true;
+            }
+            tsMap[key] = cloudTs || Date.now();
+          } else if (localVal !== null && localTs > cloudTs) {
+            toUpload[safeKey] = { key: key, value: localVal, updatedAt: localTs };
+          }
+        } else if (localVal !== null && localVal !== '' && localVal !== '[]' && localVal !== '{}') {
+          const ts = localTs || Date.now();
+          tsMap[key] = ts;
+          toUpload[safeKey] = { key: key, value: localVal, updatedAt: ts };
+        }
+      });
+      _saveLocalTsMap(tsMap);
+    } catch (e) {}
+    finally { _applyingCloudSettings = false; }
+
+    if (Object.keys(toUpload).length && typeof URL_SHARED_SETTINGS !== 'undefined' && URL_SHARED_SETTINGS) {
+      fetch(URL_SHARED_SETTINGS, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(toUpload)
+      }).catch(function() {});
+    }
+
+    if (changed) {
+      try { if (typeof renderWoDeptOptions === 'function') renderWoDeptOptions(); } catch (e) {}
+      try { if (typeof renderWoSectionOptions === 'function') renderWoSectionOptions(); } catch (e) {}
+      try { if (typeof renderNpDeptOptions === 'function') renderNpDeptOptions(); } catch (e) {}
+      try { if (typeof renderNpSectionOptions === 'function') renderNpSectionOptions(); } catch (e) {}
+      try { if (typeof renderStopDeptOptions === 'function') renderStopDeptOptions(); } catch (e) {}
+      try { if (typeof renderStopSectionOptions === 'function') renderStopSectionOptions(); } catch (e) {}
+      try { if (typeof scheduleRealtimeUiRefresh === 'function') scheduleRealtimeUiRefresh(); } catch (e) {}
+    }
+    return changed;
+  }
+  window._applyCloudSharedSettings = _applyCloudSharedSettings;
+
+  function _mergeCloudRecordNotes(cloudNotes) {
+    if (!cloudNotes || typeof cloudNotes !== 'object') return;
+    try {
+      const localMap = (typeof getRecordNotesMap === 'function') ? getRecordNotesMap() : {};
+      let changed = false;
+      Object.keys(cloudNotes).forEach(function(k) {
+        const cv = cloudNotes[k];
+        if (cv === undefined || cv === null) return;
+        const lv = localMap[k];
+        if (Array.isArray(cv) && Array.isArray(lv)) {
+          const seen = {};
+          const merged = [];
+          lv.concat(cv).forEach(function(item) {
+            const sig = JSON.stringify(item);
+            if (!seen[sig]) { seen[sig] = true; merged.push(item); }
+          });
+          if (merged.length !== lv.length) { localMap[k] = merged; changed = true; }
+        } else if (JSON.stringify(lv) !== JSON.stringify(cv)) {
+          localMap[k] = cv;
+          changed = true;
+        }
+      });
+      if (changed && typeof store !== 'undefined' && typeof KEY_RECORD_NOTES !== 'undefined') {
+        store.set(KEY_RECORD_NOTES, JSON.stringify(localMap));
+      }
+    } catch (e) {}
+  }
+  window._mergeCloudRecordNotes = _mergeCloudRecordNotes;
+
+  async function pullAllNewCloudNodes() {
+    const tasks = [];
+
+    // 1. Sanding Production
+    tasks.push((async function() {
+      try {
+        if (typeof URL_SANDING_PROD === 'undefined' || !URL_SANDING_PROD) return;
+        const r = await fetch(URL_SANDING_PROD + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        const raw = await r.json();
+        const arr = (typeof normalizeArrayResponse === 'function') ? normalizeArrayResponse(raw) : (Array.isArray(raw) ? raw.filter(Boolean) : (raw && typeof raw === 'object' ? Object.values(raw).filter(Boolean) : []));
+        if (typeof sandingProdRecords !== 'undefined' && typeof syncArrayWithCloud === 'function') {
+          const localCount = Array.isArray(sandingProdRecords) ? sandingProdRecords.length : 0;
+          if (arr.length) {
+            sandingProdRecords = syncArrayWithCloud(sandingProdRecords, arr, false);
+            try { localStorage.setItem(KEY_SANDING_PROD, JSON.stringify(sandingProdRecords)); } catch (e) {}
+            if (typeof renderSandingProdModule === 'function') renderSandingProdModule();
+            if (typeof renderSandingHub === 'function') renderSandingHub();
+          }
+          if (localCount > arr.length && typeof pushSandingProdCloud === 'function') pushSandingProdCloud();
+        }
+      } catch (e) {}
+    })());
+
+    // 2. Sanding Consumption
+    tasks.push((async function() {
+      try {
+        if (typeof URL_SANDING_CONS === 'undefined' || !URL_SANDING_CONS) return;
+        const r = await fetch(URL_SANDING_CONS + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        const raw = await r.json();
+        const arr = (typeof normalizeArrayResponse === 'function') ? normalizeArrayResponse(raw) : (Array.isArray(raw) ? raw.filter(Boolean) : (raw && typeof raw === 'object' ? Object.values(raw).filter(Boolean) : []));
+        if (typeof sandingConsRecords !== 'undefined' && typeof syncArrayWithCloud === 'function') {
+          const localCount = Array.isArray(sandingConsRecords) ? sandingConsRecords.length : 0;
+          if (arr.length) {
+            sandingConsRecords = syncArrayWithCloud(sandingConsRecords, arr, false);
+            try { localStorage.setItem(KEY_SANDING_CONS, JSON.stringify(sandingConsRecords)); } catch (e) {}
+            if (typeof renderSandingConsumptionModule === 'function') renderSandingConsumptionModule();
+            if (typeof renderSandingHub === 'function') renderSandingHub();
+          }
+          if (localCount > arr.length && typeof pushSandingConsCloud === 'function') pushSandingConsCloud();
+        }
+      } catch (e) {}
+    })());
+
+    // 3. Per-Record Notes
+    tasks.push((async function() {
+      try {
+        if (typeof URL_RECORD_NOTES === 'undefined' || !URL_RECORD_NOTES) return;
+        const r = await fetch(URL_RECORD_NOTES + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        const raw = await r.json();
+        if (raw && typeof raw === 'object') {
+          _mergeCloudRecordNotes(raw);
+        } else {
+          const localMap = (typeof getRecordNotesMap === 'function') ? getRecordNotesMap() : {};
+          if (localMap && Object.keys(localMap).length && typeof pushRecordNotesCloud === 'function') {
+            pushRecordNotesCloud(localMap);
+          }
+        }
+      } catch (e) {}
+    })());
+
+    // 4. Shared Settings / Custom Lists / Targets
+    tasks.push((async function() {
+      try {
+        if (typeof URL_SHARED_SETTINGS === 'undefined' || !URL_SHARED_SETTINGS) return;
+        const r = await fetch(URL_SHARED_SETTINGS + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        const raw = await r.json();
+        _applyCloudSharedSettings((raw && typeof raw === 'object') ? raw : {});
+      } catch (e) {}
+    })());
+
+    await Promise.allSettled(tasks);
+  }
+
+  async function syncAllModulesNow(showToast) {
+    let okCount = 0;
+    let errCount = 0;
+    const ops = [];
+    function runSafe(fn) {
+      if (typeof fn !== 'function') return;
+      ops.push(Promise.resolve().then(fn).then(function() { okCount++; }).catch(function() { errCount++; }));
+    }
+    try { runSafe(window.pullNewProjectsFromCloud); } catch (e) {}
+    runSafe(pullAllNewCloudNodes);
+    try { if (typeof pullAllCloudData === 'function') runSafe(pullAllCloudData); } catch (e) {}
+    try { if (typeof flushDirtyClouds === 'function') runSafe(flushDirtyClouds); } catch (e) {}
+    try { if (typeof pushNewProjectsCloud === 'function') runSafe(pushNewProjectsCloud); } catch (e) {}
+    try { if (typeof pushSandingProdCloud === 'function') runSafe(pushSandingProdCloud); } catch (e) {}
+    try { if (typeof pushSandingConsCloud === 'function') runSafe(pushSandingConsCloud); } catch (e) {}
+    await Promise.allSettled(ops);
+    if (showToast && typeof KMIToast === 'function') {
+      KMIToast(errCount === 0
+        ? '✔ All modules synced to cloud (0 errors).'
+        : '⚠ Synced ' + okCount + ' modules (' + errCount + ' retrying offline).');
+    }
+    return { ok: okCount, errors: errCount };
+  }
+
+  window.pullAllNewCloudNodes = pullAllNewCloudNodes;
+  window.syncAllModulesNow = syncAllModulesNow;
+
+  setTimeout(pullAllNewCloudNodes, 1800);
+  window.addEventListener('online', function() { syncAllModulesNow(false); });
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') pullAllNewCloudNodes();
+  });
+})();
+</script>
+
 </body>
 </html>
