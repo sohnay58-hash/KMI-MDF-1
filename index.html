@@ -11103,7 +11103,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
                 <label class="rbac-gcheck"><input type="checkbox" id="admChkShareDlGlobal" onchange="syncGlobalGuardsFromMatrix()"> <span>Allow Share / Download Old Reports</span></label>
                 <select id="admPermEditOld" class="adm-perm-sel" data-mod="editOldReports" style="display:none;"><option value="allow">Allow</option><option value="none">Block</option></select>
                 <select id="admPermShareDlGlobal" class="adm-perm-sel" data-mod="shareDownloadOldReports" style="display:none;"><option value="allow">Allow</option><option value="none">Block</option></select>
-                <span class="rbac-matrix-hint">Check multiple boxes per row • Unchecked = Hidden</span>
+                <span class="rbac-matrix-hint">Check multiple boxes per row • Check Hide to block access completely</span>
               </div>
 
               <!-- UNIFIED SECTION-WISE & INDIVIDUAL PERMISSION MATRIX TABLE -->
@@ -11116,6 +11116,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
                       <th class="rmx-chk-col" title="Can view, add, edit & delete">Read &amp; Write</th>
                       <th class="rmx-chk-col" title="Can only add new entries (no edit/delete old)">Input Only</th>
                       <th class="rmx-chk-col" title="Can download PDF/JPEG/CSV or share WhatsApp">Download &amp; Share</th>
+                      <th class="rmx-chk-col rmx-hide-hdr" title="Hide & block this module/report completely">Hide</th>
                     </tr>
                   </thead>
                   <tbody id="rbacMatrixBody"></tbody>
@@ -12095,7 +12096,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { id: 'viewElecMotors', label: '⚡ Tech Data: Electrical Motors Data' },
     { id: 'viewMechDrawings', label: '📐 Tech Data: Mechanical Drawings' },
     { id: 'viewMechMachineData', label: '🔩 Tech Data: Machine Mechanical Data' },
-    { id: 'viewReports', label: '📊 13. Downloads & Reports' }
+    { id: 'viewReports', label: '📊 13. Downloads & Reports' },
+    { id: 'viewHubSanding', label: '🪚 Sanding Section Hub' },
+    { id: 'viewSandingProd', label: '🏭 Sanding Production' },
+    { id: 'viewSandingConsumption', label: '📊 Sanding Consumption Report' },
+    { id: 'viewHubIsoReports', label: '📑 ISO Reports Section Hub' },
+    { id: 'viewIsoPrd003', label: '📑 1. Defi Process Control (KMI-PRD-003)' },
+    { id: 'viewIsoPrd005', label: '📑 2. Forming Process Control (KMI-PRD-005)' },
+    { id: 'viewIsoPrd006', label: '📑 3. Hot Press Process Control (KMI-PRD-006)' },
+    { id: 'viewIsoPrd008', label: '📑 4. Production ShiftWise (KMI-PRD-008)' },
+    { id: 'viewIsoPrd004', label: '📑 5. Glue Report (KMI-PRD-004)' },
+    { id: 'viewIsoPrd009', label: '📑 6. Boiler Process Control (KMI-PRD-009)' },
+    { id: 'viewIsoPrd010', label: '📑 7. Sanding Progress ISO (KMI-PRD-010)' },
+    { id: 'viewNewProject', label: '🚀 New Project Tracker' },
+    { id: 'viewHubProduction', label: '🏭 Production Section Hub' },
+    { id: 'viewHubQcLab', label: '🧪 QC Lab Section Hub' },
+    { id: 'viewHubStaff', label: '👥 Staff Section Hub' },
+    { id: 'viewHubTechData', label: '📐 Tech Data Section Hub' },
+    { id: 'viewHubMechanical', label: '⚙️ KMI Engineering Hub' }
   ];
   const REPORT_PERM_DEFS = [
     { id: 'rep_stoppage', rep: 'stoppage', label: '⏱ Stoppage Report' },
@@ -12111,7 +12129,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { id: 'rep_workorders', rep: 'workorders', label: '🛠 Work Orders' },
     { id: 'rep_mech_demands', rep: 'mech_demands', label: '⚙️ Mechanical Demands' },
     { id: 'rep_vibration', rep: 'vibration', label: '📳 Vibration Analysis Report' },
-    { id: 'rep_shift_log', rep: 'shift_log', label: '📘 Shift Log Book' }
+    { id: 'rep_shift_log', rep: 'shift_log', label: '📘 Shift Log Book' },
+    { id: 'rep_section_summary', rep: 'section_summary', label: '📊 Section Summary Report' },
+    { id: 'rep_iso_prd003', rep: 'iso_prd003', label: '📑 ISO Defi Process (KMI-PRD-003)' },
+    { id: 'rep_iso_prd004', rep: 'iso_prd004', label: '📑 ISO Glue Report (KMI-PRD-004)' },
+    { id: 'rep_iso_prd005', rep: 'iso_prd005', label: '📑 ISO Forming Process (KMI-PRD-005)' },
+    { id: 'rep_iso_prd006', rep: 'iso_prd006', label: '📑 ISO Hot Press (KMI-PRD-006)' },
+    { id: 'rep_iso_prd008', rep: 'iso_prd008', label: '📑 ISO Production ShiftWise (KMI-PRD-008)' },
+    { id: 'rep_iso_prd009', rep: 'iso_prd009', label: '📑 ISO Boiler Process (KMI-PRD-009)' },
+    { id: 'rep_iso_prd010', rep: 'iso_prd010', label: '📑 ISO Sanding Progress (KMI-PRD-010)' },
+    { id: 'rep_sanding_prod', rep: 'sanding_prod', label: '🏭 Sanding Production Report' },
+    { id: 'rep_sanding_consumption', rep: 'sanding_consumption', label: '📊 Sanding Consumption Report' }
   ];
   function isAdminUser() { return activeUserRole === 'admin'; }
   function canEditOldReports() {
@@ -12124,12 +12152,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return false;
   }
   const RBAC_SECTION_META = [
-    { key: 'hub', label: '🏠 Hub & Home', mods: ['viewHome', 'viewDashboard', 'viewReports'] },
-    { key: 'production', label: '🏭 Production', mods: ['viewProdEntry', 'viewSorting', 'viewParams', 'viewSanding', 'viewShiftHandover', 'viewShiftLeaderboard', 'viewOeeCost'] },
+    { key: 'hub', label: '🏠 Hub & Home', mods: ['viewHome', 'viewDashboard', 'viewReports', 'viewHubProduction', 'viewHubQcLab', 'viewHubStaff', 'viewHubTechData', 'viewHubMechanical'] },
+    { key: 'production', label: '🏭 Production', mods: ['viewProdEntry', 'viewSorting', 'viewParams', 'viewShiftHandover', 'viewShiftLeaderboard', 'viewOeeCost'] },
+    { key: 'sanding', label: '🪚 Sanding Section', mods: ['viewHubSanding', 'viewSanding', 'viewSandingProd', 'viewSandingConsumption'] },
+    { key: 'iso', label: '📑 ISO Reports', mods: ['viewHubIsoReports', 'viewIsoPrd003', 'viewIsoPrd005', 'viewIsoPrd006', 'viewIsoPrd008', 'viewIsoPrd004', 'viewIsoPrd009', 'viewIsoPrd010'] },
     { key: 'consumption', label: '🧪 Consumption', mods: ['viewPowder'] },
     { key: 'qc', label: '🔬 QC Lab', mods: ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick'] },
     { key: 'staff', label: '👷 Staff', mods: ['viewLabour', 'viewStaff'] },
-    { key: 'maint', label: '🛠️ Maint & Mech', mods: ['viewMaint', 'viewMechDemands', 'viewVibration'] },
+    { key: 'maint', label: '🛠️ Maint & Mech', mods: ['viewMaint', 'viewMechDemands', 'viewVibration', 'viewNewProject'] },
     { key: 'tech', label: '📐 Tech Data', mods: ['viewElecMotors', 'viewMechDrawings', 'viewMechMachineData'] }
   ];
   const RBAC_REPORT_TO_SECTION = {
@@ -12139,7 +12169,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     qc: 'qc', qc_mech: 'qc', qc_phys: 'qc', wood: 'qc', wood_moist: 'qc',
     after_press_thick: 'qc', attendance: 'staff', labour: 'staff', staff: 'staff',
     workorders: 'maint', mech_demands: 'maint', vibration: 'maint',
-    elec_motors: 'tech', mech_drawings: 'tech', mech_machine_data: 'tech'
+    elec_motors: 'tech', mech_drawings: 'tech', mech_machine_data: 'tech',
+    section_summary: 'hub', sanding_prod: 'sanding', sanding_consumption: 'sanding',
+    iso_prd003: 'iso', iso_prd004: 'iso', iso_prd005: 'iso', iso_prd006: 'iso',
+    iso_prd008: 'iso', iso_prd009: 'iso', iso_prd010: 'iso'
   };
   const RBAC_MOD_TO_SECTION = {};
   RBAC_SECTION_META.forEach(function(s) { s.mods.forEach(function(m) { RBAC_MOD_TO_SECTION[m] = s.key; }); });
@@ -24347,19 +24380,20 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const p = (curPerms && typeof curPerms === 'object') ? curPerms : {};
     const saved = p['caps_' + itemId];
     if (saved && typeof saved === 'object') {
-      return { r: !!saved.r, rw: !!saved.rw, inp: !!saved.inp, dl: !!saved.dl };
+      const isHidden = (typeof saved.hide === 'boolean') ? saved.hide : (!saved.r && !saved.rw && !saved.inp && !saved.dl);
+      return { r: !!saved.r, rw: !!saved.rw, inp: !!saved.inp, dl: !!saved.dl, hide: isHidden };
     }
     const baseVal = p[itemId] || (itemId === 'viewHome' ? 'read' : (isReport ? 'read' : (defaultRole === 'readonly' ? 'read' : 'write')));
     const dlVal = isReport
       ? (p['dl_' + itemId.replace(/^rep_/, '')] !== 'none' && p.shareDownloadOldReports !== 'none')
       : (p['dl_' + itemId] !== 'none' && p.shareDownloadOldReports !== 'none');
     const noOld = p.editOldReports === 'none';
-    if (baseVal === 'none') return { r: false, rw: false, inp: false, dl: false };
-    if (baseVal === 'read') return { r: true, rw: false, inp: false, dl: dlVal };
-    if (baseVal === 'input') return { r: true, rw: false, inp: true, dl: dlVal };
+    if (baseVal === 'none') return { r: false, rw: false, inp: false, dl: false, hide: true };
+    if (baseVal === 'read') return { r: true, rw: false, inp: false, dl: dlVal, hide: false };
+    if (baseVal === 'input') return { r: true, rw: false, inp: true, dl: dlVal, hide: false };
     // write
-    if (noOld && !isReport) return { r: true, rw: false, inp: true, dl: dlVal };
-    return { r: true, rw: true, inp: false, dl: dlVal };
+    if (noOld && !isReport) return { r: true, rw: false, inp: true, dl: dlVal, hide: false };
+    return { r: true, rw: true, inp: false, dl: dlVal, hide: false };
   }
 
   function _getRbacMatrixGroups() {
@@ -24393,19 +24427,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   window.onRbacMatrixRowChk = function(itemId, col, chkEl) {
     const row = chkEl.closest('tr');
     if (!row) return;
-    if (col === 'rw' && chkEl.checked) {
-      const rBox = row.querySelector('input[data-col="r"]');
-      if (rBox) rBox.checked = true;
-    }
-    if (col === 'inp' && chkEl.checked) {
-      const rBox = row.querySelector('input[data-col="r"]');
-      if (rBox) rBox.checked = true;
-    }
-    if (col === 'r' && !chkEl.checked) {
-      // Unchecking Read leaves Input Only/DL optional if admin explicitly checks, or clears RW
-      const rwBox = row.querySelector('input[data-col="rw"]');
+    const hBox = row.querySelector('input[data-col="hide"]');
+    const rBox = row.querySelector('input[data-col="r"]');
+    const rwBox = row.querySelector('input[data-col="rw"]');
+    const inpBox = row.querySelector('input[data-col="inp"]');
+    const dlBox = row.querySelector('input[data-col="dl"]');
+    if (col === 'hide' && chkEl.checked) {
+      if (rBox) rBox.checked = false;
+      if (rwBox) rwBox.checked = false;
+      if (inpBox) inpBox.checked = false;
+      if (dlBox) dlBox.checked = false;
+    } else if (col !== 'hide' && chkEl.checked) {
+      if (hBox) hBox.checked = false;
+      if ((col === 'rw' || col === 'inp') && rBox) rBox.checked = true;
+    } else if (col === 'r' && !chkEl.checked) {
       if (rwBox && rwBox.checked) rwBox.checked = false;
     }
+    const anyOn = (rBox && rBox.checked) || (rwBox && rwBox.checked) || (inpBox && inpBox.checked) || (dlBox && dlBox.checked);
+    if (!anyOn && hBox && col !== 'hide') hBox.checked = true;
     syncRbacSectionHeaderChecks(row.getAttribute('data-sec'));
   };
 
@@ -24414,20 +24453,26 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.querySelectorAll('#rbacMatrixBody tr.rmx-item-row[data-sec="' + secKey + '"]').forEach(function(row) {
       const box = row.querySelector('input[data-col="' + col + '"]');
       if (box) box.checked = checked;
-      if (col === 'rw' && checked) {
-        const rBox = row.querySelector('input[data-col="r"]');
-        if (rBox) rBox.checked = true;
-      }
-      if (col === 'inp' && checked) {
-        const rBox = row.querySelector('input[data-col="r"]');
-        if (rBox) rBox.checked = true;
+      const hBox = row.querySelector('input[data-col="hide"]');
+      const rBox = row.querySelector('input[data-col="r"]');
+      const rwBox = row.querySelector('input[data-col="rw"]');
+      const inpBox = row.querySelector('input[data-col="inp"]');
+      const dlBox = row.querySelector('input[data-col="dl"]');
+      if (col === 'hide' && checked) {
+        if (rBox) rBox.checked = false;
+        if (rwBox) rwBox.checked = false;
+        if (inpBox) inpBox.checked = false;
+        if (dlBox) dlBox.checked = false;
+      } else if (col !== 'hide' && checked) {
+        if (hBox) hBox.checked = false;
+        if ((col === 'rw' || col === 'inp') && rBox) rBox.checked = true;
       }
     });
     syncRbacSectionHeaderChecks(secKey);
   };
 
   function syncRbacSectionHeaderChecks(secKey) {
-    const cols = ['r', 'rw', 'inp', 'dl'];
+    const cols = ['r', 'rw', 'inp', 'dl', 'hide'];
     const secRows = Array.from(document.querySelectorAll('#rbacMatrixBody tr.rmx-item-row[data-sec="' + secKey + '"]'));
     const hdrRow = document.querySelector('#rbacMatrixBody tr.rmx-sec-row[data-sec="' + secKey + '"]');
     if (!hdrRow || !secRows.length) return;
@@ -24472,21 +24517,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const bRW = row.querySelector('input[data-col="rw"]');
       const bInp = row.querySelector('input[data-col="inp"]');
       const bDL = row.querySelector('input[data-col="dl"]');
+      const bH = row.querySelector('input[data-col="hide"]');
       if (preset === 'rw_dl') {
         if (bR) bR.checked = true;
         if (bRW) bRW.checked = true;
         if (bInp) bInp.checked = false;
         if (bDL) bDL.checked = true;
+        if (bH) bH.checked = false;
       } else if (preset === 'read_dl') {
         if (bR) bR.checked = true;
         if (bRW) bRW.checked = false;
         if (bInp) bInp.checked = false;
         if (bDL) bDL.checked = true;
+        if (bH) bH.checked = false;
       } else if (preset === 'input_only') {
         if (bR) bR.checked = true;
         if (bRW) bRW.checked = false;
         if (bInp) bInp.checked = !isRep && id !== 'viewHome' && id !== 'viewDashboard' && id !== 'viewReports';
         if (bDL) bDL.checked = false;
+        if (bH) bH.checked = false;
       } else if (preset === 'attendance') {
         const isAtt = (id === 'viewLabour' || id === 'viewStaff' || id === 'rep_attendance');
         const isHome = (id === 'viewHome');
@@ -24494,12 +24543,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (bRW) bRW.checked = false;
         if (bInp) bInp.checked = (id === 'viewLabour' || id === 'viewStaff');
         if (bDL) bDL.checked = isAtt;
+        if (bH) bH.checked = !(isAtt || isHome);
       } else {
-        // clear
+        // clear / hide all
         if (bR) bR.checked = false;
         if (bRW) bRW.checked = false;
         if (bInp) bInp.checked = false;
         if (bDL) bDL.checked = false;
+        if (bH) bH.checked = true;
       }
     });
     if (eChk) eChk.checked = (preset === 'rw_dl');
@@ -24540,6 +24591,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '<td class="rmx-chk-col"><input type="checkbox" data-col="rw" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'rw\',this)" title="Toggle Read & Write for entire section"></td>' +
         '<td class="rmx-chk-col"><input type="checkbox" data-col="inp" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'inp\',this)" title="Toggle Input Only for entire section"></td>' +
         '<td class="rmx-chk-col"><input type="checkbox" data-col="dl" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'dl\',this)" title="Toggle Download & Share for entire section"></td>' +
+        '<td class="rmx-chk-col rmx-hide-cell"><input type="checkbox" data-col="hide" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'hide\',this)" title="Toggle Hide for entire section"></td>' +
       '</tr>';
       g.items.forEach(function(it) {
         const c = _deriveCapsFromPerms(curPerms, it.id, it.isReport, defaultRole);
@@ -24550,6 +24602,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           '<td class="rmx-chk-col"><input type="checkbox" data-col="rw"' + (c.rw ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'rw\',this)"></td>' +
           '<td class="rmx-chk-col"><input type="checkbox" data-col="inp"' + (c.inp ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'inp\',this)"></td>' +
           '<td class="rmx-chk-col"><input type="checkbox" data-col="dl"' + (c.dl ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'dl\',this)"></td>' +
+          '<td class="rmx-chk-col rmx-hide-cell"><input type="checkbox" data-col="hide"' + (c.hide ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'hide\',this)"></td>' +
         '</tr>';
       });
     });
@@ -24576,13 +24629,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const rw = !!(row.querySelector('input[data-col="rw"]') && row.querySelector('input[data-col="rw"]').checked);
       const inp = !!(row.querySelector('input[data-col="inp"]') && row.querySelector('input[data-col="inp"]').checked);
       const dl = !!(row.querySelector('input[data-col="dl"]') && row.querySelector('input[data-col="dl"]').checked);
-      pObj['caps_' + id] = { r: r, rw: rw, inp: inp, dl: dl };
-      if (isRep) {
+      const hide = !!(row.querySelector('input[data-col="hide"]') && row.querySelector('input[data-col="hide"]').checked);
+      pObj['caps_' + id] = { r: r, rw: rw, inp: inp, dl: dl, hide: hide };
+      if (hide) {
+        pObj[id] = 'none';
+        if (isRep && repKey) pObj['dl_' + repKey] = 'none';
+        else { pObj['dl_' + id] = 'none'; pObj['inp_' + id] = '0'; }
+      } else if (isRep) {
         pObj[id] = (r || rw || inp || dl) ? 'read' : 'none';
         if (repKey) pObj['dl_' + repKey] = dl ? 'allow' : 'none';
       } else {
         if (rw) pObj[id] = 'write';
-        else if (inp) pObj[id] = 'write'; // app treats write+editOldReports=none or per-mod input flag
+        else if (inp) pObj[id] = 'write';
         else if (r) pObj[id] = 'read';
         else pObj[id] = 'none';
         pObj['dl_' + id] = dl ? 'allow' : 'none';
@@ -36396,189 +36454,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     };
   }
 
-  // 1ST TEMPLATE: QUICK SHARE REPORT (MDF BOARD WEIGHT QUICK REPORT)
+  // 1ST TEMPLATE: QUICK SHARE REPORT (SANDING STICKS AND DUST WEIGHT REPORT)
   async function buildBoardWeightComparisonCanvas(opts) {
-    const m = _parseSandingReportMetrics(opts);
-    const W = 1080;
-    const rowH = 44;
-    const bundleTableH = 54 + Math.max(1, m.cleanRows.length) * rowH;
-    const H = Math.max(1380, 1020 + bundleTableH);
-    const c = document.createElement('canvas');
-    const _dpi = 3; c.width = W * _dpi; c.height = H * _dpi;
-    const ctx = c.getContext('2d'); ctx.scale(_dpi, _dpi); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-
-    function roundRect(x, y, w, h, r, fill, stroke) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.6; ctx.stroke(); }
-    }
-
-    ctx.fillStyle = '#eef4fa';
-    ctx.fillRect(0, 0, W, H);
-    roundRect(30, 24, W - 60, H - 48, 18, '#ffffff', '#cbd5e1');
-
-    // Top Navy Header
-    const hGrad = ctx.createLinearGradient(30, 24, W - 30, 165);
-    hGrad.addColorStop(0, '#0a3560'); hGrad.addColorStop(1, '#0f4c81');
-    roundRect(30, 24, W - 60, 144, 18, hGrad, null);
-    ctx.fillStyle = '#0c4070';
-    ctx.fillRect(30, 128, W - 60, 40);
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 34px Arial';
-    ctx.fillText('SANDING STICKS AND', 62, 74);
-    ctx.fillText('DUST WEIGHT REPORT', 62, 114);
-    ctx.fillStyle = '#bae6fd';
-    ctx.font = 'bold 16px Arial';
-    ctx.fillText('QUALITY CONTROL DEPARTMENT  •  ' + m.totalBoards + ' BOARDS', 62, 146);
-
-    if (typeof drawKmiCanvasHeaderLogo === 'function') await drawKmiCanvasHeaderLogo(ctx, W - 432, 46, 152, 56);
-
-    roundRect(W - 262, 46, 200, 62, 10, 'rgba(255,255,255,0.12)', '#7dd3fc');
-    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 13px Arial';
-    ctx.fillText('SHIFT:', W - 246, 68);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px Arial';
-    ctx.fillText(m.shiftVal + ' SHIFT', W - 246, 95);
-
-    // Date / Time / Shift Bar
-    let y = 186;
-    roundRect(56, y, W - 112, 48, 12, '#f8fafc', '#cbd5e1');
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial';
-    ctx.fillText('DATE:  ' + m.fmtDate, 80, y + 30);
-    ctx.fillText('TIME:  ' + m.timeVal, 440, y + 30);
-    ctx.fillText(m.shiftHours, 770, y + 30);
-
-    // 4 KPI Cards
-    y += 66;
-    const gap = 14, kW = (W - 112 - gap * 3) / 4;
-    const kpis = [
-      ['UN-SANDED AVG / BD', m.avgU.toFixed(3) + ' kg', 'Total: ' + m.sumU.toFixed(2) + ' kg (' + m.boardsU + ' Bds)', '#0f172a'],
-      ['SANDED AVG / BD', m.avgS.toFixed(3) + ' kg', 'Total: ' + m.sumS.toFixed(2) + ' kg (' + m.yieldPct.toFixed(1) + '%)', '#0a4a82'],
-      ['TOTAL WASTAGE / BD', m.avgD.toFixed(3) + ' kg', (m.hasWasteTarget ? ('Target: ' + m.wasteTargetKg.toFixed(3) + ' kg | ' + (m.wasteIsHigh ? ('▲ HIGH +' + m.wasteDiffKg.toFixed(3)) : ('▼ OK ' + m.wasteDiffKg.toFixed(3)))) : (m.sumCombined > 0 && m.sumPatti === 0 && m.sumDust === 0 ? ('Patti+Dust (Combined): ' + m.avgCombined.toFixed(3) + ' kg') : ('Patti: ' + m.avgPatti.toFixed(3) + ' | Dust: ' + m.avgDust.toFixed(3) + ' kg'))), m.wasteIsHigh ? '#dc2626' : '#15803d'],
-      ['AVG SANDING MARGIN', m.avgMarginVal.toFixed(2) + ' mm', 'Press: ' + m.avgUnsandTh.toFixed(2) + ' | Sand: ' + m.avgSandTh.toFixed(2) + ' mm', '#c2410c']
-    ];
-    kpis.forEach(function(k, i) {
-      const kx = 56 + i * (kW + gap);
-      const _isWasteCard = (i === 2 && m.hasWasteTarget);
-      roundRect(kx, y, kW, 110, 12, _isWasteCard ? (m.wasteIsHigh ? '#fef2f2' : '#f0fdf4') : '#f8fafc', _isWasteCard ? (m.wasteIsHigh ? '#ef4444' : '#22c55e') : '#cbd5e1');
-      ctx.fillStyle = '#475569'; ctx.font = 'bold 12px Arial';
-      ctx.fillText(k[0], kx + 14, y + 26);
-      ctx.fillStyle = k[3]; ctx.font = 'bold 28px Arial';
-      ctx.fillText(k[1], kx + 14, y + 66);
-      ctx.fillStyle = '#64748b'; ctx.font = '12px Arial';
-      ctx.fillText(k[2], kx + 14, y + 92);
-    });
-
-    // BUNDLE & BOARD WEIGHT DETAILS
-    y += 136;
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px Arial';
-    ctx.fillText('BUNDLE & BOARD WEIGHT DETAILS (' + m.totalBoards + ' BOARDS)', 56, y);
-    y += 14;
-    roundRect(56, y, W - 112, 46, 10, '#0c2d52', null);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
-    const bCols = [78, 134, 240, 356, 474, 594, 710, 818, 940];
-    ctx.font = 'bold 12px Arial';
-    ['S#', 'BDS', 'UNSAND (kg)', 'SANDED (kg)', 'UNSAND (mm)', 'SANDED (mm)', 'PATTI', 'DUST', 'DIFF (kg)'].forEach(function(h, idx) {
-      ctx.fillText(h, bCols[idx], y + 28);
-    });
-    y += 46;
-    if (!m.cleanRows.length) {
-      ctx.fillStyle = '#64748b'; ctx.font = '16px Arial';
-      ctx.fillText('No boards entered.', W / 2, y + 28);
-      y += rowH;
-    } else {
-      m.cleanRows.forEach(function(r, idx) {
-        ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f1f6fc';
-        ctx.fillRect(56, y, W - 112, rowH);
-        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(56, y + rowH); ctx.lineTo(W - 56, y + rowH); ctx.stroke();
-        ctx.fillStyle = '#0f172a'; ctx.font = '14.5px Arial';
-        ctx.fillText(String(r.no), bCols[0], y + 28);
-        ctx.fillText(String(r.sheets), bCols[1], y + 28);
-        ctx.fillText(r.u.toFixed(2), bCols[2], y + 28);
-        ctx.fillText(r.s.toFixed(2), bCols[3], y + 28);
-        ctx.fillStyle = r.unsandTh > 0 ? '#0f172a' : '#94a3b8';
-        ctx.fillText(r.unsandTh > 0 ? r.unsandTh.toFixed(2) : '—', bCols[4], y + 28);
-        ctx.fillStyle = r.sandTh > 0 ? '#0f172a' : '#94a3b8';
-        ctx.fillText(r.sandTh > 0 ? r.sandTh.toFixed(2) : '—', bCols[5], y + 28);
-        ctx.fillStyle = '#0f172a';
-        ctx.fillText(r.combined ? 'P+D' : r.st.toFixed(2), bCols[6], y + 28);
-        ctx.fillText(r.combined ? 'Comb' : r.du.toFixed(2), bCols[7], y + 28);
-        ctx.font = 'bold 14.5px Arial';
-        ctx.fillText(r.d.toFixed(2) + (r.combined ? '*' : ''), bCols[8], y + 28);
-        y += rowH;
-      });
-    }
-
-    // PER-BOARD WEIGHT BREAKDOWN
-    y += 34;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px Arial';
-    ctx.fillText('PER-BOARD WEIGHT BREAKDOWN', 56, y);
-    y += 14;
-    roundRect(56, y, W - 112, 46, 10, '#0c2d52', null);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px Arial';
-    ctx.fillText('PARAMETER', 80, y + 28);
-    ctx.fillText('PER-BOARD AVG', 450, y + 28);
-    ctx.fillText('TOTAL (' + m.totalBoards + ' BOARDS)', 760, y + 28);
-    y += 46;
-    const pbRows = [
-      ['Un-Sanded Board Weight', m.avgU.toFixed(3) + ' kg/bd', m.sumU.toFixed(2) + ' kg'],
-      ['Sanded Net Board Weight', m.avgS.toFixed(3) + ' kg/bd', m.sumS.toFixed(2) + ' kg'],
-      ['Stick (Patti) Weight', m.sumCombined > 0 && m.sumPatti === 0 ? 'Not entered' : (m.avgPatti.toFixed(3) + ' kg/bd'), m.sumCombined > 0 && m.sumPatti === 0 ? 'Combined below' : (m.sumPatti.toFixed(2) + ' kg')],
-      ['Sanding Dust Weight', m.sumCombined > 0 && m.sumDust === 0 ? 'Not split' : (m.avgDust.toFixed(3) + ' kg/bd'), m.sumCombined > 0 && m.sumDust === 0 ? 'Combined below' : (m.sumDust.toFixed(2) + ' kg')],
-      (m.sumCombined > 0 ? ['Patti + Dust (Combined)', m.avgCombined.toFixed(3) + ' kg/bd', m.sumCombined.toFixed(2) + ' kg'] : null),
-      ['Total Wastage (Diff)', m.avgD.toFixed(3) + ' kg/bd', m.sumD.toFixed(2) + ' kg']
-    ].filter(Boolean);
-    pbRows.forEach(function(pr, idx) {
-      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
-      ctx.fillRect(56, y, W - 112, 44);
-      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(56, y + 44); ctx.lineTo(W - 56, y + 44); ctx.stroke();
-      ctx.fillStyle = '#0f172a'; ctx.font = '16px Arial';
-      ctx.fillText(pr[0], 80, y + 28);
-      ctx.font = 'bold 16px Arial';
-      ctx.fillText(pr[1], 450, y + 28);
-      ctx.font = '16px Arial';
-      ctx.fillText(pr[2], 760, y + 28);
-      y += 44;
-    });
-
-    // THICKNESS DETAILS
-    y += 32;
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px Arial';
-    ctx.fillText('THICKNESS DETAILS', 56, y);
-    y += 14;
-    roundRect(56, y, W - 112, 46, 10, '#0c2d52', null);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px Arial';
-    ctx.fillText('PARAMETER', 80, y + 28);
-    ctx.fillText('MEASURED VALUE', 650, y + 28);
-    y += 46;
-    const thRows = [
-      ['After Press Average Thickness', m.avgUnsandTh.toFixed(2) + ' mm'],
-      ['After Sanding Average Thickness', m.avgSandTh.toFixed(2) + ' mm'],
-      ['Average Sanding Margin', m.avgMarginVal.toFixed(2) + ' mm']
-    ];
-    thRows.forEach(function(tr, idx) {
-      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
-      ctx.fillRect(56, y, W - 112, 44);
-      ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(56, y + 44); ctx.lineTo(W - 56, y + 44); ctx.stroke();
-      ctx.fillStyle = '#0f172a'; ctx.font = '16px Arial';
-      ctx.fillText(tr[0], 80, y + 28);
-      ctx.font = 'bold 16px Arial';
-      ctx.fillText(tr[1], 650, y + 28);
-      y += 44;
-    });
-
-    if (typeof drawKmiCanvasWatermark === 'function') await drawKmiCanvasWatermark(ctx, W, H, false);
-    return c;
+    // Share full Sanding Sticks and Dust Weight Report layout so Quick Report & Major Report have 100% parity:
+    // header target pill, "1 BATCH (N BOARDS)", per-board UNSAND/SANDED thickness (mm), HIGH/LOW highlighting,
+    // yellow AVERAGE/TOTAL row, Board-by-Board bar chart vs target, and Thickness & Mass Balance breakdown.
+    return buildSandingFullYieldCanvas(opts);
   }
-
   // 2ND TEMPLATE: FULL FINAL REPORT FOR DOWNLOAD, PRINT, PDF & REPORTS (SOP: KMI-QC-005)
   async function buildSandingFullYieldCanvas(opts) {
     const m = _parseSandingReportMetrics(opts);
@@ -50159,6 +50041,12 @@ setInterval(function() {
     border-radius: 999px !important;
     height: 28px !important;
   }
+</style>
+
+<style id="kmiRbacHideColV1">
+  #rbacMatrixTable th.rmx-hide-hdr { color: #fca5a5 !important; }
+  #rbacMatrixTable td.rmx-hide-cell input[type="checkbox"] { accent-color: #ef4444; }
+  #rbacMatrixTable td.rmx-hide-cell { background: rgba(239, 68, 68, 0.04); }
 </style>
 </body>
 </html>
