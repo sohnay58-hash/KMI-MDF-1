@@ -17552,36 +17552,79 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
     }
 
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+    const cachedModel = (localStorage.getItem('kmi_gemini_working_model') || '').trim();
+    let modelsToTry = cachedModel
+      ? [cachedModel, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']
+      : ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+    modelsToTry = modelsToTry.filter(function(m, i, a) { return m && a.indexOf(m) === i; });
+
+    const _tryModel = async function(mName) {
+      const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(mName) + ':generateContent?key=' + encodeURIComponent(apiKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: parts }],
+          generationConfig: { temperature: 0, responseMimeType: 'application/json' }
+        })
+      });
+      if (!resp.ok) {
+        const errBody = await resp.text().catch(function() { return ''; });
+        throw new Error(mName + ' HTTP ' + resp.status + (errBody ? (': ' + errBody.replace(/\s+/g, ' ').slice(0, 120)) : ''));
+      }
+      const data = await resp.json();
+      const rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+      const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+      const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
+      if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+        try { localStorage.setItem('kmi_gemini_working_model', mName); } catch (e) {}
+        return parsed;
+      }
+      throw new Error(mName + ' returned empty JSON');
+    };
+
     let lastErr = null;
-    for (let mi = 0; mi < models.length; mi++) {
+    for (let mi = 0; mi < modelsToTry.length; mi++) {
       try {
-        const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[mi] + ':generateContent?key=' + encodeURIComponent(apiKey), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: parts }],
-            generationConfig: { temperature: 0, responseMimeType: 'application/json' }
-          })
-        });
-        if (!resp.ok) {
-          const errBody = await resp.text().catch(function() { return ''; });
-          lastErr = new Error(models[mi] + ' HTTP ' + resp.status + (errBody ? (': ' + errBody.slice(0, 140)) : ''));
-          continue;
-        }
-        const data = await resp.json();
-        const rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
-        const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-        const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
-        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-          return parsed;
-        }
-        lastErr = new Error(models[mi] + ' returned empty JSON');
+        return await _tryModel(modelsToTry[mi]);
       } catch (mErr) {
         lastErr = mErr;
       }
     }
+
+    // Auto-discover available Gemini models for this API key (same as ISO Reports module)
+    try {
+      const lResp = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey));
+      if (lResp.ok) {
+        const lJson = await lResp.json();
+        const avail = (lJson.models || [])
+          .filter(function(m) {
+            return Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.indexOf('generateContent') >= 0 &&
+              /gemini/i.test(m.name || '') &&
+              !/embedding|tts|imagen|veo|aqa|robotics|computer-use/i.test(m.name || '');
+          })
+          .map(function(m) { return String(m.name).replace(/^models\//, ''); })
+          .filter(function(m) { return modelsToTry.indexOf(m) === -1; });
+        avail.sort(function(a, b) {
+          const score = function(n) {
+            if (/2\.5.*flash(?!-lite)/i.test(n)) return 100;
+            if (/2\.0.*flash/i.test(n)) return 90;
+            if (/flash/i.test(n)) return 75;
+            return 50;
+          };
+          return score(b) - score(a);
+        });
+        for (let di = 0; di < Math.min(4, avail.length); di++) {
+          try {
+            return await _tryModel(avail[di]);
+          } catch (dErr) {
+            lastErr = dErr;
+          }
+        }
+      }
+    } catch (discErr) {}
+
     throw (lastErr || new Error('All Gemini models failed'));
   }
 
@@ -17606,6 +17649,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Detecting...'; }
     let usedEngine = '';
+    window._vpdLastAiError = '';
     try {
       let merged = {};
       if (extractedText && extractedText.length > 20) {
@@ -17686,7 +17730,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         }
       }
       if (typeof KMIToast === 'function') {
-        KMIToast(filled > 0 ? ('⚡ Auto-filled ' + filled + ' DAX field(s)' + (usedEngine ? ' (' + usedEngine + ')' : '') + '!') : (!hasAiKey ? '⚠ Set 🔑 AI Key for exact photo detection' : '⚠ Could not detect values — check clarity or connection'));
+        KMIToast(filled > 0 ? ('⚡ Auto-filled ' + filled + ' DAX field(s)' + (usedEngine ? ' (' + usedEngine + ')' : '') + '!') : (!hasAiKey ? '⚠ Set 🔑 AI Key for exact photo detection' : ('⚠ Detect failed: ' + (window._vpdLastAiError || 'No text found in image'))));
       }
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '⚡ Auto-Fetch & Detect Data'; }
