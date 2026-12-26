@@ -6622,13 +6622,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         </button>
         <div class="nav-submenu">
           <button type="button" class="dock-tab sidebar-item" data-view="viewVibration" onclick="switchView('viewVibration', this)"><span class="sidebar-item-label">📳 Vibration Analysis</span></button>
-          <button type="button" class="dock-tab sidebar-item" data-view="viewElecMotors" onclick="switchView('viewElecMotors', this)"><span class="sidebar-item-label">⚡ Electrical Motors Data</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewMechDrawings" onclick="switchView('viewMechDrawings', this)"><span class="sidebar-item-label">📐 Mechanical Drawings</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewMechMachineData" onclick="switchView('viewMechMachineData', this)"><span class="sidebar-item-label">🔩 Machine Mechanical Data</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewMechDemands" onclick="switchView('viewMechDemands', this)"><span class="sidebar-item-label">📋 Demands Follow up</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewNewProject" onclick="switchView('viewNewProject', this)"><span class="sidebar-item-label">🚀 New Project</span></button>
         </div>
       </div>
+      <div class="nav-group" data-group="electrical">
+        <button type="button" class="nav-group-btn" data-hub-view="viewHubElectrical" onclick="openSectionGroup(this, 'viewHubElectrical')">
+          <span class="sidebar-item-label">⚡ Electrical</span>
+          <span class="nav-badge group-badge" id="elecNavBadge" style="display:none;">0</span>
+          <span class="nav-group-caret">▾</span>
+        </button>
+        <div class="nav-submenu">
+          <button type="button" class="dock-tab sidebar-item" data-view="viewElecMotors" onclick="switchView('viewElecMotors', this)"><span class="sidebar-item-label">⚡ Electrical Motors Data</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewElecConsumption" onclick="switchView('viewElecConsumption', this)"><span class="sidebar-item-label">🔌 Electricity Consumption</span></button>
+        </div>
+      </div>
+
       <div class="nav-group" data-group="sanding">
         <button type="button" class="nav-group-btn" data-hub-view="viewHubSanding" onclick="openSectionGroup(this, 'viewHubSanding')">
           <span class="sidebar-item-label">🪚 Sanding</span>
@@ -7567,7 +7578,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <section id="viewPowder" class="view-pane">
     <div class="card-3d" style="margin-bottom:12px;">
       <div class="card-header" style="margin-bottom:0; padding-bottom:0; border-bottom:none;">
-        <h2>📈 3. CONSUMPTION — POWDER, GLUE, WOOD &amp; ELECTRICITY</h2>
+        <h2>📈 3. CONSUMPTION — POWDER, GLUE &amp; WOOD</h2>
         <span class="ai-pill ai-pill-green">UNIFIED CONSUMPTION HUB</span>
       </div>
     </div>
@@ -7576,7 +7587,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       <button type="button" id="consTabAll" class="btn-outline btn-xs" style="display:none;" onclick="focusConsumptionStream('all')">← All Consumption</button>
       <button type="button" id="consTabCaCO3" class="btn-primary btn-xs" onclick="focusConsumptionStream('caco3')">⚪ Calcium Carbonate</button>
       <button type="button" id="consTabGlue" class="btn-outline btn-xs" onclick="focusConsumptionStream('glue')">🧪 Glue Consumption</button>
-      <button type="button" id="consTabElec" class="btn-outline btn-xs" onclick="focusConsumptionStream('electricity')">⚡ Electricity Consumption</button>
     </div>
     <div id="consPanelCaCO3">
     <div class="kpi-grid-5">
@@ -7651,11 +7661,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Night Feeding Screw Freq (Hz)</label><input type="number" step="0.1" id="powNightScrewFreq" placeholder="40"></div>
         <div class="f-group"><label>Day Feeding Pump Freq (Hz)</label><input type="number" step="0.1" id="powDayPumpFreq" placeholder="15"></div>
         <div class="f-group"><label>Night Feeding Pump Freq (Hz)</label><input type="number" step="0.1" id="powNightPumpFreq" placeholder="15"></div>
-        <div class="f-group"><label>Day Glue (kg/bd)</label><input type="number" step="0.01" id="powDayGlue" placeholder="4.80"></div>
-        <div class="f-group"><label>Night Glue (kg/bd)</label><input type="number" step="0.01" id="powNightGlue" placeholder="4.85"></div>
         <div class="f-group"><label>Day Presses (Total)</label><input type="number" id="powDayPress" placeholder="0" readonly style="opacity:0.85;"></div>
         <div class="f-group"><label>Night Presses (Total)</label><input type="number" id="powNightPress" placeholder="0" readonly style="opacity:0.85;"></div>
-        <div class="f-group"><label>Power (kWh / m³)</label><input type="number" step="0.1" id="powPowerKwh" placeholder="164.3"></div>
       </div>
       <div class="grid-2" style="margin-bottom:12px;">
         <div class="card-3d" style="border-top:3px solid var(--amber); padding:12px;">
@@ -7780,69 +7787,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
     </div><!-- /#consPanelGlue -->
 
-    <!-- DEDICATED ELECTRICITY CONSUMPTION PANEL -->
-    <div id="consPanelElectricity" style="display:none;">
-      <div class="kpi-grid-5" style="margin-bottom:12px;">
-        <div class="kpi-tile">
-          <div class="lbl">Per Shift Avg (kWh)</div>
-          <div class="val" id="kpiElecPerShift" style="color:var(--accent);">0.0</div>
-          <div class="sub" id="kpiElecShiftCnt">0 Shifts logged</div>
-        </div>
-        <div class="kpi-tile">
-          <div class="lbl">Last 24h / Weekly Total</div>
-          <div class="val" id="kpiElecDaily" style="color:var(--emerald); font-size:18px;">0 kWh</div>
-          <div class="sub" id="kpiElecWeekly">7-Day Weekly: 0 kWh</div>
-        </div>
-        <div class="kpi-tile">
-          <div class="lbl">Monthly Units (kWh)</div>
-          <div class="val" id="kpiElecMonthly" style="color:var(--amber);">0</div>
-          <div class="sub" id="kpiElecMonthAvgDay">Daily Avg: 0 kWh</div>
-        </div>
-        <div class="kpi-tile">
-          <div class="lbl">Unit / Board (kWh/bd)</div>
-          <div class="val" id="kpiElecPerBd" style="color:var(--accent-2);">0.00</div>
-          <div class="sub" id="kpiElecProdBds">Prod: 0 Boards</div>
-        </div>
-        <div class="kpi-tile">
-          <div class="lbl">Electricity Cost / m³</div>
-          <div class="val" id="kpiElecCostM3" style="color:var(--rose);">PKR 0</div>
-          <div class="sub" id="kpiElecKwhM3">0.00 kWh/m³ • Rate: 0</div>
-        </div>
-      </div>
 
-      <div class="card-3d no-print" style="margin-bottom:12px;">
-        <div class="card-header">
-          <h2>⚡ Electricity Consumption Entry</h2>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <label style="font-size:11px; color:var(--text-2); display:flex; align-items:center; gap:4px; margin:0;">
-              Rate (PKR/kWh):
-              <input type="number" step="0.5" min="0" id="consElecRate" style="width:76px; padding:4px 6px; min-height:28px;" onchange="saveConsElecRate()">
-            </label>
-            <span class="badge b-amber" id="elecEditModeBadge" style="display:none;">Editing Electricity Entry</span>
-            <button type="button" class="btn-xs" onclick="resetElecForm()">+ Clear / New</button>
-          </div>
-        </div>
-        <input type="hidden" id="editElecId" value="">
-        <div class="field-grid" style="margin-bottom:10px; max-width:720px;">
-          <div class="f-group"><label>Date *</label><input type="date" id="elecDate"></div>
-          <div class="f-group"><label>Shift *</label><select id="elecShift"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select></div>
-          <div class="f-group"><label>Unit Consumed (kWh) *</label><input type="number" step="0.1" min="0" id="elecUnits" placeholder="0"></div>
-        </div>
-        <button type="button" class="btn-success" onclick="saveElecLog()">✔ Save Electricity Entry</button>
-      </div>
-
-      <div class="card-3d">
-        <div class="card-header"><h2>📋 Saved Electricity Ledger (Shift / Daily / Weekly / Monthly)</h2></div>
-        <div class="tbl-box">
-          <table>
-            <thead>
-              <tr><th>Date</th><th>Shift</th><th>Unit Consumed (kWh)</th><th>Est. Cost (PKR)</th><th class="no-print">Edit / Del</th></tr>
-            </thead>
-            <tbody id="elecLedgerBody"><tr><td colspan="5">No electricity entries yet.</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-    </div><!-- /#consPanelElectricity -->
   </section>
   <!-- ========================================================= -->
   <!-- VIEW 4: MODULE 4 — QC MECHANICAL & MOISTURE (WITH EDIT)   -->
@@ -9016,6 +8961,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <span class="badge b-amber" id="woEditModeBadge" style="display:none;">Editing Work Order</span>
           <button type="button" class="btn-outline btn-xs" onclick="exportAllWorkOrdersReport('pdf')">📄 Download Report PDF</button>
           <button type="button" class="btn-outline btn-xs" onclick="exportAllWorkOrdersReport('jpeg')">🖼 Report JPEG</button>
+          <button type="button" class="btn-outline btn-xs" onclick="exportWorkOrdersExcel(false)">📊 Download Excel</button>
           <button type="button" class="btn-success btn-xs" onclick="exportAllWorkOrdersReport('whatsapp')">📲 Share WhatsApp</button>
           <button type="button" class="btn-xs" onclick="resetWorkOrderForm()">+ Clear / New</button>
         </div>
@@ -9131,7 +9077,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:11px; color:var(--text-2);">
         <span>Includes KMI Logo, Diagonal Watermark &amp; Urdu RTL Layout. Leave Date blank for all dates.</span>
-        <button type="button" class="btn-xs" onclick="resetWoShareFilters()">↺ Reset Filters</button>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn-outline btn-xs" onclick="exportWorkOrdersExcel(true)">📊 Export Filtered Excel (.xlsx)</button>
+          <button type="button" class="btn-xs" onclick="resetWoShareFilters()">↺ Reset Filters</button>
+        </div>
       </div>
     </div>
 
@@ -10283,6 +10232,124 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   <!-- ========================================================= -->
   <!-- TECH DATA SUB-SECTION: ELECTRICAL MOTORS DATA (KMI-EL-001)-->
   <!-- ========================================================= -->
+  <!-- ========================================================= -->
+  <!-- SECTION HUB: ELECTRICAL                                   -->
+  <!-- ========================================================= -->
+  <section id="viewHubElectrical" class="view-pane">
+    <div class="card-3d" style="margin-bottom:14px;">
+      <div class="card-header" style="margin-bottom:0; padding-bottom:0; border-bottom:none;">
+        <div>
+          <h2 style="margin:0;">⚡ ELECTRICAL SECTION HUB</h2>
+          <div style="font-size:11px; color:var(--text-3); margin-top:2px;">KMI-MDF-1 • Motor Daily Running Load &amp; Electricity Consumption Control</div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <span class="ai-pill ai-pill-cyan" id="hubElecPill">0 MOTORS</span>
+          <button type="button" class="btn-primary btn-xs" onclick="switchView('viewElecMotors')">⚡ Open Motor Data</button>
+          <button type="button" class="btn-amber btn-xs" onclick="switchView('viewElecConsumption')">🔌 Electricity Consumption</button>
+        </div>
+      </div>
+    </div>
+    <div id="hubElectricalGrid" class="ai-col-grid" style="grid-template-columns:repeat(auto-fit, minmax(300px, 440px)); gap:14px;">
+      <div class="card-3d" style="cursor:pointer; border-top:3px solid var(--accent);" onclick="switchView('viewElecMotors')">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:14.5px; color:var(--text-1);">⚡ Electrical Motors Data</strong>
+          <span class="badge b-cyan" id="hubElecMotorBadge">0 Motors</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-2); margin-bottom:10px;">Section-by-section motor inventory (KMI-EL-001), daily running load entry (default 0), day-by-day history &amp; load %.</div>
+        <div id="hubElecMotorStats" style="font-size:11.5px; color:var(--accent); font-weight:700;">Open Motors →</div>
+      </div>
+      <div class="card-3d" style="cursor:pointer; border-top:3px solid var(--amber);" onclick="switchView('viewElecConsumption')">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:14.5px; color:var(--text-1);">🔌 Electricity Consumption</strong>
+          <span class="badge b-amber" id="hubElecConsBadge">0 Shifts</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-2); margin-bottom:10px;">Shift / Daily / Weekly / Monthly kWh consumption, units per board, electricity cost per m³ &amp; ledger.</div>
+        <div id="hubElecConsStats" style="font-size:11.5px; color:var(--amber); font-weight:700;">Open Electricity Consumption →</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- ELECTRICAL MODULE 2: ELECTRICITY CONSUMPTION              -->
+  <!-- ========================================================= -->
+  <section id="viewElecConsumption" class="view-pane">
+    <div class="card-3d" style="margin-bottom:12px;">
+      <div class="card-header" style="margin-bottom:0; padding-bottom:0; border-bottom:none;">
+        <div>
+          <h2 style="margin:0;">🔌 ELECTRICITY CONSUMPTION</h2>
+          <div style="font-size:11px; color:var(--text-3); margin-top:2px;">KMI-MDF-1 • Shift / Daily / Weekly / Monthly kWh Units, Cost per m³ &amp; Ledger</div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <button type="button" class="btn-outline btn-xs" onclick="switchView('viewHubElectrical')">← Electrical Hub</button>
+          <button type="button" class="btn-primary btn-xs" onclick="switchView('viewElecMotors')">⚡ Motor Data</button>
+        </div>
+      </div>
+    </div>
+    <!-- DEDICATED ELECTRICITY CONSUMPTION PANEL -->
+    <div id="consPanelElectricity" style="display:block;">
+      <div class="kpi-grid-5" style="margin-bottom:12px;">
+        <div class="kpi-tile">
+          <div class="lbl">Per Shift Avg (kWh)</div>
+          <div class="val" id="kpiElecPerShift" style="color:var(--accent);">0.0</div>
+          <div class="sub" id="kpiElecShiftCnt">0 Shifts logged</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="lbl">Last 24h / Weekly Total</div>
+          <div class="val" id="kpiElecDaily" style="color:var(--emerald); font-size:18px;">0 kWh</div>
+          <div class="sub" id="kpiElecWeekly">7-Day Weekly: 0 kWh</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="lbl">Monthly Units (kWh)</div>
+          <div class="val" id="kpiElecMonthly" style="color:var(--amber);">0</div>
+          <div class="sub" id="kpiElecMonthAvgDay">Daily Avg: 0 kWh</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="lbl">Unit / Board (kWh/bd)</div>
+          <div class="val" id="kpiElecPerBd" style="color:var(--accent-2);">0.00</div>
+          <div class="sub" id="kpiElecProdBds">Prod: 0 Boards</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="lbl">Electricity Cost / m³</div>
+          <div class="val" id="kpiElecCostM3" style="color:var(--rose);">PKR 0</div>
+          <div class="sub" id="kpiElecKwhM3">0.00 kWh/m³ • Rate: 0</div>
+        </div>
+      </div>
+
+      <div class="card-3d no-print" style="margin-bottom:12px;">
+        <div class="card-header">
+          <h2>⚡ Electricity Consumption Entry</h2>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label style="font-size:11px; color:var(--text-2); display:flex; align-items:center; gap:4px; margin:0;">
+              Rate (PKR/kWh):
+              <input type="number" step="0.5" min="0" id="consElecRate" style="width:76px; padding:4px 6px; min-height:28px;" onchange="saveConsElecRate()">
+            </label>
+            <span class="badge b-amber" id="elecEditModeBadge" style="display:none;">Editing Electricity Entry</span>
+            <button type="button" class="btn-xs" onclick="resetElecForm()">+ Clear / New</button>
+          </div>
+        </div>
+        <input type="hidden" id="editElecId" value="">
+        <div class="field-grid" style="margin-bottom:10px; max-width:720px;">
+          <div class="f-group"><label>Date *</label><input type="date" id="elecDate"></div>
+          <div class="f-group"><label>Shift *</label><select id="elecShift"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select></div>
+          <div class="f-group"><label>Unit Consumed (kWh) *</label><input type="number" step="0.1" min="0" id="elecUnits" placeholder="0"></div>
+        </div>
+        <button type="button" class="btn-success" onclick="saveElecLog()">✔ Save Electricity Entry</button>
+      </div>
+
+      <div class="card-3d">
+        <div class="card-header"><h2>📋 Saved Electricity Ledger (Shift / Daily / Weekly / Monthly)</h2></div>
+        <div class="tbl-box">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Shift</th><th>Unit Consumed (kWh)</th><th>Est. Cost (PKR)</th><th class="no-print">Edit / Del</th></tr>
+            </thead>
+            <tbody id="elecLedgerBody"><tr><td colspan="5">No electricity entries yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /#consPanelElectricity -->
+  </section>
+
   <section id="viewElecMotors" class="view-pane">
     <div id="subStripTech1" class="sub-nav-strip"></div>
 
@@ -10294,6 +10361,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <span class="ai-pill ai-pill-cyan" id="emFilterCountBadge">0 Motors</span>
+          <button type="button" class="btn-outline btn-xs" onclick="switchView('viewHubElectrical')">← Electrical Hub</button>
+          <button type="button" class="btn-amber btn-xs" onclick="switchView('viewElecConsumption')">🔌 Electricity</button>
           <button type="button" class="btn-primary btn-xs" onclick="printElecMotorsReport()">🖨 Print / PDF</button>
           <button type="button" class="btn-primary btn-xs" onclick="downloadElecMotorsPDF()">📄 Download PDF</button>
           <button type="button" class="btn-success btn-xs" onclick="shareElecMotorsJpeg()">📲 Quick Share JPEG</button>
@@ -10428,6 +10497,26 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <input type="text" id="emFilterSearch" class="inp" placeholder="Type to filter..." oninput="renderElecMotorsTable()">
           </div>
         </div>
+      </div>
+
+      <!-- Daily Running Load Entry Bar (Section-by-Section Day-by-Day) -->
+      <div class="card-3d" style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.32); margin-bottom:12px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="font-size:12.5px; color:var(--emerald);">📅 Daily Motor Running Load</strong>
+            <button type="button" class="btn-outline btn-xs" onclick="shiftEmDailyDate(-1)" title="Previous Day">‹</button>
+            <input type="date" id="emDailyDate" class="inp" style="width:148px; padding:4px 8px; font-size:12px; font-weight:700;" onchange="onEmDailyDateChange()">
+            <button type="button" class="btn-outline btn-xs" onclick="shiftEmDailyDate(1)" title="Next Day">›</button>
+            <button type="button" class="btn-outline btn-xs" onclick="setEmDailyDateToday()">Today</button>
+            <span class="badge b-emerald" id="emDailySavedBadge">0 Logged</span>
+          </div>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn-outline btn-xs" onclick="toggleAllEmSections(true)">➕ Expand All</button>
+            <button type="button" class="btn-outline btn-xs" onclick="toggleAllEmSections(false)">➖ Minimize All</button>
+            <button type="button" class="btn-success btn-xs" onclick="saveEmDailyLoadSnapshot()">💾 Save Day's Load</button>
+          </div>
+        </div>
+        <div id="emDailyHistoryStrip" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center; font-size:11px; color:var(--text-3);"></div>
       </div>
 
       <!-- Motors Data Table -->
@@ -10710,6 +10799,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="btn-outline btn-xs" onclick="exportNewJobsProjectsReport('pdf')">📄 Download PDF</button>
           <button type="button" class="btn-outline btn-xs" onclick="exportNewJobsProjectsReport('jpeg')">🖼 HD JPEG</button>
+          <button type="button" class="btn-outline btn-xs" onclick="exportNewJobsProjectsExcel(true)">📊 Download Excel</button>
           <button type="button" class="btn-success btn-xs" onclick="exportNewJobsProjectsReport('whatsapp')">📲 Share WhatsApp JPEG</button>
           <button type="button" class="btn-outline btn-xs" onclick="switchView('viewMaint')">← Maintenance WOs</button>
           <button type="button" class="btn-primary btn-xs" onclick="switchView('viewHubMechanical')">← KMI Engineering</button>
@@ -10772,6 +10862,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
               <option value="Demand Sent">Demand Sent</option>
             </select>
           </div>
+          <div class="f-group" id="njDemandNoGroup" style="display:none;">
+            <label>Demand No.</label>
+            <input type="text" id="njDemandNo" placeholder="e.g. DM-1024">
+          </div>
           <div class="f-group" id="njDemandReceiptGroup" style="display:none;">
             <label>Demand Received Status</label>
             <select id="njDemandReceipt">
@@ -10812,6 +10906,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
               <select id="npDept" style="flex:1; min-width:0;"></select>
               <button type="button" class="btn-xs" title="Add New Department" onclick="addCustomNpDept()">+</button>
             </div>
+          </div>
+          <div class="f-group">
+            <label>Demand Status</label>
+            <select id="npDemandSent" onchange="toggleNpDemandReceipt()">
+              <option value="Not Sent" selected>Not Sent</option>
+              <option value="Demand Sent">Demand Sent</option>
+            </select>
+          </div>
+          <div class="f-group" id="npDemandNoGroup" style="display:none;">
+            <label>Demand No.</label>
+            <input type="text" id="npDemandNo" placeholder="e.g. DM-1024">
+          </div>
+          <div class="f-group" id="npDemandReceiptGroup" style="display:none;">
+            <label>Demand Received Status</label>
+            <select id="npDemandReceipt">
+              <option value="Not Received" selected>Not Received</option>
+              <option value="Partial Received">Partial Received</option>
+              <option value="Received">Received</option>
+            </select>
           </div>
           <div class="f-group"><label>Target Date</label><input type="date" id="npTargetDate"></div>
           <div class="f-group"><label>Status</label><select id="npStatus"><option value="Planned">Planned</option><option value="In Progress">In Progress</option><option value="On Hold">On Hold</option><option value="Completed">Completed</option></select></div>
@@ -10883,6 +10996,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn-outline btn-xs" onclick="exportNewJobsProjectsReport('pdf')">📄 Download Filtered PDF</button>
             <button type="button" class="btn-outline btn-xs" onclick="exportNewJobsProjectsReport('jpeg')">🖼 Filtered HD JPEG</button>
+            <button type="button" class="btn-outline btn-xs" onclick="exportNewJobsProjectsExcel(false)">📊 Filtered Excel (.xlsx)</button>
             <button type="button" class="btn-success btn-xs" onclick="exportNewJobsProjectsReport('whatsapp')">📲 Share Filtered WhatsApp</button>
           </div>
           <button type="button" class="btn-xs" onclick="resetNpFilters()">↺ Reset Filters</button>
@@ -12598,7 +12712,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { id: 'viewMaint', label: '🛠️ 12. Maintenance WOs' },
     { id: 'viewMechDemands', label: '⚙️ Mechanical: Demands Follow up' },
     { id: 'viewVibration', label: '📳 Mechanical: Vibration Analysis Report' },
-    { id: 'viewElecMotors', label: '⚡ Tech Data: Electrical Motors Data' },
+    { id: 'viewHubElectrical', label: '⚡ Electrical Section Hub' },
+    { id: 'viewElecMotors', label: '⚡ Electrical: Motors Data' },
+    { id: 'viewElecConsumption', label: '🔌 Electrical: Electricity Consumption' },
     { id: 'viewMechDrawings', label: '📐 Tech Data: Mechanical Drawings' },
     { id: 'viewMechMachineData', label: '🔩 Tech Data: Machine Mechanical Data' },
     { id: 'viewReports', label: '📊 13. Downloads & Reports' },
@@ -12665,7 +12781,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { key: 'qc', label: '🔬 QC Lab', mods: ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick', 'viewVerticleProfileDensity'] },
     { key: 'staff', label: '👷 Staff', mods: ['viewLabour', 'viewStaff'] },
     { key: 'maint', label: '🛠️ Maint & Mech', mods: ['viewMaint', 'viewMechDemands', 'viewVibration', 'viewNewProject'] },
-    { key: 'tech', label: '📐 Tech Data', mods: ['viewElecMotors', 'viewMechDrawings', 'viewMechMachineData'] }
+    { key: 'electrical', label: '⚡ Electrical', mods: ['viewHubElectrical', 'viewElecMotors', 'viewElecConsumption'] },
+    { key: 'tech', label: '📐 Tech Data', mods: ['viewMechDrawings', 'viewMechMachineData'] }
   ];
   const RBAC_REPORT_TO_SECTION = {
     stoppage: 'production', repeated_faults: 'maint', production: 'production',
@@ -12743,6 +12860,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     if (viewId === 'viewHubTechData') {
       return ['viewElecMotors', 'viewMechDrawings', 'viewMechMachineData'].some(function(id) { return getModulePerm(id) !== 'none'; });
+    }
+    if (viewId === 'viewHubElectrical') {
+      return ['viewElecMotors', 'viewElecConsumption', 'viewPowder'].some(function(id) { return getModulePerm(id) !== 'none'; }) || isAdminUser();
+    }
+    if (viewId === 'viewElecConsumption') {
+      return getModulePerm('viewElecConsumption') !== 'none' || getModulePerm('viewPowder') !== 'none' || isAdminUser();
     }
     if (viewId === 'viewHubSanding' || viewId === 'viewSandingProd' || viewId === 'viewSandingConsumption') {
       return getModulePerm('viewSanding') !== 'none' || getModulePerm('viewProdEntry') !== 'none' || isAdminUser();
@@ -13046,7 +13169,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     viewMechDemands: 'MECHANICAL • DEMANDS FOLLOW UP',
     viewVibration: 'MECHANICAL • VIBRATION ANALYSIS REPORT',
     viewHubTechData: 'PLANT MACHINE TECHNICAL DATA HUB',
-    viewElecMotors: 'TECH DATA • ELECTRICAL MOTORS (KMI-EL-001)',
+    viewHubElectrical: 'ELECTRICAL SECTION HUB',
+    viewElecConsumption: 'ELECTRICAL • ELECTRICITY CONSUMPTION',
+    viewElecMotors: 'ELECTRICAL • MOTORS DATA (KMI-EL-001)',
     viewMechDrawings: 'TECH DATA • MECHANICAL DRAWINGS ARCHIVE',
     viewHubSanding: 'SANDING MANAGEMENT HUB',
     viewSandingProd: 'SANDING • PRODUCTION',
@@ -14678,6 +14803,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const np = nightItems.reduce(function(s, x) { return s + Number(x.presses || 0); }, 0);
     if (dp + np === 0) return KMIToast('Enter Day or Night Presses in Thickness table');
     const editId = document.getElementById('editPowId').value;
+    const existingPow = editId ? (powderState.records || []).find(function(x) { return String(x.id) === String(editId); }) : null;
     const rec = {
       id: editId || String(Date.now()),
       date: date,
@@ -14691,9 +14817,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       nightScrewFreq: parseFloat(document.getElementById('powNightScrewFreq').value) || 0,
       dayPumpFreq: parseFloat(document.getElementById('powDayPumpFreq').value) || 0,
       nightPumpFreq: parseFloat(document.getElementById('powNightPumpFreq').value) || 0,
-      dayGlue: parseFloat(document.getElementById('powDayGlue').value) || 0,
-      nightGlue: parseFloat(document.getElementById('powNightGlue').value) || 0,
-      powerKwh: parseFloat(document.getElementById('powPowerKwh').value) || 0,
+      dayGlue: document.getElementById('powDayGlue') ? (parseFloat(document.getElementById('powDayGlue').value) || 0) : ((existingPow && existingPow.dayGlue) || 0),
+      nightGlue: document.getElementById('powNightGlue') ? (parseFloat(document.getElementById('powNightGlue').value) || 0) : ((existingPow && existingPow.nightGlue) || 0),
+      powerKwh: document.getElementById('powPowerKwh') ? (parseFloat(document.getElementById('powPowerKwh').value) || 0) : ((existingPow && existingPow.powerKwh) || 0),
       dayItems: dayItems.length ? dayItems : [{ mm: 16, presses: 0 }],
       nightItems: nightItems.length ? nightItems : [{ mm: 16, presses: 0 }],
       updatedAt: Date.now()
@@ -14730,9 +14856,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (document.getElementById('powNightScrewFreq')) document.getElementById('powNightScrewFreq').value = r.nightScrewFreq || '';
     if (document.getElementById('powDayPumpFreq')) document.getElementById('powDayPumpFreq').value = r.dayPumpFreq || '';
     if (document.getElementById('powNightPumpFreq')) document.getElementById('powNightPumpFreq').value = r.nightPumpFreq || '';
-    document.getElementById('powDayGlue').value = r.dayGlue || '';
-    document.getElementById('powNightGlue').value = r.nightGlue || '';
-    document.getElementById('powPowerKwh').value = r.powerKwh || '';
+    if (document.getElementById('powDayGlue')) document.getElementById('powDayGlue').value = r.dayGlue || '';
+    if (document.getElementById('powNightGlue')) document.getElementById('powNightGlue').value = r.nightGlue || '';
+    if (document.getElementById('powPowerKwh')) document.getElementById('powPowerKwh').value = r.powerKwh || '';
     const dBody = document.getElementById('powDayThickBody');
     const nBody = document.getElementById('powNightThickBody');
     if (dBody) {
@@ -25053,6 +25179,105 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     await _deliverWorkOrderCanvases(res, mode || 'pdf', waText);
   }
 
+  async function exportWorkOrdersExcel(useShareFilters) {
+    try {
+      if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMaint', 'Work Orders Excel')) return;
+      const list = useShareFilters && typeof getFilteredShareWorkOrders === 'function'
+        ? getFilteredShareWorkOrders()
+        : (Array.isArray(workOrders) ? workOrders.slice() : []);
+      if (!list.length) {
+        if (typeof KMIToast === 'function') KMIToast('⚠️ No Work Orders available to export.');
+        return;
+      }
+      if (typeof XLSX === 'undefined' && typeof loadXlsxLib === 'function') {
+        if (typeof KMIToast === 'function') KMIToast('⏳ Loading Excel library...');
+        await loadXlsxLib();
+      }
+      if (typeof XLSX === 'undefined') {
+        if (typeof KMIToast === 'function') KMIToast('❌ Excel library unavailable. Check internet connection.');
+        return;
+      }
+      const dateStr = (typeof todayStr !== 'undefined' && todayStr) ? todayStr : new Date().toISOString().slice(0, 10);
+      let filterLabel = 'All Work Orders';
+      if (useShareFilters) {
+        const dt = (document.getElementById('woShareDateFilter') ? document.getElementById('woShareDateFilter').value : '').trim();
+        const pr = document.getElementById('woSharePriorityFilter') ? document.getElementById('woSharePriorityFilter').value : 'ALL';
+        const dp = document.getElementById('woShareDeptFilter') ? document.getElementById('woShareDeptFilter').value : 'ALL';
+        const sc = document.getElementById('woShareSectionFilter') ? document.getElementById('woShareSectionFilter').value : 'ALL';
+        const st = document.getElementById('woShareStatusFilter') ? document.getElementById('woShareStatusFilter').value : 'ALL';
+        const parts = [];
+        if (dt) parts.push('Date: ' + dt);
+        if (pr && pr !== 'ALL') parts.push('Priority: ' + pr);
+        if (dp && dp !== 'ALL') parts.push('Dept: ' + dp);
+        if (sc && sc !== 'ALL') parts.push('Section: ' + sc);
+        if (st && st !== 'ALL') parts.push('Status: ' + st);
+        filterLabel = parts.length ? ('Filtered — ' + parts.join(' | ')) : 'Filtered (All Work Orders)';
+      }
+      const statusMap = { OPEN: 'Not Started Yet', IN_PROGRESS: 'Running', COMPLETED: 'Completed' };
+      const headers = [
+        'Sr.', 'WO No.', 'Old WO No.', 'Date', 'Due Date', 'Machine / Equipment', 'Location', 'Section',
+        'Fault Dept', 'Assigned Dept', 'Priority', 'Status', 'Reported By', 'Assigned To', 'Attended By',
+        'Full Fault / Task Description', 'Action Taken & Technician Remarks', 'Operator Remarks',
+        'Prepared By', 'Verified By', 'Approved By', 'Shared Count', 'Last Shared Date(s)'
+      ];
+      const aoa = [
+        ['KMI MDF-1 — Maintenance Work Orders Report'],
+        [filterLabel + '   |   Generated: ' + dateStr + '   |   Total Records: ' + list.length],
+        headers
+      ];
+      list.forEach(function(w, i) {
+        const woNo = (typeof getDisplayWoNo === 'function') ? getDisplayWoNo(w) : (w.woNo || '');
+        const rawSt = String(w.status || 'OPEN').toUpperCase();
+        const stLbl = statusMap[rawSt] || (rawSt.indexOf('PROGRESS') !== -1 ? 'Running' : rawSt);
+        const sharedDates = Array.isArray(w.sharedDates) ? w.sharedDates.join(', ') : '';
+        aoa.push([
+          i + 1,
+          woNo,
+          w.oldWoNo || '',
+          w.date || '',
+          w.dueDate || '',
+          w.machine || '',
+          w.location || '',
+          w.section || '',
+          w.faultDept || '',
+          w.assignDept || '',
+          w.priority || '',
+          stLbl,
+          w.reportedBy || '',
+          w.assignee || '',
+          w.attendedBy || '',
+          w.task || '',
+          w.techRemarks || '',
+          w.operatorRemarks || '',
+          w.preparedBy || '',
+          w.verifiedBy || '',
+          w.approvedBy || '',
+          Number(w.sharedCount || 0),
+          sharedDates
+        ]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: headers.length - 1 } }
+      ];
+      ws['!cols'] = [
+        { wch: 5 }, { wch: 15 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 24 }, { wch: 16 }, { wch: 16 },
+        { wch: 16 }, { wch: 22 }, { wch: 11 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 },
+        { wch: 42 }, { wch: 36 }, { wch: 28 }, { wch: 20 }, { wch: 18 }, { wch: 18 }, { wch: 12 }, { wch: 24 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Work Orders');
+      const fileName = 'KMI_Work_Orders_' + (useShareFilters ? 'Filtered_' : '') + dateStr + '.xlsx';
+      XLSX.writeFile(wb, fileName);
+      if (typeof KMIToast === 'function') KMIToast('📊 Work Orders Excel downloaded (' + list.length + ' row' + (list.length === 1 ? '' : 's') + ').');
+    } catch (err) {
+      console.error('exportWorkOrdersExcel error:', err);
+      if (typeof KMIToast === 'function') KMIToast('⚠️ Excel export error: ' + (err && err.message ? err.message : String(err)));
+    }
+  }
+  window.exportWorkOrdersExcel = exportWorkOrdersExcel;
+
   async function buildConsolidatedReportCanvases() {
     if (!lastReportShareText) renderConsolidatedReport();
     if (activeConsolidatedType === 'wood' || (activeConsolidatedType === 'qc' && typeof repQcTypeFilter !== 'undefined' && repQcTypeFilter === 'wood')) {
@@ -28386,6 +28611,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     viewMaint: function() { renderWorkOrdersModule(); },
     viewMechDemands: function() { if (typeof renderMechDemandsModule === 'function') renderMechDemandsModule(); },
     viewVibration: function() { if (typeof renderVibrationModule === 'function') renderVibrationModule(); },
+    viewHubElectrical: function() { if (typeof renderElectricalHub === 'function') renderElectricalHub(); },
+    viewElecConsumption: function() { if (typeof renderElecModule === 'function') renderElecModule(); },
     viewElecMotors: function() { if (typeof renderElecMotorsModule === 'function') renderElecMotorsModule(); },
     viewMechDrawings: function() { if (typeof renderMechDrawingsModule === 'function') renderMechDrawingsModule(); },
     viewAdmin: function() { renderAdminUsers(); if (typeof renderAuditTrailTable === 'function') renderAuditTrailTable(); },
@@ -28395,7 +28622,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     viewShiftLeaderboard: function() { if (typeof renderShiftLeaderboard === 'function') renderShiftLeaderboard(); },
     viewReports: function() { renderConsolidatedReport(); }
   };
-  var _hubViewIds = { viewAllModules: 1, viewHubProduction: 1, viewHubQcLab: 1, viewHubStaff: 1, viewHubMechanical: 1, viewHubTechData: 1, viewHubSanding: 1, viewHubIsoReports: 1, viewPowder: 1, viewMaint: 1 };
+  var _hubViewIds = { viewAllModules: 1, viewHubProduction: 1, viewHubQcLab: 1, viewHubStaff: 1, viewHubMechanical: 1, viewHubTechData: 1, viewHubElectrical: 1, viewHubSanding: 1, viewHubIsoReports: 1, viewPowder: 1, viewMaint: 1 };
 
   function renderAllModules(forceAll) {
     const activeEl = document.querySelector('.view-pane.active');
@@ -29074,7 +29301,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const tCa = document.getElementById('consTabCaCO3');
     const tGl = document.getElementById('consTabGlue');
     const tEl = document.getElementById('consTabElec');
-    const mode = (streamType === 'glue' || streamType === 'electricity' || streamType === 'all') ? streamType : 'caco3';
+    if (streamType === 'electricity') { if (typeof switchView === 'function') switchView('viewElecConsumption'); return; }
+    const mode = (streamType === 'glue' || streamType === 'all') ? streamType : 'caco3';
     if (hubGrid) hubGrid.style.display = (mode === 'all') ? '' : 'none';
     if (tAll) tAll.style.display = (mode === 'all') ? 'none' : 'inline-flex';
     if (pCa) pCa.style.display = (mode === 'caco3') ? 'block' : 'none';
@@ -29459,7 +29687,27 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     KMIToast('🛠️ Work Order prefilled from Repeated Fault.');
   }
 
+  function renderElectricalHub() {
+    try {
+      const emStats = (typeof getElecMotorStats === 'function') ? getElecMotorStats() : { total: 0, totalKw: 0, totalRunAmps: 0 };
+      const pill = document.getElementById('hubElecPill');
+      if (pill) pill.textContent = emStats.total + ' MOTORS • ' + emStats.totalKw.toFixed(0) + ' kW';
+      const mb = document.getElementById('hubElecMotorBadge');
+      if (mb) mb.textContent = emStats.total + ' Motors';
+      const ms = document.getElementById('hubElecMotorStats');
+      if (ms) ms.textContent = emStats.total + ' Motors • ' + emStats.totalKw.toFixed(0) + ' kW • Daily Load: ' + emStats.totalRunAmps.toFixed(1) + ' A →';
+      const elecLogs = (typeof powderState !== 'undefined' && Array.isArray(powderState.elecLogs)) ? powderState.elecLogs : [];
+      const cb = document.getElementById('hubElecConsBadge');
+      if (cb) cb.textContent = elecLogs.length + ' Shifts';
+      const cs = document.getElementById('hubElecConsStats');
+      const totalKwh = elecLogs.reduce(function(s, e) { return s + (Number(e && e.units) || 0); }, 0);
+      if (cs) cs.textContent = elecLogs.length + ' Logs • Total: ' + Math.round(totalKwh).toLocaleString() + ' kWh →';
+    } catch (e) {}
+  }
+  window.renderElectricalHub = renderElectricalHub;
+
   function renderSectionHubs() {
+    try { renderElectricalHub(); } catch (e) {}
     if (typeof ISO_SVGS === 'undefined' || !ISO_SVGS) return;
     try {
       const month = (document.getElementById('reportMonth') && document.getElementById('reportMonth').value) || '';
@@ -38887,18 +39135,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       ctx.textAlign = 'left';
     }
 
-    const hasTgt = m.hasWasteTarget;
-    const tgt = m.wasteTargetKg;
-    // Per-board wastage compliance stats
     const perBoardStats = m.cleanRows.map(function(r, idx) {
       const sh = Math.max(1, Number(r.sheets || 1));
       const dPerBd = Number(r.d || 0) / sh;
-      const diff = hasTgt ? (dPerBd - tgt) : 0;
-      const isHigh = hasTgt && dPerBd > tgt;
-      return { r: r, idx: idx, label: 'B' + (idx + 1), dPerBd: dPerBd, diff: diff, isHigh: isHigh };
+      return { r: r, idx: idx, label: 'B' + (idx + 1), dPerBd: dPerBd };
     });
-    const highCount = perBoardStats.filter(function(p) { return p.isHigh; }).length;
-    const okCount = perBoardStats.length - highCount;
     let minItem = null, maxItem = null;
     perBoardStats.forEach(function(p) {
       if (!minItem || p.dPerBd < minItem.dPerBd) minItem = p;
@@ -38921,55 +39162,41 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 13.5px Arial';
     ctx.fillText('QUALITY CONTROL DEPARTMENT  •  SOP: KMI-QC-005  •  STANDARD OPERATING PROCEDURE', 50, 138);
 
-    // Header Right: KMI Logo + TIME + SHIFT + WASTAGE TARGET pill
-    if (typeof drawKmiCanvasHeaderLogo === 'function') await drawKmiCanvasHeaderLogo(ctx, W - 538, 42, 132, 54);
+    // Header Right: KMI Logo + TIME + SHIFT (Wastage Target pill removed)
+    if (typeof drawKmiCanvasHeaderLogo === 'function') await drawKmiCanvasHeaderLogo(ctx, W - 368, 42, 132, 54);
 
-    // Time & Shift pills
-    roundRect(W - 394, 42, 82, 54, 8, 'rgba(255,255,255,0.09)', '#7dd3fc', 1.2);
-    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 10.5px Arial'; ctx.fillText('TIME:', W - 382, 60);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial'; ctx.fillText(m.timeVal, W - 382, 84);
+    roundRect(W - 224, 42, 84, 54, 8, 'rgba(255,255,255,0.09)', '#7dd3fc', 1.2);
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 10.5px Arial'; ctx.fillText('TIME:', W - 212, 60);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial'; ctx.fillText(m.timeVal, W - 212, 84);
 
-    roundRect(W - 304, 42, 84, 54, 8, 'rgba(255,255,255,0.09)', '#7dd3fc', 1.2);
-    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 10.5px Arial'; ctx.fillText('SHIFT:', W - 292, 60);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial'; ctx.fillText(String(m.shiftVal || 'DAY').toUpperCase().slice(0, 6), W - 292, 84);
+    roundRect(W - 130, 42, 84, 54, 8, 'rgba(255,255,255,0.09)', '#7dd3fc', 1.2);
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 10.5px Arial'; ctx.fillText('SHIFT:', W - 118, 60);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial'; ctx.fillText(String(m.shiftVal || 'DAY').toUpperCase().slice(0, 6), W - 118, 84);
 
-    // Red-accented WASTAGE TARGET pill
-    roundRect(W - 212, 42, 166, 54, 8, 'rgba(185,28,28,0.28)', '#f87171', 1.5);
-    ctx.fillStyle = '#fecaca'; ctx.font = 'bold 10px Arial'; ctx.fillText('WASTAGE TARGET:', W - 199, 60);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Arial';
-    ctx.fillText(hasTgt ? ('≤ ' + tgt.toFixed(2) + ' kg/bd') : 'Not Set', W - 199, 84);
-
-    // 5-Column Metadata Strip (explicitly "1 BATCH (N BOARDS)")
+    // 4-Column Metadata Strip (Wastage Target & Target Status removed)
     let y = 172;
     roundRect(48, y, W - 96, 68, 12, '#f8fafc', '#cbd5e1', 1.2);
-    const avgOk = !hasTgt || !m.wasteIsHigh;
     const mCols = [
-      { l: 'DATE:', v: m.fmtDate, x: 64 },
-      { l: 'SHIFT:', v: String(m.shiftVal || 'DAY').toUpperCase() + ' SHIFT', x: 222 },
-      { l: 'BATCH SIZE:', v: '1 BATCH (' + m.totalBoards + ' BOARD' + (m.totalBoards === 1 ? '' : 'S') + ')', x: 382 },
-      { l: 'WASTAGE TARGET:', v: hasTgt ? ('≤ ' + tgt.toFixed(2) + ' kg / Board') : 'Not Configured', x: 604 },
-      { l: 'AVG WASTAGE STATUS:', v: hasTgt ? ((avgOk ? 'IN TARGET' : 'HIGH') + ' (' + m.avgD.toFixed(3) + ' kg/bd)') : (m.avgD.toFixed(3) + ' kg/bd'), x: 808 }
+      { l: 'DATE:', v: m.fmtDate, x: 70 },
+      { l: 'SHIFT:', v: String(m.shiftVal || 'DAY').toUpperCase() + ' SHIFT', x: 288 },
+      { l: 'BATCH SIZE:', v: '1 BATCH (' + m.totalBoards + ' BOARD' + (m.totalBoards === 1 ? '' : 'S') + ')', x: 518 },
+      { l: 'AVG WASTAGE / BD:', v: m.avgD.toFixed(3) + ' kg/bd', x: 804 }
     ];
     mCols.forEach(function(mc, idx) {
-      if (idx > 0) { ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(mc.x - 14, y + 12); ctx.lineTo(mc.x - 14, y + 56); ctx.stroke(); }
-      ctx.fillStyle = '#64748b'; ctx.font = '10.5px Arial'; ctx.fillText(mc.l, mc.x, y + 22);
-      ctx.fillStyle = (idx === 4 && hasTgt) ? (avgOk ? '#0f766e' : '#b91c1c') : '#0f172a';
-      ctx.font = 'bold 13.5px Arial'; ctx.fillText(mc.v, mc.x, y + 40);
-      if (idx === 4 && hasTgt) {
-        const sign = m.wasteDiffKg > 0 ? '+' : '';
-        pill(mc.x, y + 45, 134, 18, avgOk ? '#10b981' : '#dc2626', sign + m.wasteDiffKg.toFixed(3) + ' kg vs Target', '#ffffff', 9.5);
-      }
+      if (idx > 0) { ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(mc.x - 18, y + 12); ctx.lineTo(mc.x - 18, y + 56); ctx.stroke(); }
+      ctx.fillStyle = '#64748b'; ctx.font = '10.5px Arial'; ctx.fillText(mc.l, mc.x, y + 24);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial'; ctx.fillText(mc.v, mc.x, y + 46);
     });
 
-    // 4 KPI Cards Row
+    // 3 KPI Cards Row (10/10 In Target Compliance card removed)
     y += 86;
-    const gap = 14, kW = (W - 96 - gap * 3) / 4, kH = 122;
+    const gap = 16, kW = (W - 96 - gap * 2) / 3, kH = 122;
     const kpiData = [
       {
         title: 'UN-SANDED AVG / BD',
         val: m.avgU.toFixed(3) + ' kg',
         sub: 'Total Raw Input: ' + m.sumU.toFixed(2) + ' kg (100%)',
-        sub2: '',
+        sub2: 'Avg Thickness: ' + (m.avgUnsandTh > 0 ? m.avgUnsandTh.toFixed(2) + ' mm' : '—'),
         bg: '#f8fafc', brd: '#cbd5e1', valCol: '#0f172a', badge: null
       },
       {
@@ -38983,60 +39210,46 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       {
         title: 'TOTAL WASTAGE AVG / BD',
         val: m.avgD.toFixed(3) + ' kg',
-        sub: hasTgt ? ('Target: ≤ ' + tgt.toFixed(2) + ' kg/bd | Total: ' + m.sumD.toFixed(2) + ' kg') : ('Total Loss: ' + m.sumD.toFixed(2) + ' kg (' + m.lossPct.toFixed(2) + '%)'),
-        sub2: m.lossPct.toFixed(2) + '% Total Loss',
-        bg: hasTgt ? (avgOk ? '#f0fdf4' : '#fef2f2') : '#f8fafc',
-        brd: hasTgt ? (avgOk ? '#86efac' : '#fca5a5') : '#cbd5e1',
-        valCol: hasTgt ? (avgOk ? '#0f172a' : '#b91c1c') : '#0f172a',
-        badge: hasTgt
-          ? { bg: avgOk ? '#10b981' : '#dc2626', txt: (avgOk ? 'IN TARGET (' : 'HIGH (+') + (m.wasteDiffKg > 0 && avgOk ? '+' : '') + m.wasteDiffKg.toFixed(3) + ' kg)' }
-          : { bg: '#f59e0b', txt: m.lossPct.toFixed(2) + '% LOSS' }
-      },
-      {
-        title: 'BOARD WASTAGE COMPLIANCE',
-        val: hasTgt ? (okCount + ' / ' + perBoardStats.length + ' IN TARGET') : (m.totalBoards + ' BOARDS'),
-        sub: hasTgt ? ('High (>' + tgt.toFixed(2) + ' kg): ' + highCount + '  |  Low/OK: ' + okCount) : ('Single/Bundle Mode (' + m.cleanRows.length + ' Spl)'),
-        sub2: 'Avg Sanding Margin: ' + m.avgMarginVal.toFixed(2) + ' mm',
-        bg: '#f8fafc', brd: '#cbd5e1', valCol: '#0f172a', badge: null
+        sub: 'Total Loss: ' + m.sumD.toFixed(2) + ' kg (' + m.lossPct.toFixed(2) + '%)',
+        sub2: '',
+        bg: '#f8fafc', brd: '#cbd5e1', valCol: '#0f172a',
+        badge: { bg: '#f59e0b', txt: m.lossPct.toFixed(2) + '% LOSS' }
       }
     ];
     kpiData.forEach(function(k, i) {
       const kx = 48 + i * (kW + gap);
       roundRect(kx, y, kW, kH, 11, k.bg, k.brd, 1.2);
-      ctx.fillStyle = '#475569'; ctx.font = 'bold 10.5px Arial'; ctx.fillText(k.title, kx + 14, y + 23);
-      ctx.fillStyle = k.valCol; ctx.font = (i === 3 && hasTgt) ? 'bold 20px Arial' : 'bold 25px Arial';
-      ctx.fillText(k.val, kx + 14, y + 55);
-      ctx.fillStyle = '#475569'; ctx.font = '10.5px Arial'; ctx.fillText(k.sub, kx + 14, y + 77);
-      if (k.sub2) { ctx.fillStyle = '#64748b'; ctx.font = '10.5px Arial'; ctx.fillText(k.sub2, kx + 14, y + 95); }
-      if (k.badge) pill(kx + 14, y + 93, Math.min(kW - 28, 154), 20, k.badge.bg, k.badge.txt, '#ffffff', 9.8);
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 11px Arial'; ctx.fillText(k.title, kx + 18, y + 24);
+      ctx.fillStyle = k.valCol; ctx.font = 'bold 27px Arial';
+      ctx.fillText(k.val, kx + 18, y + 58);
+      ctx.fillStyle = '#475569'; ctx.font = '11px Arial'; ctx.fillText(k.sub, kx + 18, y + 80);
+      if (k.sub2) { ctx.fillStyle = '#64748b'; ctx.font = '10.5px Arial'; ctx.fillText(k.sub2, kx + 18, y + 98); }
+      if (k.badge) pill(kx + 18, y + 92, Math.min(kW - 36, 154), 21, k.badge.bg, k.badge.txt, '#ffffff', 10);
     });
 
-    // 8-Column BUNDLE & BOARD WEIGHT SUMMARY
+    // 8-Column BUNDLE & BOARD WEIGHT SUMMARY (Vs Target & Status columns removed)
     y += kH + 26;
     ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15.5px Arial';
     ctx.fillText('BUNDLE & BOARD WEIGHT SUMMARY (' + m.totalBoards + ' BOARDS)', 48, y);
     y += 10;
     roundRect(48, y, W - 96, 38, 8, '#0c2d52', null);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11.2px Arial'; ctx.textAlign = 'center';
-    const fCols = [68, 114, 198, 286, 376, 466, 560, 668, 788, 934];
-    const vsHdr = hasTgt ? ('VS TGT (' + tgt.toFixed(1) + ')') : 'LOSS %';
-    ctx.font = 'bold 9.8px Arial';
-    ['S#', 'BDS', 'UNSAND (kg)', 'SANDED (kg)', 'UNSAND (mm)', 'SANDED (mm)', 'PATTI+DUST', 'DIFF/WASTE', vsHdr, 'STATUS'].forEach(function(h, i) {
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    const fCols = [92, 168, 286, 412, 538, 664, 794, 938];
+    ctx.font = 'bold 10.8px Arial';
+    ['S#', 'BDS', 'UNSAND (kg)', 'SANDED (kg)', 'UNSAND (mm)', 'SANDED (mm)', 'PATTI+DUST', 'DIFF/WASTE'].forEach(function(h, i) {
       ctx.fillText(h, fCols[i], y + 23);
     });
     y += 38;
     perBoardStats.forEach(function(p, idx) {
       const r = p.r;
-      let rFill = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
-      if (hasTgt && p.isHigh) rFill = '#fef2f2';
-      else if (hasTgt && idx === 1) rFill = '#f0fdf4';
+      const rFill = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
       ctx.fillStyle = rFill;
       ctx.fillRect(48, y, W - 96, rowH);
       ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(48, y + rowH); ctx.lineTo(W - 48, y + rowH); ctx.stroke();
 
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#0f172a'; ctx.font = '12.5px Arial';
+      ctx.fillStyle = '#0f172a'; ctx.font = '13px Arial';
       ctx.fillText(String(r.no), fCols[0], y + 24);
       ctx.fillText(String(r.sheets), fCols[1], y + 24);
       ctx.fillText(r.u.toFixed(2), fCols[2], y + 24);
@@ -39047,73 +39260,53 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       ctx.fillText(r.sandTh > 0 ? r.sandTh.toFixed(2) : '—', fCols[5], y + 24);
       ctx.fillStyle = '#334155';
       ctx.fillText(r.combined ? 'P+D' : (r.st.toFixed(2) + '/' + r.du.toFixed(2)), fCols[6], y + 24);
-      ctx.font = 'bold 12.5px Arial';
-      ctx.fillStyle = (hasTgt && p.isHigh) ? '#b91c1c' : '#0f172a';
+      ctx.font = 'bold 13px Arial';
+      ctx.fillStyle = '#0f172a';
       ctx.fillText(p.dPerBd.toFixed(2) + ' kg', fCols[7], y + 24);
-
-      if (hasTgt) {
-        ctx.fillStyle = p.isHigh ? '#dc2626' : '#15803d';
-        ctx.fillText((p.diff > 0 ? '+' : '') + p.diff.toFixed(2) + ' kg', fCols[8], y + 24);
-        pill(fCols[9] - 54, y + 9, 108, 21, p.isHigh ? '#ef4444' : '#10b981', p.isHigh ? 'HIGH WASTAGE' : 'LOW / IN TARGET', '#ffffff', 9.0);
-      } else {
-        const lp = r.u > 0 ? (r.d / r.u) * 100 : 0;
-        ctx.fillStyle = '#334155';
-        ctx.fillText(lp.toFixed(1) + '%', fCols[8], y + 24);
-        pill(fCols[9] - 48, y + 9, 96, 21, '#64748b', 'NO TARGET', '#ffffff', 9.0);
-      }
       y += rowH;
     });
 
-    // Bottom Yellow AVERAGE / TOTAL Summary Row
+    // Bottom Yellow AVERAGE / TOTAL Summary Row (8 columns)
     ctx.fillStyle = '#fef3c7';
     ctx.fillRect(48, y, W - 96, 44);
     ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.4;
     ctx.strokeRect(48, y, W - 96, 44);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px Arial';
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11.2px Arial';
     ctx.fillText('AVERAGE', fCols[0], y + 19);
     ctx.fillText('/ TOTAL', fCols[0], y + 34);
-    ctx.font = 'bold 12px Arial';
+    ctx.font = 'bold 12.5px Arial';
     ctx.fillText(String(m.totalBoards), fCols[1], y + 26);
     ctx.fillText(m.avgU.toFixed(2), fCols[2], y + 20);
-    ctx.font = '9.8px Arial'; ctx.fillStyle = '#475569'; ctx.fillText('(' + m.sumU.toFixed(1) + ')', fCols[2], y + 34);
-    ctx.font = 'bold 12px Arial'; ctx.fillStyle = '#0f172a';
+    ctx.font = '10px Arial'; ctx.fillStyle = '#475569'; ctx.fillText('(' + m.sumU.toFixed(1) + ')', fCols[2], y + 34);
+    ctx.font = 'bold 12.5px Arial'; ctx.fillStyle = '#0f172a';
     ctx.fillText(m.avgS.toFixed(2), fCols[3], y + 20);
-    ctx.font = '9.8px Arial'; ctx.fillStyle = '#475569'; ctx.fillText('(' + m.sumS.toFixed(1) + ')', fCols[3], y + 34);
-    ctx.font = 'bold 12px Arial'; ctx.fillStyle = '#0f172a';
+    ctx.font = '10px Arial'; ctx.fillStyle = '#475569'; ctx.fillText('(' + m.sumS.toFixed(1) + ')', fCols[3], y + 34);
+    ctx.font = 'bold 12.5px Arial'; ctx.fillStyle = '#0f172a';
     ctx.fillText(m.avgUnsandTh > 0 ? m.avgUnsandTh.toFixed(2) : '—', fCols[4], y + 26);
     ctx.fillText(m.avgSandTh > 0 ? m.avgSandTh.toFixed(2) : '—', fCols[5], y + 26);
-    ctx.font = 'bold 11px Arial'; ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 11.5px Arial'; ctx.fillStyle = '#0f172a';
     ctx.fillText(m.sumCombined > 0 && m.sumPatti === 0 && m.sumDust === 0 ? 'Comb' : 'Split', fCols[6], y + 26);
-    ctx.font = 'bold 12px Arial';
+    ctx.font = 'bold 12.5px Arial';
     ctx.fillText(m.avgD.toFixed(3), fCols[7], y + 20);
-    ctx.font = '9.8px Arial'; ctx.fillStyle = '#475569'; ctx.fillText('(' + m.sumD.toFixed(1) + ')', fCols[7], y + 34);
-    if (hasTgt) {
-      ctx.font = 'bold 11.5px Arial'; ctx.fillStyle = avgOk ? '#15803d' : '#dc2626';
-      ctx.fillText((m.wasteDiffKg > 0 ? '+' : '') + m.wasteDiffKg.toFixed(3) + ' kg', fCols[8], y + 26);
-      pill(fCols[9] - 54, y + 11, 108, 22, avgOk ? '#10b981' : '#dc2626', avgOk ? 'AVG IN TARGET' : 'AVG HIGH', '#ffffff', 9.0);
-    } else {
-      ctx.font = 'bold 11.5px Arial'; ctx.fillStyle = '#0f172a';
-      ctx.fillText(m.lossPct.toFixed(2) + '%', fCols[8], y + 26);
-      pill(fCols[9] - 48, y + 11, 96, 22, '#f59e0b', 'TOTAL LOSS', '#ffffff', 9.0);
-    }
+    ctx.font = '10px Arial'; ctx.fillStyle = '#475569'; ctx.fillText('(' + m.sumD.toFixed(1) + ')', fCols[7], y + 34);
     ctx.textAlign = 'left';
 
     // Bottom 2-Card Section: Board-by-Board Bar Chart + Thickness & Mass Balance Breakdown
     y += 70;
     ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15.5px Arial';
-    ctx.fillText(hasTgt ? ('PER-BOARD WASTAGE VS ' + tgt.toFixed(2) + ' KG TARGET & THICKNESS ANALYSIS') : 'PER-BOARD WASTAGE & THICKNESS ANALYSIS', 48, y);
+    ctx.fillText('PER-BOARD WASTAGE & THICKNESS ANALYSIS', 48, y);
     y += 12;
     const vW = (W - 96 - 18) / 2, vH = 266;
 
     // Left Card: Board-by-Board Wastage Bar Chart
     roundRect(48, y, vW, vH, 12, '#f8fafc', '#cbd5e1', 1.2);
     ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Arial';
-    ctx.fillText(hasTgt ? ('Board-by-Board Wastage vs ' + tgt.toFixed(2) + ' kg Target') : 'Board-by-Board Wastage (kg/bd)', 68, y + 28);
+    ctx.fillText('Board-by-Board Wastage (kg/bd)', 68, y + 28);
 
-    const pL = 68, pR = 48 + vW - 22, pT = y + 54, pB = y + vH - 68;
+    const pL = 68, pR = 48 + vW - 22, pT = y + 54, pB = y + vH - 52;
     const pW = pR - pL, pH = pB - pT;
-    const maxBar = Math.max(hasTgt ? tgt * 1.18 : 1, perBoardStats.reduce(function(mx, p) { return Math.max(mx, p.dPerBd); }, 0) * 1.16);
+    const maxBar = Math.max(1, perBoardStats.reduce(function(mx, p) { return Math.max(mx, p.dPerBd); }, 0) * 1.18);
     const barCnt = Math.max(1, perBoardStats.length);
     const slotW = pW / barCnt;
     const barW = Math.min(34, Math.max(14, slotW * 0.68));
@@ -39125,32 +39318,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const bh = Math.max(4, (p.dPerBd / maxBar) * pH);
       const bx = pL + idx * slotW + (slotW - barW) / 2;
       const by = pB - bh;
-      roundRect(bx, by, barW, bh, 4, (hasTgt && p.isHigh) ? '#ef4444' : '#10b981', null);
+      roundRect(bx, by, barW, bh, 4, '#0d4072', null);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px Arial';
       ctx.fillText(p.dPerBd.toFixed(2), bx + barW / 2, by - 5);
       ctx.fillStyle = '#475569'; ctx.font = '10.5px Arial';
       ctx.fillText(p.label, bx + barW / 2, pB + 15);
     });
-    if (hasTgt) {
-      const ty = pB - (tgt / maxBar) * pH;
-      ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(pL, ty); ctx.lineTo(pR, ty); ctx.stroke(); ctx.restore();
-      ctx.textAlign = 'right'; ctx.fillStyle = '#dc2626'; ctx.font = 'bold 10.5px Arial';
-      ctx.fillText('Target Max ≤ ' + tgt.toFixed(2) + ' kg', pR, ty - 6);
-    }
-    ctx.textAlign = 'center';
-    if (hasTgt) {
-      ctx.fillStyle = '#ef4444'; ctx.fillRect(108, pB + 30, 10, 10);
-      ctx.textAlign = 'left'; ctx.fillStyle = '#334155'; ctx.font = '11px Arial';
-      ctx.fillText('High (> ' + tgt.toFixed(2) + ' kg)', 123, pB + 39);
-      ctx.fillStyle = '#10b981'; ctx.fillRect(236, pB + 30, 10, 10);
-      ctx.fillStyle = '#334155';
-      ctx.fillText('Low / In Target (≤ ' + tgt.toFixed(2) + ' kg)', 251, pB + 39);
-    }
     if (minItem && maxItem) {
       ctx.textAlign = 'center'; ctx.fillStyle = '#475569'; ctx.font = '11px Arial';
-      ctx.fillText('Min: ' + minItem.dPerBd.toFixed(2) + ' kg (' + minItem.label + ')  |  Max: ' + maxItem.dPerBd.toFixed(2) + ' kg (' + maxItem.label + ')', 48 + vW / 2, pB + 58);
+      ctx.fillText('Min: ' + minItem.dPerBd.toFixed(2) + ' kg (' + minItem.label + ')  |  Max: ' + maxItem.dPerBd.toFixed(2) + ' kg (' + maxItem.label + ')', 48 + vW / 2, pB + 38);
     }
     ctx.textAlign = 'left';
 
@@ -39164,14 +39341,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       ['After Sanding Average Thickness', m.avgSandTh.toFixed(2) + ' mm', 'Finished Calibrated Thickness'],
       ['Average Sanding Margin (Unsand - Sand)', m.avgMarginVal.toFixed(2) + ' mm', m.marginPct.toFixed(2) + '% Thickness Reduction'],
       ['Net Sanded Yield', m.yieldPct.toFixed(2) + '%', m.avgS.toFixed(3) + ' kg/bd'],
-      ['Total Wastage (Patti + Dust)', m.lossPct.toFixed(2) + '%', hasTgt ? (m.avgD.toFixed(3) + ' kg/bd vs ' + tgt.toFixed(2) + ' kg target') : (m.avgD.toFixed(3) + ' kg/bd')]
+      ['Total Wastage (Patti + Dust)', m.lossPct.toFixed(2) + '%', m.avgD.toFixed(3) + ' kg/bd']
     ];
     kvRows.forEach(function(kr, idx) {
       const ky = y + 58 + idx * 41;
       if (idx > 0) { ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(rx2 + 20, ky - 14); ctx.lineTo(rx2 + vW - 20, ky - 14); ctx.stroke(); }
       ctx.fillStyle = '#334155'; ctx.font = '12.5px Arial'; ctx.fillText(kr[0], rx2 + 20, ky + 4);
       ctx.textAlign = 'right';
-      ctx.fillStyle = (idx === 4 && hasTgt && m.wasteIsHigh) ? '#b91c1c' : '#0f172a';
+      ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 13.5px Arial'; ctx.fillText(kr[1], rx2 + vW - 20, ky + 2);
       ctx.fillStyle = '#64748b'; ctx.font = '10.5px Arial'; ctx.fillText(kr[2], rx2 + vW - 20, ky + 17);
       ctx.textAlign = 'left';
@@ -42560,11 +42737,189 @@ function getMotorLoadInfo(m) {
   return { pct: pct, status: 'NORMAL', label: pct.toFixed(0) + '% OK', color: '#34d399', bg: 'rgba(16,185,129,0.18)' };
 }
 
+const KEY_ELEC_MOTORS_DAILY = 'kmi_elec_motors_daily_v1';
+let elecMotorsDailyLog = (function() {
+  try {
+    const raw = (typeof store !== 'undefined' && store.get) ? store.get(KEY_ELEC_MOTORS_DAILY) : localStorage.getItem(KEY_ELEC_MOTORS_DAILY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+  } catch (e) { return {}; }
+})();
+// Track which sections are expanded (default minimized = empty Set)
+window._emExpandedSections = window._emExpandedSections || {};
+let _emSelectedDate = '';
+
+function getEmActiveDailyDate() {
+  const inp = document.getElementById('emDailyDate');
+  const d = (inp && inp.value) ? inp.value : (_emSelectedDate || (typeof todayStr !== 'undefined' ? todayStr : new Date().toISOString().slice(0, 10)));
+  _emSelectedDate = d;
+  if (inp && !inp.value) inp.value = d;
+  return d;
+}
+
+function getEmMotorDailyEntry(motorId, dateStr) {
+  const d = dateStr || getEmActiveDailyDate();
+  const dayMap = elecMotorsDailyLog && elecMotorsDailyLog[d];
+  if (dayMap && dayMap[motorId]) return dayMap[motorId];
+  return null;
+}
+
+function getEmMotorEffective(m, dateStr) {
+  const d = dateStr || getEmActiveDailyDate();
+  const entry = getEmMotorDailyEntry(m.id, d);
+  const runAmps = entry && entry.runAmps !== undefined && entry.runAmps !== '' ? String(entry.runAmps) : '0';
+  const remarks = entry && entry.remarks !== undefined ? String(entry.remarks) : (m.remarks || '');
+  return Object.assign({}, m, { runAmps: runAmps, remarks: remarks, date: d, _hasDailyEntry: !!entry });
+}
+
+function saveEmDailyLogToStore() {
+  try {
+    const str = JSON.stringify(elecMotorsDailyLog);
+    if (typeof store !== 'undefined' && store.set) store.set(KEY_ELEC_MOTORS_DAILY, str);
+    else localStorage.setItem(KEY_ELEC_MOTORS_DAILY, str);
+  } catch (e) {}
+}
+
+function onEmDailyDateChange() {
+  const inp = document.getElementById('emDailyDate');
+  if (inp && inp.value) _emSelectedDate = inp.value;
+  renderElecMotorsTable();
+}
+
+function shiftEmDailyDate(deltaDays) {
+  const cur = getEmActiveDailyDate();
+  const dt = new Date(cur + 'T12:00:00');
+  if (isNaN(dt.getTime())) return;
+  dt.setDate(dt.getDate() + deltaDays);
+  const nextStr = dt.toISOString().slice(0, 10);
+  _emSelectedDate = nextStr;
+  const inp = document.getElementById('emDailyDate');
+  if (inp) inp.value = nextStr;
+  renderElecMotorsTable();
+}
+
+function setEmDailyDateToday() {
+  const t = (typeof todayStr !== 'undefined' && todayStr) ? todayStr : new Date().toISOString().slice(0, 10);
+  _emSelectedDate = t;
+  const inp = document.getElementById('emDailyDate');
+  if (inp) inp.value = t;
+  renderElecMotorsTable();
+}
+
+function setEmDailyDateTo(dateStr) {
+  if (!dateStr) return;
+  _emSelectedDate = dateStr;
+  const inp = document.getElementById('emDailyDate');
+  if (inp) inp.value = dateStr;
+  renderElecMotorsTable();
+}
+
+function toggleEmSection(secName) {
+  if (!window._emExpandedSections) window._emExpandedSections = {};
+  window._emExpandedSections[secName] = !window._emExpandedSections[secName];
+  renderElecMotorsTable();
+}
+
+function toggleAllEmSections(expand) {
+  if (!window._emExpandedSections) window._emExpandedSections = {};
+  const list = Array.isArray(elecMotorsRecords) ? elecMotorsRecords : [];
+  list.forEach(function(m) {
+    const sec = m.section || 'Other';
+    window._emExpandedSections[sec] = !!expand;
+  });
+  renderElecMotorsTable();
+}
+
+function updateEmDailyField(motorId, field, value) {
+  if (typeof getModulePerm === 'function' && getModulePerm('viewElecMotors') !== 'write') {
+    if (typeof KMIToast === 'function') KMIToast('🔒 Read-only access for Electrical Motors Data.');
+    return;
+  }
+  const d = getEmActiveDailyDate();
+  if (!elecMotorsDailyLog[d] || typeof elecMotorsDailyLog[d] !== 'object') {
+    elecMotorsDailyLog[d] = {};
+  }
+  const prev = elecMotorsDailyLog[d][motorId] || { runAmps: '0', remarks: '' };
+  const cleanVal = field === 'runAmps'
+    ? (String(value == null ? '' : value).trim() === '' ? '0' : String(value).trim())
+    : String(value == null ? '' : value).trim();
+  elecMotorsDailyLog[d][motorId] = Object.assign({}, prev, {
+    [field]: cleanVal,
+    updatedAt: Date.now()
+  });
+  saveEmDailyLogToStore();
+  renderElecMotorsTable();
+}
+
+function saveEmDailyLoadSnapshot() {
+  if (typeof getModulePerm === 'function' && getModulePerm('viewElecMotors') !== 'write') {
+    if (typeof KMIToast === 'function') KMIToast('🔒 Read-only access for Electrical Motors Data.');
+    return;
+  }
+  const d = getEmActiveDailyDate();
+  if (!elecMotorsDailyLog[d] || typeof elecMotorsDailyLog[d] !== 'object') {
+    elecMotorsDailyLog[d] = {};
+  }
+  const list = Array.isArray(elecMotorsRecords) ? elecMotorsRecords : [];
+  let nonZeroCount = 0;
+  list.forEach(function(m) {
+    const cur = elecMotorsDailyLog[d][m.id];
+    const runVal = (cur && cur.runAmps !== undefined && String(cur.runAmps).trim() !== '') ? String(cur.runAmps).trim() : '0';
+    elecMotorsDailyLog[d][m.id] = {
+      runAmps: runVal,
+      remarks: cur && cur.remarks !== undefined ? String(cur.remarks) : '',
+      updatedAt: Date.now()
+    };
+    const num = parseMotorNum(runVal);
+    if (!isNaN(num) && num > 0) nonZeroCount++;
+  });
+  saveEmDailyLogToStore();
+  renderElecMotorsTable();
+  if (typeof KMIToast === 'function') {
+    KMIToast('💾 Saved daily motor load for ' + d + ' (' + nonZeroCount + ' running / ' + list.length + ' total motors).');
+  }
+}
+
+function renderEmDailyHistoryStrip() {
+  const strip = document.getElementById('emDailyHistoryStrip');
+  const badge = document.getElementById('emDailySavedBadge');
+  if (!strip) return;
+  const activeDate = getEmActiveDailyDate();
+  const activeMap = elecMotorsDailyLog[activeDate] || {};
+  const activeNonZero = Object.keys(activeMap).filter(function(id) {
+    const n = parseMotorNum(activeMap[id] && activeMap[id].runAmps);
+    return !isNaN(n) && n > 0;
+  }).length;
+  if (badge) badge.textContent = activeNonZero + ' Running Logged';
+
+  const savedDates = Object.keys(elecMotorsDailyLog || {}).filter(function(dt) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(dt) && elecMotorsDailyLog[dt] && Object.keys(elecMotorsDailyLog[dt]).length > 0;
+  }).sort().reverse().slice(0, 14);
+
+  if (!savedDates.length) {
+    strip.innerHTML = '<span>No daily load dates saved yet. Select a date, expand a section with <strong>➕</strong>, enter load amps, and click <strong>💾 Save Day\'s Load</strong>.</span>';
+    return;
+  }
+  strip.innerHTML = '<span style="font-weight:700; color:var(--text-2); margin-right:2px;">Saved Days:</span>' +
+    savedDates.map(function(dt) {
+      const m = elecMotorsDailyLog[dt] || {};
+      const cnt = Object.keys(m).filter(function(id) {
+        const n = parseMotorNum(m[id] && m[id].runAmps);
+        return !isNaN(n) && n > 0;
+      }).length;
+      const isAct = dt === activeDate;
+      const cls = isAct ? 'btn-primary btn-xs' : 'btn-outline btn-xs';
+      return '<button type="button" class="' + cls + '" style="padding:2px 7px; font-size:10.5px;" onclick="setEmDailyDateTo(\'' + dt + '\')">' + dt + ' (' + cnt + ')</button>';
+    }).join('');
+}
+
 function getElecMotorStats() {
   const list = Array.isArray(elecMotorsRecords) ? elecMotorsRecords : [];
+  const activeDate = getEmActiveDailyDate();
   const secSet = new Set();
   let totalKw = 0, totalRated = 0, totalRunAmps = 0, overload = 0, highLoad = 0, idle = 0;
-  list.forEach(function(m) {
+  list.forEach(function(rawM) {
+    const m = getEmMotorEffective(rawM, activeDate);
     if (m.section) secSet.add(m.section);
     const kw = parseMotorNum(m.kw);
     if (!isNaN(kw)) totalKw += kw;
@@ -42580,23 +42935,6 @@ function getElecMotorStats() {
   return { total: list.length, sections: secSet.size, totalKw: totalKw, totalRated: totalRated, totalRunAmps: totalRunAmps, overload: overload, highLoad: highLoad, idle: idle };
 }
 
-function autoSuggestEmSr() {
-  const secEl = document.getElementById('emSection');
-  const srEl = document.getElementById('emSr');
-  const editEl = document.getElementById('emEditId');
-  if (!secEl || !srEl || (editEl && editEl.value)) return;
-  const sec = secEl.value.trim();
-  if (!sec || srEl.value.trim()) return;
-  let maxSr = 0;
-  (elecMotorsRecords || []).forEach(function(m) {
-    if (String(m.section || '').toLowerCase() === sec.toLowerCase()) {
-      const n = parseInt(m.sr, 10);
-      if (!isNaN(n) && n > maxSr) maxSr = n;
-    }
-  });
-  srEl.value = String(maxSr + 1);
-}
-
 function populateElecMotorFilterDropdowns() {
   const secSel = document.getElementById('emFilterSection');
   const dateSel = document.getElementById('emFilterDate');
@@ -42610,7 +42948,8 @@ function populateElecMotorFilterDropdowns() {
   }
   if (dateSel) {
     const curDate = dateSel.value || 'ALL';
-    const dates = Array.from(new Set(list.map(function(m) { return m.date; }).filter(Boolean))).sort().reverse();
+    const dailyKeys = Object.keys(elecMotorsDailyLog || {}).filter(function(dt) { return /^\d{4}-\d{2}-\d{2}$/.test(dt); });
+    const dates = Array.from(new Set(dailyKeys.concat(list.map(function(m) { return m.date; }).filter(Boolean)))).sort().reverse();
     dateSel.innerHTML = '<option value="ALL">All Dates</option>' +
       dates.map(function(d) { return '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + '</option>'; }).join('');
     if (curDate !== 'ALL' && dates.indexOf(curDate) >= 0) dateSel.value = curDate;
@@ -42619,16 +42958,19 @@ function populateElecMotorFilterDropdowns() {
 
 function getFilteredElecMotors() {
   const list = Array.isArray(elecMotorsRecords) ? elecMotorsRecords : [];
+  const activeDate = getEmActiveDailyDate();
   const fSec = (document.getElementById('emFilterSection') || {}).value || 'ALL';
   const fDate = (document.getElementById('emFilterDate') || {}).value || 'ALL';
   const fStat = (document.getElementById('emFilterStatus') || {}).value || 'ALL';
   const fRpm = (document.getElementById('emFilterRpm') || {}).value || 'ALL';
   const fHz = (document.getElementById('emFilterHz') || {}).value || 'ALL';
   const fSearch = ((document.getElementById('emFilterSearch') || {}).value || '').trim().toLowerCase();
+  const targetDate = (fDate && fDate !== 'ALL') ? fDate : activeDate;
 
-  return list.filter(function(m) {
+  return list.map(function(rawM) {
+    return getEmMotorEffective(rawM, targetDate);
+  }).filter(function(m) {
     if (fSec !== 'ALL' && m.section !== fSec) return false;
-    if (fDate !== 'ALL' && m.date !== fDate) return false;
     if (fStat !== 'ALL') {
       const li = getMotorLoadInfo(m);
       if (li.status !== fStat) return false;
@@ -42829,48 +43171,94 @@ function renderElecMotorsTable() {
   }
 
   const canWrite = (typeof getModulePerm !== 'function') || getModulePerm('viewElecMotors') === 'write';
-  let lastSec = '';
-  const rowsHtml = [];
+  const fSec = (document.getElementById('emFilterSection') || {}).value || 'ALL';
+  const fSearch = ((document.getElementById('emFilterSearch') || {}).value || '').trim();
+  const autoExpand = (fSec !== 'ALL') || (fSearch.length > 0);
+  if (!window._emExpandedSections) window._emExpandedSections = {};
+
+  // Group filtered motors section by section
+  const secOrder = [];
+  const secMap = {};
   filtered.forEach(function(m) {
-    if (m.section !== lastSec) {
-      lastSec = m.section || 'Other';
-      rowsHtml.push('<tr style="background:rgba(56,189,248,0.12);"><td colspan="12" style="font-weight:800; color:var(--accent); font-size:12px; padding:7px 10px; letter-spacing:0.4px;">⚡ ' + escapeHtml(lastSec) + '</td></tr>');
+    const sec = m.section || 'Other';
+    if (!secMap[sec]) {
+      secMap[sec] = [];
+      secOrder.push(sec);
     }
-    const li = getMotorLoadInfo(m);
-    const idEsc = escapeHtml(String(m.id));
+    secMap[sec].push(m);
+  });
+
+  const rowsHtml = [];
+  secOrder.forEach(function(sec) {
+    const items = secMap[sec];
+    let sKw = 0, sRated = 0, sRun = 0, sRunningCnt = 0;
+    items.forEach(function(m) {
+      const kw = parseMotorNum(m.kw); if (!isNaN(kw)) sKw += kw;
+      const ra = parseMotorNum(m.ratedAmp); if (!isNaN(ra)) sRated += ra;
+      const ru = parseMotorNum(m.runAmps); if (!isNaN(ru)) { sRun += ru; if (ru > 0) sRunningCnt++; }
+    });
+    const isExp = autoExpand ? true : !!window._emExpandedSections[sec];
+    const secJs = escapeHtml(sec).replace(/'/g, '&#39;');
     rowsHtml.push(
-      '<tr>' +
-        '<td style="font-weight:700; color:var(--text-2);">' + escapeHtml(m.sr || '-') + '</td>' +
-        '<td style="font-size:11px; color:var(--text-3);">' + escapeHtml(m.section || '') + '</td>' +
-        '<td style="font-weight:700; color:var(--text-1);">' + escapeHtml(m.desc || '') + '</td>' +
-        '<td style="text-align:right; font-weight:600;">' + escapeHtml(m.kw || '-') + '</td>' +
-        '<td style="text-align:right;">' + escapeHtml(m.ratedAmp || '-') + '</td>' +
-        '<td style="text-align:right;">' +
-          (canWrite
-            ? '<input type="text" class="inp" value="' + escapeHtml(m.runAmps || '') + '" style="width:76px; text-align:right; padding:3px 6px; font-size:12px;" onchange="updateElecMotorInlineField(\'' + idEsc + '\', \'runAmps\', this.value)">'
-            : escapeHtml(m.runAmps || '-')) +
-        '</td>' +
-        '<td style="text-align:center;"><span style="display:inline-block; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:800; color:' + li.color + '; background:' + li.bg + ';">' + escapeHtml(li.label) + '</span></td>' +
-        '<td style="text-align:right;">' + escapeHtml(m.rpm || '-') + '</td>' +
-        '<td style="text-align:center;">' + escapeHtml(m.hz || '-') + '</td>' +
-        '<td>' +
-          (canWrite
-            ? '<input type="text" class="inp" value="' + escapeHtml(m.remarks || '') + '" placeholder="Add remark..." style="width:100%; min-width:140px; padding:3px 6px; font-size:11px;" onchange="updateElecMotorInlineField(\'' + idEsc + '\', \'remarks\', this.value)">'
-            : escapeHtml(m.remarks || '-')) +
-        '</td>' +
-        '<td style="font-size:11px; color:var(--text-3); white-space:nowrap;">' + escapeHtml(m.date || '') + '</td>' +
-        '<td style="text-align:center; white-space:nowrap;">' +
-          (canWrite
-            ? '<button type="button" class="btn-primary btn-xs" onclick="editElecMotorRecord(\'' + idEsc + '\')">✏️</button> <button type="button" class="btn-danger btn-xs" onclick="deleteElecMotorRecord(\'' + idEsc + '\')">🗑</button>'
-            : '—') +
+      '<tr style="background:rgba(56,189,248,0.14); border-top:2px solid rgba(56,189,248,0.35); cursor:pointer;" onclick="toggleEmSection(\'' + secJs + '\')">' +
+        '<td colspan="12" style="padding:8px 10px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+            '<div style="display:flex; align-items:center; gap:8px;">' +
+              '<button type="button" class="' + (isExp ? 'btn-outline' : 'btn-primary') + ' btn-xs" style="width:26px; height:26px; padding:0; font-size:15px; font-weight:900; line-height:1;" onclick="event.stopPropagation(); toggleEmSection(\'' + secJs + '\')" title="' + (isExp ? 'Minimize section' : 'Expand section') + '">' + (isExp ? '−' : '+') + '</button>' +
+              '<strong style="color:var(--accent); font-size:12.5px; letter-spacing:0.3px;">⚡ ' + escapeHtml(sec) + '</strong>' +
+              '<span class="badge b-cyan">' + items.length + ' Motors</span>' +
+              '<span class="badge ' + (sRunningCnt > 0 ? 'b-emerald' : 'b-amber') + '">' + sRunningCnt + ' / ' + items.length + ' Running</span>' +
+            '</div>' +
+            '<div style="display:flex; align-items:center; gap:12px; font-size:11px; color:var(--text-2); font-weight:700;">' +
+              '<span>KW: <strong style="color:var(--emerald);">' + sKw.toFixed(1) + '</strong></span>' +
+              '<span>Rated: <strong>' + sRated.toFixed(1) + ' A</strong></span>' +
+              '<span>Daily Load: <strong style="color:var(--amber);">' + sRun.toFixed(1) + ' A</strong></span>' +
+            '</div>' +
+          '</div>' +
         '</td>' +
       '</tr>'
     );
+    if (!isExp) return;
+    items.forEach(function(m) {
+      const li = getMotorLoadInfo(m);
+      const idEsc = escapeHtml(String(m.id));
+      const runVal = (m.runAmps !== undefined && String(m.runAmps).trim() !== '') ? String(m.runAmps) : '0';
+      rowsHtml.push(
+        '<tr>' +
+          '<td style="font-weight:700; color:var(--text-2);">' + escapeHtml(m.sr || '-') + '</td>' +
+          '<td style="font-size:11px; color:var(--text-3);">' + escapeHtml(m.section || '') + '</td>' +
+          '<td style="font-weight:700; color:var(--text-1);">' + escapeHtml(m.desc || '') + '</td>' +
+          '<td style="text-align:right; font-weight:600;">' + escapeHtml(m.kw || '-') + '</td>' +
+          '<td style="text-align:right;">' + escapeHtml(m.ratedAmp || '-') + '</td>' +
+          '<td style="text-align:right;">' +
+            (canWrite
+              ? '<input type="number" step="0.1" min="0" class="inp" value="' + escapeHtml(runVal) + '" placeholder="0" onfocus="this.select()" style="width:82px; text-align:right; padding:4px 6px; font-size:12px; font-weight:700;" onchange="updateEmDailyField(\'' + idEsc + '\', \'runAmps\', this.value)">'
+              : escapeHtml(runVal)) +
+          '</td>' +
+          '<td style="text-align:center;"><span style="display:inline-block; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:800; color:' + li.color + '; background:' + li.bg + ';">' + escapeHtml(li.label) + '</span></td>' +
+          '<td style="text-align:right;">' + escapeHtml(m.rpm || '-') + '</td>' +
+          '<td style="text-align:center;">' + escapeHtml(m.hz || '-') + '</td>' +
+          '<td>' +
+            (canWrite
+              ? '<input type="text" class="inp" value="' + escapeHtml(m.remarks || '') + '" placeholder="Add remark..." style="width:100%; min-width:140px; padding:3px 6px; font-size:11px;" onchange="updateEmDailyField(\'' + idEsc + '\', \'remarks\', this.value)">'
+              : escapeHtml(m.remarks || '-')) +
+          '</td>' +
+          '<td style="font-size:11px; color:var(--text-3); white-space:nowrap;">' + escapeHtml(m.date || '') + '</td>' +
+          '<td style="text-align:center; white-space:nowrap;">' +
+            (canWrite
+              ? '<button type="button" class="btn-primary btn-xs" onclick="editElecMotorRecord(\'' + idEsc + '\')">✏️</button> <button type="button" class="btn-danger btn-xs" onclick="deleteElecMotorRecord(\'' + idEsc + '\')">🗑</button>'
+              : '—') +
+          '</td>' +
+        '</tr>'
+      );
+    });
   });
   tbody.innerHTML = rowsHtml.join('');
+  if (typeof renderEmDailyHistoryStrip === 'function') renderEmDailyHistoryStrip();
 }
 
 function renderElecMotorsModule() {
+  getEmActiveDailyDate();
   populateElecMotorFilterDropdowns();
   renderElecMotorsTable();
   if (typeof renderSectionHubs === 'function') renderSectionHubs();
@@ -46943,7 +47331,7 @@ setInterval(function() {
   function injectModulePreviewButtons() {
     const skip = {
       viewHome:1, viewAllModules:1, viewHubProduction:1, viewHubQcLab:1,
-      viewHubStaff:1, viewHubTechData:1, viewHubSanding:1, viewHubMechanical:1
+      viewHubStaff:1, viewHubElectrical:1, viewHubTechData:1, viewHubSanding:1, viewHubMechanical:1
     };
     // Exact anchor selectors for modules whose old reports are not simply in the last card
     const exactAnchors = {
@@ -51639,8 +52027,21 @@ setInterval(function() {
   window.toggleNjDemandReceipt = function() {
     const sentSel = document.getElementById('njDemandSent');
     const grp = document.getElementById('njDemandReceiptGroup');
-    if (!sentSel || !grp) return;
-    grp.style.display = sentSel.value === 'Demand Sent' ? 'flex' : 'none';
+    const noGrp = document.getElementById('njDemandNoGroup');
+    if (!sentSel) return;
+    const isSent = sentSel.value === 'Demand Sent';
+    if (grp) grp.style.display = isSent ? 'flex' : 'none';
+    if (noGrp) noGrp.style.display = isSent ? 'flex' : 'none';
+  };
+
+  window.toggleNpDemandReceipt = function() {
+    const sentSel = document.getElementById('npDemandSent');
+    const grp = document.getElementById('npDemandReceiptGroup');
+    const noGrp = document.getElementById('npDemandNoGroup');
+    if (!sentSel) return;
+    const isSent = sentSel.value === 'Demand Sent';
+    if (grp) grp.style.display = isSent ? 'flex' : 'none';
+    if (noGrp) noGrp.style.display = isSent ? 'flex' : 'none';
   };
 
   window.setNpListFilter = function(f) {
@@ -51664,16 +52065,19 @@ setInterval(function() {
   window.resetNewProjectForm = function() {
     if (document.getElementById('editNpId')) document.getElementById('editNpId').value = '';
     if (document.getElementById('npEditBadge')) document.getElementById('npEditBadge').style.display = 'none';
-    ['npName', 'npTargetDate', 'npOwner', 'npBudget', 'npProgress', 'npNotes', 'njDesc', 'njOwner', 'njRemarks'].forEach(function(id) {
+    ['npName', 'npTargetDate', 'npOwner', 'npBudget', 'npProgress', 'npNotes', 'npDemandNo', 'njDesc', 'njOwner', 'njRemarks', 'njDemandNo'].forEach(function(id) {
       const el = document.getElementById(id); if (el) el.value = '';
     });
     if (document.getElementById('njProgress')) document.getElementById('njProgress').value = '0';
     if (document.getElementById('njDemandSent')) document.getElementById('njDemandSent').value = 'Not Sent';
     if (document.getElementById('njDemandReceipt')) document.getElementById('njDemandReceipt').value = 'Not Received';
+    if (document.getElementById('npDemandSent')) document.getElementById('npDemandSent').value = 'Not Sent';
+    if (document.getElementById('npDemandReceipt')) document.getElementById('npDemandReceipt').value = 'Not Received';
     if (document.getElementById('npStatus')) document.getElementById('npStatus').value = 'Planned';
     window.renderNpDeptOptions('Maintenance', 'KMI Engineering');
     window.renderNpSectionOptions('', '');
     window.toggleNjDemandReceipt();
+    window.toggleNpDemandReceipt();
   };
 
   window.saveNewProject = function() {
@@ -51685,6 +52089,7 @@ setInterval(function() {
       const desc = ((document.getElementById('njDesc') || {}).value || '').trim();
       if (!desc) return (typeof KMIToast === 'function' ? KMIToast('Enter Job Description') : alert('Enter Job Description'));
       const dSent = (document.getElementById('njDemandSent') || {}).value || 'Not Sent';
+      const dNo = dSent === 'Demand Sent' ? ((document.getElementById('njDemandNo') || {}).value || '').trim() : '';
       const dRec = dSent === 'Demand Sent' ? ((document.getElementById('njDemandReceipt') || {}).value || 'Not Received') : '';
       const prog = Math.min(100, Math.max(0, Number((document.getElementById('njProgress') || {}).value) || 0));
       item = {
@@ -51694,6 +52099,7 @@ setInterval(function() {
         section: (document.getElementById('njSection') || {}).value || '',
         dept: (document.getElementById('njDept') || {}).value || 'Maintenance',
         demandSent: dSent,
+        demandNo: dNo,
         demandReceipt: dRec,
         targetDate: existing ? (existing.targetDate || '') : '',
         status: prog >= 100 ? 'Completed' : (prog > 0 ? 'In Progress' : (existing ? existing.status : 'Planned')),
@@ -51707,6 +52113,9 @@ setInterval(function() {
     } else {
       const name = ((document.getElementById('npName') || {}).value || '').trim();
       if (!name) return (typeof KMIToast === 'function' ? KMIToast('Enter Project Name') : alert('Enter Project Name'));
+      const dSent = (document.getElementById('npDemandSent') || {}).value || 'Not Sent';
+      const dNo = dSent === 'Demand Sent' ? ((document.getElementById('npDemandNo') || {}).value || '').trim() : '';
+      const dRec = dSent === 'Demand Sent' ? ((document.getElementById('npDemandReceipt') || {}).value || 'Not Received') : '';
       const prog = Math.min(100, Math.max(0, Number((document.getElementById('npProgress') || {}).value) || 0));
       item = {
         id: editId || ('proj_' + Date.now()),
@@ -51714,8 +52123,9 @@ setInterval(function() {
         name: name,
         section: (document.getElementById('npSection') || {}).value || '',
         dept: (document.getElementById('npDept') || {}).value || 'KMI Engineering',
-        demandSent: existing ? (existing.demandSent || '') : '',
-        demandReceipt: existing ? (existing.demandReceipt || '') : '',
+        demandSent: dSent,
+        demandNo: dNo,
+        demandReceipt: dRec,
         targetDate: (document.getElementById('npTargetDate') || {}).value || '',
         status: prog >= 100 ? 'Completed' : ((document.getElementById('npStatus') || {}).value || 'Planned'),
         owner: ((document.getElementById('npOwner') || {}).value || '').trim(),
@@ -51754,6 +52164,9 @@ setInterval(function() {
       document.getElementById('njDesc').value = p.name || '';
       document.getElementById('njDemandSent').value = p.demandSent === 'Demand Sent' ? 'Demand Sent' : 'Not Sent';
       window.toggleNjDemandReceipt();
+      if (document.getElementById('njDemandNo')) {
+        document.getElementById('njDemandNo').value = p.demandNo || '';
+      }
       if (document.getElementById('njDemandReceipt')) {
         document.getElementById('njDemandReceipt').value = p.demandReceipt || 'Not Received';
       }
@@ -51764,6 +52177,16 @@ setInterval(function() {
       window.renderNpDeptOptions(undefined, p.dept || 'KMI Engineering');
       window.renderNpSectionOptions(undefined, p.section || '');
       document.getElementById('npName').value = p.name || '';
+      if (document.getElementById('npDemandSent')) {
+        document.getElementById('npDemandSent').value = p.demandSent === 'Demand Sent' ? 'Demand Sent' : 'Not Sent';
+      }
+      window.toggleNpDemandReceipt();
+      if (document.getElementById('npDemandNo')) {
+        document.getElementById('npDemandNo').value = p.demandNo || '';
+      }
+      if (document.getElementById('npDemandReceipt')) {
+        document.getElementById('npDemandReceipt').value = p.demandReceipt || 'Not Received';
+      }
       document.getElementById('npTargetDate').value = p.targetDate || '';
       document.getElementById('npStatus').value = p.status || 'Planned';
       document.getElementById('npOwner').value = p.owner || '';
@@ -52451,6 +52874,89 @@ setInterval(function() {
     }
   };
 
+  window.exportNewJobsProjectsExcel = async function(exportAll) {
+    try {
+      if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewNewProject', 'New Jobs & Projects Excel')) return;
+      const rows = exportAll
+        ? (Array.isArray(newProjectsList) ? newProjectsList.slice() : [])
+        : (typeof _getFilteredNewJobsProjects === 'function' ? _getFilteredNewJobsProjects() : []);
+      if (!rows.length) {
+        if (typeof KMIToast === 'function') KMIToast('⚠️ No Jobs or Projects match the selected filters.');
+        return;
+      }
+      if (typeof XLSX === 'undefined' && typeof loadXlsxLib === 'function') {
+        if (typeof KMIToast === 'function') KMIToast('⏳ Loading Excel library...');
+        await loadXlsxLib();
+      }
+      if (typeof XLSX === 'undefined') {
+        if (typeof KMIToast === 'function') KMIToast('❌ Excel library unavailable. Check internet connection.');
+        return;
+      }
+      const dateStr = (typeof todayStr !== 'undefined' && todayStr) ? todayStr : new Date().toISOString().slice(0, 10);
+      const label = exportAll
+        ? 'All New Jobs & Projects'
+        : ((typeof _getNpFilterLabelSummary === 'function') ? _getNpFilterLabelSummary() : 'Filtered New Jobs & Projects');
+      const headers = [
+        'Sr.', 'Type', 'Job Description / Project Name', 'Section', 'Assigned Dept',
+        'Demand Status', 'Demand No.', 'Demand Receipt', 'Target / Entry Date', 'Status', 'Progress (%)',
+        'Owner / Responsible', 'Est. Budget (PKR)', 'Latest Daily Status', 'Daily Update Date',
+        'Daily Updates Count', 'Notes / Scope / Remarks'
+      ];
+      const aoa = [
+        ['KMI MDF-1 — New Jobs & Projects Tracker'],
+        [label + '   |   Generated: ' + dateStr + '   |   Total Items: ' + rows.length],
+        headers
+      ];
+      rows.forEach(function(p, i) {
+        const isJob = String(p.entryType || 'project').toLowerCase() === 'job';
+        const updates = Array.isArray(p.dailyUpdates) ? p.dailyUpdates : [];
+        const latestUpd = updates.length ? updates[updates.length - 1] : null;
+        const latestText = latestUpd ? String(latestUpd.text || latestUpd.note || latestUpd.status || '').trim() : '';
+        const latestDate = latestUpd ? String(latestUpd.date || '').trim() : '';
+        const entryDate = p.targetDate || ((typeof _getNpItemDate === 'function') ? _getNpItemDate(p) : '');
+        const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
+        const stLbl = pct >= 100 || p.status === 'Completed' ? 'Completed' : (p.status || (pct > 0 ? 'In Progress' : 'Planned'));
+        aoa.push([
+          i + 1,
+          isJob ? 'New Job' : 'New Project',
+          p.name || '',
+          p.section || '',
+          p.dept || '',
+          p.demandSent || '',
+          p.demandNo || '',
+          p.demandReceipt || '',
+          entryDate || '',
+          stLbl,
+          pct,
+          p.owner || '',
+          Number(p.budget || 0),
+          latestText,
+          latestDate,
+          updates.length,
+          p.notes || ''
+        ]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: headers.length - 1 } }
+      ];
+      ws['!cols'] = [
+        { wch: 5 }, { wch: 13 }, { wch: 36 }, { wch: 18 }, { wch: 20 },
+        { wch: 15 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 13 },
+        { wch: 18 }, { wch: 16 }, { wch: 36 }, { wch: 14 }, { wch: 14 }, { wch: 36 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Jobs & Projects');
+      const fileName = 'KMI_New_Jobs_Projects_' + (exportAll ? '' : 'Filtered_') + dateStr + '.xlsx';
+      XLSX.writeFile(wb, fileName);
+      if (typeof KMIToast === 'function') KMIToast('📊 ' + label + ' Excel downloaded (' + rows.length + ' row' + (rows.length === 1 ? '' : 's') + ').');
+    } catch (err) {
+      console.error('exportNewJobsProjectsExcel error:', err);
+      if (typeof KMIToast === 'function') KMIToast('⚠️ Excel export error: ' + (err && err.message ? err.message : String(err)));
+    }
+  };
+
   window.buildIndividualNewJobProjectCanvas = async function(p) {
     const W = 1240, pad = 42, tW = W - pad * 2;
     const isJob = p.entryType === 'job';
@@ -52461,12 +52967,12 @@ setInterval(function() {
     const dt = (Array.isArray(p.dailyUpdates) && p.dailyUpdates.length && p.dailyUpdates[0].date)
       ? p.dailyUpdates[0].date
       : (p.targetDate || (typeof todayStr !== 'undefined' ? todayStr : new Date().toISOString().slice(0, 10)));
-    const demandVal = isJob
-      ? (p.demandSent === 'Demand Sent' ? 'Demand Sent' : 'Not Sent')
-      : 'New Project';
-    const demandSub = isJob
-      ? (p.demandSent === 'Demand Sent' ? (p.demandReceipt || 'Not Received') : 'No Demand Sent')
-      : (p.targetDate ? ('Target: ' + p.targetDate) : 'Capital / Plant Project');
+    const demandVal = p.demandSent === 'Demand Sent'
+      ? ('Demand Sent' + (p.demandNo ? (' #' + p.demandNo) : ''))
+      : (isJob ? 'Not Sent' : 'New Project');
+    const demandSub = p.demandSent === 'Demand Sent'
+      ? (p.demandReceipt || 'Not Received')
+      : (isJob ? 'No Demand Sent' : (p.targetDate ? ('Target: ' + p.targetDate) : 'Capital / Plant Project'));
     const demandBadge = isJob
       ? (p.demandSent === 'Demand Sent' ? String(p.demandReceipt || 'NOT RECEIVED').toUpperCase() : 'NOT SENT')
       : 'PROJECT';
@@ -52787,9 +53293,10 @@ setInterval(function() {
     if (!p) return;
     const isJob = p.entryType === 'job';
     const pct = Math.min(100, Math.max(0, Number(p.progress || 0)));
-    const demandTxt = isJob
-      ? (p.demandSent === 'Demand Sent' ? ('Demand Sent • ' + (p.demandReceipt || 'Not Received')) : 'Not Sent')
-      : 'New Project';
+    const dmNoSuffix = (p.demandSent === 'Demand Sent' && p.demandNo) ? (' (No: ' + p.demandNo + ')') : '';
+    const demandTxt = p.demandSent === 'Demand Sent'
+      ? ('Demand Sent' + dmNoSuffix + ' • ' + (p.demandReceipt || 'Not Received'))
+      : (isJob ? 'Not Sent' : 'New Project');
     const res = await window.buildIndividualNewJobProjectCanvas(p);
     const baseName = 'KMI_' + (isJob ? 'New_Job' : 'New_Project') + '_' + String(p.id).replace(/[^a-zA-Z0-9_-]/g, '');
     const txt = '*🛠️ KMI ' + (isJob ? 'NEW JOB' : 'NEW PROJECT') + '*\n' +
@@ -52827,17 +53334,19 @@ setInterval(function() {
             const bCls = p.status === 'Completed' ? 'b-emerald' : (p.status === 'In Progress' ? 'b-amber' : 'b-cyan');
             const barCol = pct >= 100 ? '#10b981' : (pct >= 50 ? '#f59e0b' : '#38bdf8');
             let demandHtml = '<span style="color:var(--text-3);">—</span>';
-            if (isJob) {
-              if (p.demandSent === 'Demand Sent') {
-                const rc = p.demandReceipt || 'Not Received';
-                const rcCls = rc === 'Received' ? 'b-emerald' : (rc === 'Partial Received' ? 'b-amber' : 'b-rose');
-                demandHtml = '<div style="display:flex; flex-direction:column; gap:3px; align-items:flex-start;">' +
-                  '<span class="badge b-cyan">Demand Sent</span>' +
-                  '<span class="badge ' + rcCls + '">' + escapeHtml(rc) + '</span>' +
-                '</div>';
-              } else {
-                demandHtml = '<span class="badge b-amber">Not Sent</span>';
-              }
+            if (p.demandSent === 'Demand Sent') {
+              const rc = p.demandReceipt || 'Not Received';
+              const rcCls = rc === 'Received' ? 'b-emerald' : (rc === 'Partial Received' ? 'b-amber' : 'b-rose');
+              const dmNoHtml = p.demandNo
+                ? ('<span style="font-size:10.5px; font-weight:700; color:var(--text-1); font-family:monospace;">No: ' + escapeHtml(p.demandNo) + '</span>')
+                : '';
+              demandHtml = '<div style="display:flex; flex-direction:column; gap:3px; align-items:flex-start;">' +
+                '<span class="badge b-cyan">Demand Sent</span>' +
+                dmNoHtml +
+                '<span class="badge ' + rcCls + '">' + escapeHtml(rc) + '</span>' +
+              '</div>';
+            } else if (isJob) {
+              demandHtml = '<span class="badge b-amber">Not Sent</span>';
             }
             const latest = (Array.isArray(p.dailyUpdates) && p.dailyUpdates.length) ? p.dailyUpdates[0] : null;
             const dailyHtml = latest
