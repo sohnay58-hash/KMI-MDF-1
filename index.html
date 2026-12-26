@@ -21010,6 +21010,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const badgeImg = wmImg || (typeof KMI_LOGO_BADGE !== 'undefined' && typeof loadImgForCanvas === 'function' ? await loadImgForCanvas(KMI_LOGO_BADGE) : null);
 
       const nowTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const _bulkRemDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const _bulkMaxPrev = rows.reduce(function(mx, w) { return Math.max(mx, Number(w && w.sharedCount || 0)); }, 0);
+      const _bulkRemCount = rows.filter(function(w) { return Number(w && w.sharedCount || 0) > 0; }).length;
       const tmpC = document.createElement('canvas');
       const tmpCtx = tmpC.getContext('2d');
       const colWidths = [84, 200, 668, 180]; // sum = 1132 = bodyW
@@ -21027,7 +21030,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
 
       const pages = [];
-      const maxBodyBottom = cardY + cardH - 54;
+      const maxBodyBottom = _bulkMaxPrev > 0 ? (cardY + cardH - 96) : (cardY + cardH - 54);
       let pIdx = 0;
       let pos = 0;
 
@@ -21081,6 +21084,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           const drawH = (badgeImg.height || maxLH) * ratio;
           ctx.drawImage(badgeImg, pillX + (pillW - drawW) / 2, pillY + (pillH - drawH) / 2, drawW, drawH);
         }
+
 
         // Right side: Urdu Header Title
         ctx.save();
@@ -21224,6 +21228,23 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           ctx.restore();
         }
 
+        // Bottom English Reminder banner (when re-sharing)
+        if (_bulkMaxPrev > 0) {
+          const _bry = cardY + cardH - 82;
+          drawRoundRect(ctx, infoX, _bry, bodyW, 34, 8);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fill();
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.save();
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 16px Tahoma, Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Reminder #' + _bulkMaxPrev + '   •   Date: ' + _bulkRemDate, infoX + bodyW / 2, _bry + 23, bodyW - 24);
+          ctx.restore();
+        }
+
         // Footer inside card
         ctx.fillStyle = '#64748b';
         ctx.font = '13px Tahoma, Arial, sans-serif';
@@ -21236,7 +21257,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         pIdx++;
       }
 
-      const msg = '*🛠️ KMI MDF-1 — فالٹس اور پینڈنگ ضروری کاموں کی لسٹ*\n' +
+      const _bulkRemLine = _bulkMaxPrev > 0 ? ('*Reminder #' + _bulkMaxPrev + '* | Date: *' + _bulkRemDate + '*' + (_bulkRemCount < rows.length ? (' (' + _bulkRemCount + '/' + rows.length + ' jobs)') : '') + '\n') : '';
+      const msg = _bulkRemLine + '*🛠️ KMI MDF-1 — فالٹس اور پینڈنگ ضروری کاموں کی لسٹ*\n' +
         '📅 تاریخ: *' + (dt || todayStr) + '* | شعبہ: *' + (dept === 'ALL' ? 'تمام' : woDeptUrdu(dept)) + '* | سیکشن: *' + (sec === 'ALL' ? 'تمام' : woSectionUrdu(sec, '')) + '*\n' +
         '📋 کل کام: *' + rows.length + '*';
       await shareOrDownloadJpegPages(pages, 'KMI_Maintenance_Urdu_' + todayStr, 'KMI Maintenance Work Orders (Urdu)', msg);
@@ -21245,6 +21267,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       let _bulkUpdated = 0;
       (workOrders || []).forEach(function(wo) {
         if (_sharedIds.has(String(wo && wo.id || ''))) {
+          if (!Array.isArray(wo.sharedDates)) {
+            wo.sharedDates = wo.lastSharedAt ? [new Date(wo.lastSharedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })] : [];
+          }
+          wo.sharedDates.push(_bulkRemDate);
           wo.sharedCount = Number(wo.sharedCount || 0) + 1;
           wo.lastSharedAt = _bulkNow;
           _bulkUpdated++;
@@ -21402,6 +21428,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       status: existing ? existing.status : 'OPEN',
       sharedCount: existing ? Number(existing.sharedCount || 0) : 0,
       lastSharedAt: existing ? Number(existing.lastSharedAt || 0) : 0,
+      sharedDates: (existing && Array.isArray(existing.sharedDates)) ? existing.sharedDates.slice() : [],
       updatedAt: Math.max(Date.now(), Number(existing && existing.updatedAt || 0) + 1)
     };
 
@@ -24395,7 +24422,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     ctx.fillText(footerTxt, (W - fw) / 2, H - 36);
   }
 
-  async function buildIndividualWorkOrderCanvas(wo) {
+  async function buildIndividualWorkOrderCanvas(wo, opts) {
     const W = 1240, H = 1754, pad = 42;
     const canvas = document.createElement('canvas');
     const _dpi = 2; canvas.width = W * _dpi; canvas.height = H * _dpi;
@@ -24447,6 +24474,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     ctx.fillText('DATE:', W - 170, 106);
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 21px Arial, sans-serif';
     ctx.fillText(String(dt).slice(0, 10), W - 170, 136);
+
+    const _remNo = (opts && Number(opts.reminderNo || 0) > 0) ? Number(opts.reminderNo) : 0;
+    const _remDate = (opts && opts.reminderDate) ? String(opts.reminderDate) : new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const _remDatesList = (opts && Array.isArray(opts.reminderDates) && opts.reminderDates.length) ? opts.reminderDates : [_remDate];
 
     const cleanRespName = (wo.assignee && String(wo.assignee).trim() && String(wo.assignee).trim() !== 'Shift Duty Team') ? String(wo.assignee).trim() : '';
     const assignedDisplay = cleanRespName || (wo.assignDept || 'Maintenance Department');
@@ -24656,6 +24687,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     // Subtle KMI Watermark + Signature Strip + Footer
     if (typeof drawKmiCanvasWatermark === 'function') await drawKmiCanvasWatermark(ctx, W, H, false);
+    if (_remNo > 0) {
+      const _remTxt = _remDatesList.length > 1
+        ? ('Reminder #' + _remNo + '   •   Dates: ' + _remDatesList.slice(-6).join(', '))
+        : ('Reminder #' + _remNo + '   •   Date: ' + _remDate);
+      const _ry = H - 196;
+      _woRR(ctx, pad, _ry, W - pad * 2, 38, 9, '#f59e0b', '#b45309', 1.5);
+      ctx.save();
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 17px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(_remTxt, W / 2, _ry + 25, W - pad * 2 - 28);
+      ctx.restore();
+    }
     _woDrawSignatures(ctx, W, H, pad, wo.preparedBy, wo.verifiedBy, wo.approvedBy, 'KMI Group Maintenance & Reliability • Individual Maintenance Work Order • Document Ref: KMI-MNT-001-REV01');
     return { pages: [canvas], title: 'Work Order ' + woNo, baseName: 'KMI_WorkOrder_' + String(woNo).replace(/[^a-z0-9_-]+/gi, '_') };
   }
@@ -24966,17 +25010,29 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewMaint', 'Single Work Order')) return;
     const wo = (workOrders || []).find(function(x) { return String(x.id) === String(id); });
     if (!wo) return KMIToast('Work Order not found.');
-    const res = await buildIndividualWorkOrderCanvas(wo);
+    const shareMode = mode || 'whatsapp';
+    const _prevShared = Number(wo.sharedCount || 0);
+    const _remNo = _prevShared > 0 ? _prevShared : 0;
+    const _remDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const _priorDates = Array.isArray(wo.sharedDates) && wo.sharedDates.length ? wo.sharedDates.slice() : (wo.lastSharedAt ? [new Date(wo.lastSharedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })] : []);
+    const _allDates = shareMode === 'whatsapp' ? _priorDates.concat([_remDate]) : (_priorDates.length ? _priorDates : [_remDate]);
+    const res = await buildIndividualWorkOrderCanvas(wo, _remNo > 0 ? { reminderNo: _remNo, reminderDate: _remDate, reminderDates: _allDates } : null);
     const woNo = (typeof getDisplayWoNo === 'function' ? getDisplayWoNo(wo) : '') || wo.woNo || 'WO';
-    const waText = '*🛠️ KMI MAINTENANCE WORK ORDER*\n' +
+    const _remHeader = _remNo > 0 ? ('*Reminder #' + _remNo + '* | Dates: *' + _allDates.slice(-4).join(', ') + '*\n') : '';
+    const waText = _remHeader + '*🛠️ KMI MAINTENANCE WORK ORDER*\n' +
       'WO ID: *' + woNo + '* | Date: *' + (wo.date || '-') + '*\n' +
       'Machine: *' + (wo.machine || '-') + '* | Dept: *' + (wo.faultDept || '-') + '*\n' +
       'Priority: *' + (wo.priority || 'MEDIUM') + '* | Status: *' + String(wo.status || 'OPEN').replace(/_/g, ' ') + '*\n' +
       'Task: ' + (wo.task || '-') + (wo.techRemarks ? ('\nRemarks: ' + wo.techRemarks) : '');
-    const shareMode = mode || 'whatsapp';
     if (shareMode === 'whatsapp') {
+      const _nowMs = Date.now();
+      const _nowDateStr = new Date(_nowMs).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      if (!Array.isArray(wo.sharedDates)) {
+        wo.sharedDates = wo.lastSharedAt ? [new Date(wo.lastSharedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })] : [];
+      }
+      wo.sharedDates.push(_nowDateStr);
       wo.sharedCount = Number(wo.sharedCount || 0) + 1;
-      wo.lastSharedAt = Date.now();
+      wo.lastSharedAt = _nowMs;
       store.set(KEY_WO, JSON.stringify(workOrders));
       if (typeof renderWorkOrdersModule === 'function') renderWorkOrdersModule(true);
       if (typeof pushWorkOrdersCloud === 'function') pushWorkOrdersCloud();
