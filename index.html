@@ -6637,6 +6637,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="nav-submenu">
           <button type="button" class="dock-tab sidebar-item" data-view="viewElecMotors" onclick="switchView('viewElecMotors', this)"><span class="sidebar-item-label">⚡ Electrical Motors Data</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewElecConsumption" onclick="switchView('viewElecConsumption', this)"><span class="sidebar-item-label">🔌 Electricity Consumption</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewElecStoppages" onclick="switchView('viewElecStoppages', this)"><span class="sidebar-item-label">🛑 Electrical Stoppages</span></button>
         </div>
       </div>
 
@@ -6732,7 +6733,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <button type="button" id="headerMessengerBtn" class="btn-xs" onclick="switchView('viewMessenger')" title="Team Messenger &amp; Online Users" style="display:inline-flex; align-items:center; gap:5px; font-weight:800;">💬 Chat <span id="headerMsgUnreadCount" style="display:none; background:#EF4444; color:#fff; border-radius:999px; padding:1px 6px; font-size:10px; font-weight:800;">0</span></button>
           <button type="button" id="aiCopilotBtn" onclick="openAiCopilotDrawer()" title="AI Plant Diagnostics & Live Insights">✨ AI Copilot</button>
           <button type="button" class="btn-success" onclick="openWhatsAppSummaryModal()" title="One-Click WhatsApp Shift Management Summary">📲 Shift Summary</button>
-          <button type="button" class="btn-xs" onclick="shareCurrentViewWhatsApp()" title="Quick Share Current View">📲 WhatsApp</button>
 
           <button type="button" id="headerUserPill" class="header-user-pill" onclick="openMyAccountModal()" title="My Profile: Change Username, Password & Photo">
             <span class="header-user-avatar">
@@ -7901,7 +7901,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
         <button type="button" class="btn-success" onclick="saveQcMechRecord()">✔ Save / Update Mechanical Lab Report</button>
-        <button type="button" class="btn-primary" onclick="quickShareQcMechWhatsApp()">📲 Quick Share WhatsApp (JPEG)</button>
       </div>
     </div>
 
@@ -8022,7 +8021,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div><span>Avg Absorption (2h / 24h)</span><strong id="qc2WaPct" style="color:var(--accent-2);">0.00% / 0.00%</strong></div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <button type="button" class="btn-success" onclick="saveQcPhysRecord()">✔ Save / Update Physical Report</button>
-          <button type="button" class="btn-primary" onclick="quickShareQcPhysWhatsApp()">📲 Quick Share WhatsApp (JPEG)</button>
         </div>
       </div>
     </div>
@@ -8544,15 +8542,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       <div class="card-3d">
         <div class="card-header" style="flex-wrap:wrap; gap:8px;">
           <h2>📊 Shift-Wise Required, Available (ERP) &amp; Present Labour</h2>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;" class="no-print">
-            <select id="labQuickShareShift" style="width:auto; min-width:130px; padding:4px 8px; font-size:11.5px;">
-              <option value="ALL">All Shifts (A + B + Gen)</option>
-              <option value="Shift A">Shift A Only</option>
-              <option value="Shift B">Shift B Only</option>
-              <option value="General">General Shift Only</option>
-            </select>
-            <button type="button" class="btn-success btn-xs" onclick="shareQuickAttendanceWhatsApp('labour')">📲 Quick Share Report</button>
-          </div>
+
         </div>
         <div class="field-grid no-print ro-hide" style="margin-bottom:10px; padding:8px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border-1);">
           <div class="f-group"><label>Select Shift</label><select id="labReqShiftSel" onchange="syncReqInput('labour')"><option value="Shift A">Shift A</option><option value="Shift B">Shift B</option><option value="General">General Shift</option></select></div>
@@ -8637,15 +8627,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div class="card-3d" style="margin-bottom:2px;">
       <div class="card-header" style="flex-wrap:wrap; gap:8px;">
         <h2>📊 Shift-Wise Required, Available (ERP) &amp; Present Operating Staff</h2>
-        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;" class="no-print">
-          <select id="stfQuickShareShift" style="width:auto; min-width:130px; padding:4px 8px; font-size:11.5px;">
-            <option value="ALL">All Shifts (A + B + Gen)</option>
-            <option value="Shift A">Shift A Only</option>
-            <option value="Shift B">Shift B Only</option>
-            <option value="General">General Shift Only</option>
-          </select>
-          <button type="button" class="btn-success btn-xs" onclick="shareQuickAttendanceWhatsApp('staff')">📲 Quick Share Report</button>
-        </div>
+
       </div>
       <div class="field-grid no-print ro-hide" style="margin-bottom:10px; padding:8px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border-1);">
         <div class="f-group"><label>Select Shift</label><select id="stfReqShiftSel" onchange="syncReqInput('staff')"><option value="Shift A">Shift A</option><option value="Shift B">Shift B</option><option value="General">General Shift</option></select></div>
@@ -8883,7 +8865,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <span class="badge b-amber" id="sndEditModeBadge" style="display:none;">Editing Saved Report</span>
           <button type="button" class="btn-primary btn-xs" onclick="addSandingBundleRow()">+ Add Board / Sample</button>
-          <button type="button" class="btn-success btn-xs" onclick="shareSandingWeightComparison('jpeg')">📲 Quick Share Comparison</button>
           <button type="button" class="btn-outline btn-xs" onclick="downloadSandingWeightComparison()">🖼 Comparison JPEG</button>
           <button type="button" class="btn-xs" onclick="resetSandingForm()">+ Clear / New</button>
         </div>
@@ -9052,7 +9033,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div class="card-3d no-print" id="woQuickShareBar" style="margin-bottom:14px; border-top:3px solid #22c55e;">
       <div class="card-header" style="margin-bottom:8px;">
         <h2>📲 Quick Share — WhatsApp (Urdu JPEG + KMI Watermark)</h2>
-        <span class="badge b-green" id="woShareMatchBadge">0 Jobs</span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;"><span class="badge b-amber" id="woReminderQtyBadge" title="Total Work Orders with reminders sent">🔔 0 Reminded</span><span class="badge b-green" id="woShareMatchBadge">0 Jobs</span></div>
       </div>
       <div class="field-grid" style="margin-bottom:8px;">
         <div class="f-group">
@@ -9180,6 +9161,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group" id="repAttCatGroup" style="display:none;"><label>Staff Category</label><select id="repAttCatFilter" onchange="renderConsolidatedReport()"><option value="BOTH">Both (Labour + Operating Staff)</option><option value="LABOUR">Labour Only</option><option value="STAFF">Operating Staff Only</option></select></div>
         <div class="f-group" id="repStopShiftGroup" style="display:none;"><label>Shift Filter</label><select id="repStopShiftFilter" onchange="renderConsolidatedReport()"><option value="ALL">All Shifts (Day + Night)</option><option value="day">Day Shift Only</option><option value="night">Night Shift Only</option></select></div>
         <div class="f-group" id="repStopSectionGroup" style="display:none;"><label>Section Filter</label><select id="repStopSectionFilter" onchange="renderConsolidatedReport()"><option value="ALL">All Sections</option></select></div>
+        <div class="f-group" id="repStopSearchGroup" style="display:none;"><label>Search Stoppage</label><input type="text" id="repStopSearch" placeholder="Fault, dept, section, date..." oninput="renderConsolidatedReport()"></div>
         <div class="f-group"><label>Active Report Title</label><input type="text" id="repActiveTitle" readonly value="Department-Wise Stoppage & Fault Report"></div>
       </div>
 
@@ -9451,7 +9433,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <button type="button" class="btn-xs" onclick="exportRepSandingExcel()">📊 Excel (.xlsx)</button>
             <button type="button" class="btn-success btn-xs" onclick="shareRepSandingWhatsApp('jpeg')">📲 WhatsApp (JPEG)</button>
             <button type="button" class="btn-success btn-xs" onclick="shareRepSandingWhatsApp('pdf')">📲 WhatsApp (PDF)</button>
-            <button type="button" class="btn-primary btn-xs" onclick="shareSandingWeightComparison('jpeg', true)">⚖️ Quick Share Board Comparison</button>
           </div>
         </div>
         <div class="field-grid">
@@ -10266,6 +10247,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <span class="ai-pill ai-pill-cyan" id="hubElecPill">0 MOTORS</span>
           <button type="button" class="btn-primary btn-xs" onclick="switchView('viewElecMotors')">⚡ Open Motor Data</button>
           <button type="button" class="btn-amber btn-xs" onclick="switchView('viewElecConsumption')">🔌 Electricity Consumption</button>
+          <button type="button" class="btn-danger btn-xs" onclick="switchView('viewElecStoppages')">🛑 Electrical Stoppages</button>
         </div>
       </div>
     </div>
@@ -10286,10 +10268,117 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div style="font-size:12px; color:var(--text-2); margin-bottom:10px;">Shift / Daily / Weekly / Monthly kWh consumption, units per board, electricity cost per m³ &amp; ledger.</div>
         <div id="hubElecConsStats" style="font-size:11.5px; color:var(--amber); font-weight:700;">Open Electricity Consumption →</div>
       </div>
+      <div class="card-3d" style="cursor:pointer; border-top:3px solid var(--rose);" onclick="switchView('viewElecStoppages')">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:14.5px; color:var(--text-1);">🛑 Electrical Stoppages</strong>
+          <span class="badge b-rose" id="hubElecStopBadge">0 Faults</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-2); margin-bottom:10px;">Read-only Electrical downtime segregated live from Production &amp; Stoppages. View &amp; filter only (no input/edit).</div>
+        <div id="hubElecStopStats" style="font-size:11.5px; color:var(--rose); font-weight:700;">Open Electrical Stoppages →</div>
+      </div>
     </div>
   </section>
 
   <!-- ========================================================= -->
+  <!-- ========================================================= -->
+  <!-- ELECTRICAL MODULE 3: ELECTRICAL STOPPAGES (READ-ONLY)     -->
+  <!-- ========================================================= -->
+  <section id="viewElecStoppages" class="view-pane">
+    <div class="card-3d" style="margin-bottom:12px;">
+      <div class="card-header" style="margin-bottom:0; padding-bottom:0; border-bottom:none; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h2 style="margin:0;">🛑 Electrical Stoppages <span class="badge b-rose" style="font-size:10px; vertical-align:middle; margin-left:6px;">READ-ONLY • AUTO-SEGREGATED</span></h2>
+          <div style="font-size:11px; color:var(--text-3); margin-top:2px;">Live Electrical department downtime pulled automatically from Production &amp; Stoppages (no input or edit controls).</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline btn-xs" onclick="switchView('viewHubElectrical')">← Electrical Hub</button>
+          <button type="button" class="btn-primary btn-xs" onclick="switchView('viewElecMotors')">⚡ Motor Data</button>
+          <button type="button" class="btn-amber btn-xs" onclick="switchView('viewElecConsumption')">🔌 Electricity</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid-4" style="margin-bottom:12px;">
+      <div class="kpi-tile" style="border-top:3px solid var(--rose);">
+        <div class="lbl">Electrical Faults</div>
+        <div class="val" id="elecStopKpiCount" style="color:var(--rose);">0</div>
+        <div class="sub">Matching incidents</div>
+      </div>
+      <div class="kpi-tile" style="border-top:3px solid var(--amber);">
+        <div class="lbl">Total Downtime</div>
+        <div class="val" id="elecStopKpiTime" style="color:var(--amber);">0m</div>
+        <div class="sub" id="elecStopKpiHrs">0.00 hrs</div>
+      </div>
+      <div class="kpi-tile" style="border-top:3px solid var(--accent);">
+        <div class="lbl">Avg Fault Duration</div>
+        <div class="val" id="elecStopKpiAvg" style="color:var(--accent);">0m</div>
+        <div class="sub">Per stoppage</div>
+      </div>
+      <div class="kpi-tile" style="border-top:3px solid var(--emerald);">
+        <div class="lbl">Affected Sections</div>
+        <div class="val" id="elecStopKpiSecs" style="color:var(--emerald);">0</div>
+        <div class="sub" id="elecStopKpiTopSec">Top: —</div>
+      </div>
+    </div>
+
+    <div class="card-3d" style="margin-bottom:12px;">
+      <div class="field-grid" style="align-items:end;">
+        <div class="f-group">
+          <label>Period Filter</label>
+          <select id="elecStopPeriod" onchange="renderElecStoppagesModule()">
+            <option value="ALL">All Dates</option>
+            <option value="TODAY">Today</option>
+            <option value="WEEK">Last 7 Days</option>
+            <option value="MONTH">Current Month</option>
+            <option value="CUSTOM">Custom Range</option>
+          </select>
+        </div>
+        <div class="f-group" id="elecStopFromWrap" style="display:none;"><label>From Date</label><input type="date" id="elecStopFrom" onchange="renderElecStoppagesModule()"></div>
+        <div class="f-group" id="elecStopToWrap" style="display:none;"><label>To Date</label><input type="date" id="elecStopTo" onchange="renderElecStoppagesModule()"></div>
+        <div class="f-group">
+          <label>Shift</label>
+          <select id="elecStopShift" onchange="renderElecStoppagesModule()">
+            <option value="ALL">All Shifts</option>
+            <option value="day">Day Shift</option>
+            <option value="night">Night Shift</option>
+          </select>
+        </div>
+        <div class="f-group">
+          <label>Section</label>
+          <select id="elecStopSection" onchange="renderElecStoppagesModule()">
+            <option value="ALL">All Sections</option>
+          </select>
+        </div>
+        <div class="f-group">
+          <label>Search Fault / Section</label>
+          <input type="text" id="elecStopSearch" placeholder="Search electrical fault..." oninput="renderElecStoppagesModule()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card-3d">
+      <div class="card-header">
+        <h2>📋 Segregated Electrical Stoppages Log</h2>
+        <span class="badge b-rose" id="elecStopCountBadge">0 Records</span>
+      </div>
+      <div class="tbl-box">
+        <table class="mob-cards-tbl">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Shift</th>
+              <th>Department</th>
+              <th>Section</th>
+              <th>Duration</th>
+              <th>Fault Description</th>
+            </tr>
+          </thead>
+          <tbody id="elecStopTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- ELECTRICAL MODULE 2: ELECTRICITY CONSUMPTION              -->
   <!-- ========================================================= -->
   <section id="viewElecConsumption" class="view-pane">
@@ -10385,7 +10474,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <button type="button" class="btn-amber btn-xs" onclick="switchView('viewElecConsumption')">🔌 Electricity</button>
           <button type="button" class="btn-primary btn-xs" onclick="printElecMotorsReport()">🖨 Print / PDF</button>
           <button type="button" class="btn-primary btn-xs" onclick="downloadElecMotorsPDF()">📄 Download PDF</button>
-          <button type="button" class="btn-success btn-xs" onclick="shareElecMotorsJpeg()">📲 Quick Share JPEG</button>
           <button type="button" class="btn-xs" onclick="exportElecMotorsCsv()">📥 Export CSV</button>
         </div>
       </div>
@@ -12731,6 +12819,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { id: 'viewHubElectrical', label: '⚡ Electrical Section Hub' },
     { id: 'viewElecMotors', label: '⚡ Electrical: Motors Data' },
     { id: 'viewElecConsumption', label: '🔌 Electrical: Electricity Consumption' },
+    { id: 'viewElecStoppages', label: '🛑 Electrical: Electrical Stoppages (View Only)' },
     { id: 'viewMechDrawings', label: '📐 Tech Data: Mechanical Drawings' },
     { id: 'viewMechMachineData', label: '🔩 Tech Data: Machine Mechanical Data' },
     { id: 'viewReports', label: '📊 13. Downloads & Reports' },
@@ -12797,7 +12886,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { key: 'qc', label: '🔬 QC Lab', mods: ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick', 'viewVerticleProfileDensity'] },
     { key: 'staff', label: '👷 Staff', mods: ['viewLabour', 'viewStaff'] },
     { key: 'maint', label: '🛠️ Maint & Mech', mods: ['viewMaint', 'viewMechDemands', 'viewVibration', 'viewNewProject'] },
-    { key: 'electrical', label: '⚡ Electrical', mods: ['viewHubElectrical', 'viewElecMotors', 'viewElecConsumption'] },
+    { key: 'electrical', label: '⚡ Electrical', mods: ['viewHubElectrical', 'viewElecMotors', 'viewElecConsumption', 'viewElecStoppages'] },
     { key: 'tech', label: '📐 Tech Data', mods: ['viewMechDrawings', 'viewMechMachineData'] }
   ];
   const RBAC_REPORT_TO_SECTION = {
@@ -12878,7 +12967,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return ['viewElecMotors', 'viewMechDrawings', 'viewMechMachineData'].some(function(id) { return getModulePerm(id) !== 'none'; });
     }
     if (viewId === 'viewHubElectrical') {
-      return ['viewElecMotors', 'viewElecConsumption', 'viewPowder'].some(function(id) { return getModulePerm(id) !== 'none'; }) || isAdminUser();
+      return ['viewElecMotors', 'viewElecConsumption', 'viewElecStoppages', 'viewPowder'].some(function(id) { return getModulePerm(id) !== 'none'; }) || isAdminUser();
+    }
+    if (viewId === 'viewElecStoppages') {
+      return getModulePerm('viewElecStoppages') !== 'none' || getModulePerm('viewElecMotors') !== 'none' || getModulePerm('viewProdEntry') !== 'none' || isAdminUser();
     }
     if (viewId === 'viewElecConsumption') {
       return getModulePerm('viewElecConsumption') !== 'none' || getModulePerm('viewPowder') !== 'none' || isAdminUser();
@@ -13187,6 +13279,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     viewHubTechData: 'PLANT MACHINE TECHNICAL DATA HUB',
     viewHubElectrical: 'ELECTRICAL SECTION HUB',
     viewElecConsumption: 'ELECTRICAL • ELECTRICITY CONSUMPTION',
+    viewElecStoppages: 'ELECTRICAL • STOPPAGES (READ-ONLY)',
     viewElecMotors: 'ELECTRICAL • MOTORS DATA (KMI-EL-001)',
     viewMechDrawings: 'TECH DATA • MECHANICAL DRAWINGS ARCHIVE',
     viewHubSanding: 'SANDING MANAGEMENT HUB',
@@ -21942,6 +22035,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           wo.sharedDates.push(_bulkRemDate);
           wo.sharedCount = Number(wo.sharedCount || 0) + 1;
           wo.lastSharedAt = _bulkNow;
+          wo.updatedAt = _bulkNow;
           _bulkUpdated++;
         }
       });
@@ -22214,7 +22308,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '</select>';
       return '<div class="card-3d clickable-row" style="padding:10px;" onclick="if(!event.target.closest(\'button,a,input,select\'))openDetailDrawer(\'wo\',\'' + escapeHtml(w.id) + '\')">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">' +
-        '<strong style="color:var(--accent); font-family:monospace;">' + escapeHtml(getDisplayWoNo(w) || '—') + '</strong>' +
+        '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;"><strong style="color:var(--accent); font-family:monospace;">' + escapeHtml(getDisplayWoNo(w) || '—') + '</strong>' + (Number(w.sharedCount || 0) > 0 ? '<span class="badge" style="background:#f59e0b; color:#111827; font-size:10px; font-weight:800; padding:2px 7px;" title="Reminder count sent">🔔 ' + Number(w.sharedCount) + '×</span>' : '') + '</div>' +
         prioSel +
         '</div>' +
         '<div style="font-weight:800; margin-bottom:3px;">' + escapeHtml(w.machine) + ' <span style="color:var(--text-2); font-weight:500;">(' + escapeHtml(_getWoSectionVal(w) || '—') + ')</span></div>' +
@@ -22238,6 +22332,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('woColDone').innerHTML = doneList.length ? doneList.map(cardHtml).join('') : '<div style="color:var(--text-3); font-size:12px;">No completed orders yet.</div>';
     const _b = document.getElementById('woShareMatchBadge');
     if (_b) _b.textContent = visibleWorkOrders.length + ' Job' + (visibleWorkOrders.length === 1 ? '' : 's');
+    const _rb = document.getElementById('woReminderQtyBadge');
+    if (_rb) {
+      const _remJobs = visibleWorkOrders.filter(function(w) { return Number(w && w.sharedCount || 0) > 0; }).length;
+      const _remTot = visibleWorkOrders.reduce(function(s, w) { return s + Number(w && w.sharedCount || 0); }, 0);
+      _rb.textContent = _remTot > 0 ? ('🔔 ' + _remJobs + ' Reminded (' + _remTot + '×)') : '🔔 0 Reminded';
+    }
   }
 
   // =========================================================
@@ -22280,6 +22380,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (stopShiftGrp) stopShiftGrp.style.display = (activeConsolidatedType === 'stoppage' || activeConsolidatedType === 'repeated_faults') ? 'flex' : 'none';
     const stopSecGrp = document.getElementById('repStopSectionGroup');
     if (stopSecGrp) stopSecGrp.style.display = (activeConsolidatedType === 'stoppage' || activeConsolidatedType === 'repeated_faults') ? 'flex' : 'none';
+    const stopSearchGrp = document.getElementById('repStopSearchGroup');
+    if (stopSearchGrp) stopSearchGrp.style.display = (activeConsolidatedType === 'stoppage' || activeConsolidatedType === 'repeated_faults') ? 'flex' : 'none';
     if (typeof refreshStopSectionSelects === 'function') refreshStopSectionSelects();
     const slBar = document.getElementById('repShiftLogFilterBar');
     if (slBar) slBar.style.display = activeConsolidatedType === 'shift_log' ? 'block' : 'none';
@@ -22420,9 +22522,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (activeConsolidatedType === 'stoppage') {
       const stopShift = (document.getElementById('repStopShiftFilter') && document.getElementById('repStopShiftFilter').value) || 'ALL';
       const stopSec = (document.getElementById('repStopSectionFilter') && document.getElementById('repStopSectionFilter').value) || 'ALL';
+      const stopQuery = (document.getElementById('repStopSearch') && document.getElementById('repStopSearch').value || '').trim().toLowerCase();
       const stopShiftLabel = stopShift === 'day' ? 'Day Shift' : (stopShift === 'night' ? 'Night Shift' : 'All Shifts');
       const stopSecLabel = stopSec === 'ALL' ? 'All Sections' : stopSec;
-      document.getElementById('repActiveTitle').value = 'Department & Section-Wise Stoppage Report (' + stopShiftLabel + (stopSec !== 'ALL' ? ' • ' + stopSec : '') + ')';
+      document.getElementById('repActiveTitle').value = 'Department & Section-Wise Stoppage Report (' + stopShiftLabel + (stopSec !== 'ALL' ? ' • ' + stopSec : '') + (stopQuery ? ' • "' + stopQuery + '"' : '') + ')';
       document.getElementById('repGraphHeading').textContent = '📉 Stoppage Hours Breakdown (' + stopShiftLabel + ' • ' + stopSecLabel + ')';
       const rows = [];
       const deptTotals = {};
@@ -22434,9 +22537,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             if (sub !== 'ALL' && s.dept !== sub) return;
             const sSec = String(s.section || s.sec || s.area || '').trim();
             if (stopSec !== 'ALL' && sSec !== stopSec) return;
+            const shiftTxt = sh === 'day' ? 'Day' : 'Night';
+            const hay = [r.date, shiftTxt, s.dept, sSec, s.detail].join(' ').toLowerCase();
+            if (stopQuery && hay.indexOf(stopQuery) === -1) return;
             const mins = (Number(s.hrs) || 0) * 60 + (Number(s.mins) || 0);
             if (mins > 0 || s.detail || sSec) {
-              rows.push({ prodId: r.id != null ? String(r.id) : '', shiftKey: sh, stopIdx: sIdx, date: r.date, shift: sh === 'day' ? 'Day' : 'Night', dept: s.dept, section: sSec || '-', mins: mins, detail: s.detail || '-' });
+              rows.push({ prodId: r.id != null ? String(r.id) : '', shiftKey: sh, stopIdx: sIdx, date: r.date, shift: shiftTxt, dept: s.dept, section: sSec || '-', mins: mins, detail: s.detail || '-' });
               deptTotals[s.dept] = (deptTotals[s.dept] || 0) + (mins / 60);
               if (sSec) secTotals[sSec] = (secTotals[sSec] || 0) + (mins / 60);
             }
@@ -25702,6 +25808,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       wo.sharedDates.push(_nowDateStr);
       wo.sharedCount = Number(wo.sharedCount || 0) + 1;
       wo.lastSharedAt = _nowMs;
+      wo.updatedAt = _nowMs;
       store.set(KEY_WO, JSON.stringify(workOrders));
       if (typeof renderWorkOrdersModule === 'function') renderWorkOrdersModule(true);
       if (typeof pushWorkOrdersCloud === 'function') pushWorkOrdersCloud();
@@ -29156,6 +29263,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     viewVibration: function() { if (typeof renderVibrationModule === 'function') renderVibrationModule(); },
     viewHubElectrical: function() { if (typeof renderElectricalHub === 'function') renderElectricalHub(); },
     viewElecConsumption: function() { if (typeof renderElecModule === 'function') renderElecModule(); },
+    viewElecStoppages: function() { if (typeof renderElecStoppagesModule === 'function') renderElecStoppagesModule(); },
     viewElecMotors: function() { if (typeof renderElecMotorsModule === 'function') renderElecMotorsModule(); },
     viewMechDrawings: function() { if (typeof renderMechDrawingsModule === 'function') renderMechDrawingsModule(); },
     viewAdmin: function() { renderAdminUsers(); if (typeof renderAuditTrailTable === 'function') renderAuditTrailTable(); },
@@ -30245,9 +30353,137 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const cs = document.getElementById('hubElecConsStats');
       const totalKwh = elecLogs.reduce(function(s, e) { return s + (Number(e && e.units) || 0); }, 0);
       if (cs) cs.textContent = elecLogs.length + ' Logs • Total: ' + Math.round(totalKwh).toLocaleString() + ' kWh →';
+      const eStops = (typeof getElectricalStoppagesRows === 'function') ? getElectricalStoppagesRows() : [];
+      const eStopMins = eStops.reduce(function(s, x) { return s + x.mins; }, 0);
+      const sb = document.getElementById('hubElecStopBadge');
+      if (sb) sb.textContent = eStops.length + ' Faults';
+      const ss = document.getElementById('hubElecStopStats');
+      if (ss) ss.textContent = eStops.length + ' Faults • Downtime: ' + (typeof fmtMins === 'function' ? fmtMins(eStopMins) : (eStopMins + 'm')) + ' →';
     } catch (e) {}
   }
   window.renderElectricalHub = renderElectricalHub;
+
+  function _isElectricalDept(dept) {
+    const d = String(dept || '').toLowerCase();
+    return d.indexOf('elec') !== -1;
+  }
+
+  function getElectricalStoppagesRows() {
+    const rows = [];
+    (prodRecords || []).forEach(function(r) {
+      if (!r) return;
+      ['day', 'night'].forEach(function(sh) {
+        const stops = (r[sh] && Array.isArray(r[sh].stops)) ? r[sh].stops : [];
+        stops.forEach(function(s) {
+          if (!s || !_isElectricalDept(s.dept)) return;
+          const mins = (Number(s.hrs) || 0) * 60 + (Number(s.mins) || 0);
+          const sSec = String(s.section || s.sec || s.area || '').trim() || '-';
+          if (mins > 0 || s.detail || sSec !== '-') {
+            rows.push({
+              date: r.date || '',
+              shiftKey: sh,
+              shift: sh === 'day' ? 'Day' : 'Night',
+              dept: String(s.dept || 'Electrical').trim(),
+              section: sSec,
+              mins: mins,
+              detail: String(s.detail || '-').trim() || '-'
+            });
+          }
+        });
+      });
+    });
+    rows.sort(function(a, b) { return (b.date || '').localeCompare(a.date || '') || a.shift.localeCompare(b.shift); });
+    return rows;
+  }
+  window.getElectricalStoppagesRows = getElectricalStoppagesRows;
+
+  function renderElecStoppagesModule() {
+    const allRows = getElectricalStoppagesRows();
+    const periodEl = document.getElementById('elecStopPeriod');
+    const period = periodEl ? periodEl.value : 'ALL';
+    const fromWrap = document.getElementById('elecStopFromWrap');
+    const toWrap = document.getElementById('elecStopToWrap');
+    if (fromWrap) fromWrap.style.display = period === 'CUSTOM' ? 'flex' : 'none';
+    if (toWrap) toWrap.style.display = period === 'CUSTOM' ? 'flex' : 'none';
+
+    const secSel = document.getElementById('elecStopSection');
+    if (secSel) {
+      const prevSec = secSel.value || 'ALL';
+      const secSet = {};
+      allRows.forEach(function(r) { if (r.section && r.section !== '-') secSet[r.section] = 1; });
+      const secList = Object.keys(secSet).sort(function(a, b) { return a.localeCompare(b); });
+      secSel.innerHTML = '<option value="ALL">All Sections</option>' + secList.map(function(s) {
+        return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>';
+      }).join('');
+      if (prevSec === 'ALL' || secSet[prevSec]) secSel.value = prevSec;
+    }
+
+    const shiftVal = (document.getElementById('elecStopShift') && document.getElementById('elecStopShift').value) || 'ALL';
+    const secVal = (document.getElementById('elecStopSection') && document.getElementById('elecStopSection').value) || 'ALL';
+    const q = (document.getElementById('elecStopSearch') && document.getElementById('elecStopSearch').value || '').trim().toLowerCase();
+
+    const refToday = (typeof todayStr !== 'undefined' && todayStr) ? todayStr : new Date().toISOString().slice(0, 10);
+    let minDate = '', maxDate = '';
+    if (period === 'TODAY') {
+      minDate = refToday; maxDate = refToday;
+    } else if (period === 'WEEK') {
+      const dtObj = new Date(refToday + 'T00:00:00');
+      dtObj.setDate(dtObj.getDate() - 6);
+      minDate = dtObj.toISOString().slice(0, 10);
+      maxDate = refToday;
+    } else if (period === 'MONTH') {
+      minDate = refToday.slice(0, 7) + '-01';
+      maxDate = refToday.slice(0, 7) + '-31';
+    } else if (period === 'CUSTOM') {
+      minDate = (document.getElementById('elecStopFrom') && document.getElementById('elecStopFrom').value) || '';
+      maxDate = (document.getElementById('elecStopTo') && document.getElementById('elecStopTo').value) || '';
+    }
+
+    const filtered = allRows.filter(function(r) {
+      if (minDate && r.date < minDate) return false;
+      if (maxDate && r.date > maxDate) return false;
+      if (shiftVal !== 'ALL' && r.shiftKey !== shiftVal) return false;
+      if (secVal !== 'ALL' && r.section !== secVal) return false;
+      if (q) {
+        const hay = [r.date, r.shift, r.dept, r.section, r.detail].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    const totMins = filtered.reduce(function(s, x) { return s + x.mins; }, 0);
+    const avgMins = filtered.length ? Math.round(totMins / filtered.length) : 0;
+    const secTotals = {};
+    filtered.forEach(function(x) {
+      if (x.section && x.section !== '-') secTotals[x.section] = (secTotals[x.section] || 0) + x.mins;
+    });
+    const topSecEntry = Object.entries(secTotals).sort(function(a, b) { return b[1] - a[1]; })[0];
+    const fmt = (typeof fmtMins === 'function') ? fmtMins : function(m) { return m + 'm'; };
+
+    const setT = function(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setT('elecStopKpiCount', filtered.length);
+    setT('elecStopKpiTime', fmt(totMins));
+    setT('elecStopKpiHrs', (totMins / 60).toFixed(2) + ' hrs');
+    setT('elecStopKpiAvg', fmt(avgMins));
+    setT('elecStopKpiSecs', Object.keys(secTotals).length);
+    setT('elecStopKpiTopSec', 'Top: ' + (topSecEntry ? (topSecEntry[0] + ' (' + fmt(topSecEntry[1]) + ')') : '—'));
+    setT('elecStopCountBadge', filtered.length + ' Record' + (filtered.length === 1 ? '' : 's'));
+
+    const tbody = document.getElementById('elecStopTableBody');
+    if (tbody) {
+      tbody.innerHTML = filtered.length ? filtered.map(function(x) {
+        return '<tr>' +
+          '<td data-lbl="Date"><strong>' + escapeHtml(x.date) + '</strong></td>' +
+          '<td data-lbl="Shift">' + escapeHtml(x.shift) + '</td>' +
+          '<td data-lbl="Department"><span class="badge b-rose">' + escapeHtml(x.dept) + '</span></td>' +
+          '<td data-lbl="Section">' + (x.section !== '-' ? '<span class="badge b-amber">' + escapeHtml(x.section) + '</span>' : '-') + '</td>' +
+          '<td data-lbl="Duration"><strong>' + escapeHtml(fmt(x.mins)) + '</strong></td>' +
+          '<td data-lbl="Fault Description" style="text-align:left;">' + escapeHtml(x.detail) + '</td>' +
+        '</tr>';
+      }).join('') : '<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--text-3);">No electrical stoppage records found for the selected filters.</td></tr>';
+    }
+  }
+  window.renderElecStoppagesModule = renderElecStoppagesModule;
 
   function renderSectionHubs() {
     try { renderElectricalHub(); } catch (e) {}
