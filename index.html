@@ -6595,6 +6595,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <button type="button" class="dock-tab sidebar-item" data-view="viewQcPhys" onclick="switchView('viewQcPhys', this)"><span class="sidebar-item-label">5. QC Physical &amp; Surface</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewWoodMoist" onclick="switchView('viewWoodMoist', this)"><span class="sidebar-item-label">6. Wood Moisture</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewAfterPressThick" onclick="switchView('viewAfterPressThick', this)"><span class="sidebar-item-label">17. After Press Thickness</span></button>
+          <button type="button" class="dock-tab sidebar-item" data-view="viewVerticleProfileDensity" onclick="switchView('viewVerticleProfileDensity', this)"><span class="sidebar-item-label">18. MDF Verticle Profile Density Report</span></button>
           <button type="button" class="dock-tab sidebar-item" data-view="viewSanding" onclick="switchView('viewSanding', this)"><span class="sidebar-item-label">10. Sanding Wastage</span></button>
         </div>
       </div>
@@ -8328,6 +8329,221 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
       <div class="apt-modal-body">
         <img id="aptReportPreviewImg" src="" alt="After Press Thickness Report">
+      </div>
+    </div>
+  </div>
+  <!-- ========================================================= -->
+  <!-- VIEW 18: MDF VERTICLE PROFILE DENSITY REPORT (GreCon DAX) -->
+  <!-- ========================================================= -->
+  <style>
+    .vpd-import-zone {
+      border: 2px dashed rgba(14, 75, 168, 0.45);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: rgba(14, 75, 168, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .vpd-import-zone.drag-over {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .vpd-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 820px) {
+      .vpd-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .vpd-kpi-card {
+      border: 1px solid var(--border, rgba(148,163,184,0.28));
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--card-bg, rgba(255,255,255,0.06));
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .vpd-kpi-card span { font-size: 10.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; }
+    .vpd-kpi-card strong { font-size: 17px; font-weight: 800; color: var(--text-1); }
+    .vpd-kpi-card small { font-size: 10.5px; color: var(--text-2); }
+    .vpd-graph-preview-box {
+      border: 1px solid var(--border, rgba(148,163,184,0.3));
+      border-radius: 10px;
+      background: #fff;
+      padding: 8px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .vpd-graph-preview-box img {
+      max-width: 100%;
+      max-height: 290px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+  </style>
+
+  <section id="viewVerticleProfileDensity" class="view-pane">
+    <div id="subStripQc5" class="sub-strip-host"></div>
+
+    <div class="card-3d" style="margin-bottom:14px; border-top:3px solid #0c2d52;">
+      <div class="card-header">
+        <h2>📊 18. MDF Verticle Profile Density Report</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <span class="badge b-amber" id="vpdEditModeBadge" style="display:none;">Editing Saved Report</span>
+          <button type="button" class="btn-xs" onclick="resetVpdForm()">↺ New / Clear</button>
+          <button type="button" class="btn-primary btn-xs" onclick="previewVpdLive()">👁 Preview Report</button>
+        </div>
+      </div>
+
+      <input type="hidden" id="editVpdId" value="">
+
+      <div class="vpd-import-zone" id="vpdDropZone" ondragover="event.preventDefault();this.classList.add('drag-over');" ondragleave="this.classList.remove('drag-over');" ondrop="event.preventDefault();this.classList.remove('drag-over');handleVpdFileImport(event);">
+        <div style="display:flex; flex-direction:column; gap:3px;">
+          <strong style="font-size:13px; color:var(--text-1);">📥 Import GreCon DAX 6000 Report (PDF / JPEG / PNG)</strong>
+          <span id="vpdImportStatus" style="font-size:11.5px; color:var(--text-2);">Import raw printout PDF or JPEG to auto-extract metrics &amp; graph into the executive KMI report.</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="file" id="vpdFileInput" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="display:none;" onchange="handleVpdFileImport(event)">
+          <select id="vpdGraphMode" onchange="updateVpdGraphPreviewBox()" style="padding:6px 8px; border-radius:6px; font-size:11.5px;">
+            <option value="crop">Auto-Crop Imported Graph</option>
+            <option value="full">Use Full Imported Image</option>
+            <option value="vector">Auto-Draw Vector Curve</option>
+          </select>
+          <button type="button" class="btn-primary btn-xs" onclick="document.getElementById('vpdFileInput').click()">📂 Choose PDF / JPEG</button>
+        </div>
+      </div>
+
+      <div id="vpdImportPreviewWrap" class="vpd-graph-preview-box" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:11px; color:#334155;">
+          <strong id="vpdImportFileName">Imported GreCon DAX Graph</strong>
+          <button type="button" class="btn-danger btn-xs" onclick="clearVpdImportedMedia()">✕ Remove Graph</button>
+        </div>
+        <img id="vpdImportPreviewImg" src="" alt="Imported Density Profile Graph">
+      </div>
+
+      <div class="field-grid" style="margin-bottom:12px;">
+        <div class="f-group"><label>Date *</label><input type="date" id="vpdDate" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}"></div>
+        <div class="f-group"><label>Time *</label><input type="time" id="vpdTime" step="1"></div>
+        <div class="f-group"><label>Shift *</label><select id="vpdShift"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select></div>
+        <div class="f-group"><label>Machine opt Name *</label><input type="text" id="vpdOptName" placeholder="e.g. Saifullah / Operator Name"></div>
+        <div class="f-group"><label>Production Thickness (mm) *</label>
+          <input type="text" id="vpdProdThick" list="vpdThickList" value="17" placeholder="e.g. 17" oninput="recalcVpdLive()">
+          <datalist id="vpdThickList">
+            <option value="2.5"></option><option value="3"></option><option value="4"></option><option value="5.5"></option>
+            <option value="6"></option><option value="8"></option><option value="10"></option><option value="12"></option>
+            <option value="15"></option><option value="16"></option><option value="17"></option><option value="18"></option>
+            <option value="22"></option><option value="25"></option>
+          </datalist>
+        </div>
+        <div class="f-group"><label>Production Selection *</label>
+          <select id="vpdTestMode" onchange="toggleQcBrandField('vpdTestMode','vpdBrandWrap'); recalcVpdLive();">
+            <option value="Regular Production">Regular Production</option>
+            <option value="Trial Production">Trial Production</option>
+            <option value="Other Brand Board">Other Brand</option>
+          </select>
+        </div>
+        <div class="f-group" id="vpdBrandWrap" style="display:none;"><label>Brand Name</label><input type="text" id="vpdBrandName" placeholder="Enter Other Brand Name" oninput="recalcVpdLive()"></div>
+        <div class="f-group"><label>Wood Recipe / Label</label><input type="text" id="vpdRecipe" value="MDF 17 MM UNSANDED" placeholder="e.g. MDF 17 MM UNSANDED"></div>
+        <div class="f-group"><label>Device</label><input type="text" id="vpdDevice" value="GreCon DAX 6000"></div>
+      </div>
+
+      <div class="vpd-kpi-row">
+        <div class="vpd-kpi-card">
+          <span>Mean Density</span>
+          <strong id="vpdKpiMean">— kg/m³</strong>
+          <small id="vpdKpiMeanSub">Target: 650–700 kg/m³</small>
+        </div>
+        <div class="vpd-kpi-card">
+          <span>Board Thickness</span>
+          <strong id="vpdKpiThick">— mm</strong>
+          <small id="vpdKpiThickSub">Opt: — | Mass: —</small>
+        </div>
+        <div class="vpd-kpi-card">
+          <span>Max Density (L / R)</span>
+          <strong id="vpdKpiMaxLR">— | — kg/m³</strong>
+          <small id="vpdKpiMaxLRSub">Target: ≥ 850 kg/m³</small>
+        </div>
+        <div class="vpd-kpi-card">
+          <span>Symmetry &amp; Gradient</span>
+          <strong id="vpdKpiSymGrad">— | —</strong>
+          <small id="vpdKpiSymGradSub">Min/Mean: — %</small>
+        </div>
+      </div>
+
+      <h3 style="font-size:12px; font-weight:800; letter-spacing:.04em; color:var(--text-2); margin:10px 0 8px; text-transform:uppercase;">GreCon DAX 6000 Measurement Parameters (Auto-Filled &amp; Editable)</h3>
+      <div class="field-grid" style="margin-bottom:10px;">
+        <div class="f-group"><label>Mean Density (kg/m³) *</label><input type="number" step="0.1" id="vpdMeanDensity" placeholder="e.g. 674" oninput="recalcVpdLive()"></div>
+        <div class="f-group"><label>Max Density Left (kg/m³) *</label><input type="number" step="0.1" id="vpdMaxLeft" placeholder="e.g. 925" oninput="recalcVpdLive()"></div>
+        <div class="f-group"><label>Max Density Right (kg/m³) *</label><input type="number" step="0.1" id="vpdMaxRight" placeholder="e.g. 930" oninput="recalcVpdLive()"></div>
+        <div class="f-group"><label>Min Density / Core (kg/m³) *</label><input type="number" step="0.1" id="vpdMinDensity" placeholder="e.g. 558" oninput="recalcVpdLive()"></div>
+        <div class="f-group"><label>Sample Mass (g)</label><input type="number" step="0.01" id="vpdMass" placeholder="e.g. 32.26" oninput="recalcVpdLive()"></div>
+        <div class="f-group"><label>Measured Thickness (mm)</label><input type="number" step="0.01" id="vpdMeasThick" placeholder="e.g. 18.59" oninput="recalcVpdLive()"></div>
+        <div class="f-group"><label>Opt. Thickness (mm)</label><input type="number" step="0.01" id="vpdOptThick" placeholder="e.g. 16.73" oninput="recalcVpdLive()"></div>
+        <div class="f-group"><label>Symmetry S.L.</label><input type="number" step="0.01" id="vpdSymSL" placeholder="e.g. 0.79" oninput="recalcVpdLive()"></div>
+        <div class="f-group"><label>Symmetry S.L. / Trans.</label><input type="number" step="0.01" id="vpdSymTrans" placeholder="e.g. 0.81" oninput="recalcVpdLive()"></div>
+        <div class="f-group"><label>Raw Density Gradient</label><input type="number" step="0.01" id="vpdRawGrad" placeholder="e.g. 1.48" oninput="recalcVpdLive()"></div>
+        <div class="f-group"><label>Min/Mean Density (%)</label><input type="number" step="0.1" id="vpdMinMeanPct" placeholder="Auto e.g. 82.8" oninput="recalcVpdLive()"></div>
+        <div class="f-group"><label>Left Peak Pos (mm)</label><input type="number" step="0.01" id="vpdLeftPeakPos" placeholder="e.g. 0.90"></div>
+        <div class="f-group"><label>Right Peak Pos (mm)</label><input type="number" step="0.01" id="vpdRightPeakPos" placeholder="e.g. 17.63"></div>
+        <div class="f-group"><label>Remarks / Notes</label><input type="text" id="vpdRemarks" placeholder="Optional remarks"></div>
+      </div>
+
+      <div class="summary-strip" style="margin-top:10px;">
+        <div><span>Overall Status</span><strong id="vpdSumStatus" style="color:#059669;">READY</strong></div>
+        <div><span>Production</span><strong id="vpdSumProdType">Regular Production</strong></div>
+        <div><span>Min/Mean %</span><strong id="vpdSumRatio">—</strong></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" onclick="previewVpdLive()">👁 Preview Report</button>
+          <button type="button" class="btn-success" onclick="saveVpdRecord()">✔ Save &amp; Generate Report</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-3d">
+      <div class="card-header">
+        <h2>📋 Saved MDF Verticle Profile Density Reports</h2>
+        <span class="badge b-cyan" id="vpdLedgerCount">0 Reports</span>
+      </div>
+      <div class="tbl-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Date / Time &amp; Shift</th>
+              <th>Prod Thick &amp; Type</th>
+              <th>Machine opt Name</th>
+              <th>Mean / Min / Max</th>
+              <th>Sym / Grad</th>
+              <th>Status</th>
+              <th class="no-print">Share / Edit / Del</th>
+            </tr>
+          </thead>
+          <tbody id="vpdLedgerBody"><tr><td colspan="7">No MDF Verticle Profile Density reports saved yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MDF VERTICLE PROFILE DENSITY REPORT PREVIEW MODAL -->
+  <div id="vpdReportModal" class="apt-modal-backdrop no-print" onclick="if(event.target===this) closeVpdReportModal();">
+    <div class="apt-modal-card">
+      <div class="apt-modal-head">
+        <strong style="font-size:13px; color:#0c2d52;">📊 MDF Verticle Profile Density Report Preview (Ultra-HD)</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-success btn-xs" onclick="shareVpdReportCanvas('share')">📲 WhatsApp JPEG</button>
+          <button type="button" class="btn-primary btn-xs" onclick="shareVpdReportCanvas('download')">⬇ Download JPEG</button>
+          <button type="button" class="btn-xs" onclick="printVpdReportCanvas()">🖨 Print / PDF</button>
+          <button type="button" class="btn-danger btn-xs" onclick="closeVpdReportModal()">✕ Close</button>
+        </div>
+      </div>
+      <div class="apt-modal-body">
+        <img id="vpdReportPreviewImg" src="" alt="MDF Verticle Profile Density Report">
       </div>
     </div>
   </div>
@@ -11972,6 +12188,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const KEY_QC2 = 'kmi_qc2_v1';
   const KEY_WOOD = 'kmi_fresh_wood_moisture_v2';
   const KEY_APT = 'kmi_after_press_thick_v1';
+  const KEY_VPD = 'kmi_verticle_profile_density_v1';
   const KEY_SANDING = 'kmi_sanding_wastage_v1';
   const KEY_PARAM = 'board_plant_params_erp_v3';
   const KEY_DEPTS = 'board_erp_stop_departments_v1';
@@ -11998,6 +12215,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const URL_QC2 = BASE_DB + "kmi_qc_lab_2_data.json";
   const URL_WOOD = BASE_DB + "kmi_fresh_wood_moisture_data.json";
   const URL_APT = BASE_DB + "kmi_after_press_thick_data.json";
+  const URL_VPD = BASE_DB + "kmi_verticle_profile_density_data.json";
   const URL_SANDING = BASE_DB + "kmi_sanding_wastage_data.json";
   const URL_PARAM = BASE_DB + "kmi_process_parameters_data.json";
   const URL_WO = BASE_DB + "kmi_maint_work_orders_data.json";
@@ -12220,6 +12438,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   let qc2Records = JSON.parse(store.get(KEY_QC2) || '[]');
   let woodRecords = JSON.parse(store.get(KEY_WOOD) || '[]');
   let aptRecords = JSON.parse(store.get(KEY_APT) || '[]');
+  let vpdRecords = JSON.parse(store.get(KEY_VPD) || '[]');
   let sandingRecords = JSON.parse(store.get(KEY_SANDING) || '[]');
   let paramRecords = JSON.parse(store.get(KEY_PARAM) || '[]');
   let workOrders = JSON.parse(store.get(KEY_WO) || '[]');
@@ -12336,6 +12555,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { id: 'viewQcPhys', label: '🧱 5. QC Physical' },
     { id: 'viewWoodMoist', label: '🌲 6. Wood Moisture' },
     { id: 'viewAfterPressThick', label: '📏 17. After Press Thickness' },
+    { id: 'viewVerticleProfileDensity', label: '📊 18. MDF Verticle Profile Density Report' },
     { id: 'viewLabour', label: '👷 7. Labour Attendance' },
     { id: 'viewStaff', label: '👔 8. Operating Staff' },
     { id: 'viewParams', label: '⚙️ 9. PLC Parameters' },
@@ -12410,7 +12630,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { key: 'sanding', label: '🪚 Sanding Section', mods: ['viewHubSanding', 'viewSanding', 'viewSandingProd', 'viewSandingConsumption'] },
     { key: 'iso', label: '📑 ISO Reports', mods: ['viewHubIsoReports', 'viewIsoPrd003', 'viewIsoPrd005', 'viewIsoPrd006', 'viewIsoPrd008', 'viewIsoPrd004', 'viewIsoPrd009', 'viewIsoPrd010'] },
     { key: 'consumption', label: '🧪 Consumption', mods: ['viewPowder'] },
-    { key: 'qc', label: '🔬 QC Lab', mods: ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick'] },
+    { key: 'qc', label: '🔬 QC Lab', mods: ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick', 'viewVerticleProfileDensity'] },
     { key: 'staff', label: '👷 Staff', mods: ['viewLabour', 'viewStaff'] },
     { key: 'maint', label: '🛠️ Maint & Mech', mods: ['viewMaint', 'viewMechDemands', 'viewVibration', 'viewNewProject'] },
     { key: 'tech', label: '📐 Tech Data', mods: ['viewElecMotors', 'viewMechDrawings', 'viewMechMachineData'] }
@@ -12420,7 +12640,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     sorting: 'production', sanding: 'production', parameters: 'production',
     shift_log: 'production', consumption: 'consumption', powder: 'consumption',
     qc: 'qc', qc_mech: 'qc', qc_phys: 'qc', wood: 'qc', wood_moist: 'qc',
-    after_press_thick: 'qc', attendance: 'staff', labour: 'staff', staff: 'staff',
+    after_press_thick: 'qc', verticle_profile_density: 'qc', attendance: 'staff', labour: 'staff', staff: 'staff',
     workorders: 'maint', mech_demands: 'maint', vibration: 'maint',
     elec_motors: 'tech', mech_drawings: 'tech', mech_machine_data: 'tech',
     section_summary: 'hub', sanding_prod: 'sanding', sanding_consumption: 'sanding',
@@ -12478,7 +12698,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return ['viewProdEntry', 'viewSorting', 'viewParams', 'viewSanding', 'viewOeeCost', 'viewShiftHandover', 'viewShiftLeaderboard'].some(function(id) { return getModulePerm(id) !== 'none'; });
     }
     if (viewId === 'viewHubQcLab') {
-      return ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick'].some(function(id) { return getModulePerm(id) !== 'none'; });
+      return ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick', 'viewVerticleProfileDensity'].some(function(id) { return getModulePerm(id) !== 'none'; });
     }
     if (viewId === 'viewHubStaff') {
       return ['viewLabour', 'viewStaff'].some(function(id) { return getModulePerm(id) !== 'none'; });
@@ -12777,6 +12997,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     viewQcPhys: 'QC LAB • PHYSICAL & SURFACE',
     viewWoodMoist: 'WOOD MOISTURE LAB',
     viewAfterPressThick: 'AFTER PRESS THICKNESS REPORT',
+    viewVerticleProfileDensity: 'MDF VERTICLE PROFILE DENSITY REPORT',
     viewLabour: 'LABOUR ATTENDANCE',
     viewStaff: 'OPERATING STAFF',
     viewParams: 'PROCESS & PLC PARAMETERS',
@@ -16387,6 +16608,23 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }).join('');
   }
 
+  let _aptLivePullInFlight = false;
+  function pullAptCloudLive() {
+    if (_aptLivePullInFlight || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    _aptLivePullInFlight = true;
+    fetchJsonWithTimeout(URL_APT, 8000).then(function(raw) {
+      if (raw !== null && raw !== undefined) {
+        const rApt = normalizeArrayResponse(raw);
+        const dirty = !!(getDirtyClouds().apt || (_pushInFlight['apt'] || 0) > 0) || hasLocalOnlyOrNewer(aptRecords, rApt);
+        aptRecords = syncArrayWithCloud(aptRecords, rApt, dirty)
+          .sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.updatedAt || b.id || 0) - Number(a.updatedAt || a.id || 0)); });
+        store.set(KEY_APT, JSON.stringify(aptRecords));
+        renderAfterPressThickLedger();
+        if (dirty) pushAptCloud();
+      }
+    }).catch(function() {}).finally(function() { _aptLivePullInFlight = false; });
+  }
+
   function renderAfterPressThickModule() {
     const tbody = document.getElementById('aptBoardBody');
     if (tbody && !tbody.children.length) {
@@ -16395,6 +16633,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       recalcAfterPressThick();
     }
     renderAfterPressThickLedger();
+    pullAptCloudLive();
   }
 
   window.previewAfterPressThickLive = async function() {
@@ -16678,6 +16917,1024 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     w.document.write('<html><head><title>After Press Thickness Report</title><style>body{margin:0;text-align:center;}img{max-width:100%;height:auto;}</style></head><body><img src="' + dataUrl + '" onload="window.print()"></body></html>');
     w.document.close();
   };
+
+  // =========================================================================
+  // MODULE 18: MDF VERTICLE PROFILE DENSITY REPORT (GreCon DAX 6000)
+  // =========================================================================
+  let _vpdLastCanvas = null;
+  let _vpdLastRec = null;
+  let _vpdImportedFullImg = '';
+  let _vpdImportedCropImg = '';
+  let _vpdImportedFileName = '';
+  let _vpdLivePullInFlight = false;
+
+  function _vpdNum(id) {
+    const el = document.getElementById(id);
+    if (!el || el.value === '' || el.value === null || el.value === undefined) return null;
+    const n = Number(el.value);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function _vpdStr(id, fallback) {
+    const el = document.getElementById(id);
+    return el ? String(el.value || '').trim() : (fallback || '');
+  }
+
+  function _vpdSetVal(id, v) {
+    const el = document.getElementById(id);
+    if (el && v !== undefined && v !== null && String(v) !== '') el.value = v;
+  }
+
+  function _vpdClearVal(id, fallback) {
+    const el = document.getElementById(id);
+    if (el) el.value = fallback !== undefined ? fallback : '';
+  }
+
+  function pullVpdCloudLive() {
+    if (_vpdLivePullInFlight || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    _vpdLivePullInFlight = true;
+    fetchJsonWithTimeout(URL_VPD, 8000).then(function(raw) {
+      if (raw !== null && raw !== undefined) {
+        const rVpd = normalizeArrayResponse(raw);
+        const dirty = !!(getDirtyClouds().vpd || (_pushInFlight['vpd'] || 0) > 0) || hasLocalOnlyOrNewer(vpdRecords, rVpd);
+        vpdRecords = syncArrayWithCloud(vpdRecords, rVpd, dirty)
+          .sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.updatedAt || b.id || 0) - Number(a.updatedAt || a.id || 0)); });
+        store.set(KEY_VPD, JSON.stringify(vpdRecords));
+        renderVpdLedger();
+        if (dirty) pushVpdCloud();
+      }
+    }).catch(function() {}).finally(function() { _vpdLivePullInFlight = false; });
+  }
+
+  function _vpdEvalStatus(rec) {
+    const checks = [];
+    if (rec.meanDensity !== null) checks.push(rec.meanDensity >= 650 && rec.meanDensity <= 700);
+    if (rec.maxLeft !== null) checks.push(rec.maxLeft >= 850);
+    if (rec.maxRight !== null) checks.push(rec.maxRight >= 850);
+    if (rec.minDensity !== null) checks.push(rec.minDensity >= 500);
+    if (rec.symSL !== null) checks.push(rec.symSL >= 0.70 && rec.symSL <= 1.00);
+    if (rec.rawGrad !== null) checks.push(rec.rawGrad <= 1.80);
+    if (rec.minMeanPct !== null) checks.push(rec.minMeanPct >= 75.0);
+    if (!checks.length) return 'RECORDED';
+    return checks.every(Boolean) ? 'PASS' : 'CHECK';
+  }
+
+  function collectVpdFromForm() {
+    const meanD = _vpdNum('vpdMeanDensity');
+    const minD = _vpdNum('vpdMinDensity');
+    let mmPct = _vpdNum('vpdMinMeanPct');
+    if (mmPct === null && meanD && minD && meanD > 0) {
+      mmPct = Number(((minD / meanD) * 100).toFixed(1));
+    }
+    const testMode = _vpdStr('vpdTestMode', 'Regular Production') || 'Regular Production';
+    const rec = {
+      date: _vpdStr('vpdDate', todayStr) || todayStr,
+      time: _vpdStr('vpdTime', new Date().toTimeString().slice(0, 8)),
+      shift: _vpdStr('vpdShift', 'Day Shift') || 'Day Shift',
+      optName: _vpdStr('vpdOptName', ''),
+      prodThick: _vpdStr('vpdProdThick', ''),
+      testMode: testMode,
+      brandName: testMode === 'Other Brand Board' ? _vpdStr('vpdBrandName', '') : '',
+      recipe: _vpdStr('vpdRecipe', ''),
+      device: _vpdStr('vpdDevice', 'GreCon DAX 6000') || 'GreCon DAX 6000',
+      meanDensity: meanD,
+      maxLeft: _vpdNum('vpdMaxLeft'),
+      maxRight: _vpdNum('vpdMaxRight'),
+      minDensity: minD,
+      mass: _vpdNum('vpdMass'),
+      measThick: _vpdNum('vpdMeasThick'),
+      optThick: _vpdNum('vpdOptThick'),
+      symSL: _vpdNum('vpdSymSL'),
+      symTrans: _vpdNum('vpdSymTrans'),
+      rawGrad: _vpdNum('vpdRawGrad'),
+      minMeanPct: mmPct,
+      leftPeakPos: _vpdNum('vpdLeftPeakPos'),
+      rightPeakPos: _vpdNum('vpdRightPeakPos'),
+      remarks: _vpdStr('vpdRemarks', ''),
+      graphMode: _vpdStr('vpdGraphMode', 'crop') || 'crop',
+      graphCropDataUrl: _vpdImportedCropImg || '',
+      graphFullDataUrl: _vpdImportedFullImg || '',
+      sourceFileName: _vpdImportedFileName || ''
+    };
+    rec.status = _vpdEvalStatus(rec);
+    return rec;
+  }
+
+  window.recalcVpdLive = function() {
+    const r = collectVpdFromForm();
+    const kMean = document.getElementById('vpdKpiMean');
+    const kThick = document.getElementById('vpdKpiThick');
+    const kThickSub = document.getElementById('vpdKpiThickSub');
+    const kMaxLR = document.getElementById('vpdKpiMaxLR');
+    const kSym = document.getElementById('vpdKpiSymGrad');
+    const kSymSub = document.getElementById('vpdKpiSymGradSub');
+    const sStat = document.getElementById('vpdSumStatus');
+    const sProd = document.getElementById('vpdSumProdType');
+    const sRatio = document.getElementById('vpdSumRatio');
+
+    if (kMean) kMean.textContent = (r.meanDensity !== null ? r.meanDensity : '—') + ' kg/m³';
+    if (kThick) kThick.textContent = (r.measThick !== null ? r.measThick : (r.prodThick || '—')) + ' mm';
+    if (kThickSub) kThickSub.textContent = 'Opt: ' + (r.optThick !== null ? r.optThick + ' mm' : '—') + ' | Mass: ' + (r.mass !== null ? r.mass + ' g' : '—');
+    if (kMaxLR) kMaxLR.textContent = (r.maxLeft !== null ? r.maxLeft : '—') + ' | ' + (r.maxRight !== null ? r.maxRight : '—') + ' kg/m³';
+    if (kSym) kSym.textContent = (r.symSL !== null ? r.symSL : '—') + ' | ' + (r.rawGrad !== null ? r.rawGrad : '—');
+    if (kSymSub) kSymSub.textContent = 'Min/Mean: ' + (r.minMeanPct !== null ? r.minMeanPct + ' %' : '—');
+    if (sStat) {
+      sStat.textContent = r.status === 'PASS' ? 'PASS (IN SPEC)' : (r.status === 'CHECK' ? 'CHECK / OUT OF SPEC' : 'READY');
+      sStat.style.color = r.status === 'PASS' ? '#059669' : (r.status === 'CHECK' ? '#d97706' : 'var(--accent)');
+    }
+    if (sProd) {
+      const pLbl = r.testMode === 'Other Brand Board' ? ('Other Brand' + (r.brandName ? ': ' + r.brandName : '')) : r.testMode;
+      sProd.textContent = pLbl;
+    }
+    if (sRatio) sRatio.textContent = r.minMeanPct !== null ? (r.minMeanPct + ' %') : '—';
+    return r;
+  };
+
+  window.updateVpdGraphPreviewBox = function() {
+    const wrap = document.getElementById('vpdImportPreviewWrap');
+    const img = document.getElementById('vpdImportPreviewImg');
+    const mode = _vpdStr('vpdGraphMode', 'crop');
+    const src = mode === 'full' ? (_vpdImportedFullImg || _vpdImportedCropImg) : (_vpdImportedCropImg || _vpdImportedFullImg);
+    if (!wrap || !img) return;
+    if (src && mode !== 'vector') {
+      img.src = src;
+      wrap.style.display = 'block';
+    } else if (src && mode === 'vector') {
+      wrap.style.display = 'none';
+    } else {
+      wrap.style.display = 'none';
+    }
+  };
+
+  window.clearVpdImportedMedia = function() {
+    _vpdImportedFullImg = '';
+    _vpdImportedCropImg = '';
+    _vpdImportedFileName = '';
+    const fi = document.getElementById('vpdFileInput');
+    if (fi) fi.value = '';
+    const fn = document.getElementById('vpdImportFileName');
+    if (fn) fn.textContent = 'Imported GreCon DAX Graph';
+    const st = document.getElementById('vpdImportStatus');
+    if (st) st.textContent = 'Import raw printout PDF or JPEG to auto-extract metrics & graph into the executive KMI report.';
+    updateVpdGraphPreviewBox();
+  };
+
+  window.resetVpdForm = function() {
+    _vpdClearVal('editVpdId', '');
+    const badge = document.getElementById('vpdEditModeBadge');
+    if (badge) badge.style.display = 'none';
+    _vpdClearVal('vpdDate', todayStr);
+    _vpdClearVal('vpdTime', new Date().toTimeString().slice(0, 8));
+    _vpdClearVal('vpdShift', 'Day Shift');
+    _vpdClearVal('vpdOptName', activeUserName || '');
+    _vpdClearVal('vpdProdThick', '17');
+    _vpdClearVal('vpdTestMode', 'Regular Production');
+    _vpdClearVal('vpdBrandName', '');
+    if (typeof toggleQcBrandField === 'function') toggleQcBrandField('vpdTestMode', 'vpdBrandWrap');
+    _vpdClearVal('vpdRecipe', '');
+    _vpdClearVal('vpdDevice', 'GreCon DAX 6000');
+    ['vpdMeanDensity','vpdMaxLeft','vpdMaxRight','vpdMinDensity','vpdMass','vpdMeasThick','vpdOptThick','vpdSymSL','vpdSymTrans','vpdRawGrad','vpdMinMeanPct','vpdLeftPeakPos','vpdRightPeakPos','vpdRemarks'].forEach(function(id) {
+      _vpdClearVal(id, '');
+    });
+    clearVpdImportedMedia();
+    recalcVpdLive();
+  };
+
+  // Compress image canvas to lightweight JPEG data URL for fast Firebase sync
+  function _vpdCompressCanvas(srcCanvas, maxW, quality) {
+    const scale = srcCanvas.width > maxW ? (maxW / srcCanvas.width) : 1;
+    const w = Math.max(1, Math.round(srcCanvas.width * scale));
+    const h = Math.max(1, Math.round(srcCanvas.height * scale));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(srcCanvas, 0, 0, w, h);
+    return c.toDataURL('image/jpeg', quality || 0.80);
+  }
+
+  // Auto-crop the central GreCon DAX 6000 graph frame cleanly
+  function _vpdAutoCropGraph(srcCanvas) {
+    const W = srcCanvas.width, H = srcCanvas.height;
+    const cx = Math.round(W * 0.085);
+    const cy = Math.round(H * 0.105);
+    const cw = Math.round(W * 0.885);
+    const ch = Math.round(H * 0.845);
+    const crop = document.createElement('canvas');
+    crop.width = Math.max(100, cw);
+    crop.height = Math.max(80, ch);
+    const ctx = crop.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, crop.width, crop.height);
+    ctx.drawImage(srcCanvas, cx, cy, cw, ch, 0, 0, crop.width, crop.height);
+    return _vpdCompressCanvas(crop, 1080, 0.80);
+  }
+
+  function _vpdMonthToNum(m) {
+    const map = { january:'01', february:'02', march:'03', april:'04', may:'05', june:'06', july:'07', august:'08', september:'09', october:'10', november:'11', december:'12', jan:'01', feb:'02', mar:'03', apr:'04', jun:'06', jul:'07', aug:'08', sep:'09', sept:'09', oct:'10', nov:'11', dec:'12' };
+    return map[String(m || '').toLowerCase()] || '';
+  }
+
+  function parseDaxReportText(rawTxt) {
+    const txt = String(rawTxt || '').replace(/\r/g, '\n');
+    const out = {};
+    const numAfter = function(re) {
+      const m = txt.match(re);
+      if (!m || !m[1]) return null;
+      const n = Number(String(m[1]).replace(/,/g, '.'));
+      return Number.isFinite(n) ? n : null;
+    };
+
+    out.mass = numAfter(/Mass\s*[:;]?\s*(\d{1,3}(?:[.,]\d{1,2})?)\s*g/i);
+    out.measThick = numAfter(/(?:^|\n|\s)Thickness\s*[:;]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*mm/i);
+    out.optThick = numAfter(/Opt\.?\s*thickness\s*[:;]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*mm/i);
+    out.meanDensity = numAfter(/Mean\s*density\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)/i) || numAfter(/(?:^|\n|\s)Density\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)\s*kg/i);
+    out.maxLeft = numAfter(/Max\.?\s*density\s*\(\s*left\s*\)\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)/i);
+    out.maxRight = numAfter(/Max\.?\s*density\s*\(\s*right\s*\)\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)/i);
+    out.minDensity = numAfter(/Min\.?\s*density\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)/i);
+    out.minMeanPct = numAfter(/Min\s*\/\s*Mean\s*density\s*[:;]?\s*(\d{2,3}(?:[.,]\d+)?)\s*%/i);
+    out.symTrans = numAfter(/Symmetry\s*S\.?L\.?\s*\/\s*Trans\.?\s*[:;]?\s*(\d(?:[.,]\d{1,2}))/i);
+    out.symSL = numAfter(/Symmetry\s*S\.?L\.?(?!\s*\/)\s*[:;]?\s*(\d(?:[.,]\d{1,2}))/i);
+    out.rawGrad = numAfter(/Raw\s*density\s*gradient\s*[:;]?\s*(\d(?:[.,]\d{1,2}))/i);
+
+    const dm = txt.match(/(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\s+(20\d{2})\s+(\d{2}:\d{2}(?::\d{2})?)/i);
+    if (dm) {
+      const mo = _vpdMonthToNum(dm[2]);
+      if (mo) out.date = dm[3] + '-' + mo + '-' + String(dm[1]).padStart(2, '0');
+      out.time = dm[4];
+    } else {
+      const iso = txt.match(/(20\d{2})[-\/](\d{2})[-\/](\d{2})/);
+      if (iso) out.date = iso[1] + '-' + iso[2] + '-' + iso[3];
+      const tm = txt.match(/(\d{2}:\d{2}:\d{2})/);
+      if (tm) out.time = tm[1];
+    }
+
+    const rcp = txt.match(/(MDF\s*\d+(?:\.\d+)?\s*MM[^\n]{0,30})/i);
+    if (rcp) out.recipe = rcp[1].replace(/\s+/g, ' ').replace(/REPORT/i, '').trim();
+
+    const thkFromRcp = txt.match(/MDF\s*(\d+(?:\.\d+)?)\s*MM/i);
+    if (thkFromRcp) out.prodThick = thkFromRcp[1];
+
+    const peakMatches = [...txt.matchAll(/(\d{1,2}[.,]\d{2})\s*mm/gi)];
+    if (peakMatches.length >= 2) {
+      const nums = peakMatches.map(function(m) { return Number(m[1].replace(',', '.')); }).filter(function(n) { return n > 0 && n < 40; });
+      const leftCand = nums.find(function(n) { return n < 4; });
+      const rightCand = nums.slice().reverse().find(function(n) { return n > 4 && n !== out.measThick && n !== out.optThick; });
+      if (leftCand !== undefined) out.leftPeakPos = leftCand;
+      if (rightCand !== undefined) out.rightPeakPos = rightCand;
+    }
+
+    return out;
+  }
+
+  function _vpdApplyParsed(parsed) {
+    let filled = 0;
+    const assign = function(id, val) {
+      if (val !== null && val !== undefined && String(val) !== '') {
+        _vpdSetVal(id, val);
+        filled++;
+      }
+    };
+    assign('vpdDate', parsed.date);
+    assign('vpdTime', parsed.time);
+    assign('vpdProdThick', parsed.prodThick);
+    assign('vpdRecipe', parsed.recipe);
+    assign('vpdMeanDensity', parsed.meanDensity);
+    assign('vpdMaxLeft', parsed.maxLeft);
+    assign('vpdMaxRight', parsed.maxRight);
+    assign('vpdMinDensity', parsed.minDensity);
+    assign('vpdMass', parsed.mass);
+    assign('vpdMeasThick', parsed.measThick);
+    assign('vpdOptThick', parsed.optThick);
+    assign('vpdSymSL', parsed.symSL);
+    assign('vpdSymTrans', parsed.symTrans);
+    assign('vpdRawGrad', parsed.rawGrad);
+    assign('vpdMinMeanPct', parsed.minMeanPct);
+    assign('vpdLeftPeakPos', parsed.leftPeakPos);
+    assign('vpdRightPeakPos', parsed.rightPeakPos);
+    if (parsed.time) {
+      const hr = parseInt(String(parsed.time).slice(0, 2), 10);
+      if (Number.isFinite(hr)) {
+        _vpdSetVal('vpdShift', (hr >= 7 && hr < 19) ? 'Day Shift' : 'Night Shift');
+      }
+    }
+    recalcVpdLive();
+    return filled;
+  }
+
+  window.handleVpdFileImport = async function(evt) {
+    const file = (evt && evt.dataTransfer && evt.dataTransfer.files && evt.dataTransfer.files[0]) ||
+                 (evt && evt.target && evt.target.files && evt.target.files[0]);
+    if (!file) return;
+    const st = document.getElementById('vpdImportStatus');
+    const fnEl = document.getElementById('vpdImportFileName');
+    _vpdImportedFileName = file.name || 'DAX_Report';
+    if (fnEl) fnEl.textContent = 'Imported: ' + _vpdImportedFileName;
+    if (st) st.textContent = '⏳ Reading ' + _vpdImportedFileName + ' ...';
+
+    const isPdf = (file.type === 'application/pdf') || /\.pdf$/i.test(file.name || '');
+    try {
+      let extractedText = '';
+      let baseCanvas = null;
+
+      if (isPdf) {
+        const buf = await file.arrayBuffer();
+        const u8 = new Uint8Array(buf);
+        let pdfLoaded = false;
+        if (typeof ensurePdfJs === 'function') {
+          try { pdfLoaded = await ensurePdfJs(); } catch (e) {}
+        }
+        if (pdfLoaded && window.pdfjsLib) {
+          let doc = null;
+          try { doc = await window.pdfjsLib.getDocument({ data: u8.slice(), verbosity: 0 }).promise; }
+          catch (e) { doc = await window.pdfjsLib.getDocument({ data: u8.slice(), disableWorker: true, verbosity: 0 }).promise; }
+          if (doc) {
+            const page = await doc.getPage(1);
+            const tc = await page.getTextContent();
+            extractedText = (tc.items || []).map(function(it) { return it.str; }).join(' ');
+            const vp = page.getViewport({ scale: 2.0 });
+            baseCanvas = document.createElement('canvas');
+            baseCanvas.width = vp.width;
+            baseCanvas.height = vp.height;
+            await page.render({ canvasContext: baseCanvas.getContext('2d'), viewport: vp }).promise;
+          }
+        }
+        if (!extractedText && typeof extractRawPdfTextFallback === 'function') {
+          extractedText = await extractRawPdfTextFallback(buf);
+        }
+      } else {
+        const dataUrl = await new Promise(function(resolve, reject) {
+          const r = new FileReader();
+          r.onload = function(e) { resolve(e.target.result); };
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+        const img = await new Promise(function(resolve, reject) {
+          const im = new Image();
+          im.onload = function() { resolve(im); };
+          im.onerror = reject;
+          im.src = dataUrl;
+        });
+        baseCanvas = document.createElement('canvas');
+        baseCanvas.width = img.naturalWidth || img.width;
+        baseCanvas.height = img.naturalHeight || img.height;
+        baseCanvas.getContext('2d').drawImage(img, 0, 0);
+      }
+
+      if (baseCanvas) {
+        _vpdImportedFullImg = _vpdCompressCanvas(baseCanvas, 1180, 0.80);
+        _vpdImportedCropImg = _vpdAutoCropGraph(baseCanvas);
+        updateVpdGraphPreviewBox();
+      }
+
+      let filled = 0;
+      if (extractedText && extractedText.length > 20) {
+        filled = _vpdApplyParsed(parseDaxReportText(extractedText));
+      }
+
+      // Optional OCR fallback for JPEG/PNG or scanned PDFs when metrics are still sparse
+      if (filled < 4 && baseCanvas && typeof loadExtScript === 'function') {
+        if (st) st.textContent = '🔍 Graph imported! Running OCR to auto-fill GreCon DAX values...';
+        try {
+          if (typeof Tesseract === 'undefined') {
+            await loadExtScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', function() { return typeof Tesseract !== 'undefined'; });
+          }
+          if (typeof Tesseract !== 'undefined') {
+            const ocrRes = await Tesseract.recognize(baseCanvas, 'eng');
+            const ocrTxt = (ocrRes && ocrRes.data && ocrRes.data.text) ? ocrRes.data.text : '';
+            if (ocrTxt) {
+              const f2 = _vpdApplyParsed(parseDaxReportText(ocrTxt));
+              filled = Math.max(filled, f2);
+            }
+          }
+        } catch (ocrErr) {}
+      }
+
+      if (st) {
+        st.textContent = filled > 0
+          ? ('✔ Imported! Auto-filled ' + filled + ' field(s). Please verify values and click Save & Generate Report.')
+          : '✔ Graph imported! OCR could not read text offline — please enter/verify the metrics below and click Save & Generate Report.';
+      }
+      KMIToast(filled > 0 ? ('✔ DAX report imported (' + filled + ' fields auto-filled)') : '✔ Graph imported — verify metrics below');
+    } catch (err) {
+      if (st) st.textContent = '⚠ Could not process file: ' + (err && err.message ? err.message : 'Invalid file');
+      KMIToast('⚠ Failed to import file');
+    }
+  };
+
+  window.saveVpdRecord = async function() {
+    if (getModulePerm('viewVerticleProfileDensity') !== 'write') return KMIToast('🔒 Read-Only Access');
+    const calc = recalcVpdLive();
+    if (!calc.optName) return KMIToast('Please enter Machine opt Name.');
+    if (!calc.date) return KMIToast('Please select Date.');
+    if (!calc.prodThick) return KMIToast('Please enter Production Thickness (mm).');
+
+    const editId = _vpdStr('editVpdId', '');
+    const rec = Object.assign({
+      id: editId ? (Number(editId) || editId) : Date.now(),
+      updatedAt: Date.now()
+    }, calc);
+
+    if (editId) {
+      const idx = vpdRecords.findIndex(function(r) { return String(r.id) === String(editId); });
+      if (idx >= 0) vpdRecords[idx] = rec;
+      else vpdRecords.unshift(rec);
+    } else {
+      vpdRecords.unshift(rec);
+    }
+    store.set(KEY_VPD, JSON.stringify(vpdRecords));
+    _vpdClearVal('editVpdId', '');
+    const badge = document.getElementById('vpdEditModeBadge');
+    if (badge) badge.style.display = 'none';
+    renderVpdLedger();
+    publishActivity('viewVerticleProfileDensity', '18. MDF Verticle Profile Density Report', editId ? 'updated' : 'added', rec.date);
+    pushVpdCloud();
+    KMIToast('✔ MDF Verticle Profile Density Report saved!');
+    await openVpdReportPreview(rec);
+  };
+
+  window.editVpdRecord = function(id) {
+    if (!guardOldReportEdit()) return;
+    const r = vpdRecords.find(function(x) { return String(x.id) === String(id); });
+    if (!r) return;
+    _vpdSetVal('editVpdId', r.id);
+    const badge = document.getElementById('vpdEditModeBadge');
+    if (badge) badge.style.display = 'inline-block';
+    _vpdClearVal('vpdDate', r.date || todayStr);
+    _vpdClearVal('vpdTime', r.time || '');
+    _vpdClearVal('vpdShift', r.shift || 'Day Shift');
+    _vpdClearVal('vpdOptName', r.optName || '');
+    _vpdClearVal('vpdProdThick', r.prodThick || '');
+    _vpdClearVal('vpdTestMode', r.testMode || 'Regular Production');
+    _vpdClearVal('vpdBrandName', r.brandName || '');
+    if (typeof toggleQcBrandField === 'function') toggleQcBrandField('vpdTestMode', 'vpdBrandWrap');
+    _vpdClearVal('vpdRecipe', r.recipe || '');
+    _vpdClearVal('vpdDevice', r.device || 'GreCon DAX 6000');
+    _vpdClearVal('vpdMeanDensity', r.meanDensity !== null && r.meanDensity !== undefined ? r.meanDensity : '');
+    _vpdClearVal('vpdMaxLeft', r.maxLeft !== null && r.maxLeft !== undefined ? r.maxLeft : '');
+    _vpdClearVal('vpdMaxRight', r.maxRight !== null && r.maxRight !== undefined ? r.maxRight : '');
+    _vpdClearVal('vpdMinDensity', r.minDensity !== null && r.minDensity !== undefined ? r.minDensity : '');
+    _vpdClearVal('vpdMass', r.mass !== null && r.mass !== undefined ? r.mass : '');
+    _vpdClearVal('vpdMeasThick', r.measThick !== null && r.measThick !== undefined ? r.measThick : '');
+    _vpdClearVal('vpdOptThick', r.optThick !== null && r.optThick !== undefined ? r.optThick : '');
+    _vpdClearVal('vpdSymSL', r.symSL !== null && r.symSL !== undefined ? r.symSL : '');
+    _vpdClearVal('vpdSymTrans', r.symTrans !== null && r.symTrans !== undefined ? r.symTrans : '');
+    _vpdClearVal('vpdRawGrad', r.rawGrad !== null && r.rawGrad !== undefined ? r.rawGrad : '');
+    _vpdClearVal('vpdMinMeanPct', r.minMeanPct !== null && r.minMeanPct !== undefined ? r.minMeanPct : '');
+    _vpdClearVal('vpdLeftPeakPos', r.leftPeakPos !== null && r.leftPeakPos !== undefined ? r.leftPeakPos : '');
+    _vpdClearVal('vpdRightPeakPos', r.rightPeakPos !== null && r.rightPeakPos !== undefined ? r.rightPeakPos : '');
+    _vpdClearVal('vpdRemarks', r.remarks || '');
+    _vpdClearVal('vpdGraphMode', r.graphMode || 'crop');
+    _vpdImportedCropImg = r.graphCropDataUrl || '';
+    _vpdImportedFullImg = r.graphFullDataUrl || '';
+    _vpdImportedFileName = r.sourceFileName || 'Saved DAX Graph';
+    const fn = document.getElementById('vpdImportFileName');
+    if (fn) fn.textContent = _vpdImportedFileName;
+    updateVpdGraphPreviewBox();
+    recalcVpdLive();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.deleteVpdRecord = function(id) {
+    if (!guardOldReportEdit()) return;
+    const _old = vpdRecords.find(function(r) { return String(r.id) === String(id); });
+    if (typeof recordAuditLog === 'function' && _old) recordAuditLog('MDF Verticle Profile Density Report', 'DELETE', _old.date || id, _old, null);
+    markRecordDeleted(id);
+    vpdRecords = vpdRecords.filter(function(r) { return String(r.id) !== String(id); });
+    store.set(KEY_VPD, JSON.stringify(vpdRecords));
+    renderVpdLedger();
+    pushVpdCloud();
+  };
+
+  function renderVpdLedger() {
+    const tbody = document.getElementById('vpdLedgerBody');
+    const badge = document.getElementById('vpdLedgerCount');
+    if (!tbody) return;
+    const month = (document.getElementById('reportMonth') || {}).value || '';
+    const filtered = (vpdRecords || []).filter(function(r) { return !month || String(r.date || '').indexOf(month) === 0; });
+    if (badge) badge.textContent = filtered.length + ' Reports';
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="7">No MDF Verticle Profile Density reports saved yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map(function(r) {
+      const prodBadge = (r.testMode && r.testMode !== 'Regular Production')
+        ? ('<br><span class="badge b-amber">' + escapeHtml(r.testMode === 'Other Brand Board' ? ('Other Brand' + (r.brandName ? ': ' + r.brandName : '')) : r.testMode) + '</span>')
+        : '<br><span style="font-size:10px;color:var(--text-3);">Regular</span>';
+      const stCls = r.status === 'PASS' ? 'b-green' : (r.status === 'CHECK' ? 'b-amber' : 'b-cyan');
+      return '<tr>' +
+        '<td><strong>' + escapeHtml(r.date || '-') + '</strong><br><span class="badge b-amber">' + escapeHtml(r.shift || '-') + '</span> <span style="font-size:10px;color:var(--text-3);">' + escapeHtml(r.time || '') + '</span></td>' +
+        '<td><strong>' + escapeHtml((r.prodThick || '-') + (r.prodThick ? ' mm' : '')) + '</strong>' + prodBadge + '</td>' +
+        '<td>' + escapeHtml(r.optName || '-') + (r.recipe ? '<br><span style="font-size:10px;color:var(--text-3);">' + escapeHtml(r.recipe) + '</span>' : '') + '</td>' +
+        '<td><strong>' + (r.meanDensity !== null && r.meanDensity !== undefined ? r.meanDensity : '—') + ' kg/m³</strong><br><span style="font-size:10.5px;color:var(--text-2);">Min: ' + (r.minDensity !== null && r.minDensity !== undefined ? r.minDensity : '—') + ' | L/R: ' + (r.maxLeft !== null && r.maxLeft !== undefined ? r.maxLeft : '—') + '/' + (r.maxRight !== null && r.maxRight !== undefined ? r.maxRight : '—') + '</span></td>' +
+        '<td>Sym: ' + (r.symSL !== null && r.symSL !== undefined ? r.symSL : '—') + '<br><span style="font-size:10.5px;color:var(--text-2);">Grad: ' + (r.rawGrad !== null && r.rawGrad !== undefined ? r.rawGrad : '—') + '</span></td>' +
+        '<td><span class="badge ' + stCls + '">' + escapeHtml(r.status || 'RECORDED') + '</span></td>' +
+        '<td class="no-print" style="white-space:nowrap;">' +
+          '<button type="button" class="btn-success btn-xs" onclick="viewSavedVpdReport(\'' + r.id + '\')">📲 Report</button> ' +
+          '<button type="button" class="btn-primary btn-xs" onclick="downloadSavedVpdReport(\'' + r.id + '\')" title="Download JPEG">⬇</button> ' +
+          '<button type="button" class="btn-primary btn-xs" onclick="editVpdRecord(\'' + r.id + '\')" title="Edit Report">✏</button> ' +
+          '<button type="button" class="btn-danger btn-xs" onclick="deleteVpdRecord(\'' + r.id + '\')" title="Delete Report">🗑</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function renderVpdModule() {
+    if (!document.getElementById('vpdDate').value) {
+      resetVpdForm();
+    } else {
+      recalcVpdLive();
+    }
+    renderVpdLedger();
+    pullVpdCloudLive();
+  }
+
+  function _vpdRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function _vpdDrawSyntheticCurves(ctx, gx, gy, gw, gh, r) {
+    const padL = 68, padR = 26, padT = 36, padB = 48;
+    const px = gx + padL, py = gy + padT, pw = gw - padL - padR, ph = gh - padT - padB;
+    const maxPos = Math.max(10, Number(r.measThick || r.prodThick || 18.6));
+    const maxD = Math.max(1000, Math.ceil((Math.max(Number(r.maxLeft || 925), Number(r.maxRight || 930), 900) + 60) / 100) * 100);
+    const meanD = Number(r.meanDensity || 674);
+    const minD = Number(r.minDensity || 558);
+    const maxL = Number(r.maxLeft || 925);
+    const maxR = Number(r.maxRight || 930);
+    const lp = Number(r.leftPeakPos || (maxPos * 0.05));
+    const rp = Number(r.rightPeakPos || (maxPos * 0.94));
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(px, py, pw, ph);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(px, py, pw, ph);
+
+    // Grid
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    for (let d = 0; d <= maxD; d += 100) {
+      const yy = py + ph - (d / maxD) * ph;
+      ctx.beginPath(); ctx.moveTo(px, yy); ctx.lineTo(px + pw, yy); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'right';
+      ctx.fillText(String(d), px - 8, yy + 4);
+    }
+    const xStep = maxPos > 20 ? 2 : 1;
+    for (let p = 0; p <= Math.floor(maxPos); p += xStep) {
+      const xx = px + (p / maxPos) * pw;
+      ctx.beginPath(); ctx.moveTo(xx, py); ctx.lineTo(xx, py + ph); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center';
+      ctx.fillText(String(p), xx, py + ph + 18);
+    }
+
+    // Axis titles
+    ctx.save();
+    ctx.translate(gx + 20, py + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('Density [kg/m³]', 0, 0);
+    ctx.restore();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('Position [mm]', px + pw / 2, gy + gh - 10);
+
+    // 3 Curves (Red, Blue, Green)
+    const curveSpecs = [
+      { color: '#dc2626', offset: 1.015 },
+      { color: '#2563eb', offset: 0.995 },
+      { color: '#15803d', offset: 0.98 }
+    ];
+    const evalCurve = function(pos, mult) {
+      if (pos <= 0.15 || pos >= maxPos - 0.15) return 0;
+      let val;
+      if (pos <= lp) {
+        val = 520 + (maxL - 520) * Math.pow(pos / Math.max(0.2, lp), 1.4);
+      } else if (pos >= rp) {
+        val = 520 + (maxR - 520) * Math.pow((maxPos - pos) / Math.max(0.2, maxPos - rp), 1.4);
+      } else {
+        const t = (pos - lp) / Math.max(0.2, rp - lp);
+        const u = 2 * t - 1;
+        const peakH = (maxL * (1 - t) + maxR * t);
+        val = minD + (peakH - minD) * Math.pow(Math.abs(u), 3.2);
+      }
+      return Math.max(0, Math.min(maxD, val * mult));
+    };
+
+    curveSpecs.forEach(function(cs) {
+      ctx.beginPath();
+      ctx.strokeStyle = cs.color;
+      ctx.lineWidth = 3;
+      const steps = 160;
+      for (let i = 0; i <= steps; i++) {
+        const pos = (i / steps) * maxPos;
+        const val = evalCurve(pos, cs.offset);
+        const xx = px + (pos / maxPos) * pw;
+        const yy = py + ph - (val / maxD) * ph;
+        if (i === 0) ctx.moveTo(xx, yy);
+        else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+    });
+
+    // Mean & peak dashed lines
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.6;
+    const meanY = py + ph - (meanD / maxD) * ph;
+    ctx.beginPath(); ctx.moveTo(px, meanY); ctx.lineTo(px + pw, meanY); ctx.stroke();
+    const lx = px + (lp / maxPos) * pw;
+    const rx = px + (rp / maxPos) * pw;
+    ctx.beginPath(); ctx.moveTo(lx, py); ctx.lineTo(lx, py + ph); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rx, py); ctx.lineTo(rx, py + ph); ctx.stroke();
+    ctx.restore();
+
+    ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11.5px Arial';
+    ctx.fillText(lp.toFixed(2) + ' mm', lx + 6, py + ph - 22);
+    ctx.fillText(maxL + ' kg/m³', lx + 6, py + ph - 8);
+    ctx.textAlign = 'right';
+    ctx.fillText(rp.toFixed(2) + ' mm', rx - 6, py + ph - 22);
+    ctx.fillText(maxR + ' kg/m³', rx - 6, py + ph - 8);
+    ctx.fillText(meanD + ' kg/m³', px + pw - 8, meanY - 6);
+
+    // Legend
+    const legLabel = (r.recipe || ('MDF ' + (r.prodThick || '17') + ' MM')) + ' REPORT';
+    curveSpecs.forEach(function(cs, idx) {
+      const ly = py + 12 + idx * 20;
+      ctx.fillStyle = cs.color;
+      ctx.fillRect(px + pw - 230, ly, 10, 10);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10.5px Arial'; ctx.textAlign = 'left';
+      ctx.fillText(legLabel + ' (Curve ' + (idx + 1) + ')', px + pw - 214, ly + 9);
+    });
+  }
+
+  async function buildVpdReportCanvas(rec) {
+    const W = 1050, H = 1560, SCALE = 2.5;
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * SCALE);
+    c.height = Math.round(H * SCALE);
+    const ctx = c.getContext('2d');
+    ctx.scale(SCALE, SCALE);
+    ctx.textBaseline = 'alphabetic';
+
+    // Page background
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(14, 14, W - 28, H - 28);
+
+    // Header navy gradient
+    const hdrG = ctx.createLinearGradient(0, 0, W, 118);
+    hdrG.addColorStop(0, '#071b36');
+    hdrG.addColorStop(0.55, '#0c2d52');
+    hdrG.addColorStop(1, '#123e70');
+    ctx.fillStyle = hdrG;
+    ctx.fillRect(14, 14, W - 28, 104);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 25px Arial';
+    ctx.fillText('QUALITY CONTROL LAB • ADVANCED', 36, 48);
+    ctx.fillText('ANALYTICS & COMPLIANCE REPORT', 36, 77);
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText('MDF VERTICLE PROFILE DENSITY REPORT  •  SOP: KMI-QC-008', 36, 97);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '10.5px Arial';
+    ctx.fillText('STANDARD OPERATING PROCEDURE  •  QUALITY ASSURANCE  •  Rev 01', 36, 111);
+
+    // White KMI Logo pill
+    _vpdRoundRect(ctx, 705, 32, 160, 62, 10);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(722, 49, 14, 14);
+    ctx.fillStyle = '#0c2d52';
+    ctx.fillRect(732, 57, 14, 14);
+    ctx.fillStyle = '#0c2d52';
+    ctx.font = 'bold 31px Georgia';
+    ctx.fillText('KMI', 753, 72);
+    ctx.font = 'bold 11px Arial';
+    ctx.fillText('Group', 794, 86);
+
+    // Shift pill
+    _vpdRoundRect(ctx, 882, 32, 134, 62, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 10.5px Arial';
+    ctx.fillText('SHIFT:', 898, 53);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px Arial';
+    ctx.fillText(String(rec.shift || 'DAY SHIFT').toUpperCase(), 898, 78);
+
+    // Metadata bar
+    let y = 128;
+    _vpdRoundRect(ctx, 28, y, W - 56, 56, 8);
+    ctx.fillStyle = '#f8fafc'; ctx.fill();
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.stroke();
+
+    const drawMeta = function(label, val, x, w) {
+      ctx.fillStyle = '#64748b'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'left';
+      ctx.fillText(label, x, y + 20);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px Arial';
+      ctx.fillText(String(val || '—').slice(0, Math.floor(w / 8.5)), x, y + 41);
+    };
+    drawMeta('DATE:', rec.date || '-', 42, 128);
+    drawMeta('TIME:', rec.time || '-', 176, 110);
+    drawMeta('MACHINE OPT.:', rec.optName || '-', 292, 190);
+    drawMeta('BOARD THICKNESS:', (rec.prodThick || '-') + ' MM', 494, 152);
+
+    // Status pill
+    ctx.fillStyle = '#64748b'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'left';
+    ctx.fillText('STATUS:', 672, y + 20);
+    const isPass = rec.status === 'PASS';
+    const isChk = rec.status === 'CHECK';
+    _vpdRoundRect(ctx, 672, y + 27, 324, 21, 10);
+    ctx.fillStyle = isPass ? '#fef08a' : (isChk ? '#fecaca' : '#e0f2fe'); ctx.fill();
+    ctx.fillStyle = isPass ? '#713f12' : (isChk ? '#991b1b' : '#0369a1');
+    ctx.font = 'bold 11.5px Arial';
+    ctx.fillText(isPass ? 'PASS (WITHIN SPECIFICATION)' : (isChk ? 'CHECK / OUT OF SPECIFICATION' : 'RECORDED'), 688, y + 41);
+
+    // 4 KPI Cards
+    y = 198;
+    const cardW = (W - 56 - 30) / 4;
+    const prodLabel = rec.testMode === 'Other Brand Board'
+      ? ('Other Brand' + (rec.brandName ? ' (' + rec.brandName + ')' : ''))
+      : (rec.testMode || 'Regular Production');
+
+    const kpis = [
+      {
+        title: 'MEAN DENSITY',
+        val: (rec.meanDensity !== null && rec.meanDensity !== undefined ? rec.meanDensity : '—') + ' kg/m³',
+        sub1: 'Min: ' + (rec.minDensity !== null && rec.minDensity !== undefined ? rec.minDensity : '—') + ' | Max: ' + Math.max(Number(rec.maxLeft || 0), Number(rec.maxRight || 0) || 0),
+        badge: (rec.meanDensity !== null && rec.meanDensity >= 650 && rec.meanDensity <= 700) ? 'PASS' : (rec.meanDensity !== null ? 'CHECK' : 'N/A'),
+        sub2: 'Target: 650-700 kg/m³'
+      },
+      {
+        title: 'BOARD THICKNESS',
+        val: (rec.measThick !== null && rec.measThick !== undefined ? rec.measThick : (rec.prodThick || '—')) + ' mm',
+        sub1: 'Opt. Thickness: ' + (rec.optThick !== null && rec.optThick !== undefined ? rec.optThick + ' mm' : '—'),
+        badge: 'RECORDED',
+        sub2: 'Mass: ' + (rec.mass !== null && rec.mass !== undefined ? rec.mass + ' g' : '—')
+      },
+      {
+        title: 'MAX DENSITY (L / R)',
+        val: (rec.maxLeft !== null && rec.maxLeft !== undefined ? rec.maxLeft : '—') + ' | ' + (rec.maxRight !== null && rec.maxRight !== undefined ? rec.maxRight : '—') + ' kg/m³',
+        sub1: 'Left: ' + (rec.maxLeft !== null ? rec.maxLeft : '—') + ' | Right: ' + (rec.maxRight !== null ? rec.maxRight : '—'),
+        badge: (rec.maxLeft !== null && rec.maxRight !== null && rec.maxLeft >= 850 && rec.maxRight >= 850) ? 'PASS' : ((rec.maxLeft !== null || rec.maxRight !== null) ? 'CHECK' : 'N/A'),
+        sub2: 'Target: ≥ 850 kg/m³'
+      },
+      {
+        title: 'SYMMETRY & GRADIENT',
+        val: (rec.symSL !== null && rec.symSL !== undefined ? rec.symSL : '—') + ' | ' + (rec.rawGrad !== null && rec.rawGrad !== undefined ? rec.rawGrad : '—'),
+        sub1: 'Symmetry S.L. | Raw Gradient',
+        badge: (rec.symSL !== null && rec.rawGrad !== null && rec.symSL >= 0.70 && rec.symSL <= 1.00 && rec.rawGrad <= 1.80) ? 'PASS' : 'RECORDED',
+        sub2: 'Min/Mean: ' + (rec.minMeanPct !== null && rec.minMeanPct !== undefined ? rec.minMeanPct + '%' : '—')
+      }
+    ];
+
+    kpis.forEach(function(k, idx) {
+      const kx = 28 + idx * (cardW + 10);
+      _vpdRoundRect(ctx, kx, y, cardW, 114, 10);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.stroke();
+
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'left';
+      ctx.fillText(k.title, kx + 14, y + 23);
+      ctx.fillStyle = '#0c2d52'; ctx.font = 'bold 21px Arial';
+      ctx.fillText(k.val, kx + 14, y + 53);
+      ctx.fillStyle = '#475569'; ctx.font = '11px Arial';
+      ctx.fillText(k.sub1, kx + 14, y + 71);
+
+      _vpdRoundRect(ctx, kx + 14, y + 78, 72, 16, 4);
+      const bOk = k.badge === 'PASS';
+      const bChk = k.badge === 'CHECK';
+      ctx.fillStyle = bOk ? '#bbf7d0' : (bChk ? '#fecaca' : '#dcfce7'); ctx.fill();
+      ctx.fillStyle = bOk ? '#166534' : (bChk ? '#991b1b' : '#166534');
+      ctx.font = 'bold 9.5px Arial';
+      ctx.fillText(k.badge, kx + 22, y + 90);
+
+      // mini trend sparkline
+      ctx.beginPath();
+      ctx.strokeStyle = bChk ? '#dc2626' : '#16a34a';
+      ctx.lineWidth = 2;
+      ctx.moveTo(kx + cardW - 60, y + 90);
+      ctx.lineTo(kx + cardW - 44, y + 84);
+      ctx.lineTo(kx + cardW - 28, y + 87);
+      ctx.lineTo(kx + cardW - 14, y + 78);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b'; ctx.font = '10px Arial';
+      ctx.fillText(k.sub2, kx + 14, y + 106);
+    });
+
+    // Sub-strip info bar
+    y = 324;
+    _vpdRoundRect(ctx, 28, y, W - 56, 48, 8);
+    ctx.fillStyle = '#f8fafc'; ctx.fill();
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'left';
+    ctx.fillText('Thickness: ' + (rec.prodThick || '-') + ' mm  |  Production: ' + prodLabel + '  |  Wood Recipe: ' + (rec.recipe || '-'), 42, y + 20);
+    ctx.fillStyle = '#475569'; ctx.font = '11.5px Arial';
+    ctx.fillText('Device: ' + (rec.device || 'GreCon DAX 6000') + (rec.remarks ? ('  |  Remarks: ' + rec.remarks) : ''), 42, y + 38);
+
+    // Main Graph Container
+    y = 388;
+    ctx.fillStyle = '#0c2d52'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'left';
+    ctx.fillText('ADVANCED LAB ANALYTICS - DENSITY PROFILE (' + (rec.device || 'GreCon DAX 6000') + ')', 28, y + 14);
+    const graphY = y + 26;
+    const graphH = 528;
+    _vpdRoundRect(ctx, 28, graphY, W - 56, graphH, 10);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    const gMode = rec.graphMode || 'crop';
+    const imgSrc = gMode === 'full' ? (rec.graphFullDataUrl || rec.graphCropDataUrl) : (rec.graphCropDataUrl || rec.graphFullDataUrl);
+    if (imgSrc && gMode !== 'vector') {
+      try {
+        const gImg = await new Promise(function(resolve, reject) {
+          const im = new Image();
+          im.onload = function() { resolve(im); };
+          im.onerror = reject;
+          im.src = imgSrc;
+        });
+        const pad = 12;
+        const maxIW = (W - 56) - pad * 2;
+        const maxIH = graphH - pad * 2;
+        const ratio = Math.min(maxIW / gImg.width, maxIH / gImg.height);
+        const dw = gImg.width * ratio;
+        const dh = gImg.height * ratio;
+        const dx = 28 + ((W - 56) - dw) / 2;
+        const dy = graphY + (graphH - dh) / 2;
+        ctx.drawImage(gImg, dx, dy, dw, dh);
+      } catch (e) {
+        _vpdDrawSyntheticCurves(ctx, 36, graphY + 8, W - 72, graphH - 16, rec);
+      }
+    } else {
+      _vpdDrawSyntheticCurves(ctx, 36, graphY + 8, W - 72, graphH - 16, rec);
+    }
+
+    // Subtle translucent KMI watermark over graph area
+    ctx.save();
+    ctx.translate(W / 2, graphY + graphH / 2 + 24);
+    ctx.rotate(-0.22);
+    ctx.globalAlpha = 0.085;
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(-165, -48, 38, 38);
+    ctx.fillStyle = '#0c2d52';
+    ctx.fillRect(-138, -22, 38, 38);
+    ctx.font = 'bold 92px Georgia';
+    ctx.textAlign = 'left';
+    ctx.fillText('KMI', -90, 14);
+    ctx.font = 'bold 34px Arial';
+    ctx.fillText('Group', 52, 50);
+    ctx.restore();
+
+    // Table helper
+    const drawExecTable = function(startY, title, colHeaders, rows) {
+      let ty = startY;
+      ctx.fillStyle = '#0c2d52'; ctx.font = 'bold 14.5px Arial'; ctx.textAlign = 'left';
+      ctx.fillText(title, 28, ty + 14);
+      ty += 22;
+      const tW = W - 56;
+      const cX = [28, 390, 610, 880];
+      ctx.fillStyle = '#0c2d52';
+      ctx.fillRect(28, ty, tW, 30);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Arial';
+      colHeaders.forEach(function(h, idx) { ctx.fillText(h, cX[idx] + 12, ty + 20); });
+      ty += 30;
+      rows.forEach(function(rw, idx) {
+        const isAvg = !!rw.isAvg;
+        ctx.fillStyle = isAvg ? '#fef9c3' : (idx % 2 === 0 ? '#ffffff' : '#f8fafc');
+        ctx.fillRect(28, ty, tW, 29);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 0.9;
+        ctx.strokeRect(28, ty, tW, 29);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = isAvg ? 'bold 12.5px Arial' : '12.5px Arial';
+        ctx.fillText(String(rw.c1 || ''), cX[0] + 12, ty + 19);
+        ctx.font = isAvg ? 'bold 12.5px Arial' : 'bold 12.5px Arial';
+        ctx.fillText(String(rw.c2 || ''), cX[1] + 12, ty + 19);
+        ctx.font = '12.5px Arial';
+        ctx.fillStyle = '#334155';
+        ctx.fillText(String(rw.c3 || ''), cX[2] + 12, ty + 19);
+        const stTxt = String(rw.c4 || '');
+        ctx.font = 'bold 12px Arial';
+        ctx.fillStyle = stTxt === 'PASS' ? '#15803d' : (stTxt === 'CHECK' ? '#b91c1c' : '#334155');
+        ctx.fillText(stTxt, cX[3] + 12, ty + 19);
+        ty += 29;
+      });
+      return ty;
+    };
+
+    const stRange = function(v, mn, mx) { if (v === null || v === undefined) return 'N/A'; return (v >= mn && v <= mx) ? 'PASS' : 'CHECK'; };
+    const stMin = function(v, mn) { if (v === null || v === undefined) return 'N/A'; return v >= mn ? 'PASS' : 'CHECK'; };
+    const stMax = function(v, mx) { if (v === null || v === undefined) return 'N/A'; return v <= mx ? 'PASS' : 'CHECK'; };
+
+    const t1End = drawExecTable(graphY + graphH + 20, 'DAX DENSITY PROFILE TEST', ['DESCRIPTION', 'RESULT', 'SPECIFICATION REQUIREMENT', 'STATUS'], [
+      { c1: 'MEAN DENSITY', c2: (rec.meanDensity !== null ? rec.meanDensity + ' kg/m³' : '—'), c3: '650 - 700 kg/m³', c4: stRange(rec.meanDensity, 650, 700) },
+      { c1: 'MAX DENSITY (LEFT)', c2: (rec.maxLeft !== null ? rec.maxLeft + ' kg/m³' : '—'), c3: '≥ 850 kg/m³', c4: stMin(rec.maxLeft, 850) },
+      { c1: 'MAX DENSITY (RIGHT)', c2: (rec.maxRight !== null ? rec.maxRight + ' kg/m³' : '—'), c3: '≥ 850 kg/m³', c4: stMin(rec.maxRight, 850) },
+      { c1: 'MIN DENSITY (CORE)', c2: (rec.minDensity !== null ? rec.minDensity + ' kg/m³' : '—'), c3: '≥ 500 kg/m³', c4: stMin(rec.minDensity, 500) },
+      { c1: 'AVERAGE', c2: (rec.meanDensity !== null ? Number(rec.meanDensity).toFixed(1) + ' kg/m³' : '—'), c3: '-', c4: rec.status === 'PASS' ? 'PASS' : (rec.status === 'CHECK' ? 'CHECK' : 'RECORDED'), isAvg: true }
+    ]);
+
+    const t2End = drawExecTable(t1End + 16, 'BOARD PHYSICAL PROPERTIES', ['PARAMETER', 'VALUE', 'REFERENCE TARGET', 'STATUS'], [
+      { c1: 'SAMPLE MASS', c2: (rec.mass !== null ? rec.mass + ' g' : '—'), c3: 'Report Value', c4: 'RECORDED' },
+      { c1: 'MEASURED THICKNESS', c2: (rec.measThick !== null ? rec.measThick + ' mm' : '—'), c3: (rec.prodThick || '17') + '.0 mm (Nominal)', c4: 'RECORDED' },
+      { c1: 'OPTICAL THICKNESS', c2: (rec.optThick !== null ? rec.optThick + ' mm' : '—'), c3: 'Target Thickness', c4: 'RECORDED' },
+      { c1: 'SYMMETRY S.L.', c2: (rec.symSL !== null ? String(rec.symSL) : '—'), c3: '0.70 - 1.00', c4: stRange(rec.symSL, 0.70, 1.00) },
+      { c1: 'SYMMETRY S.L. / TRANS.', c2: (rec.symTrans !== null ? String(rec.symTrans) : '—'), c3: 'Report Value', c4: 'RECORDED' },
+      { c1: 'RAW DENSITY GRADIENT', c2: (rec.rawGrad !== null ? String(rec.rawGrad) : '—'), c3: '≤ 1.80', c4: stMax(rec.rawGrad, 1.80) },
+      { c1: 'MIN/MEAN DENSITY RATIO', c2: (rec.minMeanPct !== null ? rec.minMeanPct + ' %' : '—'), c3: '≥ 75.0 %', c4: stMin(rec.minMeanPct, 75.0) },
+      { c1: 'AVERAGE', c2: '', c3: '-', c4: rec.status === 'PASS' ? 'PASS' : (rec.status === 'CHECK' ? 'CHECK' : 'RECORDED'), isAvg: true }
+    ]);
+
+    // Footer bar
+    const fy = Math.max(t2End + 18, H - 54);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(14, fy, W - 28, 36);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'left';
+    ctx.fillText(
+      'PREPARED BY: ' + (rec.optName || '-') + '   |   CHECKED BY: Plant Manager   |   VERIFIED BY: QA Lead  •  KMI Group MDF Verticle Profile Density Report',
+      32, fy + 22
+    );
+
+    return c;
+  }
+
+  async function openVpdReportPreview(rec) {
+    _vpdLastRec = rec;
+    const canvas = await buildVpdReportCanvas(rec);
+    _vpdLastCanvas = canvas;
+    const img = document.getElementById('vpdReportPreviewImg');
+    if (img) img.src = canvas.toDataURL('image/jpeg', 0.98);
+    const modal = document.getElementById('vpdReportModal');
+    if (modal) modal.style.display = 'flex';
+  }
+
+  window.previewVpdLive = async function() {
+    const rec = recalcVpdLive();
+    await openVpdReportPreview(rec);
+  };
+
+  window.viewSavedVpdReport = async function(id) {
+    const r = vpdRecords.find(function(x) { return String(x.id) === String(id); });
+    if (!r) return;
+    await openVpdReportPreview(r);
+  };
+
+  window.downloadSavedVpdReport = async function(id) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewVerticleProfileDensity', 'MDF Verticle Profile Density Report')) return;
+    const r = vpdRecords.find(function(x) { return String(x.id) === String(id); });
+    if (!r) return;
+    _vpdLastRec = r;
+    _vpdLastCanvas = await buildVpdReportCanvas(r);
+    shareVpdReportCanvas('download');
+  };
+
+  window.closeVpdReportModal = function() {
+    const m = document.getElementById('vpdReportModal');
+    if (m) m.style.display = 'none';
+  };
+
+  window.shareVpdReportCanvas = function(mode) {
+    if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewVerticleProfileDensity', 'MDF Verticle Profile Density Report')) return;
+    if (!_vpdLastCanvas || !_vpdLastRec) return KMIToast('Generate report first.');
+    const r = _vpdLastRec;
+    const prodLbl = r.testMode === 'Other Brand Board' ? ('Other Brand' + (r.brandName ? ' (' + r.brandName + ')' : '')) : (r.testMode || 'Regular');
+    const fname = 'KMI_MDF_Verticle_Profile_Density_' + (r.date || todayStr) + '_' + String(r.prodThick || '17') + 'mm.jpg';
+    const caption = 'KMI MDF Verticle Profile Density Report\nDate: ' + (r.date || todayStr) + ' ' + (r.time || '') + ' | Shift: ' + (r.shift || '-') + '\nMachine Opt: ' + (r.optName || '-') + '\nThickness: ' + (r.prodThick || '-') + ' mm | ' + prodLbl + '\nMean Density: ' + (r.meanDensity !== null ? r.meanDensity : '-') + ' kg/m³ | Status: ' + (r.status || 'RECORDED');
+    _vpdLastCanvas.toBlob(async function(blob) {
+      if (!blob) return;
+      if (mode === 'share' && typeof File !== 'undefined') {
+        const file = new File([blob], fname, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: 'KMI MDF Verticle Profile Density Report', text: caption }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
+      if (mode === 'share') window.open('https://wa.me/?text=' + encodeURIComponent(caption), '_blank');
+      else KMIToast('✔ Report JPEG downloaded!');
+    }, 'image/jpeg', 0.98);
+  };
+
+  window.printVpdReportCanvas = function() {
+    if (!_vpdLastCanvas) return;
+    const dataUrl = _vpdLastCanvas.toDataURL('image/jpeg', 0.98);
+    const w = window.open('', '_blank');
+    if (!w) return KMIToast('Allow pop-ups to print.');
+    w.document.write('<html><head><title>MDF Verticle Profile Density Report</title><style>body{margin:0;text-align:center;}img{max-width:100%;height:auto;}</style></head><body><img src="' + dataUrl + '" onload="window.print()"></body></html>');
+    w.document.close();
+  };
+
 
   function renderWoodMoistModule() {
     const month = document.getElementById('reportMonth').value;
@@ -25695,6 +26952,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function pushAptCloud() {
     return pushArraySafeCloud('apt', URL_APT, function() { return aptRecords; }, function(v) { aptRecords = v; }, KEY_APT);
   }
+  function pushVpdCloud() {
+    return pushArraySafeCloud('vpd', URL_VPD, function() { return vpdRecords; }, function(v) { vpdRecords = v; }, KEY_VPD);
+  }
   function pushSandingCloud() {
     return pushArraySafeCloud('sanding', URL_SANDING, function() { return sandingRecords; }, function(v) { sandingRecords = v; }, KEY_SANDING);
   }
@@ -26083,9 +27343,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         latest(sortRecords),
         latest((powderState && powderState.inventory) || []),
         latest((powderState && powderState.records) || []),
+        latest((powderState && powderState.glueLogs) || []),
+        latest((powderState && powderState.elecLogs) || []),
+        latest(typeof newProjectsList !== 'undefined' ? newProjectsList : []),
+        latest(typeof sandingProdRecords !== 'undefined' ? sandingProdRecords : []),
+        latest(typeof sandingConsRecords !== 'undefined' ? sandingConsRecords : []),
+        latest(typeof shiftHandovers !== 'undefined' ? shiftHandovers : []),
         latest(qc1Records),
         latest(qc2Records),
         latest(woodRecords),
+        latest(aptRecords),
+        latest(vpdRecords),
         latest(sandingRecords),
         latest(paramRecords),
         latest(usersList),
@@ -26218,7 +27486,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return Promise.all([
       getJson(URL_PROD_SORT), getJson(URL_POWDER), getJson(URL_QC1), getJson(URL_QC2),
       getJson(URL_WOOD), getJson(URL_SANDING), getJson(URL_PARAM), getJson(URL_USERS),
-      getJson(URL_WO), getJson(URL_LABOUR), getJson(URL_STAFF), getJson(URL_MECH_DEMANDS), getJson(URL_VIBRATION), getJson(URL_ELEC_MOTORS), getJson(URL_MECH_DRAWINGS), getJson(URL_AUDIT)
+      getJson(URL_WO), getJson(URL_LABOUR), getJson(URL_STAFF), getJson(URL_MECH_DEMANDS), getJson(URL_VIBRATION), getJson(URL_ELEC_MOTORS), getJson(URL_MECH_DRAWINGS), getJson(URL_AUDIT), getJson(URL_APT), getJson(URL_VPD), getJson(URL_NEW_PROJECTS), getJson(URL_SANDING_PROD), getJson(URL_SANDING_CONS), getJson(URL_HANDOVER)
     ]).then(async function(res) {
       const dirtyAfterFetch = getDirtyClouds();
       const dirtyNow = getDirtyClouds();
@@ -26261,11 +27529,22 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (res[1] && res[1][KEY_POWDER]) {
         const rPow = safeJsonParse(res[1][KEY_POWDER], null);
         if (rPow && typeof rPow === 'object') {
-          const powLocalNewer = hasLocalOnlyOrNewer(powderState.inventory, rPow.inventory || []) || hasLocalOnlyOrNewer(powderState.records, rPow.records || []);
+          const powLocalNewer = hasLocalOnlyOrNewer(powderState.inventory, rPow.inventory || []) ||
+                                hasLocalOnlyOrNewer(powderState.records, rPow.records || []) ||
+                                hasLocalOnlyOrNewer(powderState.glueLogs || [], rPow.glueLogs || []) ||
+                                hasLocalOnlyOrNewer(powderState.elecLogs || [], rPow.elecLogs || []);
           const powDirty = !!(dirtyBefore.powder || dirtyAfterFetch.powder || (_pushInFlight['powder'] || 0) > 0) || powLocalNewer;
           powderState.inventory = syncArrayWithCloud(powderState.inventory, rPow.inventory || [], powDirty);
           powderState.records = syncArrayWithCloud(powderState.records, rPow.records || [], powDirty)
             .sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+          if (Array.isArray(rPow.glueLogs) || Array.isArray(powderState.glueLogs)) {
+            powderState.glueLogs = syncArrayWithCloud(powderState.glueLogs || [], rPow.glueLogs || [], powDirty)
+              .sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+          }
+          if (Array.isArray(rPow.elecLogs) || Array.isArray(powderState.elecLogs)) {
+            powderState.elecLogs = syncArrayWithCloud(powderState.elecLogs || [], rPow.elecLogs || [], powDirty)
+              .sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+          }
           store.set(KEY_POWDER, JSON.stringify(powderState));
           if (powDirty) needPush.push(function() { return pushPowderCloud(); });
         } else if ((dirtyBefore.powder || dirtyAfterFetch.powder || (_pushInFlight['powder'] || 0) > 0)) {
@@ -26435,6 +27714,74 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         }
       }
 
+      if (res[16] !== null && res[16] !== undefined) {
+        const rApt = normalizeArrayResponse(res[16]);
+        const aptDirty = !!(dirtyBefore.apt || dirtyAfterFetch.apt || (_pushInFlight['apt'] || 0) > 0) || hasLocalOnlyOrNewer(aptRecords, rApt);
+        aptRecords = syncArrayWithCloud(aptRecords, rApt, aptDirty)
+          .sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.updatedAt || b.id || 0) - Number(a.updatedAt || a.id || 0)); });
+        store.set(KEY_APT, JSON.stringify(aptRecords));
+        if (typeof renderAfterPressThickLedger === 'function') renderAfterPressThickLedger();
+        if (aptDirty) needPush.push(function() { return pushAptCloud(); });
+      } else if (dirtyBefore.apt || dirtyAfterFetch.apt || (_pushInFlight['apt'] || 0) > 0) {
+        needPush.push(function() { return pushAptCloud(); });
+      }
+
+      if (res[17] !== null && res[17] !== undefined) {
+        const rVpd = normalizeArrayResponse(res[17]);
+        const vpdDirty = !!(dirtyBefore.vpd || dirtyAfterFetch.vpd || (_pushInFlight['vpd'] || 0) > 0) || hasLocalOnlyOrNewer(vpdRecords, rVpd);
+        vpdRecords = syncArrayWithCloud(vpdRecords, rVpd, vpdDirty)
+          .sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.updatedAt || b.id || 0) - Number(a.updatedAt || a.id || 0)); });
+        store.set(KEY_VPD, JSON.stringify(vpdRecords));
+        if (typeof renderVpdLedger === 'function') renderVpdLedger();
+        if (vpdDirty) needPush.push(function() { return pushVpdCloud(); });
+      } else if (dirtyBefore.vpd || dirtyAfterFetch.vpd || (_pushInFlight['vpd'] || 0) > 0) {
+        needPush.push(function() { return pushVpdCloud(); });
+      }
+
+      if (res[18] !== null && res[18] !== undefined && typeof newProjectsList !== 'undefined') {
+        const rNp = normalizeArrayResponse(res[18]);
+        const npDirty = !!(dirtyBefore.newprojects || dirtyAfterFetch.newprojects || (_pushInFlight['newprojects'] || 0) > 0) || hasLocalOnlyOrNewer(newProjectsList, rNp);
+        newProjectsList = syncArrayWithCloud(newProjectsList, rNp, npDirty);
+        try { localStorage.setItem(KEY_NEW_PROJECTS, JSON.stringify(newProjectsList)); } catch (e) {}
+        if (typeof renderNewProjectsModule === 'function') renderNewProjectsModule();
+        if (npDirty) needPush.push(function() { return pushNewProjectsCloud(); });
+      } else if (dirtyBefore.newprojects || dirtyAfterFetch.newprojects || (_pushInFlight['newprojects'] || 0) > 0) {
+        needPush.push(function() { return pushNewProjectsCloud(); });
+      }
+
+      if (res[19] !== null && res[19] !== undefined && typeof sandingProdRecords !== 'undefined') {
+        const rSp = normalizeArrayResponse(res[19]);
+        const spDirty = !!(dirtyBefore.sandingprod || dirtyAfterFetch.sandingprod || (_pushInFlight['sandingprod'] || 0) > 0) || hasLocalOnlyOrNewer(sandingProdRecords, rSp);
+        sandingProdRecords = syncArrayWithCloud(sandingProdRecords, rSp, spDirty);
+        try { localStorage.setItem(KEY_SANDING_PROD, JSON.stringify(sandingProdRecords)); } catch (e) {}
+        if (typeof renderSandingProdModule === 'function') renderSandingProdModule();
+        if (spDirty) needPush.push(function() { return pushSandingProdCloud(); });
+      } else if (dirtyBefore.sandingprod || dirtyAfterFetch.sandingprod || (_pushInFlight['sandingprod'] || 0) > 0) {
+        needPush.push(function() { return pushSandingProdCloud(); });
+      }
+
+      if (res[20] !== null && res[20] !== undefined && typeof sandingConsRecords !== 'undefined') {
+        const rSc = normalizeArrayResponse(res[20]);
+        const scDirty = !!(dirtyBefore.sandingcons || dirtyAfterFetch.sandingcons || (_pushInFlight['sandingcons'] || 0) > 0) || hasLocalOnlyOrNewer(sandingConsRecords, rSc);
+        sandingConsRecords = syncArrayWithCloud(sandingConsRecords, rSc, scDirty);
+        try { localStorage.setItem(KEY_SANDING_CONS, JSON.stringify(sandingConsRecords)); } catch (e) {}
+        if (typeof renderSandingConsModule === 'function') renderSandingConsModule();
+        if (scDirty) needPush.push(function() { return pushSandingConsCloud(); });
+      } else if (dirtyBefore.sandingcons || dirtyAfterFetch.sandingcons || (_pushInFlight['sandingcons'] || 0) > 0) {
+        needPush.push(function() { return pushSandingConsCloud(); });
+      }
+
+      if (res[21] !== null && res[21] !== undefined && typeof shiftHandovers !== 'undefined') {
+        const rHo = normalizeArrayResponse(res[21]);
+        const hoDirty = !!(dirtyBefore.handover || dirtyAfterFetch.handover || (_pushInFlight['handover'] || 0) > 0) || hasLocalOnlyOrNewer(shiftHandovers, rHo);
+        shiftHandovers = syncArrayWithCloud(shiftHandovers, rHo, hoDirty);
+        store.set(KEY_HANDOVER, JSON.stringify(shiftHandovers));
+        if (typeof renderShiftHandoverModule === 'function') renderShiftHandoverModule();
+        if (hoDirty) needPush.push(function() { return pushHandoverCloud(true); });
+      } else if (dirtyBefore.handover || dirtyAfterFetch.handover || (_pushInFlight['handover'] || 0) > 0) {
+        needPush.push(function() { return pushHandoverCloud(true); });
+      }
+
       const runThrottledPushes = async function(tasks, limit) {
         const out = new Array(tasks.length);
         let idx = 0;
@@ -26530,6 +27877,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       qc1Records: qc1Records,
       qc2Records: qc2Records,
       woodRecords: woodRecords,
+      aptRecords: aptRecords,
+      vpdRecords: vpdRecords,
       sandingRecords: sandingRecords,
       workOrders: workOrders,
       mechDemands: mechDemands,
@@ -26576,6 +27925,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (Array.isArray(data.qc1Records)) { qc1Records = data.qc1Records; store.set(KEY_QC1, JSON.stringify(qc1Records)); restoredCount += qc1Records.length; }
         if (Array.isArray(data.qc2Records)) { qc2Records = data.qc2Records; store.set(KEY_QC2, JSON.stringify(qc2Records)); restoredCount += qc2Records.length; }
         if (Array.isArray(data.woodRecords)) { woodRecords = data.woodRecords; store.set(KEY_WOOD, JSON.stringify(woodRecords)); restoredCount += woodRecords.length; }
+        if (Array.isArray(data.aptRecords)) { aptRecords = data.aptRecords; store.set(KEY_APT, JSON.stringify(aptRecords)); restoredCount += aptRecords.length; }
+        if (Array.isArray(data.vpdRecords)) { vpdRecords = data.vpdRecords; store.set(KEY_VPD, JSON.stringify(vpdRecords)); restoredCount += vpdRecords.length; }
         if (Array.isArray(data.sandingRecords)) { sandingRecords = data.sandingRecords; store.set(KEY_SANDING, JSON.stringify(sandingRecords)); restoredCount += sandingRecords.length; }
         if (Array.isArray(data.workOrders)) { workOrders = data.workOrders; store.set(KEY_WO, JSON.stringify(workOrders)); restoredCount += workOrders.length; }
         if (Array.isArray(data.mechDemands)) { mechDemands = data.mechDemands; store.set(KEY_MECH_DEMANDS, JSON.stringify(mechDemands)); restoredCount += mechDemands.length; }
@@ -26749,6 +28100,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     viewQcPhys: function() { renderQcPhysModule(); },
     viewWoodMoist: function() { renderWoodMoistModule(); },
       viewAfterPressThick: function() { renderAfterPressThickModule(); },
+      viewVerticleProfileDensity: function() { renderVpdModule(); },
     viewLabour: function() { renderAttendanceModule(); },
     viewStaff: function() { renderStaffAttendanceModule(); },
     viewParams: function() { renderParamModule(); },
@@ -28427,6 +29779,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             ]
           }),
           renderAiColumnCard({
+            target: 'viewVerticleProfileDensity', permId: 'viewVerticleProfileDensity',
+            title: '18. MDF Verticle Profile Density Report', pillClass: 'ai-pill-cyan',
+            pillText: (typeof vpdRecords !== 'undefined' ? vpdRecords.length : 0) + ' SAVED REPORTS',
+            svg: 'qc', sparkColor: '#0c2d52',
+            kpis: [
+              { l: 'Latest Mean:', v: (typeof vpdRecords !== 'undefined' && vpdRecords.length && vpdRecords[0].meanDensity) ? vpdRecords[0].meanDensity + ' kg/m³' : '—' },
+              { l: 'Latest Thick:', v: (typeof vpdRecords !== 'undefined' && vpdRecords.length && vpdRecords[0].prodThick) ? vpdRecords[0].prodThick + ' mm' : '—' },
+              { l: 'Source:', v: 'GreCon DAX 6000' }
+            ]
+          }),
+          renderAiColumnCard({
             target: 'viewSanding', permId: 'viewSanding',
             title: '10. Sanding Wastage', pillClass: 'ai-pill-green',
             pillText: sandTotSamples + ' TOTAL SAMPLES',
@@ -28599,12 +29962,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         { target: 'viewQcPhys', permId: 'viewQcPhys', title: '5. QC Physical & Surface', sub: 'Screw, Swell & Absorb', live: 'Swell 2h: ' + (avgTs2 ? avgTs2.toFixed(2) + '%' : '—') + ' (' + qc2Src.length + ')', svg: 'qcPhys' },
         { target: 'viewWoodMoist', permId: 'viewWoodMoist', title: '6. Wood Moisture', sub: 'Oven 105°C Samples', live: (avgMoist ? avgMoist.toFixed(2) : '—') + '% Avg (' + woodSrc.length + ')', svg: 'moisture' },
           { target: 'viewAfterPressThick', permId: 'viewAfterPressThick', title: '17. After Press Thickness', sub: '25 Boards × 6 Pts', live: (typeof aptRecords !== 'undefined' ? aptRecords.length : 0) + ' Reports', svg: 'qcPhys' },
+          { target: 'viewVerticleProfileDensity', permId: 'viewVerticleProfileDensity', title: '18. MDF Verticle Profile Density Report', sub: 'GreCon DAX 6000 PDF/JPEG', live: (typeof vpdRecords !== 'undefined' ? vpdRecords.length : 0) + ' Reports', svg: 'qc' },
         { target: 'viewSanding', permId: 'viewSanding', title: '10. Sanding Wastage', sub: '5-Head & Dust %', live: 'Wastage: ' + sandAvg.toFixed(2) + '% | ' + sandTotSamples + ' spl', svg: 'sanding' },
       ];
       renderSubStrip('subStripQc1', qcStripItems, 'viewQcMech');
       renderSubStrip('subStripQc2', qcStripItems, 'viewQcPhys');
       renderSubStrip('subStripQc3', qcStripItems, 'viewWoodMoist');
         renderSubStrip('subStripQc4', qcStripItems, 'viewAfterPressThick');
+        renderSubStrip('subStripQc5', qcStripItems, 'viewVerticleProfileDensity');
       
 
       const staffStripItems = [
@@ -31371,6 +32736,40 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     _rtStreams.push(attachRealtimeStream(URL_QC2, 'qc2', function(data) {
       const arr = normalizeArrayResponse(data);
       if (arr.length) { qc2Records = syncArrayWithCloud(qc2Records, arr, false); store.set(KEY_QC2, JSON.stringify(qc2Records)); scheduleRealtimeUiRefresh(); }
+    }));
+  }
+  if (typeof URL_APT !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_APT, 'apt', function(data) {
+      const arr = normalizeArrayResponse(data);
+      if (arr.length && typeof aptRecords !== 'undefined') {
+        aptRecords = syncArrayWithCloud(aptRecords, arr, false)
+          .sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.updatedAt || b.id || 0) - Number(a.updatedAt || a.id || 0)); });
+        store.set(KEY_APT, JSON.stringify(aptRecords));
+        if (typeof renderAfterPressThickLedger === 'function') renderAfterPressThickLedger();
+        scheduleRealtimeUiRefresh();
+      }
+    }));
+  }
+  if (typeof URL_VPD !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_VPD, 'vpd', function(data) {
+      const arr = normalizeArrayResponse(data);
+      if (arr.length && typeof vpdRecords !== 'undefined') {
+        vpdRecords = syncArrayWithCloud(vpdRecords, arr, false)
+          .sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.updatedAt || b.id || 0) - Number(a.updatedAt || a.id || 0)); });
+        store.set(KEY_VPD, JSON.stringify(vpdRecords));
+        if (typeof renderVpdLedger === 'function') renderVpdLedger();
+        scheduleRealtimeUiRefresh();
+      }
+    }));
+  }
+  if (typeof URL_VIBRATION !== 'undefined') {
+    _rtStreams.push(attachRealtimeStream(URL_VIBRATION, 'vibration', function(data) {
+      const arr = normalizeArrayResponse(data);
+      if (arr.length && typeof vibrationRecords !== 'undefined') {
+        vibrationRecords = syncArrayWithCloud(vibrationRecords, arr, false);
+        store.set(KEY_VIBRATION, JSON.stringify(vibrationRecords));
+        scheduleRealtimeUiRefresh();
+      }
     }));
   }
 
@@ -38400,12 +39799,22 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       qc1: function() { return typeof pushQc1Cloud === 'function' ? pushQc1Cloud() : true; },
       qc2: function() { return typeof pushQc2Cloud === 'function' ? pushQc2Cloud() : true; },
       wood: function() { return typeof pushWoodCloud === 'function' ? pushWoodCloud() : true; },
+      apt: function() { return typeof pushAptCloud === 'function' ? pushAptCloud() : true; },
+      vpd: function() { return typeof pushVpdCloud === 'function' ? pushVpdCloud() : true; },
       sanding: function() { return typeof pushSandingCloud === 'function' ? pushSandingCloud() : true; },
       param: function() { return typeof pushParamCloud === 'function' ? pushParamCloud() : true; },
       wo: function() { return typeof pushWorkOrdersCloud === 'function' ? pushWorkOrdersCloud() : true; },
       labour: function() { return typeof pushLabourCloud === 'function' ? pushLabourCloud() : true; },
       staff: function() { return typeof pushStaffCloud === 'function' ? pushStaffCloud() : true; },
       mech: function() { return typeof pushMechDemandsCloud === 'function' ? pushMechDemandsCloud() : true; },
+      newprojects: function() { return typeof pushNewProjectsCloud === 'function' ? pushNewProjectsCloud() : true; },
+      sandingprod: function() { return typeof pushSandingProdCloud === 'function' ? pushSandingProdCloud() : true; },
+      sandingcons: function() { return typeof pushSandingConsCloud === 'function' ? pushSandingConsCloud() : true; },
+      vibration: function() { return typeof pushVibrationCloud === 'function' ? pushVibrationCloud() : true; },
+      elecmotors: function() { return typeof pushElecMotorsCloud === 'function' ? pushElecMotorsCloud() : true; },
+      mechdrawings: function() { return typeof pushMechDrawingsCloud === 'function' ? pushMechDrawingsCloud() : true; },
+      recordnotes: function() { return typeof pushRecordNotesCloud === 'function' ? pushRecordNotesCloud() : true; },
+      home_media: function() { return typeof pushHomeMediaCloud === 'function' ? pushHomeMediaCloud() : true; },
       users: function() { return putCloudJson('users', URL_USERS, usersList); },
       handover: function() { return pushHandoverCloud(true); },
       audit: function() { return pushAuditCloud(true); }
@@ -42380,6 +43789,8 @@ const QUICK_DOCK_CATALOG = [
   { id: 'viewQcMech', icon: '🔬', label: 'QC Mechanical' },
   { id: 'viewQcPhys', icon: '🧪', label: 'QC Physical' },
   { id: 'viewWoodMoist', icon: '🌲', label: 'Wood Moisture' },
+  { id: 'viewAfterPressThick', icon: '📏', label: 'After Press Thickness' },
+  { id: 'viewVerticleProfileDensity', icon: '📊', label: 'Verticle Profile Density' },
   { id: 'viewLabour', icon: '👷', label: 'Labour Attendance' },
   { id: 'viewStaff', icon: '👔', label: 'Operating Staff' },
   { id: 'viewParams', icon: '🎛️', label: 'Process Params' },
