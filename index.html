@@ -6467,7 +6467,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div class="field-grid" style="margin-bottom:12px;">
       <div class="f-group"><label>Full Name *</label><input type="text" id="profName"></div>
       <div class="f-group"><label>Employee Code *</label><input type="text" id="profCode"></div>
-      <div class="f-group"><label>Assigned Shift</label><select id="profShift"><option value="Shift A">Day Shift</option><option value="Shift B">Night Shift</option><option value="General">General Shift</option></select></div>
+      <div class="f-group"><label>Assigned Shift</label><select id="profShift"><option value="Shift A">Shift A</option><option value="Shift B">Shift B</option><option value="General">General Shift</option></select></div>
       <div class="f-group"><label>Department / Section</label><input type="text" id="profDept"></div>
       <div class="f-group"><label>Designation</label><input type="text" id="profDesig"></div>
       <div class="f-group"><label>Joining Date</label><input type="date" id="profJoinDate"></div>
@@ -8351,7 +8351,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
       <div class="vpd-import-zone" id="vpdDropZone" ondragover="event.preventDefault();this.classList.add('drag-over');" ondragleave="this.classList.remove('drag-over');" ondrop="event.preventDefault();this.classList.remove('drag-over');handleVpdFileImport(event);">
         <div style="display:flex; flex-direction:column; gap:3px;">
-          <strong style="font-size:13px; color:var(--text-1);">📥 Import GreCon DAX 6000 Report (PDF / JPEG / PNG)</strong>
+          <strong style="font-size:13px; color:var(--text-1);">📥 Import GreCon DAX 6000 Report (PDF / JPEG / PNG) <span class="badge b-cyan" style="font-size:9.5px; vertical-align:middle;">AI+OCR v2.2</span></strong>
           <span id="vpdImportStatus" style="font-size:11.5px; color:var(--text-2);">Import raw printout PDF or JPEG to auto-extract metrics &amp; graph into the executive KMI report.</span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -8364,7 +8364,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <button type="button" class="btn-primary btn-xs" onclick="document.getElementById('vpdFileInput').click()">📂 Choose PDF / JPEG</button>
           <button type="button" id="vpdFetchDataBtn" class="btn-success btn-xs" onclick="fetchVpdDataFromAttachment()">⚡ Auto-Fetch &amp; Detect Data</button>
           <button type="button" class="btn-outline btn-xs" onclick="if(typeof openAiKeyModal==='function')openAiKeyModal();" title="Set Gemini AI Key for accurate photo &amp; screen capture auto-detection">🔑 AI Key</button>
+          <button type="button" class="btn-outline btn-xs" onclick="var w=document.getElementById('vpdPasteWrap');if(w)w.style.display=w.style.display==='none'?'flex':'none';" title="Paste text copied from Google Lens / PDF">📋 Paste Text</button>
         </div>
+      </div>
+
+      <div id="vpdPasteWrap" style="display:none; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:10px; padding:8px; border-radius:8px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28);">
+        <textarea id="vpdPasteInput" rows="2" placeholder="Paste text from Google Lens / WhatsApp / PDF here (works 100% offline!)..." style="flex:1; min-width:220px; padding:6px 8px; border-radius:6px; font-size:11.5px; border:1px solid var(--border-1); background:var(--surface-1); color:var(--text-1);"></textarea>
+        <button type="button" class="btn-success btn-xs" onclick="applyVpdPastedText()">⚡ Extract from Text</button>
       </div>
 
       <div id="vpdImportPreviewWrap" class="vpd-graph-preview-box" style="display:none;">
@@ -8509,12 +8515,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="sub" id="attTotalSub">Available: 0 | Absent: 0 | Short: 60</div>
       </div>
       <div class="kpi-tile">
-        <div class="lbl">Day Shift (Req: <span id="labReqALbl">29</span>)</div>
+        <div class="lbl">Shift A (Req: <span id="labReqALbl">29</span>)</div>
         <div class="val" id="attShiftAPres" style="color:var(--accent);">0 / 29</div>
         <div class="sub" id="attShiftASub">Avail: 0 | Absent: 0 | Leave: 0</div>
       </div>
       <div class="kpi-tile">
-        <div class="lbl">Night Shift (Req: <span id="labReqBLbl">29</span>)</div>
+        <div class="lbl">Shift B (Req: <span id="labReqBLbl">29</span>)</div>
         <div class="val" id="attShiftBPres" style="color:var(--accent-2);">0 / 29</div>
         <div class="sub" id="attShiftBSub">Avail: 0 | Absent: 0 | Leave: 0</div>
       </div>
@@ -8540,16 +8546,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <h2>📊 Shift-Wise Required, Available (ERP) &amp; Present Labour</h2>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;" class="no-print">
             <select id="labQuickShareShift" style="width:auto; min-width:130px; padding:4px 8px; font-size:11.5px;">
-              <option value="ALL">All Shifts (Day + Night + Gen)</option>
-              <option value="Shift A">Day Shift Only</option>
-              <option value="Shift B">Night Shift Only</option>
+              <option value="ALL">All Shifts (A + B + Gen)</option>
+              <option value="Shift A">Shift A Only</option>
+              <option value="Shift B">Shift B Only</option>
               <option value="General">General Shift Only</option>
             </select>
             <button type="button" class="btn-success btn-xs" onclick="shareQuickAttendanceWhatsApp('labour')">📲 Quick Share Report</button>
           </div>
         </div>
         <div class="field-grid no-print ro-hide" style="margin-bottom:10px; padding:8px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border-1);">
-          <div class="f-group"><label>Select Shift</label><select id="labReqShiftSel" onchange="syncReqInput('labour')"><option value="Shift A">Day Shift (Shift A)</option><option value="Shift B">Night Shift (Shift B)</option><option value="General">General Shift</option></select></div>
+          <div class="f-group"><label>Select Shift</label><select id="labReqShiftSel" onchange="syncReqInput('labour')"><option value="Shift A">Shift A</option><option value="Shift B">Shift B</option><option value="General">General Shift</option></select></div>
           <div class="f-group"><label>Required Staff</label><input type="number" min="0" id="labReqValInput" placeholder="30"></div>
           <div class="f-group"><label>Update Requirement</label><button type="button" class="btn-primary" onclick="saveShiftReq('labour')">✔ Save Required</button></div>
         </div>
@@ -8564,13 +8570,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="field-grid ro-hide" style="margin-bottom:8px;">
           <div class="f-group"><label>Worker Name *</label><input type="text" id="attNewName" placeholder="Full Name"></div>
           <div class="f-group"><label>Employee Code *</label><input type="text" id="attNewCode" placeholder="#5010"></div>
-          <div class="f-group"><label>Shift</label><select id="attNewShift"><option value="Shift A">Day Shift</option><option value="Shift B">Night Shift</option><option value="General">General Shift</option></select></div>
+          <div class="f-group"><label>Shift</label><select id="attNewShift"><option value="Shift A">Shift A</option><option value="Shift B">Shift B</option><option value="General">General Shift</option></select></div>
           <div class="f-group"><label>Section / Dept</label><input type="text" id="attNewDept" placeholder="Production Hall"></div>
           <div class="f-group"><label>Add</label><button type="button" class="btn-primary" onclick="addWorkerRecord('labour')">+ Add Worker</button></div>
         </div>
         <div class="field-grid">
           <div class="f-group"><label>Search Name / Code</label><input type="text" id="attSearch" autocomplete="off" placeholder="Search..." oninput="renderAttendanceModule()"></div>
-          <div class="f-group"><label>Filter Shift</label><select id="attShiftFilter" onchange="renderAttendanceModule()"><option value="ALL">All Shifts</option><option value="Shift A">Day Shift</option><option value="Shift B">Night Shift</option><option value="General">General Shift</option></select></div>
+          <div class="f-group"><label>Filter Shift</label><select id="attShiftFilter" onchange="renderAttendanceModule()"><option value="ALL">All Shifts</option><option value="Shift A">Shift A</option><option value="Shift B">Shift B</option><option value="General">General Shift</option></select></div>
         </div>
       </div>
     </div>
@@ -8603,12 +8609,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="sub" id="stfTotalSub">Avail: 0 | Present: 0 | Absent: 0</div>
       </div>
       <div class="kpi-tile" style="cursor:pointer;" onclick="setStaffShiftFilter('Shift A')" title="Click to filter Shift A">
-        <div class="lbl">Day Shift Staff (Req: <span id="stfReqALbl">24</span>)</div>
+        <div class="lbl">Shift A Staff (Req: <span id="stfReqALbl">24</span>)</div>
         <div class="val" id="stfShiftAPres" style="color:var(--accent);">0 / 24</div>
         <div class="sub" id="stfShiftASub">Avail: 0 | Pres: 0 | Abs: 0 | L: 0</div>
       </div>
       <div class="kpi-tile" style="cursor:pointer;" onclick="setStaffShiftFilter('Shift B')" title="Click to filter Shift B">
-        <div class="lbl">Night Shift Staff (Req: <span id="stfReqBLbl">24</span>)</div>
+        <div class="lbl">Shift B Staff (Req: <span id="stfReqBLbl">24</span>)</div>
         <div class="val" id="stfShiftBPres" style="color:var(--accent-2);">0 / 24</div>
         <div class="sub" id="stfShiftBSub">Avail: 0 | Pres: 0 | Abs: 0 | L: 0</div>
       </div>
@@ -8633,16 +8639,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <h2>📊 Shift-Wise Required, Available (ERP) &amp; Present Operating Staff</h2>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;" class="no-print">
           <select id="stfQuickShareShift" style="width:auto; min-width:130px; padding:4px 8px; font-size:11.5px;">
-            <option value="ALL">All Shifts (Day + Night + Gen)</option>
-            <option value="Shift A">Day Shift Only</option>
-            <option value="Shift B">Night Shift Only</option>
+            <option value="ALL">All Shifts (A + B + Gen)</option>
+            <option value="Shift A">Shift A Only</option>
+            <option value="Shift B">Shift B Only</option>
             <option value="General">General Shift Only</option>
           </select>
           <button type="button" class="btn-success btn-xs" onclick="shareQuickAttendanceWhatsApp('staff')">📲 Quick Share Report</button>
         </div>
       </div>
       <div class="field-grid no-print ro-hide" style="margin-bottom:10px; padding:8px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border-1);">
-        <div class="f-group"><label>Select Shift</label><select id="stfReqShiftSel" onchange="syncReqInput('staff')"><option value="Shift A">Day Shift (Shift A)</option><option value="Shift B">Night Shift (Shift B)</option><option value="General">General Shift</option></select></div>
+        <div class="f-group"><label>Select Shift</label><select id="stfReqShiftSel" onchange="syncReqInput('staff')"><option value="Shift A">Shift A</option><option value="Shift B">Shift B</option><option value="General">General Shift</option></select></div>
         <div class="f-group"><label>Required Staff</label><input type="number" min="0" id="stfReqValInput" placeholder="24"></div>
         <div class="f-group"><label>Update Requirement</label><button type="button" class="btn-primary" onclick="saveShiftReq('staff')">✔ Save Required</button></div>
       </div>
@@ -8657,8 +8663,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       <div class="field-grid ro-hide">
         <div class="f-group"><label>Operator Name *</label><input type="text" id="stfNewName" placeholder="Full Name"></div>
         <div class="f-group"><label>Employee Code *</label><input type="text" id="stfNewCode" placeholder="#2104"></div>
-        <div class="f-group"><label>Shift</label><select id="stfNewShift"><option value="Shift A">Day Shift</option><option value="Shift B">Night Shift</option><option value="General">General Shift</option></select></div>
-        <div class="f-group"><label>Section</label><input type="text" id="stfNewDept" placeholder="Hot Press / Refiner"></div>
+        <div class="f-group"><label>Shift</label><select id="stfNewShift"><option value="Shift A">Shift A</option><option value="Shift B">Shift B</option><option value="General">General Shift</option></select></div>
+        <div class="f-group"><label>Section</label><div style="display:flex; gap:5px; align-items:center;"><select id="stfNewDept" style="flex:1; min-width:0;"></select><button type="button" class="btn-primary btn-xs ro-hide" style="width:34px; height:34px; padding:0; font-size:17px; font-weight:900; line-height:1; flex-shrink:0;" title="Add New Section" onclick="addStaffSection('new')">+</button></div></div>
         <div class="f-group"><label>Designation</label><input type="text" id="stfNewDesig" placeholder="PLC Operator"></div>
         <div class="f-group"><label>Action</label><button type="button" class="btn-primary" onclick="addWorkerRecord('staff')">+ Add Staff</button></div>
       </div>
@@ -8667,18 +8673,27 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     <div class="card-3d">
       <div class="card-header">
         <h2>📋 Operating Staff Roster (Click Name or Profile Button to Upload Photo / Edit Details)</h2>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;" class="no-print">
-          <input type="text" id="stfSearch" autocomplete="off" placeholder="Search Name / Code..." style="width:150px;" oninput="renderStaffAttendanceModule()">
-          <select id="stfShiftFilter" style="width:130px;" onchange="renderStaffAttendanceModule()">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;" class="no-print">
+          <input type="text" id="stfSearch" autocomplete="off" placeholder="Search Name / Code..." style="width:145px;" oninput="renderStaffAttendanceModule()">
+          <select id="stfShiftFilter" style="width:120px;" onchange="renderStaffAttendanceModule()">
             <option value="ALL">All Shifts</option>
             <option value="Shift A">Shift A</option>
             <option value="Shift B">Shift B</option>
             <option value="General">General</option>
           </select>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <select id="stfSectionFilter" style="width:155px;" onchange="renderStaffAttendanceModule()" title="Filter Operating Staff by Section">
+              <option value="ALL">All Sections</option>
+            </select>
+            <button type="button" class="btn-primary btn-xs ro-hide" style="height:30px; padding:0 9px; font-weight:800;" title="Add New Section" onclick="addStaffSection('filter')">+ Section</button>
+          </div>
+          <button type="button" class="btn-xs" onclick="toggleAllStaffSections(true)" title="Expand All Sections">＋ Expand</button>
+          <button type="button" class="btn-xs" onclick="toggleAllStaffSections(false)" title="Minimize All Sections">－ Minimize</button>
           <button type="button" class="btn-xs btn-primary" onclick="recoverPeopleFromAllSources('staff', true)" title="Scan cloud backups, logs & photos to recover missing staff">🔄 Recover Staff</button>
           <span class="badge b-green" id="stfRosterCount">0 Staff</span>
         </div>
       </div>
+      <div id="stfSectionPills" class="no-print" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; align-items:center;"></div>
       <div class="tbl-box">
         <table class="mob-cards-tbl">
           <thead>
@@ -17350,7 +17365,55 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     return out;
   }
 
-  function _vpdApplyParsed(parsed) {
+  function _vpdNormNum(v) {
+    if (v === null || v === undefined || v === '') return '';
+    if (typeof v === 'number') return Number.isFinite(v) ? v : '';
+    const m = String(v).replace(/,/g, '.').match(/-?\d+(?:\.\d+)?/);
+    return m ? Number(m[0]) : '';
+  }
+
+  function _vpdNormTime(v) {
+    if (!v) return '';
+    const m = String(v).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (!m) return '';
+    return String(m[1]).padStart(2, '0') + ':' + m[2] + ':' + (m[3] || '00');
+  }
+
+  function _vpdUnwrapParsed(raw) {
+    if (!raw || typeof raw !== 'object') return {};
+    const src = (raw.fields && typeof raw.fields === 'object') ? raw.fields
+      : ((raw.data && typeof raw.data === 'object') ? raw.data
+      : ((raw.result && typeof raw.result === 'object') ? raw.result : raw));
+    const pick = function() {
+      for (let i = 0; i < arguments.length; i++) {
+        const k = arguments[i];
+        if (src[k] !== undefined && src[k] !== null && String(src[k]).trim() !== '') return src[k];
+      }
+      return '';
+    };
+    return {
+      date: pick('date', 'reportDate', 'report_date'),
+      time: _vpdNormTime(pick('time', 'reportTime', 'report_time')),
+      prodThick: pick('prodThick', 'prod_thick', 'nominalThickness', 'thicknessNominal'),
+      recipe: pick('recipe', 'label', 'boardType', 'board_type'),
+      meanDensity: _vpdNormNum(pick('meanDensity', 'mean_density', 'density')),
+      maxLeft: _vpdNormNum(pick('maxLeft', 'max_left', 'maxDensityLeft', 'max_density_left')),
+      maxRight: _vpdNormNum(pick('maxRight', 'max_right', 'maxDensityRight', 'max_density_right')),
+      minDensity: _vpdNormNum(pick('minDensity', 'min_density', 'coreDensity')),
+      mass: _vpdNormNum(pick('mass', 'sampleMass', 'sample_mass')),
+      measThick: _vpdNormNum(pick('measThick', 'meas_thick', 'thickness', 'measuredThickness', 'measured_thickness')),
+      optThick: _vpdNormNum(pick('optThick', 'opt_thick', 'optThickness', 'opt_thickness')),
+      symSL: _vpdNormNum(pick('symSL', 'sym_sl', 'symmetrySL', 'symmetry_sl')),
+      symTrans: _vpdNormNum(pick('symTrans', 'sym_trans', 'symmetryTrans', 'symmetry_sl_trans', 'symmetrySLTrans')),
+      rawGrad: _vpdNormNum(pick('rawGrad', 'raw_grad', 'rawDensityGradient', 'raw_density_gradient')),
+      minMeanPct: _vpdNormNum(pick('minMeanPct', 'min_mean_pct', 'minMeanDensity', 'min_mean_density')),
+      leftPeakPos: _vpdNormNum(pick('leftPeakPos', 'left_peak_pos', 'leftPeak')),
+      rightPeakPos: _vpdNormNum(pick('rightPeakPos', 'right_peak_pos', 'rightPeak'))
+    };
+  }
+
+  function _vpdApplyParsed(rawParsed) {
+    const parsed = _vpdUnwrapParsed(rawParsed);
     let filled = 0;
     const assign = function(id, val) {
       if (val !== null && val !== undefined && String(val) !== '') {
@@ -17381,9 +17444,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         _vpdSetVal('vpdShift', (hr >= 7 && hr < 19) ? 'Day Shift' : 'Night Shift');
       }
     }
-    recalcVpdLive();
+    try { recalcVpdLive(); } catch (e) {}
     return filled;
   }
+
+  window.applyVpdPastedText = function() {
+    const ta = document.getElementById('vpdPasteInput');
+    const st = document.getElementById('vpdImportStatus');
+    const raw = (ta && ta.value || '').trim();
+    if (!raw) return KMIToast('⚠️ Paste some text first.');
+    const filled = _vpdApplyParsed(parseDaxReportText(raw));
+    if (st) st.textContent = filled > 0 ? ('✔ Extracted & filled ' + filled + ' field(s) from pasted text!') : '⚠ No GreCon DAX numbers matched in pasted text.';
+    KMIToast(filled > 0 ? ('⚡ Filled ' + filled + ' field(s) from text!') : '⚠ No matching values found in text');
+  };
 
   window.handleVpdFileImport = async function(evt) {
     const file = (evt && evt.dataTransfer && evt.dataTransfer.files && evt.dataTransfer.files[0]) ||
@@ -17506,7 +17579,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function _vpdExtractWithGeminiVision(srcCanvas, extractedText) {
-    const apiKey = (localStorage.getItem('kmi_gemini_api_key') || '').trim();
+    let apiKey = ''; try { apiKey = (localStorage.getItem('kmi_gemini_api_key') || '').trim(); } catch (e) {}
     if (!apiKey) return null;
     const parts = [{
       text: 'You are reading a GreCon DAX 6000 MDF Vertical Profile Density Measurement Report image or PDF. ' +
@@ -17650,6 +17723,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Detecting...'; }
     let usedEngine = '';
     window._vpdLastAiError = '';
+    window._vpdLastOcrError = '';
     try {
       let merged = {};
       if (extractedText && extractedText.length > 20) {
@@ -17659,7 +17733,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       let filled = _vpdApplyParsed(merged);
 
       // PASS 1 (Highest Accuracy): Gemini AI Vision if API key is configured
-      const hasAiKey = !!(localStorage.getItem('kmi_gemini_api_key') || '').trim();
+      let hasAiKey = false; try { hasAiKey = !!(localStorage.getItem('kmi_gemini_api_key') || '').trim(); } catch (e) {}
       if (filled < 10 && hasAiKey && (srcCanvas || extractedText)) {
         if (st) st.textContent = '🤖 Detecting GreCon DAX 6000 values with Gemini Vision AI...';
         try {
@@ -17715,6 +17789,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             if (filled > 0 && !usedEngine) usedEngine = 'OCR';
           }
         } catch (ocrErr) {
+          window._vpdLastOcrError = ocrErr && ocrErr.message ? String(ocrErr.message) : String(ocrErr);
           console.error('VPD OCR error:', ocrErr);
         }
       }
@@ -18782,11 +18857,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     let shiftBadge = shiftUpper;
     let shiftTiming = '9:00 AM – 5:00 PM';
     if (shift === 'Shift A') {
-      shiftBadge = 'DAY SHIFT (A)';
-      shiftTiming = 'Day Shift';
+      shiftBadge = 'SHIFT A';
+      shiftTiming = 'Shift A';
     } else if (shift === 'Shift B') {
-      shiftBadge = 'NIGHT SHIFT (B)';
-      shiftTiming = 'Night Shift';
+      shiftBadge = 'SHIFT B';
+      shiftTiming = 'Shift B';
     } else if (shift === 'General') {
       shiftBadge = 'GENERAL SHIFT';
       shiftTiming = '9:00 AM – 5:00 PM';
@@ -19223,7 +19298,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       staffState.employees.push({
         id: 's_' + Date.now(), name: name, code: code,
         shift: document.getElementById('stfNewShift').value,
-        dept: document.getElementById('stfNewDept').value.trim() || 'Production',
+        dept: (document.getElementById('stfNewDept') ? document.getElementById('stfNewDept').value.trim() : '') || 'Production',
         desig: document.getElementById('stfNewDesig').value.trim() || 'Operator',
         joinDate: todayStr, cnic: '', mobile: '', photo: '', updatedAt: Date.now()
       });
@@ -19431,15 +19506,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const totAbsLeave = totA + totL;
 
     const shiftLabelMap = {
-      'ALL': 'ALL SHIFTS (DAY + NIGHT + GEN)',
-      'Shift A': 'DAY SHIFT',
-      'Shift B': 'NIGHT SHIFT',
+      'ALL': 'ALL SHIFTS (A + B + GEN)',
+      'Shift A': 'SHIFT A',
+      'Shift B': 'SHIFT B',
       'General': 'GENERAL SHIFT'
     };
     const shiftBadgeMap = {
       'ALL': 'ALL SHIFTS',
-      'Shift A': 'DAY SHIFT',
-      'Shift B': 'NIGHT SHIFT',
+      'Shift A': 'SHIFT A',
+      'Shift B': 'SHIFT B',
       'General': 'GENERAL'
     };
     const shiftTitle = shiftLabelMap[shiftFilter] || shiftFilter;
@@ -20119,6 +20194,128 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     updateTelemetryStrength();
   }
 
+  const KEY_STAFF_SECTIONS = 'kmi_staff_sections_v1';
+  const DEFAULT_STAFF_SECTIONS = [
+    'Hot Press & PLC',
+    'Refiner & Dryer',
+    '5-Head Sanding',
+    'Boiler & Energy Plant',
+    'Glue & Resin Kitchen',
+    'Chipper & Woodyard',
+    'Forming & Mat Line',
+    'Cooling & Sorting',
+    'Electrical & Automation',
+    'Mechanical Maintenance',
+    'QC Lab',
+    'Production'
+  ];
+  let _stfCollapsedSections = {};
+
+  function getStaffCustomSections() {
+    try {
+      const saved = JSON.parse(store.get(KEY_STAFF_SECTIONS) || '[]');
+      return Array.isArray(saved) ? saved.filter(function(s) { return String(s || '').trim(); }) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getStaffSectionName(w) {
+    return String((w && w.dept) || 'Production').trim() || 'Production';
+  }
+
+  function getStaffSectionsList() {
+    const seen = {};
+    const list = [];
+    function pushSec(name) {
+      const clean = String(name || '').trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (!seen[key]) {
+        seen[key] = clean;
+        list.push(clean);
+      }
+    }
+    (staffState.employees || []).forEach(function(w) { pushSec(getStaffSectionName(w)); });
+    getStaffCustomSections().forEach(pushSec);
+    DEFAULT_STAFF_SECTIONS.forEach(pushSec);
+    list.sort(function(a, b) { return a.localeCompare(b); });
+    return list;
+  }
+
+  function populateStaffSectionDropdowns(preferredNew, preferredFilter) {
+    const sections = getStaffSectionsList();
+    const counts = {};
+    (staffState.employees || []).forEach(function(w) {
+      const sec = getStaffSectionName(w);
+      counts[sec] = (counts[sec] || 0) + 1;
+    });
+
+    const newSel = document.getElementById('stfNewDept');
+    if (newSel) {
+      const cur = preferredNew !== undefined ? preferredNew : (newSel.value || '');
+      newSel.innerHTML = sections.map(function(s) {
+        return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>';
+      }).join('');
+      if (cur && sections.indexOf(cur) !== -1) newSel.value = cur;
+      else if (sections.length) newSel.value = sections[0];
+    }
+
+    const filSel = document.getElementById('stfSectionFilter');
+    if (filSel) {
+      const curF = preferredFilter !== undefined ? preferredFilter : (filSel.value || 'ALL');
+      filSel.innerHTML = '<option value="ALL">All Sections (' + (staffState.employees || []).length + ')</option>' +
+        sections.map(function(s) {
+          return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + ' (' + (counts[s] || 0) + ')</option>';
+        }).join('');
+      if (curF === 'ALL' || sections.indexOf(curF) !== -1) filSel.value = curF;
+      else filSel.value = 'ALL';
+    }
+  }
+
+  function setStaffSectionFilter(secName) {
+    const filSel = document.getElementById('stfSectionFilter');
+    if (filSel) filSel.value = secName || 'ALL';
+    if (secName && secName !== 'ALL') delete _stfCollapsedSections[secName];
+    renderStaffAttendanceModule();
+  }
+
+  function toggleStaffSection(secName) {
+    if (_stfCollapsedSections[secName]) delete _stfCollapsedSections[secName];
+    else _stfCollapsedSections[secName] = true;
+    renderStaffAttendanceModule();
+  }
+
+  function toggleAllStaffSections(expand) {
+    if (expand) {
+      _stfCollapsedSections = {};
+    } else {
+      getStaffSectionsList().forEach(function(s) { _stfCollapsedSections[s] = true; });
+    }
+    renderStaffAttendanceModule();
+  }
+
+  function addStaffSection(source) {
+    if (getModulePerm('viewStaff') !== 'write') return KMIToast('🔒 Read-Only Access: Cannot add section.');
+    const raw = prompt('Enter new Operating Staff section name:');
+    if (raw === null) return;
+    const clean = String(raw).trim();
+    if (!clean) return KMIToast('Section name cannot be empty.');
+    const existing = getStaffSectionsList().find(function(s) { return s.toLowerCase() === clean.toLowerCase(); });
+    if (existing) {
+      populateStaffSectionDropdowns(source === 'new' ? existing : undefined, source === 'filter' ? existing : undefined);
+      renderStaffAttendanceModule();
+      return KMIToast('Section "' + existing + '" already exists and is selected.');
+    }
+    const custom = getStaffCustomSections();
+    custom.push(clean);
+    store.set(KEY_STAFF_SECTIONS, JSON.stringify(custom));
+    delete _stfCollapsedSections[clean];
+    populateStaffSectionDropdowns(source === 'new' ? clean : undefined, source === 'filter' ? clean : undefined);
+    renderStaffAttendanceModule();
+    KMIToast('✅ Added section: ' + clean);
+  }
+
   function renderStaffAttendanceModule() {
     staffState.employees = dedupeEmployeesList(staffState.employees);
     const d = document.getElementById('stfDate').value || todayStr;
@@ -20165,41 +20362,131 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       }).join('');
     }
 
+    populateStaffSectionDropdowns();
+
     const stfQ = (document.getElementById('stfSearch') ? document.getElementById('stfSearch').value : '').toLowerCase();
     const stfShFilter = document.getElementById('stfShiftFilter') ? document.getElementById('stfShiftFilter').value : 'ALL';
+    const stfSecFilter = document.getElementById('stfSectionFilter') ? document.getElementById('stfSectionFilter').value : 'ALL';
+    const canWriteStf = getModulePerm('viewStaff') === 'write';
+
+    // Quick section selection pills
+    const pillsBox = document.getElementById('stfSectionPills');
+    if (pillsBox) {
+      const allSecCounts = {};
+      staffState.employees.forEach(function(w) {
+        if (stfShFilter !== 'ALL' && w.shift !== stfShFilter) return;
+        const sec = getStaffSectionName(w);
+        allSecCounts[sec] = (allSecCounts[sec] || 0) + 1;
+      });
+      const activeSecs = getStaffSectionsList().filter(function(s) { return (allSecCounts[s] || 0) > 0 || s === stfSecFilter; });
+      const totalForShift = Object.values(allSecCounts).reduce(function(a, b) { return a + b; }, 0);
+      pillsBox.innerHTML =
+        '<button type="button" class="btn-xs ' + (stfSecFilter === 'ALL' ? 'btn-primary' : '') + '" onclick="setStaffSectionFilter(\'ALL\')">All Sections (' + totalForShift + ')</button>' +
+        activeSecs.map(function(sec) {
+          const secJs = sec.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          const active = stfSecFilter === sec;
+          return '<button type="button" class="btn-xs ' + (active ? 'btn-primary' : '') + '" onclick="setStaffSectionFilter(\'' + secJs + '\')">' + escapeHtml(sec) + ' (' + (allSecCounts[sec] || 0) + ')</button>';
+        }).join('') +
+        (canWriteStf ? '<button type="button" class="btn-xs btn-success" style="font-weight:800;" onclick="addStaffSection(\'filter\')" title="Add New Section">＋ Add Section</button>' : '');
+    }
+
     const filteredStaff = staffState.employees.filter(function(w) {
       const matchShift = stfShFilter === 'ALL' || w.shift === stfShFilter;
-      const matchQuery = !stfQ || String(w.name || '').toLowerCase().indexOf(stfQ) !== -1 || String(w.code || '').toLowerCase().indexOf(stfQ) !== -1;
-      return matchShift && matchQuery;
+      const matchSec = stfSecFilter === 'ALL' || getStaffSectionName(w) === stfSecFilter;
+      const matchQuery = !stfQ || String(w.name || '').toLowerCase().indexOf(stfQ) !== -1 || String(w.code || '').toLowerCase().indexOf(stfQ) !== -1 || getStaffSectionName(w).toLowerCase().indexOf(stfQ) !== -1;
+      return matchShift && matchSec && matchQuery;
     });
-    const canWriteStf = getModulePerm('viewStaff') === 'write';
-    document.getElementById('stfRosterCount').textContent = filteredStaff.length + ' Staff';
-    document.getElementById('stfRosterBody').innerHTML = filteredStaff.map(function(w) {
-      const _r = dayLog[w.id]; const rec = typeof _r === 'string' ? { status: _r, ot: 0 } : (_r || { status: '', ot: 0 });
-      const pic = (w.hasPhoto || w.photo) ? getCachedMediaSrc('emp_' + w.id, w.photoVer || w.updatedAt, URL_EMP_PHOTO_BASE + encodeURIComponent(w.id) + '.json', w.photo || '', DEFAULT_AVATAR) : DEFAULT_AVATAR;
-      const markCell = canWriteStf
-        ? '<div style="display:flex; gap:4px; justify-content:center;">' +
-          '<button type="button" class="btn-xs ' + (rec.status === 'P' ? 'btn-success' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'P\', \'staff\')">P</button>' +
-          '<button type="button" class="btn-xs ' + (rec.status === 'A' ? 'btn-danger' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'A\', \'staff\')">A</button>' +
-          '<button type="button" class="btn-xs ' + (rec.status === 'L' ? 'btn-primary' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'L\', \'staff\')">L</button>' +
-          '</div>'
-        : '<span class="badge ' + (rec.status === 'P' ? 'b-green' : (rec.status === 'A' ? 'b-rose' : (rec.status === 'L' ? 'b-cyan' : ''))) + '">' + escapeHtml(rec.status || '—') + '</span>';
-      const otCell = canWriteStf
-        ? '<input type="number" step="0.5" min="0" style="width:70px;" value="' + (rec.ot || '') + '" placeholder="0" onchange="setWorkerOT(\'' + w.id + '\', this.value, \'staff\')">'
-        : '<span>' + escapeHtml(rec.ot ? (rec.ot + 'h') : '—') + '</span>';
-      const nameHtml = canWriteStf
-        ? '<a href="javascript:void(0)" onclick="openEmpProfile(\'' + w.id + '\', \'staff\')" style="color:var(--accent); font-weight:700; text-decoration:none;">' + escapeHtml(w.name) + '</a>'
-        : '<strong style="color:var(--accent);">' + escapeHtml(w.name) + '</strong>';
-      return '<tr>' +
-        '<td data-lbl="Code"><div style="display:flex; align-items:center; justify-content:center; gap:6px;"><img data-media-key="emp_' + escapeHtml(String(w.id)) + '" src="' + pic + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--emerald);"><strong>' + escapeHtml(w.code) + '</strong></div></td>' +
-        '<td style="text-align:left;">' + nameHtml + '<div style="font-size:10px;color:var(--text-3);">Joined: ' + escapeHtml(w.joinDate || '-') + '</div></td>' +
-        '<td><span class="badge b-green">' + escapeHtml(w.shift) + '</span></td>' +
-        '<td>' + escapeHtml(w.dept) + '<div style="font-size:10px;color:var(--text-3);">' + escapeHtml(w.desig || 'Operator') + '</div></td>' +
-        '<td style="font-size:10.5px;">CNIC: ' + escapeHtml(w.cnic || '-') + '<br>Mob: ' + escapeHtml(w.mobile || '-') + '</td>' +
-        '<td data-lbl="Mark">' + markCell + '</td>' +
-        '<td data-lbl="OT Hrs">' + otCell + '</td>' +
-        (canWriteStf ? '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="openEmpProfile(\'' + w.id + '\', \'staff\')">👤 Photo / Edit</button></td>' : '<td class="no-print"><span style="font-size:10px;color:var(--text-3);">Read-Only</span></td>') + '</tr>';
-    }).join('');
+
+    // Group filtered staff by section
+    const groups = {};
+    const groupOrder = [];
+    filteredStaff.forEach(function(w) {
+      const sec = getStaffSectionName(w);
+      if (!groups[sec]) {
+        groups[sec] = [];
+        groupOrder.push(sec);
+      }
+      groups[sec].push(w);
+    });
+    groupOrder.sort(function(a, b) { return a.localeCompare(b); });
+
+    document.getElementById('stfRosterCount').textContent = filteredStaff.length + ' Staff' + (groupOrder.length ? (' • ' + groupOrder.length + ' Sec') : '');
+    const tbody = document.getElementById('stfRosterBody');
+    if (!groupOrder.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:18px; color:var(--text-3);">No operating staff found for the selected shift/section filter.</td></tr>';
+      updateTelemetryStrength();
+      return;
+    }
+
+    const rowsHtml = [];
+    groupOrder.forEach(function(sec) {
+      const members = groups[sec];
+      let secP = 0, secA = 0, secL = 0, secShA = 0, secShB = 0;
+      members.forEach(function(w) {
+        const _r = dayLog[w.id];
+        const st = typeof _r === 'string' ? _r : ((_r && _r.status) || '');
+        if (st === 'P') secP++;
+        else if (st === 'A') secA++;
+        else if (st === 'L') secL++;
+        const ns = normShiftName(w.shift);
+        if (ns === 'Shift A') secShA++;
+        else if (ns === 'Shift B') secShB++;
+      });
+      const isCollapsed = !!_stfCollapsedSections[sec] && stfSecFilter === 'ALL' && !stfQ;
+      const isExp = !isCollapsed;
+      const secJs = sec.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+      rowsHtml.push(
+        '<tr style="background:rgba(56,189,248,0.14); border-top:2px solid rgba(56,189,248,0.35); cursor:pointer;" onclick="toggleStaffSection(\'' + secJs + '\')">' +
+          '<td colspan="8" style="text-align:left; padding:8px 10px;">' +
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+              '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                '<button type="button" class="' + (isExp ? 'btn-outline' : 'btn-primary') + ' btn-xs" style="width:26px; height:26px; padding:0; font-size:15px; font-weight:900; line-height:1;" onclick="event.stopPropagation(); toggleStaffSection(\'' + secJs + '\')" title="' + (isExp ? 'Minimize section' : 'Expand section') + '">' + (isExp ? '−' : '+') + '</button>' +
+                '<strong style="font-size:13px; color:var(--accent);">🏭 ' + escapeHtml(sec) + '</strong>' +
+                '<span class="badge b-cyan">' + members.length + ' Staff</span>' +
+                '<span style="font-size:10.5px; color:var(--text-2);">Shift A: <strong>' + secShA + '</strong> | Shift B: <strong>' + secShB + '</strong></span>' +
+              '</div>' +
+              '<div style="display:flex; align-items:center; gap:8px; font-size:11px; flex-wrap:wrap;">' +
+                '<span style="color:var(--emerald); font-weight:700;">Pres: ' + secP + '</span>' +
+                '<span style="color:var(--rose); font-weight:700;">Abs: ' + secA + '</span>' +
+                '<span style="color:var(--amber); font-weight:700;">Leave: ' + secL + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</td>' +
+        '</tr>'
+      );
+
+      if (!isExp) return;
+      members.forEach(function(w) {
+        const _r = dayLog[w.id]; const rec = typeof _r === 'string' ? { status: _r, ot: 0 } : (_r || { status: '', ot: 0 });
+        const pic = (w.hasPhoto || w.photo) ? getCachedMediaSrc('emp_' + w.id, w.photoVer || w.updatedAt, URL_EMP_PHOTO_BASE + encodeURIComponent(w.id) + '.json', w.photo || '', DEFAULT_AVATAR) : DEFAULT_AVATAR;
+        const markCell = canWriteStf
+          ? '<div style="display:flex; gap:4px; justify-content:center;">' +
+            '<button type="button" class="btn-xs ' + (rec.status === 'P' ? 'btn-success' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'P\', \'staff\')">P</button>' +
+            '<button type="button" class="btn-xs ' + (rec.status === 'A' ? 'btn-danger' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'A\', \'staff\')">A</button>' +
+            '<button type="button" class="btn-xs ' + (rec.status === 'L' ? 'btn-primary' : '') + '" onclick="setWorkerAttendance(\'' + w.id + '\', \'L\', \'staff\')">L</button>' +
+            '</div>'
+          : '<span class="badge ' + (rec.status === 'P' ? 'b-green' : (rec.status === 'A' ? 'b-rose' : (rec.status === 'L' ? 'b-cyan' : ''))) + '">' + escapeHtml(rec.status || '—') + '</span>';
+        const otCell = canWriteStf
+          ? '<input type="number" step="0.5" min="0" style="width:70px;" value="' + (rec.ot || '') + '" placeholder="0" onchange="setWorkerOT(\'' + w.id + '\', this.value, \'staff\')">'
+          : '<span>' + escapeHtml(rec.ot ? (rec.ot + 'h') : '—') + '</span>';
+        const nameHtml = canWriteStf
+          ? '<a href="javascript:void(0)" onclick="openEmpProfile(\'' + w.id + '\', \'staff\')" style="color:var(--accent); font-weight:700; text-decoration:none;">' + escapeHtml(w.name) + '</a>'
+          : '<strong style="color:var(--accent);">' + escapeHtml(w.name) + '</strong>';
+        rowsHtml.push(
+          '<tr>' +
+          '<td data-lbl="Code"><div style="display:flex; align-items:center; justify-content:center; gap:6px;"><img data-media-key="emp_' + escapeHtml(String(w.id)) + '" src="' + pic + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--emerald);"><strong>' + escapeHtml(w.code) + '</strong></div></td>' +
+          '<td style="text-align:left;">' + nameHtml + '<div style="font-size:10px;color:var(--text-3);">Joined: ' + escapeHtml(w.joinDate || '-') + '</div></td>' +
+          '<td><span class="badge b-green">' + escapeHtml(w.shift) + '</span></td>' +
+          '<td>' + escapeHtml(sec) + '<div style="font-size:10px;color:var(--text-3);">' + escapeHtml(w.desig || 'Operator') + '</div></td>' +
+          '<td style="font-size:10.5px;">CNIC: ' + escapeHtml(w.cnic || '-') + '<br>Mob: ' + escapeHtml(w.mobile || '-') + '</td>' +
+          '<td data-lbl="Mark">' + markCell + '</td>' +
+          '<td data-lbl="OT Hrs">' + otCell + '</td>' +
+          (canWriteStf ? '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="openEmpProfile(\'' + w.id + '\', \'staff\')">👤 Photo / Edit</button></td>' : '<td class="no-print"><span style="font-size:10px;color:var(--text-3);">Read-Only</span></td>') + '</tr>'
+        );
+      });
+    });
+    tbody.innerHTML = rowsHtml.join('');
     updateTelemetryStrength();
   }
 
@@ -22051,7 +22338,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     } else if (activeConsolidatedType === 'consumption') {
       sel.innerHTML = '<option value="ALL">All Powders, Glue & Wood</option><option value="Calcium Carbonate No 1">Calcium Carbonate No 1</option><option value="Calcium Carbonate No 2">Calcium Carbonate No 2</option>';
     } else if (activeConsolidatedType === 'attendance') {
-      sel.innerHTML = '<option value="ALL">All Shifts (Day Shift, Night Shift & General)</option><option value="Shift A">Day Shift</option><option value="Shift B">Night Shift</option><option value="General">General Shift</option>';
+      sel.innerHTML = '<option value="ALL">All Shifts (Shift A, Shift B & General)</option><option value="Shift A">Shift A</option><option value="Shift B">Shift B</option><option value="General">General Shift</option>';
     } else if (activeConsolidatedType === 'repeated_faults') {
       sel.innerHTML = '<option value="ALL">All Departments</option>' + stopDepartments.map(function(d) {
         return '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + '</option>';
@@ -35119,7 +35406,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { viewId: 'viewQcMech', label: '4. QC Mechanical', fields: { qcDate: 'Date', qcTime: 'Time', qcShift: 'Shift (Day/Night)', qcThick: 'Thickness (mm)', qcAnalyst: 'Analyst', qcPressPlate: 'Press Plate #', qcUnsandedWt: 'Unsanded Wt (kg)', qcSandedWt: 'Sanded Wt (kg)', qcLineSpeed: 'Line Speed (m/min)', qcOnlineMoist: 'Online Moisture %', qcDryerMoist: 'Dryer Moisture %', qcPressTemp: 'Press Temp °C', qcCycleTime: 'Cycle Time (sec)', qcWoodRecipe: 'Wood Recipe', qcMw1: 'Moisture Wet 1', qcMd1: 'Moisture Dry 1', qcMw2: 'Moisture Wet 2', qcMd2: 'Moisture Dry 2' } },
     { viewId: 'viewQcPhys', label: '5. QC Physical & Surface', fields: { qc2Date: 'Date', qc2Shift: 'Shift (Day/Night)', qc2Thick: 'Thickness (mm)', qc2Analyst: 'Analyst' } },
     { viewId: 'viewWoodMoist', label: '6. Wood Moisture', fields: { fwDate: 'Date', fwDept: 'Department', fwShift: 'Shift', fwAnalyst: 'Analyst', fwRemarks: 'Remarks (English)' } },
-    { viewId: 'viewLabour', label: '7. Labour Attendance', fields: { attDate: 'Date', attNewName: 'Worker Name', attNewCode: 'Code', attNewShift: 'Shift (Day/Night/General)', attNewDept: 'Department' } },
+    { viewId: 'viewLabour', label: '7. Labour Attendance', fields: { attDate: 'Date', attNewName: 'Worker Name', attNewCode: 'Code', attNewShift: 'Shift (Shift A/Shift B/General)', attNewDept: 'Department' } },
     { viewId: 'viewStaff', label: '8. Operating Staff', fields: { stfDate: 'Date', stfNewName: 'Staff Name', stfNewCode: 'Code', stfNewShift: 'Shift', stfNewDept: 'Department', stfNewDesig: 'Designation' } },
     { viewId: 'viewParams', label: '9. Process & PLC Params', fields: { paramDate: 'Date', paramShift: 'Shift', paramThick: 'Thickness (mm)', paramGamma: 'Gamma Density', paramDigBar: 'Digester Bar', paramDigTemp: 'Digester Temp', paramDefiAmp: 'Defibrator Amp', paramGlueHz: 'Glue Hz', paramDryIn: 'Dryer In °C', paramDryOut: 'Dryer Out °C', paramCakeWt: 'Cake Wt', paramRemarks: 'Remarks (English)' } },
     { viewId: 'viewSanding', label: '10. Sanding Wastage', fields: { sndDate: 'Date', sndShift: 'Shift', sndProdThick: 'Prod Thickness (mm)', sndProdBatch: 'Prod Batch', sndRemarks: 'Remarks (English)' } },
