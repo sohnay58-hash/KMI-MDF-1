@@ -10385,45 +10385,41 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px;">
           <div>
             <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">Date</label>
-            <input type="date" id="emDate" class="inp" value="2026-10-26">
+            <input type="date" id="emDate" class="inp" onchange="onEmFormDateChange()">
           </div>
           <div>
             <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">Section *</label>
-            <input type="text" id="emSection" class="inp" list="emSectionList" placeholder="e.g. Forming Section" onchange="autoSuggestEmSr()">
-            <datalist id="emSectionList">
-              <option value="Compressor Section">
-              <option value="Lamination Section">
-              <option value="Sanding Section">
-              <option value="Boiler Section">
-              <option value="Defibrator Section">
-              <option value="Chipper Section">
-              <option value="Press Section">
-              <option value="Forming Section">
-            </datalist>
+            <select id="emSection" class="inp" onchange="onEmFormSectionChange()">
+              <option value="">— Select Section —</option>
+            </select>
+            <input type="text" id="emSectionCustom" class="inp" placeholder="Enter new section name..." style="display:none; margin-top:4px;" oninput="autoSuggestEmSr()">
           </div>
           <div>
-            <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">SR#</label>
-            <input type="text" id="emSr" class="inp" placeholder="Auto or e.g. 1">
+            <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">SR# (Auto)</label>
+            <input type="text" id="emSr" class="inp" placeholder="Auto">
           </div>
           <div style="grid-column: span 2;">
             <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">Motor Description *</label>
-            <input type="text" id="emDesc" class="inp" placeholder="e.g. MAIN HYD MOTOR 1">
+            <select id="emDesc" class="inp" onchange="onEmFormMotorSelect()">
+              <option value="">— Select Section First —</option>
+            </select>
+            <input type="text" id="emDescCustom" class="inp" placeholder="Enter new motor name..." style="display:none; margin-top:4px;">
           </div>
           <div>
-            <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">KW</label>
-            <input type="text" id="emKw" class="inp" placeholder="e.g. 75">
+            <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">KW (Auto)</label>
+            <input type="text" id="emKw" class="inp" placeholder="Auto from motor">
           </div>
           <div>
-            <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">Rated Amp</label>
-            <input type="text" id="emRatedAmp" class="inp" placeholder="e.g. 130">
+            <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">Rated Amp (Auto)</label>
+            <input type="text" id="emRatedAmp" class="inp" placeholder="Auto from motor">
           </div>
           <div>
-            <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">Run Amps</label>
-            <input type="text" id="emRunAmps" class="inp" placeholder="e.g. 115 or 0">
+            <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">Run Amps * <span id="emFormLoadHint" style="font-weight:800;"></span></label>
+            <input type="number" step="0.1" min="0" id="emRunAmps" class="inp" placeholder="0" onfocus="this.select()" oninput="updateEmFormLoadHint()" style="font-weight:700;">
           </div>
           <div>
-            <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">RPM</label>
-            <input type="text" id="emRpm" class="inp" placeholder="e.g. 1470">
+            <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">RPM (Auto)</label>
+            <input type="text" id="emRpm" class="inp" placeholder="Auto from motor">
           </div>
           <div>
             <label style="font-size:11px; color:var(--text-3); display:block; margin-bottom:4px;">Hz</label>
@@ -43005,16 +43001,170 @@ function resetElecMotorFilters() {
   renderElecMotorsTable();
 }
 
+function populateEmFormSectionSelect(selectedSec) {
+  const secSel = document.getElementById('emSection');
+  if (!secSel) return;
+  const list = Array.isArray(elecMotorsRecords) ? elecMotorsRecords : [];
+  const secs = Array.from(new Set(list.map(function(m) { return String(m.section || '').trim(); }).filter(Boolean)));
+  const cur = selectedSec !== undefined ? selectedSec : secSel.value;
+  secSel.innerHTML = '<option value="">— Select Section —</option>' +
+    secs.map(function(s) {
+      return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>';
+    }).join('') +
+    '<option value="__NEW__">➕ Add New Section...</option>';
+  if (cur && secs.indexOf(cur) >= 0) {
+    secSel.value = cur;
+  } else if (cur === '__NEW__') {
+    secSel.value = '__NEW__';
+  }
+}
+
+function populateEmFormMotorSelect(sectionName, selectedMotorId) {
+  const descSel = document.getElementById('emDesc');
+  const customDesc = document.getElementById('emDescCustom');
+  if (!descSel) return;
+  if (!sectionName || sectionName === '__NEW__') {
+    descSel.innerHTML = '<option value="">— Select Section First —</option><option value="__NEW__">➕ Add New Motor...</option>';
+    if (sectionName === '__NEW__') {
+      descSel.value = '__NEW__';
+      if (customDesc) customDesc.style.display = 'block';
+    } else if (customDesc) {
+      customDesc.style.display = 'none';
+    }
+    return;
+  }
+  const motors = (Array.isArray(elecMotorsRecords) ? elecMotorsRecords : []).filter(function(m) {
+    return String(m.section || '').trim().toLowerCase() === String(sectionName).trim().toLowerCase();
+  });
+  descSel.innerHTML = '<option value="">— Select Motor (' + motors.length + ') —</option>' +
+    motors.map(function(m) {
+      const srTxt = m.sr ? ('#' + m.sr + ' • ') : '';
+      const kwTxt = m.kw ? (' (' + m.kw + ' kW)') : '';
+      return '<option value="' + escapeHtml(String(m.id)) + '">' + escapeHtml(srTxt + (m.desc || 'Motor') + kwTxt) + '</option>';
+    }).join('') +
+    '<option value="__NEW__">➕ Add New Motor...</option>';
+  if (selectedMotorId) {
+    descSel.value = String(selectedMotorId);
+  }
+  if (customDesc) customDesc.style.display = (descSel.value === '__NEW__') ? 'block' : 'none';
+}
+
+function onEmFormSectionChange() {
+  const secSel = document.getElementById('emSection');
+  const customSec = document.getElementById('emSectionCustom');
+  const sec = secSel ? secSel.value : '';
+  if (customSec) customSec.style.display = (sec === '__NEW__') ? 'block' : 'none';
+  // Clear motor auto-filled specs when section changes
+  ['emEditId', 'emSr', 'emKw', 'emRatedAmp', 'emRpm', 'emRemarks'].forEach(function(id) {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  const hzEl = document.getElementById('emHz'); if (hzEl) hzEl.value = '50';
+  const ruEl = document.getElementById('emRunAmps'); if (ruEl) ruEl.value = '0';
+  populateEmFormMotorSelect(sec, '');
+  if (sec === '__NEW__' && typeof autoSuggestEmSr === 'function') autoSuggestEmSr();
+  updateEmFormLoadHint();
+}
+
+function onEmFormMotorSelect() {
+  const descSel = document.getElementById('emDesc');
+  const customDesc = document.getElementById('emDescCustom');
+  const val = descSel ? descSel.value : '';
+  if (customDesc) customDesc.style.display = (val === '__NEW__') ? 'block' : 'none';
+
+  const setVal = function(elId, v) { const el = document.getElementById(elId); if (el) el.value = (v !== undefined && v !== null) ? String(v) : ''; };
+
+  if (!val || val === '__NEW__') {
+    setVal('emEditId', '');
+    setVal('emSr', '');
+    setVal('emKw', '');
+    setVal('emRatedAmp', '');
+    setVal('emRpm', '');
+    setVal('emHz', '50');
+    setVal('emRunAmps', '0');
+    setVal('emRemarks', '');
+    if (val === '__NEW__' && typeof autoSuggestEmSr === 'function') autoSuggestEmSr();
+    const title = document.getElementById('emFormTitle');
+    if (title) title.textContent = '➕ Add New Electrical Motor Record';
+    const btn = document.getElementById('emSaveBtn');
+    if (btn) btn.textContent = '💾 Save Motor Record';
+    updateEmFormLoadHint();
+    return;
+  }
+
+  const m = (Array.isArray(elecMotorsRecords) ? elecMotorsRecords : []).find(function(x) { return String(x.id) === String(val); });
+  if (!m) return;
+  const formDate = ((document.getElementById('emDate') || {}).value) || getEmActiveDailyDate();
+  const dailyEntry = getEmMotorDailyEntry(m.id, formDate);
+  const runVal = (dailyEntry && dailyEntry.runAmps !== undefined && String(dailyEntry.runAmps).trim() !== '') ? String(dailyEntry.runAmps) : '0';
+  const remVal = (dailyEntry && dailyEntry.remarks !== undefined) ? String(dailyEntry.remarks) : (m.remarks || '');
+
+  setVal('emEditId', m.id);
+  setVal('emSr', m.sr || '');
+  setVal('emKw', m.kw || '');
+  setVal('emRatedAmp', m.ratedAmp || '');
+  setVal('emRpm', m.rpm || '');
+  setVal('emHz', m.hz || '50');
+  setVal('emDocNo', m.docNo || 'KMI-EL-001');
+  setVal('emRunAmps', runVal);
+  setVal('emRemarks', remVal);
+
+  const title = document.getElementById('emFormTitle');
+  if (title) title.textContent = '⚡ Daily Load — ' + (m.desc || '') + ' (' + formDate + ')';
+  const btn = document.getElementById('emSaveBtn');
+  if (btn) btn.textContent = '💾 Save Daily Load / Update';
+  updateEmFormLoadHint();
+
+  const ruEl = document.getElementById('emRunAmps');
+  if (ruEl) { ruEl.focus(); ruEl.select(); }
+}
+
+function onEmFormDateChange() {
+  const formDate = (document.getElementById('emDate') || {}).value;
+  if (!formDate) return;
+  // Sync daily date picker too so user sees matching date
+  _emSelectedDate = formDate;
+  const dailyInp = document.getElementById('emDailyDate');
+  if (dailyInp) dailyInp.value = formDate;
+  const descSel = document.getElementById('emDesc');
+  if (descSel && descSel.value && descSel.value !== '__NEW__') {
+    const dailyEntry = getEmMotorDailyEntry(descSel.value, formDate);
+    const ruEl = document.getElementById('emRunAmps');
+    if (ruEl) ruEl.value = (dailyEntry && dailyEntry.runAmps !== undefined && String(dailyEntry.runAmps).trim() !== '') ? String(dailyEntry.runAmps) : '0';
+    const remEl = document.getElementById('emRemarks');
+    if (remEl && dailyEntry && dailyEntry.remarks !== undefined) remEl.value = String(dailyEntry.remarks);
+    updateEmFormLoadHint();
+  }
+  renderElecMotorsTable();
+}
+
+function updateEmFormLoadHint() {
+  const hint = document.getElementById('emFormLoadHint');
+  if (!hint) return;
+  const ra = (document.getElementById('emRatedAmp') || {}).value || '';
+  const ru = (document.getElementById('emRunAmps') || {}).value || '0';
+  const li = getMotorLoadInfo({ ratedAmp: ra, runAmps: ru });
+  hint.textContent = li && li.label ? ('(' + li.label + ')') : '';
+  hint.style.color = (li && li.color) || 'var(--text-3)';
+}
+
 function resetElecMotorForm() {
-  const fields = { emEditId: '', emSr: '', emDesc: '', emKw: '', emRatedAmp: '', emRunAmps: '', emRpm: '', emHz: '50', emRemarks: '', emDocNo: 'KMI-EL-001' };
+  const t = (typeof todayStr !== 'undefined' && todayStr) ? todayStr : new Date().toISOString().slice(0, 10);
+  const dateEl = document.getElementById('emDate');
+  if (dateEl) dateEl.value = _emSelectedDate || t;
+  const fields = { emEditId: '', emSr: '', emKw: '', emRatedAmp: '', emRunAmps: '0', emRpm: '', emHz: '50', emRemarks: '', emDocNo: 'KMI-EL-001', emSectionCustom: '', emDescCustom: '' };
   Object.keys(fields).forEach(function(id) {
     const el = document.getElementById(id);
     if (el) el.value = fields[id];
   });
+  const cSec = document.getElementById('emSectionCustom'); if (cSec) cSec.style.display = 'none';
+  const cDesc = document.getElementById('emDescCustom'); if (cDesc) cDesc.style.display = 'none';
+  populateEmFormSectionSelect('');
+  populateEmFormMotorSelect('', '');
   const title = document.getElementById('emFormTitle');
   if (title) title.textContent = '➕ Add / Update Electrical Motor Record';
   const btn = document.getElementById('emSaveBtn');
   if (btn) btn.textContent = '💾 Save Motor Record';
+  updateEmFormLoadHint();
 }
 
 function saveElecMotorRecord() {
@@ -43022,20 +43172,36 @@ function saveElecMotorRecord() {
     return KMIToast('🔒 Read-Only Access: You cannot edit Electrical Motors Data.');
   }
   const editId = (document.getElementById('emEditId') || {}).value || '';
-  const date = ((document.getElementById('emDate') || {}).value || '2026-10-26').trim();
-  const section = ((document.getElementById('emSection') || {}).value || '').trim();
+  const t = (typeof todayStr !== 'undefined' && todayStr) ? todayStr : new Date().toISOString().slice(0, 10);
+  const date = ((document.getElementById('emDate') || {}).value || _emSelectedDate || t).trim();
+
+  const secSelVal = ((document.getElementById('emSection') || {}).value || '').trim();
+  const section = secSelVal === '__NEW__'
+    ? ((document.getElementById('emSectionCustom') || {}).value || '').trim()
+    : secSelVal;
+
+  const descSelVal = ((document.getElementById('emDesc') || {}).value || '').trim();
+  let desc = '';
+  let linkedMotor = null;
+  if (descSelVal === '__NEW__') {
+    desc = ((document.getElementById('emDescCustom') || {}).value || '').trim();
+  } else if (descSelVal) {
+    linkedMotor = (Array.isArray(elecMotorsRecords) ? elecMotorsRecords : []).find(function(x) { return String(x.id) === String(descSelVal); });
+    desc = linkedMotor ? String(linkedMotor.desc || '').trim() : descSelVal;
+  }
+
   let sr = ((document.getElementById('emSr') || {}).value || '').trim();
-  const desc = ((document.getElementById('emDesc') || {}).value || '').trim();
   const kw = ((document.getElementById('emKw') || {}).value || '').trim();
   const ratedAmp = ((document.getElementById('emRatedAmp') || {}).value || '').trim();
-  const runAmps = ((document.getElementById('emRunAmps') || {}).value || '').trim();
+  const rawRunAmps = ((document.getElementById('emRunAmps') || {}).value || '').trim();
+  const runAmps = rawRunAmps === '' ? '0' : rawRunAmps;
   const rpm = ((document.getElementById('emRpm') || {}).value || '').trim();
   const hz = ((document.getElementById('emHz') || {}).value || '').trim();
   const remarks = ((document.getElementById('emRemarks') || {}).value || '').trim();
   const docNo = ((document.getElementById('emDocNo') || {}).value || 'KMI-EL-001').trim();
 
-  if (!section) return KMIToast('⚠️ Please enter or select Section.');
-  if (!desc) return KMIToast('⚠️ Please enter Motor Description.');
+  if (!section) return KMIToast('⚠️ Please select Section.');
+  if (!desc) return KMIToast('⚠️ Please select or enter Motor Description.');
 
   if (!sr) {
     let maxSr = 0;
@@ -43049,8 +43215,9 @@ function saveElecMotorRecord() {
   }
 
   const nowTs = Date.now();
-  if (editId) {
-    const idx = elecMotorsRecords.findIndex(function(x) { return String(x.id) === String(editId); });
+  let targetId = editId || (linkedMotor ? String(linkedMotor.id) : '');
+  if (targetId) {
+    const idx = elecMotorsRecords.findIndex(function(x) { return String(x.id) === String(targetId); });
     if (idx >= 0) {
       const prev = elecMotorsRecords[idx];
       elecMotorsRecords[idx] = Object.assign({}, prev, {
@@ -43059,19 +43226,37 @@ function saveElecMotorRecord() {
         updatedAt: Math.max(nowTs, Number(prev.updatedAt || 0) + 1)
       });
     }
-    KMIToast('✅ Motor record updated!');
+    KMIToast('✅ Saved ' + desc + ' load (' + runAmps + ' A) for ' + date + '!');
   } else {
+    targetId = 'em_' + nowTs + '_' + Math.floor(Math.random() * 1000);
     elecMotorsRecords.push({
-      id: 'em_' + nowTs + '_' + Math.floor(Math.random() * 1000),
+      id: targetId,
       sr: sr, date: date, section: section, desc: desc, kw: kw, ratedAmp: ratedAmp, runAmps: runAmps,
       rpm: rpm, hz: hz, remarks: remarks, docNo: docNo, updatedAt: nowTs
     });
     KMIToast('✅ New motor record added!');
   }
 
+  // Save day-by-day load record for the selected date
+  if (!elecMotorsDailyLog[date] || typeof elecMotorsDailyLog[date] !== 'object') {
+    elecMotorsDailyLog[date] = {};
+  }
+  elecMotorsDailyLog[date][targetId] = { runAmps: runAmps, remarks: remarks, updatedAt: nowTs };
+  saveEmDailyLogToStore();
+  _emSelectedDate = date;
+  const dailyInp = document.getElementById('emDailyDate');
+  if (dailyInp) dailyInp.value = date;
+
+  // Expand the saved section in the table so user immediately sees it
+  if (!window._emExpandedSections) window._emExpandedSections = {};
+  window._emExpandedSections[section] = true;
+
   store.set(KEY_ELEC_MOTORS, JSON.stringify(elecMotorsRecords));
   if (typeof pushElecMotorsCloud === 'function') pushElecMotorsCloud();
   resetElecMotorForm();
+  // Keep selected section active for fast batch entry of next motor!
+  populateEmFormSectionSelect(section);
+  populateEmFormMotorSelect(section, '');
   renderElecMotorsModule();
 }
 
@@ -43079,18 +43264,22 @@ function editElecMotorRecord(id) {
   const m = elecMotorsRecords.find(function(x) { return String(x.id) === String(id); });
   if (!m) return;
   const setVal = function(elId, v) { const el = document.getElementById(elId); if (el) el.value = v || ''; };
+  const d = getEmActiveDailyDate();
+  const dailyEntry = getEmMotorDailyEntry(m.id, d);
+  const runVal = (dailyEntry && dailyEntry.runAmps !== undefined && String(dailyEntry.runAmps).trim() !== '') ? String(dailyEntry.runAmps) : (m.runAmps || '0');
   setVal('emEditId', m.id);
-  setVal('emDate', m.date || '2026-10-26');
-  setVal('emSection', m.section);
+  setVal('emDate', d);
+  populateEmFormSectionSelect(m.section || '');
+  populateEmFormMotorSelect(m.section || '', m.id);
   setVal('emSr', m.sr);
-  setVal('emDesc', m.desc);
   setVal('emKw', m.kw);
   setVal('emRatedAmp', m.ratedAmp);
-  setVal('emRunAmps', m.runAmps);
+  setVal('emRunAmps', runVal);
   setVal('emRpm', m.rpm);
-  setVal('emHz', m.hz);
-  setVal('emRemarks', m.remarks);
+  setVal('emHz', m.hz || '50');
+  setVal('emRemarks', (dailyEntry && dailyEntry.remarks !== undefined) ? dailyEntry.remarks : (m.remarks || ''));
   setVal('emDocNo', m.docNo || 'KMI-EL-001');
+  updateEmFormLoadHint();
   const title = document.getElementById('emFormTitle');
   if (title) title.textContent = '✏️ Editing Motor SR# ' + (m.sr || '') + ' — ' + (m.desc || '');
   const btn = document.getElementById('emSaveBtn');
@@ -43258,7 +43447,14 @@ function renderElecMotorsTable() {
 }
 
 function renderElecMotorsModule() {
-  getEmActiveDailyDate();
+  const actD = getEmActiveDailyDate();
+  const dateEl = document.getElementById('emDate');
+  if (dateEl && !dateEl.value) dateEl.value = actD;
+  const secSel = document.getElementById('emSection');
+  if (secSel && secSel.options.length <= 1) {
+    populateEmFormSectionSelect('');
+    populateEmFormMotorSelect('', '');
+  }
   populateElecMotorFilterDropdowns();
   renderElecMotorsTable();
   if (typeof renderSectionHubs === 'function') renderSectionHubs();
