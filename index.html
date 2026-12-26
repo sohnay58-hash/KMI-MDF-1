@@ -8362,13 +8362,18 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <option value="vector">Auto-Draw Vector Curve</option>
           </select>
           <button type="button" class="btn-primary btn-xs" onclick="document.getElementById('vpdFileInput').click()">📂 Choose PDF / JPEG</button>
+          <button type="button" id="vpdFetchDataBtn" class="btn-success btn-xs" onclick="fetchVpdDataFromAttachment()">⚡ Auto-Fetch &amp; Detect Data</button>
+          <button type="button" class="btn-outline btn-xs" onclick="if(typeof openAiKeyModal==='function')openAiKeyModal();" title="Set Gemini AI Key for accurate photo &amp; screen capture auto-detection">🔑 AI Key</button>
         </div>
       </div>
 
       <div id="vpdImportPreviewWrap" class="vpd-graph-preview-box" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:11px; color:#334155;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px; font-size:11px; color:#334155;">
           <strong id="vpdImportFileName">Imported GreCon DAX Graph</strong>
-          <button type="button" class="btn-danger btn-xs" onclick="clearVpdImportedMedia()">✕ Remove Graph</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn-success btn-xs" onclick="fetchVpdDataFromAttachment()">⚡ Detect &amp; Fill Data</button>
+            <button type="button" class="btn-danger btn-xs" onclick="clearVpdImportedMedia()">✕ Remove Graph</button>
+          </div>
         </div>
         <img id="vpdImportPreviewImg" src="" alt="Imported Density Profile Graph">
       </div>
@@ -17223,6 +17228,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   window.clearVpdImportedMedia = function() {
     _vpdImportedFullImg = '';
     _vpdImportedCropImg = '';
+    window._vpdLastBaseCanvas = null;
+    window._vpdLastExtractedText = '';
     _vpdImportedFileName = '';
     const fi = document.getElementById('vpdFileInput');
     if (fi) fi.value = '';
@@ -17301,16 +17308,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     };
 
     out.mass = numAfter(/Mass\s*[:;]?\s*(\d{1,3}(?:[.,]\d{1,2})?)\s*g/i);
-    out.measThick = numAfter(/(?:^|\n|\s)Thickness\s*[:;]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*mm/i);
-    out.optThick = numAfter(/Opt\.?\s*thickness\s*[:;]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*mm/i);
-    out.meanDensity = numAfter(/Mean\s*density\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)/i) || numAfter(/(?:^|\n|\s)Density\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)\s*kg/i);
-    out.maxLeft = numAfter(/Max\.?\s*density\s*\(\s*left\s*\)\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)/i);
-    out.maxRight = numAfter(/Max\.?\s*density\s*\(\s*right\s*\)\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)/i);
-    out.minDensity = numAfter(/Min\.?\s*density\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)/i);
-    out.minMeanPct = numAfter(/Min\s*\/\s*Mean\s*density\s*[:;]?\s*(\d{2,3}(?:[.,]\d+)?)\s*%/i);
-    out.symTrans = numAfter(/Symmetry\s*S\.?L\.?\s*\/\s*Trans\.?\s*[:;]?\s*(\d(?:[.,]\d{1,2}))/i);
-    out.symSL = numAfter(/Symmetry\s*S\.?L\.?(?!\s*\/)\s*[:;]?\s*(\d(?:[.,]\d{1,2}))/i);
-    out.rawGrad = numAfter(/Raw\s*density\s*gradient\s*[:;]?\s*(\d(?:[.,]\d{1,2}))/i);
+    out.measThick = numAfter(/(?:^|\n|\s)Th[il1]ckness\s*[:;]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*mm/i);
+    out.optThick = numAfter(/Opt[.,]?\s*[tIil1]h[il1]ckness\s*[:;]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*mm/i);
+    out.meanDensity = numAfter(/Mean\s*dens[il1]ty\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)/i) || numAfter(/(?:^|\n|\s)Dens[il1]ty\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)\s*kg/i);
+    out.maxLeft = numAfter(/Max[.,]?\s*dens[il1]ty\s*\(\s*[l1i]eft\s*\)\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)/i);
+    out.maxRight = numAfter(/Max[.,]?\s*dens[il1]ty\s*\(\s*r[il1]ght\s*\)\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)/i);
+    out.minDensity = numAfter(/M[il1]n[.,]?\s*dens[il1]ty\s*[:;]?\s*(\d{3,4}(?:[.,]\d+)?)/i);
+    out.minMeanPct = numAfter(/M[il1]n\s*\/\s*Mean\s*dens[il1]ty\s*[:;]?\s*(\d{2,3}(?:[.,]\d+)?)\s*%/i);
+    out.symTrans = numAfter(/Symm[ec]try\s*S\.?L\.?\s*\/\s*Trans\.?\s*[:;]?\s*(\d(?:[.,]\d{1,2}))/i);
+    out.symSL = numAfter(/Symm[ec]try\s*S\.?L\.?(?!\s*\/)\s*[:;]?\s*(\d(?:[.,]\d{1,2}))/i);
+    out.rawGrad = numAfter(/Raw\s*dens[il1]ty\s*grad[il1]ent\s*[:;]?\s*(\d(?:[.,]\d{1,2}))/i);
 
     const dm = txt.match(/(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\s+(20\d{2})\s+(\d{2}:\d{2}(?::\d{2})?)/i);
     if (dm) {
@@ -17436,44 +17443,207 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         baseCanvas.getContext('2d').drawImage(img, 0, 0);
       }
 
+      window._vpdLastBaseCanvas = baseCanvas;
+      window._vpdLastExtractedText = extractedText || '';
+
       if (baseCanvas) {
         _vpdImportedFullImg = _vpdCompressCanvas(baseCanvas, 1180, 0.80);
         _vpdImportedCropImg = _vpdAutoCropGraph(baseCanvas);
         updateVpdGraphPreviewBox();
       }
 
-      let filled = 0;
-      if (extractedText && extractedText.length > 20) {
-        filled = _vpdApplyParsed(parseDaxReportText(extractedText));
-      }
-
-      // Optional OCR fallback for JPEG/PNG or scanned PDFs when metrics are still sparse
-      if (filled < 4 && baseCanvas && typeof loadExtScript === 'function') {
-        if (st) st.textContent = '🔍 Graph imported! Running OCR to auto-fill GreCon DAX values...';
-        try {
-          if (typeof Tesseract === 'undefined') {
-            await loadExtScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', function() { return typeof Tesseract !== 'undefined'; });
-          }
-          if (typeof Tesseract !== 'undefined') {
-            const ocrRes = await Tesseract.recognize(baseCanvas, 'eng');
-            const ocrTxt = (ocrRes && ocrRes.data && ocrRes.data.text) ? ocrRes.data.text : '';
-            if (ocrTxt) {
-              const f2 = _vpdApplyParsed(parseDaxReportText(ocrTxt));
-              filled = Math.max(filled, f2);
-            }
-          }
-        } catch (ocrErr) {}
-      }
-
-      if (st) {
-        st.textContent = filled > 0
-          ? ('✔ Imported! Auto-filled ' + filled + ' field(s). Please verify values and click Save & Generate Report.')
-          : '✔ Graph imported! OCR could not read text offline — please enter/verify the metrics below and click Save & Generate Report.';
-      }
-      KMIToast(filled > 0 ? ('✔ DAX report imported (' + filled + ' fields auto-filled)') : '✔ Graph imported — verify metrics below');
+      // Immediately run detection/auto-fill on attach
+      await window.fetchVpdDataFromAttachment(true);
     } catch (err) {
       if (st) st.textContent = '⚠ Could not process file: ' + (err && err.message ? err.message : 'Invalid file');
       KMIToast('⚠ Failed to import file');
+    }
+  };
+
+  function _vpdBuildEnhancedCropCanvas(srcCanvas, xPct, yPct, wPct, hPct, scale, useHardThreshold) {
+    const sw = srcCanvas.width || 1, sh = srcCanvas.height || 1;
+    const sx = Math.max(0, Math.floor(sw * xPct));
+    const sy = Math.max(0, Math.floor(sh * yPct));
+    const cw = Math.max(10, Math.min(sw - sx, Math.floor(sw * wPct)));
+    const ch = Math.max(10, Math.min(sh - sy, Math.floor(sh * hPct)));
+    const sc = scale || 2.2;
+    const out = document.createElement('canvas');
+    out.width = Math.round(cw * sc);
+    out.height = Math.round(ch * sc);
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(srcCanvas, sx, sy, cw, ch, 0, 0, out.width, out.height);
+    if (useHardThreshold) {
+      try {
+        const imgData = ctx.getImageData(0, 0, out.width, out.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          // Soft contrast stretch preserves thin digits on screen photos better than hard cutoff
+          const v = Math.max(0, Math.min(255, Math.round((g - 115) * 2.8 + 128)));
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      } catch (e) {}
+    }
+    return out;
+  }
+
+  function _vpdMergeParsed(base, extra) {
+    const res = Object.assign({}, base || {});
+    Object.keys(extra || {}).forEach(function(k) {
+      if ((res[k] === null || res[k] === undefined || res[k] === '') &&
+          extra[k] !== null && extra[k] !== undefined && extra[k] !== '') {
+        res[k] = extra[k];
+      }
+    });
+    return res;
+  }
+
+  async function _vpdExtractWithGeminiVision(srcCanvas, extractedText) {
+    const apiKey = (localStorage.getItem('kmi_gemini_api_key') || '').trim();
+    if (!apiKey) return null;
+    const parts = [{
+      text: 'You are reading a GreCon DAX 6000 MDF Vertical Profile Density Measurement Report image/PDF. ' +
+        'Extract ALL values accurately from the stats table inside the graph, peak labels, and footer timestamp. ' +
+        'Return ONLY valid JSON with these exact keys (omit any not visible, numbers as plain numbers without units): ' +
+        '{"date":"YYYY-MM-DD","time":"HH:MM:SS","prodThick":17,"recipe":"MDF 17MM UNSANDED",' +
+        '"mass":32.46,"measThick":18.60,"optThick":16.70,' +
+        '"meanDensity":693,"maxLeft":909,"maxRight":933,"minDensity":622,' +
+        '"minMeanPct":89.8,"symSL":0.88,"symTrans":0.91,"rawGrad":1.36,' +
+        '"leftPeakPos":0.94,"rightPeakPos":17.64}. ' +
+        (extractedText ? ('PDF text hint: ' + String(extractedText).slice(0, 1500)) : '')
+    }];
+    if (srcCanvas) {
+      // Scale down only if huge so upload is fast & crisp
+      let uploadCanvas = srcCanvas;
+      if (srcCanvas.width > 1600) {
+        const sc = 1600 / srcCanvas.width;
+        uploadCanvas = document.createElement('canvas');
+        uploadCanvas.width = 1600;
+        uploadCanvas.height = Math.round(srcCanvas.height * sc);
+        uploadCanvas.getContext('2d').drawImage(srcCanvas, 0, 0, uploadCanvas.width, uploadCanvas.height);
+      }
+      const b64 = uploadCanvas.toDataURL('image/jpeg', 0.90).split(',')[1];
+      if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
+    }
+    const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: parts }], generationConfig: { response_mime_type: 'application/json' } })
+    });
+    if (!resp.ok) throw new Error('Gemini API error ' + resp.status);
+    const data = await resp.json();
+    const rawJson = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '{}';
+    return JSON.parse(rawJson);
+  }
+
+  window.fetchVpdDataFromAttachment = async function(silentIfEmpty) {
+    const st = document.getElementById('vpdImportStatus');
+    const btn = document.getElementById('vpdFetchDataBtn');
+    const baseCanvas = window._vpdLastBaseCanvas || null;
+    const previewImg = document.getElementById('vpdImportPreviewImg');
+    const extractedText = window._vpdLastExtractedText || '';
+
+    let srcCanvas = baseCanvas;
+    if (!srcCanvas && previewImg && previewImg.src && previewImg.naturalWidth > 0) {
+      srcCanvas = document.createElement('canvas');
+      srcCanvas.width = previewImg.naturalWidth;
+      srcCanvas.height = previewImg.naturalHeight;
+      srcCanvas.getContext('2d').drawImage(previewImg, 0, 0);
+    }
+    if (!srcCanvas && !extractedText) {
+      if (!silentIfEmpty && typeof KMIToast === 'function') KMIToast('⚠️ Please choose a PDF or JPEG report first.');
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Detecting...'; }
+    let usedEngine = '';
+    try {
+      let merged = {};
+      if (extractedText && extractedText.length > 20) {
+        merged = _vpdMergeParsed(merged, parseDaxReportText(extractedText));
+        if (Object.keys(merged).length > 0) usedEngine = 'PDF text';
+      }
+      let filled = _vpdApplyParsed(merged);
+
+      // PASS 1 (Highest Accuracy): Gemini AI Vision if API key is configured
+      const hasAiKey = !!(localStorage.getItem('kmi_gemini_api_key') || '').trim();
+      if (filled < 10 && hasAiKey && (srcCanvas || extractedText)) {
+        if (st) st.textContent = '🤖 Detecting GreCon DAX 6000 values with Gemini Vision AI...';
+        try {
+          const aiParsed = await _vpdExtractWithGeminiVision(srcCanvas, extractedText);
+          if (aiParsed && typeof aiParsed === 'object') {
+            merged = _vpdMergeParsed(merged, aiParsed);
+            filled = _vpdApplyParsed(merged);
+            usedEngine = 'Gemini AI Vision';
+          }
+        } catch (aiErr) {
+          console.error('VPD Gemini AI error:', aiErr);
+        }
+      }
+
+      // PASS 2: Offline OCR via loadTesseractLib() (3 CDN fallbacks!)
+      if (filled < 10 && srcCanvas) {
+        if (st) st.textContent = '🔍 Running OCR on attached GreCon DAX report...';
+        try {
+          if (typeof Tesseract === 'undefined' && typeof loadTesseractLib === 'function') {
+            await loadTesseractLib();
+          } else if (typeof Tesseract === 'undefined' && typeof loadExtScriptFallback === 'function') {
+            await loadExtScriptFallback([
+              'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+              'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js',
+              'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js'
+            ], function() { return typeof Tesseract !== 'undefined'; });
+          }
+          if (typeof Tesseract !== 'undefined') {
+            // Soft-contrast crop of stats block inside bottom center of graph
+            const statsCrop = _vpdBuildEnhancedCropCanvas(srcCanvas, 0.28, 0.58, 0.50, 0.36, 2.5, true);
+            const ocr1 = await Tesseract.recognize(statsCrop, 'eng');
+            const t1 = (ocr1 && ocr1.data && ocr1.data.text) ? ocr1.data.text : '';
+            if (t1) merged = _vpdMergeParsed(merged, parseDaxReportText(t1));
+            filled = _vpdApplyParsed(merged);
+
+            // Raw color crop if soft-contrast didn't catch enough
+            if (filled < 10) {
+              const rawCrop = _vpdBuildEnhancedCropCanvas(srcCanvas, 0.22, 0.55, 0.62, 0.42, 2.0, false);
+              const ocr2 = await Tesseract.recognize(rawCrop, 'eng');
+              const t2 = (ocr2 && ocr2.data && ocr2.data.text) ? ocr2.data.text : '';
+              if (t2) merged = _vpdMergeParsed(merged, parseDaxReportText(t2));
+              filled = _vpdApplyParsed(merged);
+            }
+
+            // Full image OCR pass as last resort (also grabs date footer/peaks)
+            if (filled < 10) {
+              const ocr3 = await Tesseract.recognize(srcCanvas, 'eng');
+              const t3 = (ocr3 && ocr3.data && ocr3.data.text) ? ocr3.data.text : '';
+              if (t3) merged = _vpdMergeParsed(merged, parseDaxReportText(t3));
+              filled = _vpdApplyParsed(merged);
+            }
+            if (filled > 0 && !usedEngine) usedEngine = 'OCR';
+          }
+        } catch (ocrErr) {
+          console.error('VPD OCR error:', ocrErr);
+        }
+      }
+
+      if (st) {
+        if (filled > 0) {
+          st.textContent = '✔ Auto-filled ' + filled + ' field(s)' + (usedEngine ? (' via ' + usedEngine) : '') + '! Please review values and click Save & Generate Report.';
+        } else if (!hasAiKey) {
+          st.innerHTML = '⚠ Could not read text via offline OCR from this screen photo. Click <a href="javascript:void(0)" onclick="openAiKeyModal()" style="color:#38bdf8;font-weight:700;text-decoration:underline;">🔑 AI Key</a> to add your Gemini API key for instant exact auto-fill, or enter values below.';
+        } else {
+          st.textContent = '⚠ Attached image processed, but no metrics were detected. Check your Gemini AI Key or internet connection, or try a clearer photo.';
+        }
+      }
+      if (typeof KMIToast === 'function') {
+        KMIToast(filled > 0 ? ('⚡ Auto-filled ' + filled + ' DAX field(s)' + (usedEngine ? ' (' + usedEngine + ')' : '') + '!') : (!hasAiKey ? '⚠ Set 🔑 AI Key for exact photo detection' : '⚠ Could not detect values — check clarity or connection'));
+      }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '⚡ Auto-Fetch & Detect Data'; }
     }
   };
 
