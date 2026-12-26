@@ -17230,6 +17230,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     _vpdImportedCropImg = '';
     window._vpdLastBaseCanvas = null;
     window._vpdLastExtractedText = '';
+    window._vpdLastFile = null;
     _vpdImportedFileName = '';
     const fi = document.getElementById('vpdFileInput');
     if (fi) fi.value = '';
@@ -17391,6 +17392,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const st = document.getElementById('vpdImportStatus');
     const fnEl = document.getElementById('vpdImportFileName');
     _vpdImportedFileName = file.name || 'DAX_Report';
+    window._vpdLastFile = file;
     if (fnEl) fnEl.textContent = 'Imported: ' + _vpdImportedFileName;
     if (st) st.textContent = '⏳ Reading ' + _vpdImportedFileName + ' ...';
 
@@ -17507,9 +17509,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const apiKey = (localStorage.getItem('kmi_gemini_api_key') || '').trim();
     if (!apiKey) return null;
     const parts = [{
-      text: 'You are reading a GreCon DAX 6000 MDF Vertical Profile Density Measurement Report image/PDF. ' +
-        'Extract ALL values accurately from the stats table inside the graph, peak labels, and footer timestamp. ' +
-        'Return ONLY valid JSON with these exact keys (omit any not visible, numbers as plain numbers without units): ' +
+      text: 'You are reading a GreCon DAX 6000 MDF Vertical Profile Density Measurement Report image or PDF. ' +
+        'Extract ALL values accurately from the stats table inside the bottom center of the graph, the left/right peak labels, and the bottom footer timestamp. ' +
+        'Return ONLY a strict JSON object with NO markdown fences, using these exact keys (numbers as plain numbers without units): ' +
         '{"date":"YYYY-MM-DD","time":"HH:MM:SS","prodThick":17,"recipe":"MDF 17MM UNSANDED",' +
         '"mass":32.46,"measThick":18.60,"optThick":16.70,' +
         '"meanDensity":693,"maxLeft":909,"maxRight":933,"minDensity":622,' +
@@ -17517,8 +17519,27 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '"leftPeakPos":0.94,"rightPeakPos":17.64}. ' +
         (extractedText ? ('PDF text hint: ' + String(extractedText).slice(0, 1500)) : '')
     }];
-    if (srcCanvas) {
-      // Scale down only if huge so upload is fast & crisp
+
+    // Prefer original file bytes (works for PDF & JPEG directly), fallback to scaled canvas JPEG
+    let attached = false;
+    if (window._vpdLastFile) {
+      try {
+        const f = window._vpdLastFile;
+        const buf = await f.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 8192) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + 8192, bytes.length)));
+        }
+        const b64 = btoa(bin);
+        const mime = f.type || (/\.pdf$/i.test(f.name || '') ? 'application/pdf' : 'image/jpeg');
+        if (b64 && b64.length > 50) {
+          parts.push({ inline_data: { mime_type: mime, data: b64 } });
+          attached = true;
+        }
+      } catch (fileErr) {}
+    }
+    if (!attached && srcCanvas) {
       let uploadCanvas = srcCanvas;
       if (srcCanvas.width > 1600) {
         const sc = 1600 / srcCanvas.width;
@@ -17527,18 +17548,41 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         uploadCanvas.height = Math.round(srcCanvas.height * sc);
         uploadCanvas.getContext('2d').drawImage(srcCanvas, 0, 0, uploadCanvas.width, uploadCanvas.height);
       }
-      const b64 = uploadCanvas.toDataURL('image/jpeg', 0.90).split(',')[1];
+      const b64 = uploadCanvas.toDataURL('image/jpeg', 0.92).split(',')[1];
       if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
     }
-    const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: parts }], generationConfig: { response_mime_type: 'application/json' } })
-    });
-    if (!resp.ok) throw new Error('Gemini API error ' + resp.status);
-    const data = await resp.json();
-    const rawJson = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '{}';
-    return JSON.parse(rawJson);
+
+    const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+    let lastErr = null;
+    for (let mi = 0; mi < models.length; mi++) {
+      try {
+        const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[mi] + ':generateContent?key=' + encodeURIComponent(apiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: parts }],
+            generationConfig: { temperature: 0, responseMimeType: 'application/json' }
+          })
+        });
+        if (!resp.ok) {
+          const errBody = await resp.text().catch(function() { return ''; });
+          lastErr = new Error(models[mi] + ' HTTP ' + resp.status + (errBody ? (': ' + errBody.slice(0, 140)) : ''));
+          continue;
+        }
+        const data = await resp.json();
+        const rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+        const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
+        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+          return parsed;
+        }
+        lastErr = new Error(models[mi] + ' returned empty JSON');
+      } catch (mErr) {
+        lastErr = mErr;
+      }
+    }
+    throw (lastErr || new Error('All Gemini models failed'));
   }
 
   window.fetchVpdDataFromAttachment = async function(silentIfEmpty) {
@@ -17582,6 +17626,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             usedEngine = 'Gemini AI Vision';
           }
         } catch (aiErr) {
+          window._vpdLastAiError = aiErr && aiErr.message ? String(aiErr.message) : String(aiErr);
           console.error('VPD Gemini AI error:', aiErr);
         }
       }
@@ -17636,7 +17681,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         } else if (!hasAiKey) {
           st.innerHTML = '⚠ Could not read text via offline OCR from this screen photo. Click <a href="javascript:void(0)" onclick="openAiKeyModal()" style="color:#38bdf8;font-weight:700;text-decoration:underline;">🔑 AI Key</a> to add your Gemini API key for instant exact auto-fill, or enter values below.';
         } else {
-          st.textContent = '⚠ Attached image processed, but no metrics were detected. Check your Gemini AI Key or internet connection, or try a clearer photo.';
+          const eHint = window._vpdLastAiError ? (' (' + window._vpdLastAiError + ')') : '';
+          st.textContent = '⚠ Could not detect metrics' + eHint + '. Please verify your AI Key / internet connection or enter values below.';
         }
       }
       if (typeof KMIToast === 'function') {
