@@ -8875,6 +8875,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Date *</label><input type="date" id="sndDate"></div>
         <div class="f-group"><label>Time (Corner)</label><input type="time" id="sndTime"></div>
         <div class="f-group"><label>Shift *</label><select id="sndShift"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select></div>
+        <div class="f-group"><label>Report # (Same Shift)</label><input type="text" id="sndReportNo" list="sndReportNoList" value="Report 1" placeholder="e.g. Report 1"><datalist id="sndReportNoList"><option value="Report 1"><option value="Report 2"><option value="Report 3"><option value="Report 4"><option value="Report 5"></datalist></div>
         <div class="f-group"><label>Production Thickness (mm) *</label><input type="text" id="sndProdThick" list="sndThickList" placeholder="e.g. 16"><datalist id="sndThickList"><option value="2.5"><option value="3"><option value="4"><option value="6"><option value="8"><option value="12"><option value="16"><option value="17"><option value="18"><option value="22"><option value="25"></datalist></div>
         <div class="f-group"><label>Batch / Sample Note</label><input type="text" id="sndProdBatch" placeholder="e.g. 16mm Batch A"></div>
         <div class="f-group"><label>Production Mode</label><select id="sndMode"><option value="Regular Production">Regular Production</option><option value="Trial Production">Trial Production</option></select></div>
@@ -21205,6 +21206,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function resetSandingForm() {
     document.getElementById('editSndId').value = '';
     document.getElementById('sndEditModeBadge').style.display = 'none';
+    if (document.getElementById('sndReportNo')) document.getElementById('sndReportNo').value = 'Report 1';
     if (document.getElementById('sndProdThick')) document.getElementById('sndProdThick').value = '';
     document.getElementById('sndProdBatch').value = '';
     document.getElementById('sndRemarks').value = '';
@@ -21218,11 +21220,49 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const editId = document.getElementById('editSndId').value;
     const _sndDate = document.getElementById('sndDate').value || todayStr;
     const _sndShift = document.getElementById('sndShift').value;
-    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(sandingRecords, _sndDate, _sndShift, editId, 'Sanding Wastage')) return;
+    const _sndReportNo = ((document.getElementById('sndReportNo') ? document.getElementById('sndReportNo').value : '') || 'Report 1').trim() || 'Report 1';
+    const _normRepNo = function(v) { return String(v || 'Report 1').trim().toLowerCase().replace(/\s+/g, ' '); };
+    const _normShKey = function(v) { return (typeof _normShiftKey === 'function') ? _normShiftKey(v) : String(v || '').trim().toLowerCase(); };
+    const _sndSig = function(r) {
+      const bArr = Array.isArray(r.bundles) ? r.bundles.map(function(b) {
+        return {
+          t: String(b.time || '').trim(),
+          q: Number(b.sheets || b.qty || b.boards || 1),
+          ut: Number(b.unsandTh || 0),
+          st: Number(b.sandTh || 0),
+          u: Number(b.unsand || 0),
+          s: Number(b.sand || 0),
+          p: Number(b.sticks || b.patti || 0),
+          d: Number(b.dust || 0)
+        };
+      }) : [];
+      return JSON.stringify({
+        date: String(r.date || '').trim(),
+        shift: _normShKey(r.shift),
+        reportNo: _normRepNo(r.reportNo),
+        prodThick: String(r.prodThick || '').trim(),
+        batch: String(r.batch || 'Standard').trim(),
+        mode: String(r.mode || 'Regular Production').trim(),
+        remarks: String(r.remarks || '-').trim(),
+        bundles: bArr
+      });
+    };
+    const _dupSameSlot = sandingRecords.find(function(r) {
+      if (!r || typeof r !== 'object') return false;
+      if (editId && String(r.id) === String(editId)) return false;
+      return String(r.date || '').trim().slice(0, 10) === String(_sndDate).trim().slice(0, 10)
+        && _normShKey(r.shift) === _normShKey(_sndShift)
+        && _normRepNo(r.reportNo) === _normRepNo(_sndReportNo);
+    });
+    if (_dupSameSlot) {
+      KMIToast('⚠️ ' + _sndReportNo + ' already exists for ' + _sndDate + ' • ' + _sndShift + '. Change Report # (e.g. Report 2, Report 3) or edit the existing report.');
+      return;
+    }
     const rec = {
       id: editId ? Number(editId) || editId : Date.now(),
       date: _sndDate,
-      shift: document.getElementById('sndShift').value,
+      shift: _sndShift,
+      reportNo: _sndReportNo,
       prodThick: (document.getElementById('sndProdThick') ? document.getElementById('sndProdThick').value.trim() : '') || '',
       batch: document.getElementById('sndProdBatch').value.trim() || 'Standard',
       mode: document.getElementById('sndMode').value,
@@ -21245,7 +21285,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     };
     if (editId) {
       const idx = sandingRecords.findIndex(function(r) { return String(r.id) === String(editId); });
-      if (idx >= 0) sandingRecords[idx] = rec;
+      if (idx >= 0) {
+        if (_sndSig(sandingRecords[idx]) === _sndSig(rec)) {
+          KMIToast('⚠️ No changes detected — entries are the same as the saved report. Not saved again.');
+          return;
+        }
+        sandingRecords[idx] = rec;
+      }
     } else {
       sandingRecords.unshift(rec);
     }
@@ -21264,6 +21310,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('sndEditModeBadge').style.display = 'inline-block';
     document.getElementById('sndDate').value = r.date || todayStr;
     document.getElementById('sndShift').value = r.shift || 'Day Shift';
+    if (document.getElementById('sndReportNo')) document.getElementById('sndReportNo').value = r.reportNo || 'Report 1';
     if (document.getElementById('sndProdThick')) document.getElementById('sndProdThick').value = r.prodThick || '';
     document.getElementById('sndProdBatch').value = r.batch || '';
     document.getElementById('sndMode').value = r.mode || 'Regular Production';
