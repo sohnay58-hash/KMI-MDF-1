@@ -10193,43 +10193,81 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         </div>
       </div>
 
-      <!-- Sequence 2: Paper Change Entries -->
-      <div style="margin-bottom:12px; padding:10px; border:1px solid var(--border-1); border-radius:10px; background:rgba(245,158,11,0.04);">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-          <div style="font-size:12px; font-weight:800; color:var(--amber);">🧻 Paper Change (Individual Entries)</div>
-          <button type="button" class="btn-amber btn-xs" onclick="addSandingConsPaperRow()">＋ Add Paper</button>
+      <!-- Sequence 2 & 3: Paper Change & Cutter Blade Entries (Side-by-Side Single Row) -->
+      <style>
+        #viewSandingConsumption .sc-entries-row {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+          margin-bottom: 12px;
+          align-items: start;
+        }
+        #viewSandingConsumption .sc-entry-box {
+          padding: 8px 10px;
+          border: 1px solid var(--border-1);
+          border-radius: 10px;
+          min-width: 0;
+        }
+        #viewSandingConsumption .sc-entry-box th {
+          padding: 5px 6px;
+          font-size: 11px;
+          white-space: nowrap;
+        }
+        #viewSandingConsumption .sc-entry-box td {
+          padding: 4px 5px;
+          white-space: nowrap;
+        }
+        #viewSandingConsumption .sc-entry-box td select,
+        #viewSandingConsumption .sc-entry-box td input {
+          min-height: 28px;
+          padding: 3px 6px;
+          font-size: 12px;
+          width: 100%;
+          min-width: 0;
+        }
+        @media (max-width: 720px) {
+          #viewSandingConsumption .sc-entries-row {
+            grid-template-columns: 1fr;
+          }
+        }
+      </style>
+      <div class="sc-entries-row">
+        <div class="sc-entry-box" style="background:rgba(245,158,11,0.04);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+            <div style="font-size:12px; font-weight:800; color:var(--amber); white-space:nowrap;">🧻 Paper Change</div>
+            <button type="button" class="btn-amber btn-xs" onclick="addSandingConsPaperRow()">＋ Add Paper</button>
+          </div>
+          <div class="table-wrap" style="overflow-x:auto;">
+            <table style="margin:0; width:100%; table-layout:fixed;">
+              <thead>
+                <tr>
+                  <th style="width:52%;">Paper Grit</th>
+                  <th style="width:36%;">No. of Papers</th>
+                  <th style="width:38px;"></th>
+                </tr>
+              </thead>
+              <tbody id="scPaperBody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="table-wrap" style="overflow-x:auto;">
-          <table style="margin:0;">
-            <thead>
-              <tr>
-                <th style="min-width:170px;">Paper Grit</th>
-                <th style="min-width:160px;">No. of Papers Changed</th>
-                <th style="width:44px;"></th>
-              </tr>
-            </thead>
-            <tbody id="scPaperBody"></tbody>
-          </table>
-        </div>
-      </div>
 
-      <!-- Sequence 3: Cutter Blade Entries -->
-      <div style="margin-bottom:12px; padding:10px; border:1px solid var(--border-1); border-radius:10px; background:rgba(56,189,248,0.04);">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-          <div style="font-size:12px; font-weight:800; color:var(--accent);">🪚 Cutter Blade</div>
-          <button type="button" class="btn-primary btn-xs" onclick="addSandingConsBladeRow()">＋ Add Blade</button>
-        </div>
-        <div class="table-wrap" style="overflow-x:auto;">
-          <table style="margin:0;">
-            <thead>
-              <tr>
-                <th style="min-width:170px;">Cutter Blade Type</th>
-                <th style="min-width:160px;">No. of Blades</th>
-                <th style="width:44px;"></th>
-              </tr>
-            </thead>
-            <tbody id="scBladeBody"></tbody>
-          </table>
+        <div class="sc-entry-box" style="background:rgba(56,189,248,0.04);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+            <div style="font-size:12px; font-weight:800; color:var(--accent); white-space:nowrap;">🪚 Cutter Blade</div>
+            <button type="button" class="btn-primary btn-xs" onclick="addSandingConsBladeRow()">＋ Add Blade</button>
+          </div>
+          <div class="table-wrap" style="overflow-x:auto;">
+            <table style="margin:0; width:100%; table-layout:fixed;">
+              <thead>
+                <tr>
+                  <th style="width:52%;">Cutter Blade Type</th>
+                  <th style="width:36%;">No. of Blades</th>
+                  <th style="width:38px;"></th>
+                </tr>
+              </thead>
+              <tbody id="scBladeBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -47045,10 +47083,10 @@ setInterval(function() {
     const qty = (p.qty != null && p.qty !== '') ? p.qty : '';
     const tr = document.createElement('tr');
     tr.innerHTML =
-      '<td><select class="sc-paper-grit" style="width:100%; min-width:140px;" onchange="_scTogglePaperQty(this)">' + _scPaperOptionsHtml(grit) + '</select></td>' +
+      '<td><select class="sc-paper-grit" style="width:100%; min-width:78px;" onchange="_scTogglePaperQty(this)">' + _scPaperOptionsHtml(grit) + '</select></td>' +
       '<td>' +
-        '<span class="sc-paper-qty-hint" style="font-size:11px; color:var(--text-3); display:' + (grit ? 'none' : 'inline') + ';">Select paper grit first</span>' +
-        '<input type="number" min="0" step="1" class="sc-paper-qty" placeholder="No. of papers" value="' + _sEsc(qty) + '" style="width:100%; min-width:110px; display:' + (grit ? 'block' : 'none') + ';" oninput="_scUpdateFormTotals()">' +
+        '<span class="sc-paper-qty-hint" style="font-size:11px; color:var(--text-3); display:' + (grit ? 'none' : 'inline') + ';">Select grit</span>' +
+        '<input type="number" min="0" step="1" class="sc-paper-qty" placeholder="Qty" value="' + _sEsc(qty) + '" style="width:100%; min-width:56px; display:' + (grit ? 'block' : 'none') + ';" oninput="_scUpdateFormTotals()">' +
       '</td>' +
       '<td style="text-align:center;"><button type="button" class="btn-danger btn-xs" onclick="const tb=this.closest(\'tbody\'); this.closest(\'tr\').remove(); if(tb && !tb.children.length) addSandingConsPaperRow(); _scUpdateFormTotals();" title="Remove Row">✕</button></td>';
     tb.appendChild(tr);
@@ -47063,10 +47101,10 @@ setInterval(function() {
     const qty = (b.qty != null && b.qty !== '') ? b.qty : '';
     const tr = document.createElement('tr');
     tr.innerHTML =
-      '<td><select class="sc-blade-type" style="width:100%; min-width:140px;" onchange="_scToggleBladeQty(this)">' + _scBladeOptionsHtml(type) + '</select></td>' +
+      '<td><select class="sc-blade-type" style="width:100%; min-width:78px;" onchange="_scToggleBladeQty(this)">' + _scBladeOptionsHtml(type) + '</select></td>' +
       '<td>' +
-        '<span class="sc-blade-qty-hint" style="font-size:11px; color:var(--text-3); display:' + (type ? 'none' : 'inline') + ';">Select cutter blade first</span>' +
-        '<input type="number" min="0" step="1" class="sc-blade-qty" placeholder="No. of blades" value="' + _sEsc(qty) + '" style="width:100%; min-width:110px; display:' + (type ? 'block' : 'none') + ';" oninput="_scUpdateFormTotals()">' +
+        '<span class="sc-blade-qty-hint" style="font-size:11px; color:var(--text-3); display:' + (type ? 'none' : 'inline') + ';">Select blade</span>' +
+        '<input type="number" min="0" step="1" class="sc-blade-qty" placeholder="Qty" value="' + _sEsc(qty) + '" style="width:100%; min-width:56px; display:' + (type ? 'block' : 'none') + ';" oninput="_scUpdateFormTotals()">' +
       '</td>' +
       '<td style="text-align:center;"><button type="button" class="btn-danger btn-xs" onclick="const tb=this.closest(\'tbody\'); this.closest(\'tr\').remove(); if(tb && !tb.children.length) addSandingConsBladeRow(); _scUpdateFormTotals();" title="Remove Row">✕</button></td>';
     tb.appendChild(tr);
