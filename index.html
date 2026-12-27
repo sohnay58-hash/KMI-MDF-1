@@ -11782,7 +11782,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
                   <button type="button" class="btn-xs" onclick="setAllAdmMatrixPreset('attendance')">Attendance</button>
                   <button type="button" class="btn-danger btn-xs" onclick="setAllAdmMatrixPreset('clear')">Clear All</button>
                 </div>
-                <input type="text" id="rbacMatrixSearch" class="rbac-mini-search" placeholder="Search section / module / report..." oninput="filterRbacMatrixRows(this.value)">
+                <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                  <button type="button" class="btn-xs" onclick="setAllRbacSectionsOpen(false)" title="Collapse all sections">▸ Compact</button>
+                  <button type="button" class="btn-xs" onclick="setAllRbacSectionsOpen(true)" title="Expand all sections">▾ Expand</button>
+                  <input type="text" id="rbacMatrixSearch" class="rbac-mini-search" placeholder="Search module / report..." oninput="filterRbacMatrixRows(this.value)">
+                </div>
               </div>
 
               <!-- Global Summary / Old Report Controls Strip -->
@@ -11801,9 +11805,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
                     <tr>
                       <th class="rmx-name-col">Section / Module / Report</th>
                       <th class="rmx-chk-col" title="Can view data & reports">Read</th>
-                      <th class="rmx-chk-col" title="Can view, add, edit & delete">Read &amp; Write</th>
-                      <th class="rmx-chk-col" title="Can only add new entries (no edit/delete old)">Input Only</th>
-                      <th class="rmx-chk-col" title="Can download PDF/JPEG/CSV or share WhatsApp">Download &amp; Share</th>
+                      <th class="rmx-chk-col" title="Can view, add, edit & delete">R &amp; W</th>
+                      <th class="rmx-chk-col" title="Can only add new entries (no edit/delete old)">Input</th>
+                      <th class="rmx-chk-col" title="Can download PDF/JPEG/CSV or share WhatsApp">DL/Share</th>
                       <th class="rmx-chk-col rmx-hide-hdr" title="Hide & block this module/report completely">Hide</th>
                     </tr>
                   </thead>
@@ -12798,8 +12802,31 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const MODULE_PERM_DEFS = [
     { id: 'viewHome', label: '🏠 Home (Pics & Reels Upload)', homeOnlyRW: true },
     { id: 'viewDashboard', label: '🌐 3D Command Hub' },
+    { id: 'viewReports', label: '📊 13. Downloads & Reports Hub' },
+    { id: 'viewMessenger', label: '💬 Team Messenger & Chat' },
+    { id: 'viewHubProduction', label: '🏭 Production Section Hub' },
+    { id: 'viewHubQcLab', label: '🧪 QC Lab Section Hub' },
+    { id: 'viewHubStaff', label: '👥 Staff Section Hub' },
+    { id: 'viewHubTechData', label: '📐 Tech Data Section Hub' },
+    { id: 'viewHubMechanical', label: '⚙️ KMI Engineering Hub' },
     { id: 'viewProdEntry', label: '🏭 1. Production & Stoppage' },
     { id: 'viewSorting', label: '🪵 2. Shift Sorting' },
+    { id: 'viewParams', label: '⚙️ 9. PLC Parameters' },
+    { id: 'viewShiftHandover', label: '📋 15. Shift Handover' },
+    { id: 'viewShiftLeaderboard', label: '🏆 16. Shift Leaderboard' },
+    { id: 'viewOeeCost', label: '📊 14. OEE & Cost/Board' },
+    { id: 'viewHubSanding', label: '🪚 Sanding Section Hub' },
+    { id: 'viewSanding', label: '♻ 10. Sanding Wastage' },
+    { id: 'viewSandingProd', label: '🏭 Sanding Production' },
+    { id: 'viewSandingConsumption', label: '📊 Sanding Consumption Report' },
+    { id: 'viewHubIsoReports', label: '📑 ISO Reports Section Hub' },
+    { id: 'viewIsoPrd003', label: '📑 1. Defi Process Control (KMI-PRD-003)' },
+    { id: 'viewIsoPrd004', label: '📑 2. Glue Report (KMI-PRD-004)' },
+    { id: 'viewIsoPrd005', label: '📑 3. Forming Process Control (KMI-PRD-005)' },
+    { id: 'viewIsoPrd006', label: '📑 4. Hot Press Process Control (KMI-PRD-006)' },
+    { id: 'viewIsoPrd008', label: '📑 5. Production ShiftWise (KMI-PRD-008)' },
+    { id: 'viewIsoPrd009', label: '📑 6. Boiler Process Control (KMI-PRD-009)' },
+    { id: 'viewIsoPrd010', label: '📑 7. Sanding Progress ISO (KMI-PRD-010)' },
     { id: 'viewPowder', label: '🧪 3. Consumption' },
     { id: 'viewQcMech', label: '🔬 4. QC Mechanical' },
     { id: 'viewQcPhys', label: '🧱 5. QC Physical' },
@@ -12808,39 +12835,35 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { id: 'viewVerticleProfileDensity', label: '📊 18. MDF Verticle Profile Density Report' },
     { id: 'viewLabour', label: '👷 7. Labour Attendance' },
     { id: 'viewStaff', label: '👔 8. Operating Staff' },
-    { id: 'viewParams', label: '⚙️ 9. PLC Parameters' },
-    { id: 'viewSanding', label: '♻ 10. Sanding Wastage' },
-    { id: 'viewOeeCost', label: '📊 14. OEE & Cost/Board' },
-    { id: 'viewShiftHandover', label: '📋 15. Shift Handover' },
-    { id: 'viewShiftLeaderboard', label: '🏆 16. Shift Leaderboard' },
     { id: 'viewMaint', label: '🛠️ 12. Maintenance WOs' },
     { id: 'viewMechDemands', label: '⚙️ Mechanical: Demands Follow up' },
     { id: 'viewVibration', label: '📳 Mechanical: Vibration Analysis Report' },
+    { id: 'viewNewProject', label: '🚀 New Project Tracker' },
     { id: 'viewHubElectrical', label: '⚡ Electrical Section Hub' },
     { id: 'viewElecMotors', label: '⚡ Electrical: Motors Data' },
     { id: 'viewElecConsumption', label: '🔌 Electrical: Electricity Consumption' },
     { id: 'viewElecStoppages', label: '🛑 Electrical: Electrical Stoppages (View Only)' },
-    { id: 'viewMechDrawings', label: '📐 Tech Data: Mechanical Drawings' },
-    { id: 'viewMechMachineData', label: '🔩 Tech Data: Machine Mechanical Data' },
-    { id: 'viewReports', label: '📊 13. Downloads & Reports' },
-    { id: 'viewHubSanding', label: '🪚 Sanding Section Hub' },
-    { id: 'viewSandingProd', label: '🏭 Sanding Production' },
-    { id: 'viewSandingConsumption', label: '📊 Sanding Consumption Report' },
-    { id: 'viewHubIsoReports', label: '📑 ISO Reports Section Hub' },
-    { id: 'viewIsoPrd003', label: '📑 1. Defi Process Control (KMI-PRD-003)' },
-    { id: 'viewIsoPrd005', label: '📑 2. Forming Process Control (KMI-PRD-005)' },
-    { id: 'viewIsoPrd006', label: '📑 3. Hot Press Process Control (KMI-PRD-006)' },
-    { id: 'viewIsoPrd008', label: '📑 4. Production ShiftWise (KMI-PRD-008)' },
-    { id: 'viewIsoPrd004', label: '📑 5. Glue Report (KMI-PRD-004)' },
-    { id: 'viewIsoPrd009', label: '📑 6. Boiler Process Control (KMI-PRD-009)' },
-    { id: 'viewIsoPrd010', label: '📑 7. Sanding Progress ISO (KMI-PRD-010)' },
-    { id: 'viewNewProject', label: '🚀 New Project Tracker' },
-    { id: 'viewHubProduction', label: '🏭 Production Section Hub' },
-    { id: 'viewHubQcLab', label: '🧪 QC Lab Section Hub' },
-    { id: 'viewHubStaff', label: '👥 Staff Section Hub' },
-    { id: 'viewHubTechData', label: '📐 Tech Data Section Hub' },
-    { id: 'viewHubMechanical', label: '⚙️ KMI Engineering Hub' }
+    { id: 'viewMechDrawings', label: '📐 Mechanical Drawings' },
+    { id: 'viewMechMachineData', label: '🔩 Machine Mechanical Data' },
+    { id: 'viewAllModules', label: '📱 All Modules Hub' }
   ];
+  // Deduplicated individual consolidated reports (ISO, Sanding Prod/Cons, Wood Moisture,
+  // Mech Demands & Vibration are controlled ONCE inside their respective Section above
+  // and auto-mirrored via RBAC_DEDUP_REP_ALIAS so zero report controls repeat.)
+  const RBAC_DEDUP_REP_ALIAS = {
+    mech_demands: 'viewMechDemands',
+    vibration: 'viewVibration',
+    wood: 'viewWoodMoist',
+    sanding_prod: 'viewSandingProd',
+    sanding_consumption: 'viewSandingConsumption',
+    iso_prd003: 'viewIsoPrd003',
+    iso_prd004: 'viewIsoPrd004',
+    iso_prd005: 'viewIsoPrd005',
+    iso_prd006: 'viewIsoPrd006',
+    iso_prd008: 'viewIsoPrd008',
+    iso_prd009: 'viewIsoPrd009',
+    iso_prd010: 'viewIsoPrd010'
+  };
   const REPORT_PERM_DEFS = [
     { id: 'rep_stoppage', rep: 'stoppage', label: '⏱ Stoppage Report' },
     { id: 'rep_repeated_faults', rep: 'repeated_faults', label: '🔁 Repeated Faults' },
@@ -12850,22 +12873,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     { id: 'rep_parameters', rep: 'parameters', label: '🎛 Parameters Report' },
     { id: 'rep_consumption', rep: 'consumption', label: '🧪 Consumption Report' },
     { id: 'rep_qc', rep: 'qc', label: '🔬 QC Test Reports' },
-    { id: 'rep_wood', rep: 'wood', label: '🌲 Wood Moisture' },
     { id: 'rep_attendance', rep: 'attendance', label: '👷 Attendance Report' },
     { id: 'rep_workorders', rep: 'workorders', label: '🛠 Work Orders' },
-    { id: 'rep_mech_demands', rep: 'mech_demands', label: '⚙️ Mechanical Demands' },
-    { id: 'rep_vibration', rep: 'vibration', label: '📳 Vibration Analysis Report' },
     { id: 'rep_shift_log', rep: 'shift_log', label: '📘 Shift Log Book' },
     { id: 'rep_section_summary', rep: 'section_summary', label: '📊 Section Summary Report' },
-    { id: 'rep_iso_prd003', rep: 'iso_prd003', label: '📑 ISO Defi Process (KMI-PRD-003)' },
-    { id: 'rep_iso_prd004', rep: 'iso_prd004', label: '📑 ISO Glue Report (KMI-PRD-004)' },
-    { id: 'rep_iso_prd005', rep: 'iso_prd005', label: '📑 ISO Forming Process (KMI-PRD-005)' },
-    { id: 'rep_iso_prd006', rep: 'iso_prd006', label: '📑 ISO Hot Press (KMI-PRD-006)' },
-    { id: 'rep_iso_prd008', rep: 'iso_prd008', label: '📑 ISO Production ShiftWise (KMI-PRD-008)' },
-    { id: 'rep_iso_prd009', rep: 'iso_prd009', label: '📑 ISO Boiler Process (KMI-PRD-009)' },
-    { id: 'rep_iso_prd010', rep: 'iso_prd010', label: '📑 ISO Sanding Progress (KMI-PRD-010)' },
-    { id: 'rep_sanding_prod', rep: 'sanding_prod', label: '🏭 Sanding Production Report' },
-    { id: 'rep_sanding_consumption', rep: 'sanding_consumption', label: '📊 Sanding Consumption Report' }
+    { id: 'rep_daily_kpi', rep: 'daily_kpi', label: '📋 Daily KPI Data' }
   ];
   function isAdminUser() { return activeUserRole === 'admin'; }
   function canEditOldReports() {
@@ -12877,27 +12889,33 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You can only add new entries, not edit or delete old reports.');
     return false;
   }
+  // Exact 1-to-1 mirror of the Sidebar Sections & Modules order
   const RBAC_SECTION_META = [
-    { key: 'hub', label: '🏠 Hub & Home', mods: ['viewHome', 'viewDashboard', 'viewReports', 'viewHubProduction', 'viewHubQcLab', 'viewHubStaff', 'viewHubTechData', 'viewHubMechanical'] },
-    { key: 'production', label: '🏭 Production', mods: ['viewProdEntry', 'viewSorting', 'viewParams', 'viewShiftHandover', 'viewShiftLeaderboard', 'viewOeeCost'] },
-    { key: 'sanding', label: '🪚 Sanding Section', mods: ['viewHubSanding', 'viewSanding', 'viewSandingProd', 'viewSandingConsumption'] },
-    { key: 'iso', label: '📑 ISO Reports', mods: ['viewHubIsoReports', 'viewIsoPrd003', 'viewIsoPrd005', 'viewIsoPrd006', 'viewIsoPrd008', 'viewIsoPrd004', 'viewIsoPrd009', 'viewIsoPrd010'] },
-    { key: 'consumption', label: '🧪 Consumption', mods: ['viewPowder'] },
-    { key: 'qc', label: '🔬 QC Lab', mods: ['viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick', 'viewVerticleProfileDensity'] },
-    { key: 'staff', label: '👷 Staff', mods: ['viewLabour', 'viewStaff'] },
-    { key: 'maint', label: '🛠️ Maint & Mech', mods: ['viewMaint', 'viewMechDemands', 'viewVibration', 'viewNewProject'] },
+    { key: 'home', label: '🏠 Home Media', direct: true, mods: ['viewHome'] },
+    { key: 'dashboard', label: '🌐 Command Dashboard', direct: true, mods: ['viewDashboard'] },
+    { key: 'production', label: '🏭 Production', mods: ['viewHubProduction', 'viewProdEntry', 'viewSorting', 'viewParams', 'viewOeeCost', 'viewShiftHandover', 'viewShiftLeaderboard'] },
+    { key: 'consumption', label: '📈 3. Consumption', direct: true, mods: ['viewPowder'] },
+    { key: 'qc', label: '🧪 QC Lab', mods: ['viewHubQcLab', 'viewQcMech', 'viewQcPhys', 'viewWoodMoist', 'viewAfterPressThick', 'viewVerticleProfileDensity', 'viewSanding'] },
+    { key: 'staff', label: '👥 Staff', mods: ['viewHubStaff', 'viewLabour', 'viewStaff'] },
+    { key: 'maint', label: '🛠️ 12. Maintenance WOs', direct: true, mods: ['viewMaint'] },
+    { key: 'mechanical', label: '⚙️ KMI Engineering', mods: ['viewHubMechanical', 'viewVibration', 'viewMechDrawings', 'viewMechMachineData', 'viewMechDemands', 'viewNewProject'] },
     { key: 'electrical', label: '⚡ Electrical', mods: ['viewHubElectrical', 'viewElecMotors', 'viewElecConsumption', 'viewElecStoppages'] },
-    { key: 'tech', label: '📐 Tech Data', mods: ['viewMechDrawings', 'viewMechMachineData'] }
+    { key: 'sanding', label: '🪚 Sanding', mods: ['viewHubSanding', 'viewSandingProd', 'viewSandingConsumption'] },
+    { key: 'iso', label: '📑 ISO Reports', mods: ['viewHubIsoReports', 'viewIsoPrd003', 'viewIsoPrd005', 'viewIsoPrd006', 'viewIsoPrd008', 'viewIsoPrd004', 'viewIsoPrd009', 'viewIsoPrd010'] },
+    { key: 'downloads', label: '📄 13. Downloads & Reports', direct: true, mods: ['viewReports'] },
+    { key: 'messenger', label: '💬 Messenger & Online', direct: true, mods: ['viewMessenger'] },
+    { key: 'allhub', label: '📱 All Modules Hub', direct: true, mods: ['viewAllModules'] }
   ];
   const RBAC_REPORT_TO_SECTION = {
     stoppage: 'production', repeated_faults: 'maint', production: 'production',
-    sorting: 'production', sanding: 'production', parameters: 'production',
-    shift_log: 'production', consumption: 'consumption', powder: 'consumption',
+    sorting: 'production', sanding: 'sanding', parameters: 'production',
+    shift_log: 'production', daily_kpi: 'production', consumption: 'consumption', powder: 'consumption',
     qc: 'qc', qc_mech: 'qc', qc_phys: 'qc', wood: 'qc', wood_moist: 'qc',
     after_press_thick: 'qc', verticle_profile_density: 'qc', attendance: 'staff', labour: 'staff', staff: 'staff',
-    workorders: 'maint', mech_demands: 'maint', vibration: 'maint',
-    elec_motors: 'tech', mech_drawings: 'tech', mech_machine_data: 'tech',
-    section_summary: 'hub', sanding_prod: 'sanding', sanding_consumption: 'sanding',
+    workorders: 'maint', mech_demands: 'mechanical', vibration: 'mechanical',
+    elec_motors: 'electrical', elec_consumption: 'electrical', elec_stoppages: 'electrical',
+    mech_drawings: 'mechanical', mech_machine_data: 'mechanical',
+    section_summary: 'downloads', sanding_prod: 'sanding', sanding_consumption: 'sanding',
     iso_prd003: 'iso', iso_prd004: 'iso', iso_prd005: 'iso', iso_prd006: 'iso',
     iso_prd008: 'iso', iso_prd009: 'iso', iso_prd010: 'iso'
   };
@@ -12911,6 +12929,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (p.shareDownloadOldReports === 'none') return 'none';
     if (!targetKey) return 'allow';
     const k = String(targetKey);
+    // Deduplicated report alias (controlled once in its Section module row)
+    const aliasMod = (typeof RBAC_DEDUP_REP_ALIAS !== 'undefined' && RBAC_DEDUP_REP_ALIAS[k]) ? RBAC_DEDUP_REP_ALIAS[k] : '';
+    if (aliasMod) {
+      if (p['dl_' + aliasMod] === 'none') return 'none';
+      if (p['dl_' + aliasMod] === 'allow') return 'allow';
+    }
     // Direct individual override
     if (p['dl_' + k] === 'none') return 'none';
     if (p['dl_' + k] === 'allow') return 'allow';
@@ -12983,6 +13007,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function getReportPerm(repKey) {
     if (!activeUserRole) return 'none';
     if (activeUserRole === 'admin') return 'read';
+    const aliasMod = (typeof RBAC_DEDUP_REP_ALIAS !== 'undefined' && RBAC_DEDUP_REP_ALIAS[repKey]) ? RBAC_DEDUP_REP_ALIAS[repKey] : '';
+    if (aliasMod) {
+      return getModulePerm(aliasMod) === 'none' ? 'none' : 'read';
+    }
     if (getModulePerm('viewReports') === 'none') return 'none';
     const k = 'rep_' + repKey;
     if (activeUserPerms && activeUserPerms[k]) return activeUserPerms[k];
@@ -13007,13 +13035,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
     let firstAllowedRepBtn = null;
     let activeRepHidden = false;
-    REPORT_PERM_DEFS.forEach(function(r) {
-      const btn = document.querySelector('#reportTypeButtons button[data-rep="' + r.rep + '"]');
+    const _allRepBtnKeys = REPORT_PERM_DEFS.map(function(r) { return r.rep; });
+    if (typeof RBAC_DEDUP_REP_ALIAS !== 'undefined') {
+      Object.keys(RBAC_DEDUP_REP_ALIAS).forEach(function(ak) {
+        if (_allRepBtnKeys.indexOf(ak) === -1) _allRepBtnKeys.push(ak);
+      });
+    }
+    _allRepBtnKeys.forEach(function(repKey) {
+      const btn = document.querySelector('#reportTypeButtons button[data-rep="' + repKey + '"]');
       if (!btn) return;
-      const allow = getReportPerm(r.rep) !== 'none';
+      const allow = getReportPerm(repKey) !== 'none';
       btn.style.display = allow ? 'inline-flex' : 'none';
       if (allow && !firstAllowedRepBtn) firstAllowedRepBtn = btn;
-      if (!allow && typeof activeConsolidatedType !== 'undefined' && activeConsolidatedType === r.rep) activeRepHidden = true;
+      if (!allow && typeof activeConsolidatedType !== 'undefined' && activeConsolidatedType === repKey) activeRepHidden = true;
     });
     const repActiveAllowedDl = (typeof activeConsolidatedType !== 'undefined') ? canShareDownloadOldReport(activeConsolidatedType) : canShareDownloadOldReport();
     document.querySelectorAll('#viewReports button[onclick*="downloadSelectedReport"], #viewReports button[onclick*="shareSelectedReport"], #viewReports button[onclick*="exportMechReportExcel"]').forEach(function(b) {
@@ -27398,20 +27432,29 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   function _getRbacMatrixGroups() {
+    const seenIds = {};
     const groups = RBAC_SECTION_META.map(function(s) {
       const items = s.mods.map(function(mId) {
+        if (seenIds[mId]) return null;
         const def = MODULE_PERM_DEFS.find(function(x) { return x.id === mId; });
-        return def ? { id: def.id, label: def.label, isReport: false, secKey: s.key } : null;
+        if (!def) return null;
+        seenIds[mId] = true;
+        return { id: def.id, label: def.label, isReport: false, secKey: s.key };
       }).filter(Boolean);
-      return { key: s.key, label: s.label, isReportGroup: false, items: items };
+      return { key: s.key, label: s.label, direct: !!s.direct, isReportGroup: false, items: items };
+    });
+    const uniqueReports = REPORT_PERM_DEFS.filter(function(r) {
+      if (seenIds[r.id]) return false;
+      seenIds[r.id] = true;
+      return true;
+    }).map(function(r) {
+      return { id: r.id, repKey: r.rep, label: r.label, isReport: true, secKey: 'reports' };
     });
     groups.push({
       key: 'reports',
-      label: '📊 Consolidated Reports (Module 13)',
+      label: '📊 Individual Reports Access (Unique — No Duplicates)',
       isReportGroup: true,
-      items: REPORT_PERM_DEFS.map(function(r) {
-        return { id: r.id, repKey: r.rep, label: r.label, isReport: true, secKey: 'reports' };
-      })
+      items: uniqueReports
     });
     return groups;
   }
@@ -27472,6 +27515,36 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     syncRbacSectionHeaderChecks(secKey);
   };
 
+  const _rbacOpenSections = {};
+
+  window.toggleRbacSection = function(secKey) {
+    const open = !_rbacOpenSections[secKey];
+    _rbacOpenSections[secKey] = open;
+    const hdr = document.querySelector('#rbacMatrixBody tr.rmx-sec-row[data-sec="' + secKey + '"]');
+    if (hdr) {
+      hdr.classList.toggle('rmx-open', open);
+      const caret = hdr.querySelector('.rmx-caret');
+      if (caret) caret.textContent = open ? '▾' : '▸';
+    }
+    const q = (document.getElementById('rbacMatrixSearch') ? document.getElementById('rbacMatrixSearch').value : '').trim().toLowerCase();
+    document.querySelectorAll('#rbacMatrixBody tr.rmx-item-row[data-sec="' + secKey + '"]').forEach(function(row) {
+      row.classList.toggle('rmx-collapsed', !open && !q);
+    });
+  };
+
+  window.setAllRbacSectionsOpen = function(open) {
+    document.querySelectorAll('#rbacMatrixBody tr.rmx-sec-row').forEach(function(hdr) {
+      const secKey = hdr.getAttribute('data-sec');
+      _rbacOpenSections[secKey] = !!open;
+      hdr.classList.toggle('rmx-open', !!open);
+      const caret = hdr.querySelector('.rmx-caret');
+      if (caret) caret.textContent = open ? '▾' : '▸';
+      document.querySelectorAll('#rbacMatrixBody tr.rmx-item-row[data-sec="' + secKey + '"]').forEach(function(row) {
+        row.classList.toggle('rmx-collapsed', !open);
+      });
+    });
+  };
+
   function syncRbacSectionHeaderChecks(secKey) {
     const cols = ['r', 'rw', 'inp', 'dl', 'hide'];
     const secRows = Array.from(document.querySelectorAll('#rbacMatrixBody tr.rmx-item-row[data-sec="' + secKey + '"]'));
@@ -27491,13 +27564,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       hBox.checked = allOn;
       hBox.indeterminate = !allOn && someOn;
     });
+    const stEl = hdrRow.querySelector('.rmx-status-pill');
+    if (stEl) {
+      const tot = secRows.length;
+      const hidCnt = secRows.filter(function(r) { const b = r.querySelector('input[data-col="hide"]'); return b && b.checked; }).length;
+      const actCnt = tot - hidCnt;
+      if (hidCnt === tot) { stEl.textContent = 'Hidden'; stEl.className = 'rmx-status-pill rmx-st-hide'; }
+      else if (actCnt === tot) { stEl.textContent = actCnt + '/' + tot + ' On'; stEl.className = 'rmx-status-pill rmx-st-all'; }
+      else { stEl.textContent = actCnt + '/' + tot; stEl.className = 'rmx-status-pill rmx-st-mix'; }
+    }
   }
 
   window.filterRbacMatrixRows = function(q) {
     const query = String(q || '').trim().toLowerCase();
     document.querySelectorAll('#rbacMatrixBody tr.rmx-item-row').forEach(function(row) {
+      const sec = row.getAttribute('data-sec');
       const txt = (row.getAttribute('data-search') || '').toLowerCase();
-      row.style.display = (!query || txt.indexOf(query) !== -1) ? '' : 'none';
+      const match = (!query || txt.indexOf(query) !== -1);
+      row.style.display = match ? '' : 'none';
+      row.classList.toggle('rmx-collapsed', !query && !row.classList.contains('rmx-direct-row') && !_rbacOpenSections[sec]);
     });
     document.querySelectorAll('#rbacMatrixBody tr.rmx-sec-row').forEach(function(hdr) {
       const sec = hdr.getAttribute('data-sec');
@@ -27505,6 +27590,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         return r.style.display !== 'none';
       });
       hdr.style.display = anyVis ? '' : 'none';
+      const isOpen = !!query || !!_rbacOpenSections[sec];
+      hdr.classList.toggle('rmx-open', isOpen);
+      const caret = hdr.querySelector('.rmx-caret');
+      if (caret) caret.textContent = isOpen ? '▾' : '▸';
+    });
+    document.querySelectorAll('#rbacMatrixBody tr.rmx-band-row').forEach(function(band) {
+      const bType = band.getAttribute('data-band');
+      const anyVis = Array.from(document.querySelectorAll('#rbacMatrixBody tr.rmx-sec-row[data-band="' + bType + '"]')).some(function(r) {
+        return r.style.display !== 'none';
+      });
+      band.style.display = anyVis ? '' : 'none';
     });
   };
 
@@ -27584,10 +27680,36 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const tbody = document.getElementById('rbacMatrixBody');
     if (!tbody) return;
     const groups = _getRbacMatrixGroups();
+    const secGroups = groups.filter(function(g) { return !g.isReportGroup; });
+    const repGroups = groups.filter(function(g) { return g.isReportGroup; });
+    const totalMods = secGroups.reduce(function(acc, g) { return acc + g.items.length; }, 0);
+    const totalReps = repGroups.reduce(function(acc, g) { return acc + g.items.length; }, 0);
+    const hintEl = document.querySelector('#admInlinePermBox .rbac-matrix-hint');
+    if (hintEl) hintEl.textContent = secGroups.length + ' Sections • ' + totalMods + ' Modules • ' + totalReps + ' Unique Reports • 0 Duplicates';
+
     let rowsHtml = '';
-    groups.forEach(function(g) {
-      rowsHtml += '<tr class="rmx-sec-row" data-sec="' + g.key + '">' +
-        '<td class="rmx-name-col"><strong>' + g.label + '</strong></td>' +
+    // BAND 1 (TOP): EXACT SIDEBAR SECTIONS & MODULES ORDER
+    rowsHtml += '<tr class="rmx-band-row rmx-band-sections" data-band="sections"><td colspan="6">' +
+      '📦 PART 1 — SIDEBAR SECTIONS &amp; MODULES (' + secGroups.length + ' Sections • ' + totalMods + ' Modules — Exact Sidebar Order)' +
+    '</td></tr>';
+    secGroups.forEach(function(g) {
+      if (g.direct && g.items.length === 1) {
+        const it = g.items[0];
+        const c = _deriveCapsFromPerms(curPerms, it.id, false, defaultRole);
+        const searchStr = escapeHtml((g.label + ' ' + it.label + ' ' + it.id).toLowerCase());
+        rowsHtml += '<tr class="rmx-item-row rmx-direct-row" data-band="sections" data-sec="' + g.key + '" data-item-id="' + it.id + '" data-rep-key="" data-is-rep="0" data-search="' + searchStr + '">' +
+          '<td class="rmx-name-col"><strong>' + g.label + '</strong></td>' +
+          '<td class="rmx-chk-col"><input type="checkbox" data-col="r"' + (c.r ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'r\',this)"></td>' +
+          '<td class="rmx-chk-col"><input type="checkbox" data-col="rw"' + (c.rw ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'rw\',this)"></td>' +
+          '<td class="rmx-chk-col"><input type="checkbox" data-col="inp"' + (c.inp ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'inp\',this)"></td>' +
+          '<td class="rmx-chk-col"><input type="checkbox" data-col="dl"' + (c.dl ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'dl\',this)"></td>' +
+          '<td class="rmx-chk-col rmx-hide-cell"><input type="checkbox" data-col="hide"' + (c.hide ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'hide\',this)"></td>' +
+        '</tr>';
+        return;
+      }
+      const isOpen = !!_rbacOpenSections[g.key];
+      rowsHtml += '<tr class="rmx-sec-row' + (isOpen ? ' rmx-open' : '') + '" data-band="sections" data-sec="' + g.key + '">' +
+        '<td class="rmx-name-col rmx-sec-toggle" onclick="toggleRbacSection(\'' + g.key + '\')"><span class="rmx-caret">' + (isOpen ? '▾' : '▸') + '</span><strong>' + g.label + '</strong> <span class="rmx-count-pill">' + g.items.length + '</span><span class="rmx-status-pill"></span></td>' +
         '<td class="rmx-chk-col"><input type="checkbox" data-col="r" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'r\',this)" title="Toggle Read for entire section"></td>' +
         '<td class="rmx-chk-col"><input type="checkbox" data-col="rw" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'rw\',this)" title="Toggle Read & Write for entire section"></td>' +
         '<td class="rmx-chk-col"><input type="checkbox" data-col="inp" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'inp\',this)" title="Toggle Input Only for entire section"></td>' +
@@ -27595,9 +27717,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '<td class="rmx-chk-col rmx-hide-cell"><input type="checkbox" data-col="hide" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'hide\',this)" title="Toggle Hide for entire section"></td>' +
       '</tr>';
       g.items.forEach(function(it) {
-        const c = _deriveCapsFromPerms(curPerms, it.id, it.isReport, defaultRole);
+        const c = _deriveCapsFromPerms(curPerms, it.id, false, defaultRole);
         const searchStr = escapeHtml((g.label + ' ' + it.label + ' ' + it.id).toLowerCase());
-        rowsHtml += '<tr class="rmx-item-row" data-sec="' + g.key + '" data-item-id="' + it.id + '" data-rep-key="' + (it.repKey || '') + '" data-is-rep="' + (it.isReport ? '1' : '0') + '" data-search="' + searchStr + '">' +
+        rowsHtml += '<tr class="rmx-item-row' + (isOpen ? '' : ' rmx-collapsed') + '" data-band="sections" data-sec="' + g.key + '" data-item-id="' + it.id + '" data-rep-key="" data-is-rep="0" data-search="' + searchStr + '">' +
           '<td class="rmx-name-col"><span class="rmx-indent">↳</span>' + escapeHtml(it.label) + '</td>' +
           '<td class="rmx-chk-col"><input type="checkbox" data-col="r"' + (c.r ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'r\',this)"></td>' +
           '<td class="rmx-chk-col"><input type="checkbox" data-col="rw"' + (c.rw ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'rw\',this)"></td>' +
@@ -27607,6 +27729,35 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '</tr>';
       });
     });
+
+    // BAND 2 (BELOW): INDIVIDUAL REPORTS ACCESS — UNIQUE CONSOLIDATED REPORTS
+    rowsHtml += '<tr class="rmx-band-row rmx-band-reports" data-band="reports"><td colspan="6">' +
+      '📊 PART 2 — INDIVIDUAL REPORTS ACCESS (' + totalReps + ' Unique Consolidated Reports — Zero Repeats)' +
+    '</td></tr>';
+    repGroups.forEach(function(g) {
+      const isOpen = !!_rbacOpenSections[g.key];
+      rowsHtml += '<tr class="rmx-sec-row' + (isOpen ? ' rmx-open' : '') + '" data-band="reports" data-sec="' + g.key + '">' +
+        '<td class="rmx-name-col rmx-sec-toggle" onclick="toggleRbacSection(\'' + g.key + '\')"><span class="rmx-caret">' + (isOpen ? '▾' : '▸') + '</span><strong>' + g.label + '</strong> <span class="rmx-count-pill">' + g.items.length + '</span><span class="rmx-status-pill"></span></td>' +
+        '<td class="rmx-chk-col"><input type="checkbox" data-col="r" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'r\',this)" title="Toggle Read for all reports"></td>' +
+        '<td class="rmx-chk-col"><input type="checkbox" data-col="rw" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'rw\',this)" title="Toggle Read & Write for all reports"></td>' +
+        '<td class="rmx-chk-col"><input type="checkbox" data-col="inp" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'inp\',this)" title="Toggle Input Only for all reports"></td>' +
+        '<td class="rmx-chk-col"><input type="checkbox" data-col="dl" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'dl\',this)" title="Toggle Download & Share for all reports"></td>' +
+        '<td class="rmx-chk-col rmx-hide-cell"><input type="checkbox" data-col="hide" onchange="onRbacMatrixSecChk(\'' + g.key + '\',\'hide\',this)" title="Toggle Hide for all reports"></td>' +
+      '</tr>';
+      g.items.forEach(function(it) {
+        const c = _deriveCapsFromPerms(curPerms, it.id, true, defaultRole);
+        const searchStr = escapeHtml(('individual report ' + it.label + ' ' + it.id + ' ' + (it.repKey || '')).toLowerCase());
+        rowsHtml += '<tr class="rmx-item-row' + (isOpen ? '' : ' rmx-collapsed') + '" data-band="reports" data-sec="' + g.key + '" data-item-id="' + it.id + '" data-rep-key="' + (it.repKey || '') + '" data-is-rep="1" data-search="' + searchStr + '">' +
+          '<td class="rmx-name-col"><span class="rmx-indent">↳</span>' + escapeHtml(it.label) + '</td>' +
+          '<td class="rmx-chk-col"><input type="checkbox" data-col="r"' + (c.r ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'r\',this)"></td>' +
+          '<td class="rmx-chk-col"><input type="checkbox" data-col="rw"' + (c.rw ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'rw\',this)"></td>' +
+          '<td class="rmx-chk-col"><input type="checkbox" data-col="inp"' + (c.inp ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'inp\',this)"></td>' +
+          '<td class="rmx-chk-col"><input type="checkbox" data-col="dl"' + (c.dl ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'dl\',this)"></td>' +
+          '<td class="rmx-chk-col rmx-hide-cell"><input type="checkbox" data-col="hide"' + (c.hide ? ' checked' : '') + ' onchange="onRbacMatrixRowChk(\'' + it.id + '\',\'hide\',this)"></td>' +
+        '</tr>';
+      });
+    });
+
     tbody.innerHTML = rowsHtml;
     groups.forEach(function(g) { syncRbacSectionHeaderChecks(g.key); });
   }
@@ -27648,6 +27799,17 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         pObj['inp_' + id] = inp ? '1' : '0';
       }
     });
+    // Mirror deduplicated report aliases from their single canonical module row
+    if (typeof RBAC_DEDUP_REP_ALIAS !== 'undefined') {
+      Object.keys(RBAC_DEDUP_REP_ALIAS).forEach(function(repKey) {
+        const modId = RBAC_DEDUP_REP_ALIAS[repKey];
+        const mPerm = pObj[modId];
+        if (typeof mPerm !== 'undefined') {
+          pObj['rep_' + repKey] = (mPerm === 'none') ? 'none' : 'read';
+          pObj['dl_' + repKey] = (pObj['dl_' + modId] === 'none') ? 'none' : 'allow';
+        }
+      });
+    }
     return pObj;
   }
 
@@ -55249,6 +55411,81 @@ setInterval(function() {
   #rbacMatrixTable th.rmx-hide-hdr { color: #fca5a5 !important; }
   #rbacMatrixTable td.rmx-hide-cell input[type="checkbox"] { accent-color: #ef4444; }
   #rbacMatrixTable td.rmx-hide-cell { background: rgba(239, 68, 68, 0.04); }
+  #rbacMatrixTable tr.rmx-band-row td {
+    font-weight: 900 !important;
+    font-size: 10.5px !important;
+    letter-spacing: 0.35px;
+    padding: 7px 10px !important;
+    text-transform: uppercase;
+    border-top: 2px solid #0F2342 !important;
+    border-bottom: 1.5px solid #0F2342 !important;
+  }
+  #rbacMatrixTable tr.rmx-band-sections td {
+    background: linear-gradient(90deg, #0F2342, #163A8C) !important;
+    color: #F9E61E !important;
+  }
+  #rbacMatrixTable tr.rmx-band-reports td {
+    background: linear-gradient(90deg, #065F46, #047857) !important;
+    color: #ECFDF5 !important;
+  }
+  html[data-theme="black"] #rbacMatrixTable tr.rmx-band-sections td {
+    background: #0B1220 !important;
+    color: #FACC15 !important;
+    border-color: #334155 !important;
+  }
+  html[data-theme="black"] #rbacMatrixTable tr.rmx-band-reports td {
+    background: #052E16 !important;
+    color: #6EE7B7 !important;
+    border-color: #14532D !important;
+  }
+  .rmx-count-pill {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 800;
+    background: rgba(15, 35, 66, 0.14);
+    color: #0F2342;
+    vertical-align: middle;
+  }
+  html[data-theme="black"] .rmx-count-pill {
+    background: rgba(250, 204, 21, 0.18);
+    color: #FACC15;
+  }
+  /* ── Ultra-Compact Compiled RBAC Matrix ── */
+  .rbac-matrix-wrap { max-height: 520px !important; }
+  .rbac-matrix-tbl td { padding: 3px 5px !important; font-size: 10.8px !important; }
+  .rbac-matrix-tbl tr.rmx-sec-row td { padding: 4.5px 6px !important; font-size: 10.8px !important; }
+  .rbac-matrix-tbl tr.rmx-item-row.rmx-collapsed { display: none !important; }
+  .rbac-matrix-tbl .rmx-chk-col { width: 62px !important; }
+  .rbac-matrix-tbl input[type="checkbox"] { width: 14px !important; height: 14px !important; min-width: 14px !important; min-height: 14px !important; }
+  .rbac-matrix-tbl td.rmx-sec-toggle { cursor: pointer; user-select: none; }
+  .rbac-matrix-tbl td.rmx-sec-toggle:hover { opacity: 0.85; }
+  .rmx-caret { display: inline-block; width: 12px; font-weight: 900; color: #163A8C; margin-right: 3px; }
+  html[data-theme="black"] .rmx-caret { color: #FACC15; }
+  .rmx-status-pill {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+  .rmx-st-all { background: rgba(16, 185, 129, 0.16); color: #047857; }
+  .rmx-st-mix { background: rgba(245, 158, 11, 0.2); color: #B45309; }
+  .rmx-st-hide { background: rgba(239, 68, 68, 0.18); color: #B91C1C; }
+  html[data-theme="black"] .rmx-st-all { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; }
+  html[data-theme="black"] .rmx-st-mix { background: rgba(245, 158, 11, 0.25); color: #FCD34D; }
+  html[data-theme="black"] .rmx-st-hide { background: rgba(239, 68, 68, 0.25); color: #FCA5A5; }
+  .rbac-matrix-tbl tr.rmx-direct-row td { background: rgba(15, 35, 66, 0.035); padding: 4.5px 6px !important; font-size: 10.8px !important; }
+  html[data-theme="black"] .rbac-matrix-tbl tr.rmx-direct-row td { background: rgba(148, 163, 184, 0.08); }
+  .rbac-global-strip { padding: 4px 8px !important; gap: 8px !important; margin-bottom: 5px !important; }
+  @media (max-width: 720px) {
+    .rbac-matrix-tbl .rmx-chk-col { width: 44px !important; }
+    .rbac-matrix-tbl td { padding: 3px 3px !important; font-size: 10px !important; }
+  }
 </style>
 
 <style id="kmiChatTickerV3">
