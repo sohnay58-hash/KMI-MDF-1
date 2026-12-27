@@ -23767,7 +23767,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const res = (activeConsolidatedType === 'qc' && typeof buildQcFullReportCanvases === 'function')
         ? await buildQcFullReportCanvases()
         : (activeConsolidatedType === 'sanding' && typeof buildSandingFullYieldCanvas === 'function'
-            ? [await buildSandingFullYieldCanvas(getBoardWeightComparisonData(true))]
+            ? [await ((typeof _isSandingDailyAvgMode === 'function' && _isSandingDailyAvgMode(getFilteredRepSanding())) ? buildSandingDailyAvgCanvas(getFilteredRepSanding()) : buildSandingFullYieldCanvas(getBoardWeightComparisonData(true)))]
             : await buildConsolidatedReportCanvases());
       const pages = Array.isArray(res) ? res : (res && Array.isArray(res.pages) ? res.pages : []);
       if (pages && pages.length) {
@@ -40384,26 +40384,282 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       setTimeout(function() { window.print(); }, 180);
     }
   }
+  function _isSandingDailyAvgMode(state) {
+    const vm = (state && state.viewMode) || '';
+    if (vm === 'SAMPLE' || vm === 'SHIFT') return false;
+    if (vm === 'DAILY_COMPILED') return true;
+    const durEl = document.getElementById('repSndDurMode');
+    const pEl = document.getElementById('repPeriod');
+    const dur = durEl ? durEl.value : 'TOP';
+    const p = pEl ? pEl.value : '';
+    if (dur === 'DAILY') return false;
+    if (dur === 'MONTHLY') return true;
+    return (p === 'weekly' || p === 'monthly');
+  }
+  function _sandingDailyAvgLabel() {
+    const durEl = document.getElementById('repSndDurMode');
+    const pEl = document.getElementById('repPeriod');
+    const dur = durEl ? durEl.value : 'TOP';
+    const p = pEl ? pEl.value : '';
+    if (dur === 'TOP' && p === 'weekly') return 'WEEKLY AVG';
+    return 'MONTHLY AVG';
+  }
+  function _fmtSandingDateDot(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? (m[3] + '.' + m[2] + '.' + m[1]) : String(iso || '-');
+  }
+  async function buildSandingDailyAvgCanvas(state) {
+    const records = (state && Array.isArray(state.records)) ? state.records : [];
+    const avgLabel = _sandingDailyAvgLabel();
+    const map = {};
+    records.forEach(function(r) {
+      const dt = String(r.date || '-').trim() || '-';
+      if (!map[dt]) {
+        map[dt] = { date: dt, bds: 0, sumU: 0, sumS: 0, sumD: 0, boardsU: 0, boardsS: 0, pctSum: 0, reports: 0, sticks: 0, dust: 0 };
+      }
+      const d = map[dt];
+      const bList = (Array.isArray(r.bundles) && r.bundles.length) ? r.bundles : null;
+      if (bList) {
+        bList.forEach(function(b) {
+          const sh = Math.max(1, Number(b.sheets || 1));
+          const u = Number(b.unsand || 0);
+          const s = Number(b.sand || 0);
+          const st = Number(b.sticks || 0);
+          const du = Number(b.dust || 0);
+          const w = (u > 0 && s > 0) ? Math.max(0, u - s) : (st + du);
+          d.bds += sh;
+          if (u > 0) { d.sumU += u; d.boardsU += sh; }
+          if (s > 0) { d.sumS += s; d.boardsS += sh; }
+          d.sumD += w;
+          d.sticks += st;
+          d.dust += du;
+        });
+      } else {
+        const sh = Math.max(1, Number(r.totalBoards || 1));
+        const st = Number(r.sticks || 0);
+        const du = Number(r.dust || 0);
+        const w = Number(r.total || (st + du));
+        d.bds += sh;
+        if (Number(r.avgUnsandWt || 0) > 0) { d.sumU += Number(r.avgUnsandWt) * sh; d.boardsU += sh; }
+        if (Number(r.avgSandWt || 0) > 0) { d.sumS += Number(r.avgSandWt) * sh; d.boardsS += sh; }
+        d.sumD += w;
+        d.sticks += st;
+        d.dust += du;
+      }
+      d.pctSum += Number(r.avgShiftPct || 0);
+      d.reports += 1;
+    });
+    const days = Object.keys(map).sort().map(function(dt) {
+      const d = map[dt];
+      const avgU = d.boardsU > 0 ? (d.sumU / d.boardsU) : 0;
+      const avgS = d.boardsS > 0 ? (d.sumS / d.boardsS) : 0;
+      const avgD = d.bds > 0 ? (d.sumD / d.bds) : 0;
+      const lossPct = avgU > 0 ? ((avgD / avgU) * 100) : (d.reports > 0 ? (d.pctSum / d.reports) : 0);
+      return { date: dt, bds: d.bds, avgU: avgU, avgS: avgS, avgD: avgD, sumD: d.sumD, sticks: d.sticks, dust: d.dust, lossPct: lossPct };
+    });
+
+    const totBds = days.reduce(function(a, x) { return a + x.bds; }, 0);
+    const totSumD = days.reduce(function(a, x) { return a + x.sumD; }, 0);
+    const totAvgD = totBds > 0 ? (totSumD / totBds) : 0;
+    const uDays = days.filter(function(x) { return x.avgU > 0; });
+    const sDays = days.filter(function(x) { return x.avgS > 0; });
+    const totAvgU = uDays.length ? (uDays.reduce(function(a, x) { return a + x.avgU; }, 0) / uDays.length) : 0;
+    const totAvgS = sDays.length ? (sDays.reduce(function(a, x) { return a + x.avgS; }, 0) / sDays.length) : 0;
+    const totLossPct = totAvgU > 0 ? ((totAvgD / totAvgU) * 100) : (days.length ? (days.reduce(function(a, x) { return a + x.lossPct; }, 0) / days.length) : 0);
+    const totYieldPct = totAvgU > 0 ? ((totAvgS / totAvgU) * 100) : Math.max(0, 100 - totLossPct);
+
+    const W = 1080;
+    const rowH = 38;
+    const tblRows = Math.max(1, days.length);
+    const H = Math.max(1060, 860 + tblRows * rowH);
+    const c = document.createElement('canvas');
+    const _dpi = 2.5;
+    c.width = W * _dpi;
+    c.height = H * _dpi;
+    const ctx = c.getContext('2d');
+    ctx.scale(_dpi, _dpi);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    function roundRect(x, y, w, h, r, fill, stroke, lw) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.3; ctx.stroke(); }
+    }
+
+    ctx.fillStyle = '#eef4fa';
+    ctx.fillRect(0, 0, W, H);
+    roundRect(24, 20, W - 48, H - 40, 18, '#ffffff', '#cbd5e1', 1.5);
+
+    const hGrad = ctx.createLinearGradient(24, 20, W - 24, 148);
+    hGrad.addColorStop(0, '#06203d');
+    hGrad.addColorStop(1, '#0d4072');
+    roundRect(24, 20, W - 48, 130, 18, hGrad, null);
+    ctx.fillStyle = '#093158';
+    ctx.fillRect(24, 110, W - 48, 40);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 28px Arial';
+    ctx.fillText('SANDING STICKS & DUST WEIGHT', 50, 62);
+    ctx.fillText('DAILY AVERAGE REPORT', 50, 96);
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = 'bold 13px Arial';
+    ctx.fillText('QUALITY CONTROL  •  ' + avgLabel + ' COMPILED  •  SOP: KMI-QC-005', 50, 135);
+
+    if (typeof drawKmiCanvasHeaderLogo === 'function') await drawKmiCanvasHeaderLogo(ctx, W - 340, 40, 132, 54);
+    roundRect(W - 196, 40, 148, 54, 8, 'rgba(255,255,255,0.10)', '#7dd3fc', 1.2);
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = 'bold 10px Arial';
+    ctx.fillText('PERIOD:', W - 182, 58);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 14px Arial';
+    ctx.fillText(String((state && state.label) || avgLabel).slice(0, 18), W - 182, 82);
+
+    // 3 KPI Summary Cards
+    let y = 172;
+    const gap = 16, kW = (W - 96 - gap * 2) / 3, kH = 110;
+    const kpis = [
+      { title: 'DAYS / BOARDS', val: days.length + ' Days', sub: 'Total Boards: ' + totBds + ' | Avg Unsand: ' + totAvgU.toFixed(2) + ' kg', col: '#0f172a' },
+      { title: 'SANDED NET AVG / BD', val: totAvgS.toFixed(2) + ' kg', sub: 'Yield: ' + totYieldPct.toFixed(2) + '%', col: '#047857' },
+      { title: avgLabel + ' WASTAGE / BD', val: totAvgD.toFixed(2) + ' kg', sub: 'Avg Loss: ' + totLossPct.toFixed(2) + '% | Total: ' + totSumD.toFixed(1) + ' kg', col: '#b45309' }
+    ];
+    kpis.forEach(function(k, i) {
+      const kx = 48 + i * (kW + gap);
+      roundRect(kx, y, kW, kH, 11, '#f8fafc', '#cbd5e1', 1.2);
+      ctx.fillStyle = '#475569'; ctx.font = 'bold 11px Arial'; ctx.fillText(k.title, kx + 18, y + 26);
+      ctx.fillStyle = k.col; ctx.font = 'bold 28px Arial'; ctx.fillText(k.val, kx + 18, y + 66);
+      ctx.fillStyle = '#475569'; ctx.font = '11.5px Arial'; ctx.fillText(k.sub, kx + 18, y + 92);
+    });
+
+    // Daily Average Table (1 row per date)
+    y += kH + 26;
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 15.5px Arial';
+    ctx.fillText('DAY-BY-DAY AVERAGE (' + days.length + ' DAYS)', 48, y);
+    y += 10;
+    roundRect(48, y, W - 96, 38, 8, '#0c2d52', null);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 12px Arial';
+    const cols = [150, 310, 460, 610, 770, 930];
+    ['DATE', 'BOARDS', 'UNSAND AVG', 'SANDED AVG', 'DAILY AVG / BD', 'LOSS %'].forEach(function(h, i) {
+      ctx.fillText(h, cols[i], y + 24);
+    });
+    y += 38;
+
+    if (!days.length) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '14px Arial';
+      ctx.fillText('No sanding dust records found for selected period.', W / 2, y + 26);
+      y += rowH;
+    } else {
+      days.forEach(function(d, idx) {
+        ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+        ctx.fillRect(48, y, W - 96, rowH);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(48, y + rowH); ctx.lineTo(W - 48, y + rowH); ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13.5px Arial';
+        ctx.fillText(_fmtSandingDateDot(d.date), cols[0], y + 24);
+        ctx.font = '13px Arial'; ctx.fillStyle = '#334155';
+        ctx.fillText(String(d.bds), cols[1], y + 24);
+        ctx.fillText(d.avgU > 0 ? d.avgU.toFixed(2) + ' kg' : '—', cols[2], y + 24);
+        ctx.fillText(d.avgS > 0 ? d.avgS.toFixed(2) + ' kg' : '—', cols[3], y + 24);
+        ctx.font = 'bold 13.5px Arial'; ctx.fillStyle = '#0c2d52';
+        ctx.fillText(d.avgD.toFixed(2) + ' kg/bd', cols[4], y + 24);
+        ctx.font = 'bold 13px Arial'; ctx.fillStyle = '#b45309';
+        ctx.fillText(d.lossPct.toFixed(2) + '%', cols[5], y + 24);
+        y += rowH;
+      });
+    }
+
+    // Bottom Yellow WEEKLY AVG / MONTHLY AVG Summary Row
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(48, y, W - 96, 46);
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(48, y, W - 96, 46);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13.5px Arial';
+    ctx.fillText(avgLabel, cols[0], y + 28);
+    ctx.fillText(String(totBds), cols[1], y + 28);
+    ctx.fillText(totAvgU > 0 ? totAvgU.toFixed(2) + ' kg' : '—', cols[2], y + 28);
+    ctx.fillText(totAvgS > 0 ? totAvgS.toFixed(2) + ' kg' : '—', cols[3], y + 28);
+    ctx.fillStyle = '#92400e';
+    ctx.fillText(totAvgD.toFixed(2) + ' kg/bd', cols[4], y + 28);
+    ctx.fillText(totLossPct.toFixed(2) + '%', cols[5], y + 28);
+    ctx.textAlign = 'left';
+
+    // Daily Average Bar Chart
+    y += 72;
+    const chartH = Math.max(210, H - y - 70);
+    roundRect(48, y, W - 96, chartH, 12, '#f8fafc', '#cbd5e1', 1.2);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 14px Arial';
+    ctx.fillText('Daily Average Wastage Trend (kg/bd)', 68, y + 28);
+
+    const pL = 68, pR = W - 70, pT = y + 54, pB = y + chartH - 42;
+    const pW = pR - pL, pH = pB - pT;
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
+
+    if (days.length) {
+      const maxVal = Math.max(1, days.reduce(function(mx, d) { return Math.max(mx, d.avgD); }, 0) * 1.2);
+      const slotW = pW / days.length;
+      const barW = Math.min(46, Math.max(12, slotW * 0.65));
+      days.forEach(function(d, i) {
+        const bh = Math.max(4, (d.avgD / maxVal) * pH);
+        const bx = pL + i * slotW + (slotW - barW) / 2;
+        const by = pB - bh;
+        roundRect(bx, by, barW, bh, 4, '#0d4072', null);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px Arial';
+        ctx.fillText(d.avgD.toFixed(2), bx + barW / 2, by - 6);
+        ctx.fillStyle = '#475569'; ctx.font = '9.5px Arial';
+        ctx.fillText(_fmtSandingDateDot(d.date).slice(0, 5), bx + barW / 2, pB + 16);
+      });
+      ctx.textAlign = 'left';
+    }
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '10.5px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('KMI Board Industries — Daily Average Sanding Report (' + avgLabel + ')', W / 2, H - 34);
+    ctx.textAlign = 'left';
+    return c;
+  }
   async function downloadRepSandingPDF() {
     if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('sanding', 'Sanding Report PDF')) return;
   if (typeof getReportPerm === 'function' && getReportPerm('sanding') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
-    const data = getBoardWeightComparisonData(true);
-    const canvas = await buildSandingFullYieldCanvas(data);
+    const state = getFilteredRepSanding();
+    const useDailyAvg = _isSandingDailyAvgMode(state);
+    const data = useDailyAvg ? null : getBoardWeightComparisonData(true);
+    const canvas = useDailyAvg ? await buildSandingDailyAvgCanvas(state) : await buildSandingFullYieldCanvas(data);
     const blob = buildPdfBlobFromCanvases([canvas]);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'KMI_Sanding_Yield_Report_' + (data.date || todayStr) + '.pdf';
+    a.download = (useDailyAvg ? 'KMI_Sanding_Daily_Avg_' : 'KMI_Sanding_Yield_Report_') + ((data && data.date) || todayStr) + '.pdf';
     a.click();
-    KMIToast('📄 Sanding Sticks and Dust Weight Report PDF downloaded.');
+    KMIToast(useDailyAvg ? '📄 Sanding Daily Average Report PDF downloaded.' : '📄 Sanding Sticks and Dust Weight Report PDF downloaded.');
   }
   async function downloadRepSandingJPEG() {
     if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('sanding', 'Sanding Report JPEG')) return;
   if (typeof getReportPerm === 'function' && getReportPerm('sanding') === 'none') { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
-    const data = getBoardWeightComparisonData(true);
-    const canvas = await buildSandingFullYieldCanvas(data);
-    const items = await canvasesToJpegFiles([canvas], 'KMI_Sanding_Yield_Report_' + (data.date || todayStr));
+    const state = getFilteredRepSanding();
+    const useDailyAvg = _isSandingDailyAvgMode(state);
+    const data = useDailyAvg ? null : getBoardWeightComparisonData(true);
+    const canvas = useDailyAvg ? await buildSandingDailyAvgCanvas(state) : await buildSandingFullYieldCanvas(data);
+    const items = await canvasesToJpegFiles([canvas], (useDailyAvg ? 'KMI_Sanding_Daily_Avg_' : 'KMI_Sanding_Yield_Report_') + ((data && data.date) || todayStr));
     await triggerSequentialDownloads(items);
-    KMIToast('🖼 Sanding Sticks and Dust Weight Report JPEG downloaded.');
+    KMIToast(useDailyAvg ? '🖼 Sanding Daily Average Report JPEG downloaded.' : '🖼 Sanding Sticks and Dust Weight Report JPEG downloaded.');
   }
   function exportRepSandingExcel() {
     if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('sanding', 'Sanding Report Excel')) return;
@@ -40425,8 +40681,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   async function shareRepSandingWhatsApp(fmt) {
     if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('sanding', 'Sanding Report WhatsApp')) return;
     const state = getFilteredRepSanding();
-    const data = getBoardWeightComparisonData(true);
-    const pages = [await buildSandingFullYieldCanvas(data)];
+    const useDailyAvg = _isSandingDailyAvgMode(state);
+    const data = useDailyAvg ? null : getBoardWeightComparisonData(true);
+    const pages = [useDailyAvg ? await buildSandingDailyAvgCanvas(state) : await buildSandingFullYieldCanvas(data)];
     const txt = '*🪚 KMI SANDING STICKS AND DUST WEIGHT REPORT (' + state.label + ' | ' + state.effShift + ')*\nReports: ' + state.records.length + ' | Samples: ' + state.samples.length;
     if (fmt === 'pdf') {
       const blob = buildPdfBlobFromCanvases(pages);
