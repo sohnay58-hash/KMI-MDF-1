@@ -9461,7 +9461,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <div class="f-group">
             <label>Report View Mode</label>
             <select id="repSndViewMode" onchange="renderConsolidatedReport()">
-              <option value="SUMMARY">Shift / Report Summary</option>
+              <option value="SUMMARY">Day-by-Day Avg + Weekly/Monthly Avg (Auto)</option>
+              <option value="DAILY_COMPILED">Day-by-Day Avg + Period Avg</option>
+              <option value="SHIFT">Shift / Report Summary</option>
               <option value="SAMPLE">Sample-Wise Detail (S-1, S-2...)</option>
             </select>
           </div>
@@ -23111,17 +23113,51 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           '<div><span>Shift / Thick Filter</span><strong style="color:var(--accent);">' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter) + ' • ' + (effThick === 'ALL' ? 'All mm' : effThick + 'mm') + '</strong></div>' +
           '<div><span>Latest SS / Swell 2h</span><strong style="color:var(--emerald);">' + (latest2 ? ((latest2.ss || '-') + ' | ' + (latest2.ts2 || '-')) : '—') + '</strong></div>';
 
-        thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thickness</th><th>Screw (F / E)</th><th>Toluene</th><th>Soundness (≥0.80)</th><th>Swell 2h / 24h</th><th>Absorb 2h / 24h</th><th class="no-print">Full Report</th></tr>';
-        tbody.innerHTML = f2.length ? f2.slice().reverse().map(function(r) {
-          const dt = r.d || r.date || '-';
-          const sh = r.sh || r.shift || '-';
-          const th = r.th || r.thickness || '-';
-          const rid = escapeHtml(String(r.id != null ? r.id : ''));
-          const idx = qc2Records.indexOf(r);
-          const swTxt = (r.ts2 || '-') + ' / ' + (r.ts24 || '-');
-          const waTxt = (r.wa2 || '-') + ' / ' + (r.wa24 || '-');
-          return '<tr><td><strong>' + escapeHtml(dt) + '</strong></td><td>' + escapeHtml(sh) + '</td><td>' + escapeHtml(th) + ' mm</td><td>' + escapeHtml(r.sf || '-') + ' / ' + escapeHtml(r.se || '-') + '</td><td>' + escapeHtml(r.tol || '-') + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.ss || '-') + '</td><td style="color:var(--amber);">' + escapeHtml(swTxt) + '</td><td style="color:var(--accent);">' + escapeHtml(waTxt) + '</td><td class="no-print"><button type="button" class="btn-success btn-xs" onclick="shareQcPhysReportWhatsApp(\'' + rid + '\', ' + idx + ')">📲 Full KMI-QC-004</button></td></tr>';
-        }).join('') : '<tr><td colspan="9">No QC surface reports for selected date / shift / thickness filter.</td></tr>';
+        const _surfPeriodEl = document.getElementById('repPeriod');
+        const _surfPeriodVal = _surfPeriodEl ? _surfPeriodEl.value : '';
+        const _surfIsCompiled = (_surfPeriodVal === 'weekly' || _surfPeriodVal === 'monthly');
+        const _surfCompiledLabel = _surfPeriodVal === 'weekly' ? 'WEEKLY AVG' : 'MONTHLY AVG';
+        const _surfAvgShort = _surfPeriodVal === 'weekly' ? 'Weekly Avg' : 'Monthly Avg';
+        if (_surfIsCompiled) {
+          const _sDays = _qcGroupByDate(f2, 'd');
+          thead.innerHTML = '<tr><th>Date</th><th>Tests</th><th>Screw (F / E)</th><th>Toluene</th><th>Soundness (≥0.80)</th><th>Swell 2h / 24h</th><th>Absorb 2h / 24h</th><th class="no-print">Individual Sample Reports</th></tr>';
+          if (!_sDays.length) {
+            tbody.innerHTML = '<tr><td colspan="8">No QC surface reports for selected period / filter.</td></tr>';
+          } else {
+            const _sRowsHtml = _sDays.slice().reverse().map(function(g) {
+              const rs = g.rows;
+              const sf = _qcAvgNum(rs.map(function(x) { return x.sf; }));
+              const se = _qcAvgNum(rs.map(function(x) { return x.se; }));
+              const tol = _qcAvgNum(rs.map(function(x) { return x.tol; }));
+              const ss = _qcAvgNum(rs.map(function(x) { return x.ss; }));
+              const ts2 = _qcAvgNum(rs.map(function(x) { return x.ts2; }));
+              const ts24 = _qcAvgNum(rs.map(function(x) { return x.ts24; }));
+              const wa2 = _qcAvgNum(rs.map(function(x) { return x.wa2; }));
+              const wa24 = _qcAvgNum(rs.map(function(x) { return x.wa24; }));
+              const btns = rs.map(function(r) {
+                const rid = escapeHtml(String(r.id != null ? r.id : ''));
+                const idx = qc2Records.indexOf(r);
+                const shShort = String(r.sh || r.shift || 'S').replace(/Shift/i, '').trim();
+                return '<button type="button" class="btn-success btn-xs" style="margin:1px;" onclick="shareQcPhysReportWhatsApp(\'' + rid + '\', ' + idx + ')">' + escapeHtml(shShort + ' ' + (r.th || '') + 'mm') + '</button>';
+              }).join(' ');
+              return '<tr><td><strong>' + escapeHtml(g.date) + '</strong></td><td><span class="badge b-cyan">' + rs.length + '</span></td><td>' + _qcFmt(sf, 0) + ' / ' + _qcFmt(se, 0) + '</td><td>' + _qcFmt(tol, 0) + '</td><td style="color:var(--emerald);font-weight:700;">' + _qcFmt(ss, 2) + '</td><td style="color:var(--amber);">' + _qcFmt(ts2, 2) + ' / ' + _qcFmt(ts24, 2) + '</td><td style="color:var(--accent);">' + _qcFmt(wa2, 2) + ' / ' + _qcFmt(wa24, 2) + '</td><td class="no-print" style="white-space:normal;">' + btns + '</td></tr>';
+            }).join('');
+            const _mRow = '<tr style="' + _qcDailyCompiledBarStyle() + '"><td>' + _surfCompiledLabel + '</td><td>' + _sDays.length + 'd / ' + f2.length + 't</td><td>' + _qcFmt(_qcAvgNum(f2.map(function(x) { return x.sf; })), 0) + ' / ' + _qcFmt(_qcAvgNum(f2.map(function(x) { return x.se; })), 0) + '</td><td>' + _qcFmt(_qcAvgNum(f2.map(function(x) { return x.tol; })), 0) + '</td><td style="color:var(--emerald);">' + _qcFmt(_qcAvgNum(f2.map(function(x) { return x.ss; })), 2) + '</td><td style="color:var(--amber);">' + _qcFmt(_qcAvgNum(f2.map(function(x) { return x.ts2; })), 2) + ' / ' + _qcFmt(_qcAvgNum(f2.map(function(x) { return x.ts24; })), 2) + '</td><td style="color:var(--accent);">' + _qcFmt(_qcAvgNum(f2.map(function(x) { return x.wa2; })), 2) + ' / ' + _qcFmt(_qcAvgNum(f2.map(function(x) { return x.wa24; })), 2) + '</td><td class="no-print">' + _surfAvgShort + '</td></tr>';
+            tbody.innerHTML = _sRowsHtml + _mRow;
+          }
+        } else {
+          thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thickness</th><th>Screw (F / E)</th><th>Toluene</th><th>Soundness (≥0.80)</th><th>Swell 2h / 24h</th><th>Absorb 2h / 24h</th><th class="no-print">Full Report</th></tr>';
+          tbody.innerHTML = f2.length ? f2.slice().reverse().map(function(r) {
+            const dt = r.d || r.date || '-';
+            const sh = r.sh || r.shift || '-';
+            const th = r.th || r.thickness || '-';
+            const rid = escapeHtml(String(r.id != null ? r.id : ''));
+            const idx = qc2Records.indexOf(r);
+            const swTxt = (r.ts2 || '-') + ' / ' + (r.ts24 || '-');
+            const waTxt = (r.wa2 || '-') + ' / ' + (r.wa24 || '-');
+            return '<tr><td><strong>' + escapeHtml(dt) + '</strong></td><td>' + escapeHtml(sh) + '</td><td>' + escapeHtml(th) + ' mm</td><td>' + escapeHtml(r.sf || '-') + ' / ' + escapeHtml(r.se || '-') + '</td><td>' + escapeHtml(r.tol || '-') + '</td><td style="color:var(--emerald);font-weight:700;">' + escapeHtml(r.ss || '-') + '</td><td style="color:var(--amber);">' + escapeHtml(swTxt) + '</td><td style="color:var(--accent);">' + escapeHtml(waTxt) + '</td><td class="no-print"><button type="button" class="btn-success btn-xs" onclick="shareQcPhysReportWhatsApp(\'' + rid + '\', ' + idx + ')">📲 Full KMI-QC-004</button></td></tr>';
+          }).join('') : '<tr><td colspan="9">No QC surface reports for selected date / shift / thickness filter.</td></tr>';
+        }
 
         chartLabels = f2.length ? f2.map(function(x) { return String(x.d || x.date || '').slice(5); }) : ['No Data'];
         chartDatasets = [
@@ -23165,12 +23201,39 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           '<div><span>Shift Filter</span><strong style="color:var(--accent);">' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter + ' Shift') + '</strong></div>' +
           '<div><span>Avg Moisture % (Target &lt; 50%)</span><strong style="color:' + (woodTargetOk ? 'var(--emerald)' : 'var(--rose)') + ';">' + meanMoist + '% (' + (woodTargetOk ? 'OK' : 'HIGH') + ')</strong></div>';
 
-        thead.innerHTML = '<tr><th>Date</th><th>Dept / Shift</th><th>Analyst</th><th>Samples</th><th>Overall Avg %</th><th>Target (&lt; 50%)</th><th>Remarks</th></tr>';
-        tbody.innerHTML = fWood.length ? fWood.slice().reverse().map(function(r) {
-          const mv = Number(r.overallAvg || 0);
-          const mok = mv < 50;
-          return '<tr><td><strong>' + escapeHtml(r.date || '-') + '</strong></td><td>' + escapeHtml((r.dept || 'MDF-1') + ' / ' + (r.shift || 'Day')) + '</td><td>' + escapeHtml(r.analyst || '-') + '</td><td>' + (r.totalSamples || 0) + '</td><td><span class="badge ' + (mok ? 'b-green' : 'b-amber') + '">' + mv.toFixed(2) + '%</span></td><td><span class="badge ' + (mok ? 'b-green' : 'b-rose') + '">' + (mok ? 'OK' : 'HIGH') + '</span></td><td style="text-align:left;">' + escapeHtml(r.remarks || '-') + '</td></tr>';
-        }).join('') : '<tr><td colspan="7">No wood moisture records for selected date / shift filter.</td></tr>';
+        const _woodPeriodEl = document.getElementById('repPeriod');
+        const _woodPeriodVal = _woodPeriodEl ? _woodPeriodEl.value : '';
+        const _woodIsCompiled = (_woodPeriodVal === 'weekly' || _woodPeriodVal === 'monthly');
+        const _woodCompiledLabel = _woodPeriodVal === 'weekly' ? 'WEEKLY AVG' : 'MONTHLY AVG';
+        const _woodAvgShort = _woodPeriodVal === 'weekly' ? 'Weekly Avg' : 'Monthly Avg';
+        if (_woodIsCompiled) {
+          const _wDays = _qcGroupByDate(fWood, 'date');
+          thead.innerHTML = '<tr><th>Date</th><th>Reports</th><th>Total Samples</th><th>Daily Avg %</th><th>Target (&lt; 50%)</th><th class="no-print">Individual Samples</th></tr>';
+          if (!_wDays.length) {
+            tbody.innerHTML = '<tr><td colspan="6">No wood moisture records for selected period / filter.</td></tr>';
+          } else {
+            const _wRowsHtml = _wDays.slice().reverse().map(function(g) {
+              const rs = g.rows;
+              const dSmp = rs.reduce(function(a, x) { return a + (Number(x.totalSamples || 0)); }, 0);
+              const dAvg = _qcAvgNum(rs.map(function(x) { return x.overallAvg; }));
+              const ok = dAvg != null && dAvg < 50;
+              const badges = rs.map(function(r) {
+                return '<span class="badge b-cyan" style="margin:1px;">' + escapeHtml((r.shift || 'Day') + ': ' + Number(r.overallAvg || 0).toFixed(2) + '% (' + (r.totalSamples || 0) + ')') + '</span>';
+              }).join(' ');
+              return '<tr><td><strong>' + escapeHtml(g.date) + '</strong></td><td>' + rs.length + '</td><td>' + dSmp + '</td><td><span class="badge ' + (ok ? 'b-green' : 'b-amber') + '">' + _qcFmt(dAvg, 2) + '%</span></td><td><span class="badge ' + (ok ? 'b-green' : 'b-rose') + '">' + (ok ? 'OK' : 'HIGH') + '</span></td><td class="no-print" style="white-space:normal;">' + badges + '</td></tr>';
+            }).join('');
+            const _wTotOk = Number(meanMoist) < 50;
+            const _wMRow = '<tr style="' + _qcDailyCompiledBarStyle() + '"><td>' + _woodCompiledLabel + '</td><td>' + _wDays.length + 'd / ' + fWood.length + 'r</td><td>' + totSamples + '</td><td><span class="badge ' + (_wTotOk ? 'b-green' : 'b-amber') + '">' + meanMoist + '%</span></td><td><span class="badge ' + (_wTotOk ? 'b-green' : 'b-rose') + '">' + (_wTotOk ? 'OK' : 'HIGH') + '</span></td><td class="no-print">' + _woodAvgShort + '</td></tr>';
+            tbody.innerHTML = _wRowsHtml + _wMRow;
+          }
+        } else {
+          thead.innerHTML = '<tr><th>Date</th><th>Dept / Shift</th><th>Analyst</th><th>Samples</th><th>Overall Avg %</th><th>Target (&lt; 50%)</th><th>Remarks</th></tr>';
+          tbody.innerHTML = fWood.length ? fWood.slice().reverse().map(function(r) {
+            const mv = Number(r.overallAvg || 0);
+            const mok = mv < 50;
+            return '<tr><td><strong>' + escapeHtml(r.date || '-') + '</strong></td><td>' + escapeHtml((r.dept || 'MDF-1') + ' / ' + (r.shift || 'Day')) + '</td><td>' + escapeHtml(r.analyst || '-') + '</td><td>' + (r.totalSamples || 0) + '</td><td><span class="badge ' + (mok ? 'b-green' : 'b-amber') + '">' + mv.toFixed(2) + '%</span></td><td><span class="badge ' + (mok ? 'b-green' : 'b-rose') + '">' + (mok ? 'OK' : 'HIGH') + '</span></td><td style="text-align:left;">' + escapeHtml(r.remarks || '-') + '</td></tr>';
+          }).join('') : '<tr><td colspan="7">No wood moisture records for selected date / shift filter.</td></tr>';
+        }
 
         chartLabels = fWood.length ? fWood.map(function(r) { return String(r.date || '').slice(5); }) : ['No Data'];
         const cwData = fWood.map(function(r) { return Number(r.overallAvg || 0); });
@@ -23213,13 +23276,48 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           '<div><span>Shift / Thick Filter</span><strong style="color:var(--accent);">' + (qcShiftFilter === 'ALL' ? 'All Shifts' : qcShiftFilter) + ' • ' + (effThick === 'ALL' ? 'All mm' : effThick + 'mm') + '</strong></div>' +
           '<div><span>Latest Density / BS</span><strong style="color:var(--emerald);">' + (f1.length ? (f1[f1.length - 1].den + ' kg/m³ | ' + f1[f1.length - 1].bs + ' N/mm²') : '—') + '</strong></div>';
 
-        thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thickness</th><th>Analyst</th><th>Density (670–725)</th><th>BS (≥20.0)</th><th>IB (≥0.50)</th><th>Moist (3.5–6.5%)</th><th>Target</th><th class="no-print">Full Report</th></tr>';
-        tbody.innerHTML = f1.length ? f1.slice().reverse().map(function(r) {
-          const rid = escapeHtml(String(r.id != null ? r.id : ''));
-          const dV = parseFloat(r.den) || 0, bV = parseFloat(r.bs) || 0, iV = parseFloat(r.ib) || 0, mV = parseFloat(String(r.mo || '').replace('%', '')) || 0;
-          const ok = dV >= 670 && dV <= 725 && bV >= 20 && iV >= 0.50 && mV >= 3.5 && mV <= 6.5;
-          return '<tr><td><strong>' + escapeHtml(r.d) + '</strong></td><td>' + escapeHtml(r.sh) + '</td><td>' + escapeHtml(r.th) + ' mm</td><td>' + escapeHtml(r.analyst || '-') + '</td><td style="color:' + (dV >= 670 && dV <= 725 ? 'var(--emerald)' : 'var(--rose)') + ';font-weight:700;">' + escapeHtml(r.den) + '</td><td style="color:' + (bV >= 20 ? 'var(--emerald)' : 'var(--rose)') + ';font-weight:700;">' + escapeHtml(r.bs) + '</td><td style="color:' + (iV >= 0.50 ? 'var(--emerald)' : 'var(--rose)') + ';">' + escapeHtml(r.ib) + '</td><td style="color:' + (mV >= 3.5 && mV <= 6.5 ? 'var(--accent)' : 'var(--amber)') + ';">' + escapeHtml(r.mo) + '</td><td><span class="badge ' + (ok ? 'b-green' : 'b-amber') + '">' + (ok ? 'PASS' : 'CHECK') + '</span></td><td class="no-print"><button type="button" class="btn-success btn-xs" onclick="shareQcMechReportWhatsApp(\'' + rid + '\', ' + qc1Records.indexOf(r) + ')">📲 Full KMI-QC-003</button></td></tr>';
-        }).join('') : '<tr><td colspan="10">No QC mechanical test records for selected filter.</td></tr>';
+        const _mechPeriodEl = document.getElementById('repPeriod');
+        const _mechPeriodVal = _mechPeriodEl ? _mechPeriodEl.value : '';
+        const _mechIsCompiled = (_mechPeriodVal === 'weekly' || _mechPeriodVal === 'monthly');
+        const _mechCompiledLabel = _mechPeriodVal === 'weekly' ? 'WEEKLY AVG' : 'MONTHLY AVG';
+        const _mechAvgShort = _mechPeriodVal === 'weekly' ? 'Weekly Avg' : 'Monthly Avg';
+        if (_mechIsCompiled) {
+          const _mDays = _qcGroupByDate(f1, 'd');
+          thead.innerHTML = '<tr><th>Date</th><th>Tests</th><th>Density (670–725)</th><th>BS (≥20.0)</th><th>IB (≥0.50)</th><th>Moist (3.5–6.5%)</th><th>Target</th><th class="no-print">Individual Sample Reports</th></tr>';
+          if (!_mDays.length) {
+            tbody.innerHTML = '<tr><td colspan="8">No QC mechanical test records for selected period / filter.</td></tr>';
+          } else {
+            const _mRowsHtml = _mDays.slice().reverse().map(function(g) {
+              const rs = g.rows;
+              const dV = _qcAvgNum(rs.map(function(x) { return x.den; })) || 0;
+              const bV = _qcAvgNum(rs.map(function(x) { return x.bs; })) || 0;
+              const iV = _qcAvgNum(rs.map(function(x) { return x.ib; })) || 0;
+              const mV = _qcAvgNum(rs.map(function(x) { return x.mo; })) || 0;
+              const ok = dV >= 670 && dV <= 725 && bV >= 20 && iV >= 0.50 && mV >= 3.5 && mV <= 6.5;
+              const btns = rs.map(function(r) {
+                const rid = escapeHtml(String(r.id != null ? r.id : ''));
+                const shShort = String(r.sh || r.shift || 'S').replace(/Shift/i, '').trim();
+                return '<button type="button" class="btn-success btn-xs" style="margin:1px;" onclick="shareQcMechReportWhatsApp(\'' + rid + '\', ' + qc1Records.indexOf(r) + ')">' + escapeHtml(shShort + ' ' + (r.th || '') + 'mm') + '</button>';
+              }).join(' ');
+              return '<tr><td><strong>' + escapeHtml(g.date) + '</strong></td><td><span class="badge b-cyan">' + rs.length + '</span></td><td style="color:' + (dV >= 670 && dV <= 725 ? 'var(--emerald)' : 'var(--rose)') + ';font-weight:700;">' + _qcFmt(dV, 1) + '</td><td style="color:' + (bV >= 20 ? 'var(--emerald)' : 'var(--rose)') + ';font-weight:700;">' + _qcFmt(bV, 2) + '</td><td style="color:' + (iV >= 0.50 ? 'var(--emerald)' : 'var(--rose)') + ';">' + _qcFmt(iV, 2) + '</td><td style="color:' + (mV >= 3.5 && mV <= 6.5 ? 'var(--accent)' : 'var(--amber)') + ';">' + _qcFmt(mV, 2) + '%</td><td><span class="badge ' + (ok ? 'b-green' : 'b-amber') + '">' + (ok ? 'PASS' : 'CHECK') + '</span></td><td class="no-print" style="white-space:normal;">' + btns + '</td></tr>';
+            }).join('');
+            const _md = _qcAvgNum(f1.map(function(x) { return x.den; })) || 0;
+            const _mb = _qcAvgNum(f1.map(function(x) { return x.bs; })) || 0;
+            const _mi = _qcAvgNum(f1.map(function(x) { return x.ib; })) || 0;
+            const _mm = _qcAvgNum(f1.map(function(x) { return x.mo; })) || 0;
+            const _mok = _md >= 670 && _md <= 725 && _mb >= 20 && _mi >= 0.50 && _mm >= 3.5 && _mm <= 6.5;
+            const _mRow = '<tr style="' + _qcDailyCompiledBarStyle() + '"><td>' + _mechCompiledLabel + '</td><td>' + _mDays.length + 'd / ' + f1.length + 't</td><td style="color:' + (_md >= 670 && _md <= 725 ? 'var(--emerald)' : 'var(--rose)') + ';">' + _qcFmt(_md, 1) + '</td><td style="color:' + (_mb >= 20 ? 'var(--emerald)' : 'var(--rose)') + ';">' + _qcFmt(_mb, 2) + '</td><td style="color:' + (_mi >= 0.50 ? 'var(--emerald)' : 'var(--rose)') + ';">' + _qcFmt(_mi, 2) + '</td><td style="color:var(--accent);">' + _qcFmt(_mm, 2) + '%</td><td><span class="badge ' + (_mok ? 'b-green' : 'b-amber') + '">' + (_mok ? 'PASS' : 'CHECK') + '</span></td><td class="no-print">' + _mechAvgShort + '</td></tr>';
+            tbody.innerHTML = _mRowsHtml + _mRow;
+          }
+        } else {
+          thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thickness</th><th>Analyst</th><th>Density (670–725)</th><th>BS (≥20.0)</th><th>IB (≥0.50)</th><th>Moist (3.5–6.5%)</th><th>Target</th><th class="no-print">Full Report</th></tr>';
+          tbody.innerHTML = f1.length ? f1.slice().reverse().map(function(r) {
+            const rid = escapeHtml(String(r.id != null ? r.id : ''));
+            const dV = parseFloat(r.den) || 0, bV = parseFloat(r.bs) || 0, iV = parseFloat(r.ib) || 0, mV = parseFloat(String(r.mo || '').replace('%', '')) || 0;
+            const ok = dV >= 670 && dV <= 725 && bV >= 20 && iV >= 0.50 && mV >= 3.5 && mV <= 6.5;
+            return '<tr><td><strong>' + escapeHtml(r.d) + '</strong></td><td>' + escapeHtml(r.sh) + '</td><td>' + escapeHtml(r.th) + ' mm</td><td>' + escapeHtml(r.analyst || '-') + '</td><td style="color:' + (dV >= 670 && dV <= 725 ? 'var(--emerald)' : 'var(--rose)') + ';font-weight:700;">' + escapeHtml(r.den) + '</td><td style="color:' + (bV >= 20 ? 'var(--emerald)' : 'var(--rose)') + ';font-weight:700;">' + escapeHtml(r.bs) + '</td><td style="color:' + (iV >= 0.50 ? 'var(--emerald)' : 'var(--rose)') + ';">' + escapeHtml(r.ib) + '</td><td style="color:' + (mV >= 3.5 && mV <= 6.5 ? 'var(--accent)' : 'var(--amber)') + ';">' + escapeHtml(r.mo) + '</td><td><span class="badge ' + (ok ? 'b-green' : 'b-amber') + '">' + (ok ? 'PASS' : 'CHECK') + '</span></td><td class="no-print"><button type="button" class="btn-success btn-xs" onclick="shareQcMechReportWhatsApp(\'' + rid + '\', ' + qc1Records.indexOf(r) + ')">📲 Full KMI-QC-003</button></td></tr>';
+          }).join('') : '<tr><td colspan="10">No QC mechanical test records for selected filter.</td></tr>';
+        }
 
         chartLabels = f1.length ? f1.map(function(x) { return String(x.d || '').slice(5); }) : ['No Data'];
         const cDenArr = f1.length ? f1.map(function(x) { return parseFloat(x.den) || 0; }) : [];
@@ -23336,16 +23434,58 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           { label: 'Patti (kg)', data: cS.map(function(s) { return Number(s.sticks.toFixed(2)); }), backgroundColor: 'rgba(245,158,11,0.8)', borderRadius: 5 }
         ];
       } else {
-        thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thick</th><th>Batch / Mode</th><th>Samples</th><th>Boards</th><th>Patti (kg)</th><th>Dust (kg)</th><th>Total (kg)</th><th>Shift %</th></tr>';
-        tbody.innerHTML = fSnd.length ? fSnd.slice().reverse().map(function(r) {
-          return '<tr><td><strong>' + escapeHtml(r.date) + '</strong></td><td>' + escapeHtml(r.shift || '-') + '</td><td>' + escapeHtml(r.prodThick ? r.prodThick + ' mm' : '-') + '</td><td>' + escapeHtml((r.batch || '-') + ' / ' + (r.mode || '-')) + '</td><td>' + (r.bundleCount || 0) + '</td><td>' + (r.totalBoards || 0) + '</td><td>' + Number(r.sticks || 0).toFixed(2) + '</td><td>' + Number(r.dust || 0).toFixed(2) + '</td><td style="color:var(--rose);font-weight:700;">' + Number(r.total || 0).toFixed(2) + '</td><td><span class="badge b-amber">' + Number(r.avgShiftPct || 0).toFixed(2) + '%</span></td></tr>';
-        }).join('') : '<tr><td colspan="10">No sanding wastage records for selected period.</td></tr>';
-        chartLabels = fSnd.length ? fSnd.map(function(r) { return String(r.date || '').slice(5) + ' ' + String(r.shift || '').charAt(0); }) : ['No Data'];
-        chartDatasets = [
-          { label: 'Total Wastage (kg)', data: fSnd.map(function(r) { return Number(r.total || 0); }), backgroundColor: 'rgba(244,63,94,0.82)', borderRadius: 6 },
-          { label: 'Patti / Sticks (kg)', data: fSnd.map(function(r) { return Number(r.sticks || 0); }), backgroundColor: 'rgba(245,158,11,0.8)', borderRadius: 6 },
-          { label: 'Dust (kg)', data: fSnd.map(function(r) { return Number(r.dust || 0); }), backgroundColor: 'rgba(56,189,248,0.8)', borderRadius: 6 }
-        ];
+        const _sndPeriodEl = document.getElementById('repPeriod');
+        const _sndPeriodVal = _sndPeriodEl ? _sndPeriodEl.value : '';
+        const _sndDurEl = document.getElementById('repSndDurMode');
+        const _sndIsWeekly = (!_sndDurEl || _sndDurEl.value === 'TOP') && _sndPeriodVal === 'weekly';
+        const _sndCompiledLabel = _sndIsWeekly ? 'WEEKLY AVG' : 'MONTHLY AVG';
+        const _sndIsMonthly = (sndState.viewMode === 'DAILY_COMPILED') || (sndState.viewMode !== 'SHIFT' && ((_sndDurEl && _sndDurEl.value === 'MONTHLY') || ((!_sndDurEl || _sndDurEl.value === 'TOP') && (_sndPeriodVal === 'weekly' || _sndPeriodVal === 'monthly'))));
+        if (_sndIsMonthly) {
+          const _dMap = {};
+          fSnd.forEach(function(r) {
+            const dt = String(r.date || '-');
+            if (!_dMap[dt]) _dMap[dt] = { date: dt, reports: 0, samples: 0, boards: 0, sticks: 0, dust: 0, total: 0, pctSum: 0, thicks: {} };
+            const d = _dMap[dt];
+            d.reports += 1;
+            d.samples += Number(r.bundleCount || (Array.isArray(r.bundles) ? r.bundles.length : 0));
+            d.boards += Number(r.totalBoards || 0);
+            d.sticks += Number(r.sticks || 0);
+            d.dust += Number(r.dust || 0);
+            d.total += Number(r.total || 0);
+            d.pctSum += Number(r.avgShiftPct || 0);
+            if (r.prodThick) d.thicks[String(r.prodThick)] = true;
+          });
+          const _dList = Object.keys(_dMap).sort().map(function(k) { return _dMap[k]; });
+          thead.innerHTML = '<tr><th>Date</th><th>Thick</th><th>Samples</th><th>Boards</th><th>Patti (kg)</th><th>Dust (kg)</th><th>Total (kg)</th><th>Daily Avg %</th><th class="no-print">Individual Report</th></tr>';
+          if (!_dList.length) {
+            tbody.innerHTML = '<tr><td colspan="9">No sanding dust records for selected period / filter.</td></tr>';
+          } else {
+            const _rowsHtml = _dList.slice().reverse().map(function(d) {
+              const thStr = Object.keys(d.thicks).join(', ') || '-';
+              const dAvgPct = d.reports ? (d.pctSum / d.reports).toFixed(2) : '0.00';
+              return '<tr><td><strong>' + escapeHtml(d.date) + '</strong></td><td>' + escapeHtml(thStr === '-' ? '-' : thStr + ' mm') + '</td><td>' + d.samples + '</td><td>' + d.boards + '</td><td>' + d.sticks.toFixed(2) + '</td><td>' + d.dust.toFixed(2) + '</td><td style="color:var(--rose);font-weight:700;">' + d.total.toFixed(2) + '</td><td><span class="badge b-amber">' + dAvgPct + '%</span></td><td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="openSandingDaySamples(\'' + escapeHtml(d.date) + '\')">📄 Sample Report (' + d.samples + ')</button></td></tr>';
+            }).join('');
+            const _mRow = '<tr style="' + _qcDailyCompiledBarStyle() + '"><td>' + _sndCompiledLabel + '</td><td>' + _dList.length + ' Days</td><td>' + sumBundles + '</td><td>' + sumBds + '</td><td>' + sumSticks.toFixed(2) + '</td><td>' + sumDust.toFixed(2) + '</td><td style="color:var(--rose);">' + sumTotal.toFixed(2) + '</td><td><span class="badge b-green">' + avgPct + '%</span></td><td class="no-print">Compiled Total</td></tr>';
+            tbody.innerHTML = _rowsHtml + _mRow;
+          }
+          chartLabels = _dList.length ? _dList.map(function(d) { return String(d.date || '').slice(5); }) : ['No Data'];
+          chartDatasets = [
+            { label: 'Daily Total Wastage (kg)', data: _dList.map(function(d) { return Number(d.total.toFixed(2)); }), backgroundColor: 'rgba(244,63,94,0.82)', borderRadius: 6 },
+            { label: 'Daily Patti / Sticks (kg)', data: _dList.map(function(d) { return Number(d.sticks.toFixed(2)); }), backgroundColor: 'rgba(245,158,11,0.8)', borderRadius: 6 },
+            { label: 'Daily Dust (kg)', data: _dList.map(function(d) { return Number(d.dust.toFixed(2)); }), backgroundColor: 'rgba(56,189,248,0.8)', borderRadius: 6 }
+          ];
+        } else {
+          thead.innerHTML = '<tr><th>Date</th><th>Shift</th><th>Thick</th><th>Batch / Mode</th><th>Samples</th><th>Boards</th><th>Patti (kg)</th><th>Dust (kg)</th><th>Total (kg)</th><th>Shift %</th><th class="no-print">Individual</th></tr>';
+          tbody.innerHTML = fSnd.length ? fSnd.slice().reverse().map(function(r) {
+            return '<tr><td><strong>' + escapeHtml(r.date) + '</strong></td><td>' + escapeHtml(r.shift || '-') + '</td><td>' + escapeHtml(r.prodThick ? r.prodThick + ' mm' : '-') + '</td><td>' + escapeHtml((r.batch || '-') + ' / ' + (r.mode || '-')) + '</td><td>' + (r.bundleCount || 0) + '</td><td>' + (r.totalBoards || 0) + '</td><td>' + Number(r.sticks || 0).toFixed(2) + '</td><td>' + Number(r.dust || 0).toFixed(2) + '</td><td style="color:var(--rose);font-weight:700;">' + Number(r.total || 0).toFixed(2) + '</td><td><span class="badge b-amber">' + Number(r.avgShiftPct || 0).toFixed(2) + '%</span></td><td class="no-print"><button type="button" class="btn-outline btn-xs" onclick="openSandingDaySamples(\'' + escapeHtml(r.date) + '\')">📄 Samples</button></td></tr>';
+          }).join('') : '<tr><td colspan="11">No sanding wastage records for selected period.</td></tr>';
+          chartLabels = fSnd.length ? fSnd.map(function(r) { return String(r.date || '').slice(5) + ' ' + String(r.shift || '').charAt(0); }) : ['No Data'];
+          chartDatasets = [
+            { label: 'Total Wastage (kg)', data: fSnd.map(function(r) { return Number(r.total || 0); }), backgroundColor: 'rgba(244,63,94,0.82)', borderRadius: 6 },
+            { label: 'Patti / Sticks (kg)', data: fSnd.map(function(r) { return Number(r.sticks || 0); }), backgroundColor: 'rgba(245,158,11,0.8)', borderRadius: 6 },
+            { label: 'Dust (kg)', data: fSnd.map(function(r) { return Number(r.dust || 0); }), backgroundColor: 'rgba(56,189,248,0.8)', borderRadius: 6 }
+          ];
+        }
       }
       lastReportShareText = '*🪚 KMI SANDING STICKS AND DUST WEIGHT REPORT (' + (sndState.label || bounds.label) + ')*\nReports: *' + fSnd.length + '* | Samples: *' + sumBundles + '* (' + sumBds + ' Bds)\nPatti: *' + sumSticks.toFixed(2) + ' kg* | Dust: *' + sumDust.toFixed(2) + ' kg*\nTotal Wastage: *' + sumTotal.toFixed(2) + ' kg* (Avg *' + avgPct + '%*)';
 
@@ -40040,6 +40180,38 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('repSndFromWrap').style.display = m === 'RANGE' ? 'flex' : 'none';
     document.getElementById('repSndToWrap').style.display = m === 'RANGE' ? 'flex' : 'none';
     renderConsolidatedReport();
+  }
+  function openSandingDaySamples(dateStr) {
+    const durEl = document.getElementById('repSndDurMode');
+    const dayEl = document.getElementById('repSndDate');
+    const modeEl = document.getElementById('repSndViewMode');
+    if (durEl) {
+      durEl.value = 'DAILY';
+      if (typeof onRepSndDurModeChange === 'function') onRepSndDurModeChange();
+    }
+    if (dayEl && dateStr) dayEl.value = dateStr;
+    if (modeEl) modeEl.value = 'SAMPLE';
+    if (typeof renderConsolidatedReport === 'function') renderConsolidatedReport();
+  }
+  function _qcAvgNum(arr) {
+    const vals = arr.map(function(v) { return parseFloat(String(v == null ? '' : v).replace('%', '')); }).filter(function(n) { return !isNaN(n) && isFinite(n); });
+    if (!vals.length) return null;
+    return vals.reduce(function(a, b) { return a + b; }, 0) / vals.length;
+  }
+  function _qcFmt(v, dec) {
+    return (v == null || isNaN(v)) ? '-' : Number(v).toFixed(dec);
+  }
+  function _qcGroupByDate(list, dateKey) {
+    const map = {};
+    list.forEach(function(r) {
+      const dt = String(r[dateKey] || r.date || r.d || '-').trim() || '-';
+      if (!map[dt]) map[dt] = [];
+      map[dt].push(r);
+    });
+    return Object.keys(map).sort().map(function(dt) { return { date: dt, rows: map[dt] }; });
+  }
+  function _qcDailyCompiledBarStyle() {
+    return 'background:rgba(14,165,233,0.12); border-top:2px solid var(--accent); font-weight:800;';
   }
   function getFilteredRepSanding() {
     const bounds = getConsolidatedDateBounds();
