@@ -12431,6 +12431,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   const KEY_LABOUR = 'kmi_mdf1_labour_v1';
   const KEY_STAFF = 'kmi_production_operating_staff_v1';
   const KEY_USERS = 'kmi_erp_users_cache';
+  const KEY_DELETED_USERS = 'kmi_erp_deleted_users_v1';
+  function _getDeletedUsersMap() {
+    try { return JSON.parse(store.get(KEY_DELETED_USERS) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function _saveDeletedUsersMap(m) {
+    try { store.set(KEY_DELETED_USERS, JSON.stringify(m || {})); } catch (e) {}
+  }
+  function _filterOutDeletedUsers(arr) {
+    if (!Array.isArray(arr)) return [];
+    const delMap = _getDeletedUsersMap();
+    if (!Object.keys(delMap).length) return arr;
+    return arr.filter(function(x) {
+      const k = String((x && x.u) || '').trim().toLowerCase();
+      if (!k || !delMap[k]) return true;
+      const updAt = Number((x && x.updatedAt) || 0);
+      return updAt > Number(delMap[k] || 0);
+    });
+  }
   const KEY_SAVED_AUTH = 'kmi_erp_saved_login';
   const KEY_THEME = 'KMI_mdf_theme_v1';
   const KEY_SIM_PRESETS = 'KMI_3d_sim_presets_v1';
@@ -13578,8 +13596,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (navigator.onLine === false || typeof fetchJsonWithTimeout !== 'function') return;
     fetchJsonWithTimeout(URL_USERS, 8000).then(function(remoteUsers) {
       const rArr = normalizeArrayResponse(remoteUsers);
-      if (rArr.length) {
-        usersList = rArr;
+      const rClean = _filterOutDeletedUsers(rArr);
+      if (rClean.length) {
+        usersList = rClean;
         store.set(KEY_USERS, JSON.stringify(usersList));
       }
     }).catch(function() {});
@@ -13622,8 +13641,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const remoteUsers = await fetchJsonWithTimeout(URL_USERS, 10000);
         if (remoteUsers === null) cloudFetchFailed = true;
         const rArr = normalizeArrayResponse(remoteUsers);
-        if (rArr.length) {
-          usersList = rArr;
+        const rClean = _filterOutDeletedUsers(rArr);
+        if (rClean.length) {
+          usersList = rClean;
           store.set(KEY_USERS, JSON.stringify(usersList));
           found = findUser(usersList);
         }
@@ -27821,9 +27841,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const r = document.getElementById('admNewRole').value;
     if (!u || !p) return KMIToast('Enter username and password.');
     const perms = (r === 'admin') ? {} : collectAdmPermDropdowns();
-    const prevUser = usersList.find(function(x) { return String(x.u).toLowerCase() === u.toLowerCase(); }) || {};
-    usersList = usersList.filter(function(x) { return String(x.u).toLowerCase() !== u.toLowerCase(); });
-    usersList.push(Object.assign({}, prevUser, { u: u, p: p, r: r, desig: desig, perms: perms }));
+    const uLow = u.toLowerCase();
+    const delMap = _getDeletedUsersMap();
+    if (delMap[uLow]) { delete delMap[uLow]; _saveDeletedUsersMap(delMap); }
+    const prevUser = usersList.find(function(x) { return String(x.u).toLowerCase() === uLow; }) || {};
+    usersList = usersList.filter(function(x) { return String(x.u).toLowerCase() !== uLow; });
+    usersList.push(Object.assign({}, prevUser, { u: u, p: p, r: r, desig: desig, perms: perms, updatedAt: Date.now() }));
     store.set(KEY_USERS, JSON.stringify(usersList));
     if (String(u).toLowerCase() === String(activeUserBaseName || activeUserName).toLowerCase()) {
       activeUserRole = r;
@@ -27862,12 +27885,25 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function deleteAdminUser(u) {
     if (!isAdminUser()) return KMIToast("🔒 Admin Only");
-    if (String(u).toLowerCase() === 'admin') return KMIToast('Main admin account cannot be deleted.');
-    usersList = usersList.filter(function(x) { return x.u !== u; });
+    const uClean = String(u || '').trim();
+    const uLow = uClean.toLowerCase();
+    if (!uLow) return;
+    if (uLow === 'admin') return KMIToast('Main admin account cannot be deleted.');
+    usersList = usersList.filter(function(x) { return String((x && x.u) || '').trim().toLowerCase() !== uLow; });
+    const delMap = _getDeletedUsersMap();
+    delMap[uLow] = Date.now();
+    _saveDeletedUsersMap(delMap);
     store.set(KEY_USERS, JSON.stringify(usersList));
-    if (typeof recordAuditLog === 'function') recordAuditLog('RBAC / Users', 'DELETE', u, { user: u }, null);
+    if (typeof recordAuditLog === 'function') recordAuditLog('RBAC / Users', 'DELETE', uClean, { user: uClean }, null);
     renderAdminUsers();
-    putCloudJson('users', URL_USERS, usersList);
+    putCloudJson('users', URL_USERS, usersList).then(function(ok) {
+      if (ok) {
+        if (typeof setCloudIndicator === 'function') setCloudIndicator('Users Synced', '#10b981');
+        if (typeof KMIToast === 'function') KMIToast('🗑 Deleted "' + uClean + '" & synced to cloud.');
+      } else {
+        if (typeof KMIToast === 'function') KMIToast('⚠️ Deleted "' + uClean + '" locally — will retry cloud sync.');
+      }
+    });
   }
 
   function renderAdminUsers() {
@@ -28138,7 +28174,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           setMediaSyncIndicator('Offline', '#f43f5e');
         } else {
           setCloudIndicator('Local Saved (Retry)', '#f59e0b');
-          if (dirtyKey && dirtyKey !== 'users' && !_syncInFlight && typeof enqueueOfflineSync === 'function') {
+          if (dirtyKey && !_syncInFlight && typeof enqueueOfflineSync === 'function') {
             enqueueOfflineSync(dirtyKey);
             if (navigator.onLine !== false && !_flushQueueInFlight) setTimeout(function() { if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false); }, 4000);
           }
@@ -28148,7 +28184,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const hardTimeoutPromise = new Promise(function(resolve) {
       setTimeout(function() {
         if (_pushInFlight[dirtyKey] === reqSeq) _pushInFlight[dirtyKey] = 0;
-        if (!isMedia && dirtyKey && dirtyKey !== 'users' && !_syncInFlight && typeof enqueueOfflineSync === 'function') {
+        if (!isMedia && dirtyKey && !_syncInFlight && typeof enqueueOfflineSync === 'function') {
           enqueueOfflineSync(dirtyKey);
         }
         resolve(false);
@@ -28910,10 +28946,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         }
       } else if (dirtyBefore.param || dirtyAfterFetch.param || (_pushInFlight['param'] || 0) > 0) needPush.push(function() { return pushParamCloud(); });
 
-      const rUsers = normalizeArrayResponse(res[7]);
-      if (rUsers.length && !(dirtyBefore.users || dirtyAfterFetch.users || (_pushInFlight['users'] || 0) > 0)) {
+      const rUsersRaw = normalizeArrayResponse(res[7]);
+      const rUsers = _filterOutDeletedUsers(rUsersRaw);
+      const usersDirty = !!(dirtyBefore.users || dirtyAfterFetch.users || (_pushInFlight['users'] || 0) > 0);
+      if (usersDirty) {
+        needPush.push(function() { return putCloudJson('users', URL_USERS, usersList); });
+      } else if (rUsers.length) {
+        const hadTombstoned = rUsers.length !== rUsersRaw.length;
         usersList = rUsers;
         store.set(KEY_USERS, JSON.stringify(usersList));
+        if (hadTombstoned) needPush.push(function() { return putCloudJson('users', URL_USERS, usersList); });
         const meObj = usersList.find(function(x) {
           const bu = String(x.u || '').toLowerCase();
           const cu = String(x.customU || '').toLowerCase();
@@ -34371,7 +34413,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   if (typeof URL_USERS !== 'undefined') {
     _rtStreams.push(attachRealtimeStream(URL_USERS, 'users', function(data, path) {
       if ((path || '/') !== '/') return;
-      const arr = normalizeArrayResponse(data);
+      const arr = _filterOutDeletedUsers(normalizeArrayResponse(data));
       if (!arr.length) return;
       usersList = arr;
       store.set(KEY_USERS, JSON.stringify(usersList));
