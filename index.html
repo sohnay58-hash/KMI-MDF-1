@@ -14194,6 +14194,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (!date) return KMIToast('Select Production Date');
     const calc = recalcProdForm();
     const editId = document.getElementById('editProdId').value;
+    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(prodRecords, date, '', editId, 'Production & Stoppage')) return;
     const rec = {
       id: editId || 'prod_' + Date.now(), date: date,
       segment: document.getElementById('prodSegment').value || 'Standard',
@@ -14465,7 +14466,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function renderProdModule() {
     const month = document.getElementById('reportMonth').value;
     document.getElementById('chartProdMonthBadge').textContent = month || 'All Months';
-    const filtered = prodRecords.filter(function(r) { return !month || String(r.date).indexOf(month) === 0; });
+    const filtered = sortRecordsNewestFirst(prodRecords.filter(function(r) { return !month || String(r.date).indexOf(month) === 0; }));
     const shiftMins = SHIFT_HRS * 60;
     let run = 0, stop = 0, press = 0, boards = 0, glue = 0, stopCnt = 0, m3Tot = 0, dayB = 0, nightB = 0;
     const thickMap = {}, segMap = {};
@@ -15941,6 +15942,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     document.getElementById('editQc1Id').value = '';
     document.getElementById('qc1EditModeBadge').style.display = 'none';
     if (document.getElementById('qc1LegacyNotice')) { document.getElementById('qc1LegacyNotice').style.display = 'none'; document.getElementById('qc1LegacyNotice').textContent = ''; }
+    if (!keepMemory && document.getElementById('qcDate')) document.getElementById('qcDate').value = todayStr;
     document.getElementById('qcAnalyst').value = '';
     if (document.getElementById('qcTime')) document.getElementById('qcTime').value = new Date().toTimeString().slice(0, 5);
     if (document.getElementById('qcPressPlate')) document.getElementById('qcPressPlate').value = '';
@@ -15967,9 +15969,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function saveQcMechRecord() {
     const res = calcQcMech();
     const editId = document.getElementById('editQc1Id').value;
+    const _qc1Date = document.getElementById('qcDate').value || todayStr;
+    const _qc1Shift = document.getElementById('qcShift').value;
+    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(qc1Records, _qc1Date, _qc1Shift, editId, 'QC Mechanical')) return;
     const rec = {
       id: editId ? Number(editId) || editId : Date.now(),
-      d: document.getElementById('qcDate').value || todayStr,
+      d: _qc1Date,
       tm: (document.getElementById('qcTime') && document.getElementById('qcTime').value) || new Date().toTimeString().slice(0, 5),
       sh: document.getElementById('qcShift').value,
       th: document.getElementById('qcThick').value,
@@ -16012,10 +16017,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     if (typeof recordAuditLog === 'function') recordAuditLog('QC Mechanical', editId ? 'UPDATE' : 'CREATE', (rec.d || rec.date || '') + ' (' + (rec.sh || rec.shift || '') + ')', typeof _oldQc1 !== 'undefined' ? _oldQc1 : null, rec);
     store.set(KEY_QC1, JSON.stringify(qc1Records));
-    document.getElementById('editQc1Id').value = '';
-    document.getElementById('qc1EditModeBadge').style.display = 'none';
-    if (document.getElementById('qc1LegacyNotice')) { document.getElementById('qc1LegacyNotice').style.display = 'none'; document.getElementById('qc1LegacyNotice').textContent = ''; }
-    saveQc1InputMemory();
+    resetQcMechForm(false);
     renderAllModules();
     publishActivity('viewQcMech', '4. QC Mechanical', editId ? 'updated' : 'added', rec.d);
     pushQc1Cloud();
@@ -16139,7 +16141,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function renderQcMechModule() {
     const month = document.getElementById('reportMonth').value;
-    const f1 = qc1Records.filter(function(r) {
+    const f1 = sortRecordsNewestFirst(qc1Records).filter(function(r) {
       const mOk = !month || String(r.d || '').indexOf(month) === 0;
       const shVal = String(r.sh || r.shift || '').toUpperCase();
       const sOk = activeQc1ShiftFilter === 'ALL' || shVal.indexOf(activeQc1ShiftFilter.toUpperCase()) !== -1;
@@ -16378,6 +16380,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function resetQcPhysForm(keepMemory) {
     document.getElementById('editQc2Id').value = '';
     document.getElementById('qc2EditModeBadge').style.display = 'none';
+    if (!keepMemory && document.getElementById('qc2Date')) document.getElementById('qc2Date').value = todayStr;
     document.getElementById('qc2Analyst').value = '';
     document.getElementById('qc2SampleBody').innerHTML = '';
     addQcPhysSampleRow();
@@ -16388,9 +16391,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const res = calcQcPhys();
     if (!res.samples.length) return KMIToast('Add at least one sample row.');
     const editId = document.getElementById('editQc2Id').value;
+    const _qc2Date = document.getElementById('qc2Date').value || todayStr;
+    const _qc2Shift = document.getElementById('qc2Shift').value;
+    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(qc2Records, _qc2Date, _qc2Shift, editId, 'QC Physical')) return;
     const rec = {
       id: editId ? Number(editId) || editId : Date.now(),
-      d: document.getElementById('qc2Date').value || todayStr,
+      d: _qc2Date,
       sh: document.getElementById('qc2Shift').value,
       th: document.getElementById('qc2Thick').value,
       analyst: document.getElementById('qc2Analyst').value.trim(),
@@ -16412,9 +16418,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     if (typeof recordAuditLog === 'function') recordAuditLog('QC Physical', editId ? 'UPDATE' : 'CREATE', rec.d || rec.date || '', _oldQc2, rec);
     store.set(KEY_QC2, JSON.stringify(qc2Records));
-    document.getElementById('editQc2Id').value = '';
-    document.getElementById('qc2EditModeBadge').style.display = 'none';
-    saveQc2InputMemory();
+    resetQcPhysForm(false);
     renderAllModules();
     publishActivity('viewQcPhys', '5. QC Physical', editId ? 'updated' : 'added', rec.d);
     pushQc2Cloud();
@@ -16474,7 +16478,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function renderQcPhysModule() {
     const month = document.getElementById('reportMonth').value;
-    const f2 = qc2Records.filter(function(r) {
+    const f2 = sortRecordsNewestFirst(qc2Records).filter(function(r) {
       const dt = r.d || r.date || '';
       const mOk = !month || String(dt).indexOf(month) === 0;
       const shVal = String(r.sh || r.shift || '').toUpperCase();
@@ -16619,9 +16623,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const sum = recalcWoodMoist();
     if (!sum.totalSamples) return KMIToast('Enter at least one valid chip sample weight.');
     const editId = document.getElementById('editFwId').value;
+    const _fwDate = document.getElementById('fwDate').value || todayStr;
+    const _fwShift = document.getElementById('fwShift').value;
+    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(woodRecords, _fwDate, _fwShift, editId, 'Wood Moisture')) return;
     const rec = {
       id: editId ? Number(editId) || editId : Date.now(),
-      date: document.getElementById('fwDate').value || todayStr,
+      date: _fwDate,
       dept: document.getElementById('fwDept').value,
       shift: document.getElementById('fwShift').value,
       analyst: document.getElementById('fwAnalyst').value.trim(),
@@ -18048,7 +18055,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const badge = document.getElementById('vpdLedgerCount');
     if (!tbody) return;
     const month = (document.getElementById('reportMonth') || {}).value || '';
-    const filtered = (vpdRecords || []).filter(function(r) { return !month || String(r.date || '').indexOf(month) === 0; });
+    const filtered = sortRecordsNewestFirst((vpdRecords || []).filter(function(r) { return !month || String(r.date || '').indexOf(month) === 0; }));
     if (badge) badge.textContent = filtered.length + ' Reports';
     if (!filtered.length) {
       tbody.innerHTML = '<tr><td colspan="7">No MDF Verticle Profile Density reports saved yet.</td></tr>';
@@ -18574,7 +18581,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function renderWoodMoistModule() {
     const month = document.getElementById('reportMonth').value;
-    const filtered = woodRecords.filter(function(r) {
+    const filtered = sortRecordsNewestFirst(woodRecords).filter(function(r) {
       const dt = r.date || r.d || '';
       return !month || String(dt).indexOf(month) === 0;
     });
@@ -20696,6 +20703,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function saveParamRecord() {
     const th = document.getElementById('paramThick').value;
     const editId = document.getElementById('editParamId').value;
+    const _pDate = document.getElementById('paramDate').value || todayStr;
+    const _pShift = document.getElementById('paramShift').value;
+    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(paramRecords, _pDate, _pShift, editId, 'Process & PLC Parameters')) return;
     const existing = editId ? paramRecords.find(function(r) { return String(r.id) === String(editId); }) : null;
     const vNo = paramRecords.filter(function(r) { return String(r.thickness) === String(th); }).length + 1;
 
@@ -20856,8 +20866,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
 
     document.getElementById('paramLedgerCount').textContent = paramRecords.length + ' Versions';
-    document.getElementById('paramLedgerBody').innerHTML = paramRecords.length
-      ? paramRecords.map(function(r) {
+    const _sortedParams = sortRecordsNewestFirst(paramRecords);
+    document.getElementById('paramLedgerBody').innerHTML = _sortedParams.length
+      ? _sortedParams.map(function(r) {
           const s = r.summaryTxt || {};
           const sp = r.speeds || { line: '-', mesh: '-', pp: '-' };
           return '<tr>' +
@@ -20887,13 +20898,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       '<td><strong>S-' + idx + '</strong></td>' +
       '<td><input type="time" class="sn-time" value="' + (data.time || '') + '" oninput="recalcSanding()"></td>' +
       '<td><input type="number" min="1" class="sn-sheets" value="' + (data.sheets != null ? data.sheets : '') + '" placeholder="1 / 25" oninput="recalcSanding()"></td>' +
-      '<td><input type="number" step="0.01" class="sn-unsandth" value="' + (data.unsandTh || '') + '" placeholder="16.50" oninput="recalcSanding()"></td>' +
-      '<td><input type="number" step="0.01" class="sn-sandth" value="' + (data.sandTh || '') + '" placeholder="16.00" oninput="recalcSanding()"></td>' +
+      '<td><input type="text" inputmode="decimal" autocomplete="off" class="sn-unsandth" value="' + (data.unsandTh != null ? data.unsandTh : '') + '" placeholder="16.50" oninput="sanitizeDecimalInput(this); recalcSanding()"></td>' +
+      '<td><input type="text" inputmode="decimal" autocomplete="off" class="sn-sandth" value="' + (data.sandTh != null ? data.sandTh : '') + '" placeholder="16.00" oninput="sanitizeDecimalInput(this); recalcSanding()"></td>' +
       '<td class="sn-diffth" style="color:var(--accent); font-weight:700;">0.00 mm</td>' +
-      '<td><input type="number" step="0.01" class="sn-unsand" value="' + (data.unsand || '') + '" placeholder="kg" oninput="onSandingRowInput(this, \'unsand\')"></td>' +
-      '<td><input type="number" step="0.01" class="sn-sand" value="' + (data.sand || '') + '" placeholder="kg" oninput="onSandingRowInput(this, \'sand\')"></td>' +
-      '<td><input type="number" step="0.01" class="sn-sticks" value="' + (data.sticks != null ? data.sticks : '') + '" placeholder="Patti kg" oninput="onSandingRowInput(this, \'sticks\')"></td>' +
-      '<td><input type="number" step="0.01" class="sn-dust" value="' + (data.dust != null ? data.dust : '') + '" placeholder="Dust (if patti)" oninput="onSandingRowInput(this, \'dust\')"></td>' +
+      '<td><input type="text" inputmode="decimal" autocomplete="off" class="sn-unsand" value="' + (data.unsand != null ? data.unsand : '') + '" placeholder="41.50" oninput="sanitizeDecimalInput(this); onSandingRowInput(this, \'unsand\')"></td>' +
+      '<td><input type="text" inputmode="decimal" autocomplete="off" class="sn-sand" value="' + (data.sand != null ? data.sand : '') + '" placeholder="40.25" oninput="sanitizeDecimalInput(this); onSandingRowInput(this, \'sand\')"></td>' +
+      '<td><input type="text" inputmode="decimal" autocomplete="off" class="sn-sticks" value="' + (data.sticks != null ? data.sticks : '') + '" placeholder="Patti kg" oninput="sanitizeDecimalInput(this); onSandingRowInput(this, \'sticks\')"></td>' +
+      '<td><input type="text" inputmode="decimal" autocomplete="off" class="sn-dust" value="' + (data.dust != null ? data.dust : '') + '" placeholder="Dust (if patti)" oninput="sanitizeDecimalInput(this); onSandingRowInput(this, \'dust\')"></td>' +
       '<td class="sn-tot" style="font-weight:700; color:var(--rose);">0.00 kg</td>' +
       '<td class="sn-wpct" style="color:var(--amber); font-weight:700;">0.00%</td>' +
       '<td><button type="button" class="btn-danger btn-xs" onclick="this.closest(\'tr\').remove(); recalcSanding();">✕</button></td>';
@@ -21050,9 +21061,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const calc = recalcSanding();
     if (!calc.bundles.length) return KMIToast('Add at least one sample.');
     const editId = document.getElementById('editSndId').value;
+    const _sndDate = document.getElementById('sndDate').value || todayStr;
+    const _sndShift = document.getElementById('sndShift').value;
+    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(sandingRecords, _sndDate, _sndShift, editId, 'Sanding Wastage')) return;
     const rec = {
       id: editId ? Number(editId) || editId : Date.now(),
-      date: document.getElementById('sndDate').value || todayStr,
+      date: _sndDate,
       shift: document.getElementById('sndShift').value,
       prodThick: (document.getElementById('sndProdThick') ? document.getElementById('sndProdThick').value.trim() : '') || '',
       batch: document.getElementById('sndProdBatch').value.trim() || 'Standard',
@@ -21125,7 +21139,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function renderSandingModule() {
     const month = document.getElementById('reportMonth').value;
-    const filtered = sandingRecords.filter(function(r) { return !month || String(r.date || '').indexOf(month) === 0; });
+    const filtered = sortRecordsNewestFirst(sandingRecords.filter(function(r) { return !month || String(r.date || '').indexOf(month) === 0; }));
     document.getElementById('sndLedgerCount').textContent = filtered.length + ' Reports';
     document.getElementById('sndLedgerBody').innerHTML = filtered.length
       ? filtered.map(function(r) {
@@ -22914,7 +22928,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (qcType === 'surface') {
         document.getElementById('repActiveTitle').value = 'QC Surface & Physical Test Reports (KMI-QC-004)';
         document.getElementById('repGraphHeading').textContent = '🧪 Surface Soundness (N/mm²) & 2h Swelling (%) Trend';
-        const f2 = qc2Records.filter(function(r) {
+        const f2 = sortRecordsNewestFirst(qc2Records).filter(function(r) {
           const dt = r.d || r.date || '';
           const sh = String(r.sh || r.shift || '').toUpperCase();
           const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
@@ -23019,7 +23033,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       } else {
         document.getElementById('repActiveTitle').value = 'QC Mechanical Test Reports (KMI-QC-003 Full Report)';
         document.getElementById('repGraphHeading').textContent = '🔬 QC Density (kg/m³) & Bending Strength (N/mm²)';
-        const f1 = qc1Records.filter(function(r) {
+        const f1 = sortRecordsNewestFirst(qc1Records).filter(function(r) {
           const dt = r.d || '';
           const sh = String(r.sh || r.shift || '').toUpperCase();
           const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
@@ -24169,7 +24183,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const bounds = getConsolidatedDateBounds();
     const sub = (document.getElementById('repSubFilter') && document.getElementById('repSubFilter').value) || 'ALL';
     const qcShiftFilter = window.activeRepQcShift || 'ALL';
-    const f1 = qc1Records.filter(function(r) {
+    const f1 = sortRecordsNewestFirst(qc1Records).filter(function(r) {
       const dt = r.d || '';
       const sh = String(r.sh || r.shift || '').toUpperCase();
       const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
@@ -24554,7 +24568,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
     // ---- ALSO INCLUDE KMI-QC-004 PHYSICAL REPORT PAGE IF MATCHING PHYSICAL RECORD EXISTS ----
     if (!explicitRec) {
-      const f2 = qc2Records.filter(function(r) {
+      const f2 = sortRecordsNewestFirst(qc2Records).filter(function(r) {
         const dt = r.d || r.date || '';
         const sh = String(r.sh || r.shift || '').toUpperCase();
         const shOk = qcShiftFilter === 'ALL' || sh.indexOf(qcShiftFilter) !== -1;
@@ -27203,6 +27217,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   async function downloadSelectedReportJPEG() {
     if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport(activeConsolidatedType, activeConsolidatedType + ' JPEG')) return;
     if ((typeof canAccessModule === 'function' && !canAccessModule('viewReports')) || (typeof getReportPerm === 'function' && getReportPerm(activeConsolidatedType) === 'none')) { if (typeof KMIToast === 'function') KMIToast('🔒 Access Denied: You do not have permission for this report.'); return; }
+    if (activeConsolidatedType === 'mech_demands' && typeof shareRepMechWhatsApp === 'function') {
+      return shareRepMechWhatsApp('jpeg');
+    }
     if (activeConsolidatedType === 'sanding' && typeof downloadRepSandingJPEG === 'function') return downloadRepSandingJPEG();
     if (activeConsolidatedType === 'daily_kpi' && typeof downloadDailyKpiJPEG === 'function') return downloadDailyKpiJPEG();
     if (activeConsolidatedType === 'vibration' && typeof downloadRepVibrationJPEG === 'function') return downloadRepVibrationJPEG();
@@ -28050,6 +28067,58 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const m = getDeletedIdsMap();
     m[String(id)] = Date.now();
     saveDeletedIdsMap(m);
+  }
+  function _normShiftKey(sh) {
+    const s = String(sh || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!s) return '';
+    if (s === 'day' || s === 'day shift' || s === 'shift a' || s === 'a') return 'day';
+    if (s === 'night' || s === 'night shift' || s === 'shift b' || s === 'b') return 'night';
+    return s;
+  }
+  function checkDuplicateDateShift(arr, dateVal, shiftVal, editId, reportLabel) {
+    const d = String(dateVal || '').trim().slice(0, 10);
+    const shKey = _normShiftKey(shiftVal);
+    if (!d || !Array.isArray(arr)) return false;
+    const dup = arr.find(function(r) {
+      if (!r || typeof r !== 'object') return false;
+      if (editId && String(r.id) === String(editId)) return false;
+      const rd = String(r.date || r.d || '').trim().slice(0, 10);
+      if (rd !== d) return false;
+      if (!shKey) return true;
+      return _normShiftKey(r.shift || r.sh || '') === shKey;
+    });
+    if (dup) {
+      const shTxt = shiftVal ? (' • ' + shiftVal) : '';
+      const msg = '⚠️ Duplicate Entry Blocked! ' + (reportLabel || 'Report') + ' for ' + d + shTxt + ' already exists. Please edit the existing saved report instead.';
+      if (typeof KMIToast === 'function') KMIToast(msg);
+      return true;
+    }
+    return false;
+  }
+  function sanitizeDecimalInput(el) {
+    if (!el) return;
+    const raw = String(el.value || '').replace(/,/g, '.');
+    let clean = '';
+    let hasDot = false;
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      if (ch >= '0' && ch <= '9') clean += ch;
+      else if (ch === '.' && !hasDot) { clean += '.'; hasDot = true; }
+    }
+    if (clean !== el.value) el.value = clean;
+  }
+  function sortRecordsNewestFirst(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.slice().sort(function(a, b) {
+      const da = String((a && (a.date || a.d || a.testDate)) || '').trim().slice(0, 10);
+      const db = String((b && (b.date || b.d || b.testDate)) || '').trim().slice(0, 10);
+      if (db !== da) return db.localeCompare(da);
+      const sa = String((a && (a.shift || a.sh)) || '').toLowerCase();
+      const sb = String((b && (b.shift || b.sh)) || '').toLowerCase();
+      const sOrd = function(s) { return (s.indexOf('night') !== -1 || s === 'b' || s === 'shift b') ? 2 : ((s.indexOf('day') !== -1 || s === 'a' || s === 'shift a') ? 1 : 0); };
+      if (sOrd(sb) !== sOrd(sa)) return sOrd(sb) - sOrd(sa);
+      return Number((b && (b.updatedAt || b.id)) || 0) - Number((a && (a.updatedAt || a.id)) || 0);
+    });
   }
   function isRecordDeleted(item, delMap) {
     if (!item || typeof item !== 'object' || item.id === undefined || item.id === null) return false;
@@ -29212,7 +29281,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       return KMIToast('🔒 Access Denied: Production module access required for CSV export.');
     }
     const month = document.getElementById('reportMonth').value;
-    const filtered = prodRecords.filter(function(r) { return !month || String(r.date).indexOf(month) === 0; });
+    const filtered = sortRecordsNewestFirst(prodRecords.filter(function(r) { return !month || String(r.date).indexOf(month) === 0; }));
     let csv = 'Date,Segment,Day_Press,Night_Press,Total_Press,Total_Boards,Glue_kg,Run_Mins,Stop_Mins,Efficiency_Pct\n';
     filtered.forEach(function(r) {
       const dp = (r.day && r.day.press) || 0, np = (r.night && r.night.press) || 0;
@@ -41896,6 +41965,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const date = document.getElementById('hoDate').value || todayStr;
     const sup = (document.getElementById('hoOutgoingSup').value || '').trim() || activeUserName || 'Supervisor';
     const editId = document.getElementById('editHoId').value;
+    const _hoShift = document.getElementById('hoShift').value;
+    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(shiftHandovers, date, _hoShift, editId, 'Shift Handover')) return;
     let oldHo = null;
     const existing = editId ? shiftHandovers.find(function(x) { return String(x.id) === String(editId); }) : null;
     if (existing) oldHo = JSON.parse(JSON.stringify(existing));
@@ -41979,7 +42050,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (!tb) return;
     const month = (document.getElementById('reportMonth') || {}).value || '';
     const stF = (document.getElementById('hoFilterStatus') || {}).value || '';
-    const list = (shiftHandovers || []).filter(function(r) {
+    const list = sortRecordsNewestFirst(shiftHandovers || []).filter(function(r) {
       if (month && String(r.date || '').indexOf(month) !== 0) return false;
       if (stF && r.status !== stF) return false;
       return true;
@@ -42003,8 +42074,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         '<td>' + stBadge + '</td>' +
         '<td class="ro-hide" style="white-space:nowrap;">' +
           (!signed ? '<button type="button" class="btn-success btn-xs" onclick="signOffShiftHandover(\'' + escapeHtml(r.id) + '\')">✔ Sign Off</button> ' : '') +
-          '<button type="button" class="btn-xs" onclick="editShiftHandover(\'' + escapeHtml(r.id) + '\')">✎</button> ' +
-          '<button type="button" class="btn-danger btn-xs" onclick="deleteShiftHandover(\'' + escapeHtml(r.id) + '\')">🗑</button>' +
+          '<button type="button" class="btn-xs" onclick="editShiftHandover(\'' + escapeHtml(r.id) + '\')" title="Edit">✎</button> ' +
+          '<button type="button" class="btn-success btn-xs" onclick="shareShiftHandoverJPEG(\'' + escapeHtml(r.id) + '\')" title="WhatsApp JPEG Share">📲</button> ' +
+          '<button type="button" class="btn-danger btn-xs" onclick="deleteShiftHandover(\'' + escapeHtml(r.id) + '\')" title="Delete">🗑</button>' +
         '</td>' +
       '</tr>';
     }).join('');
@@ -46368,6 +46440,165 @@ setInterval(function() {
 
   let sandingProdRecords = [];
   let sandingConsRecords = [];
+  let _editSpId = '';
+  let _editScId = '';
+
+  function _kmiShareCardJPEG(title, subtitle, kvRows, fileBase, waText, guardKey) {
+    if (guardKey && typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport(guardKey, title)) return;
+    const w = 1080;
+    const rowH = 54;
+    const h = 210 + (kvRows.length * rowH) + 80;
+    const c = document.createElement('canvas');
+    c.width = w * 2;
+    c.height = h * 2;
+    const ctx = c.getContext('2d');
+    ctx.scale(2, 2);
+    // Clean high-contrast A4-style white card
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    // Header bar
+    ctx.fillStyle = '#0F2342';
+    ctx.fillRect(0, 0, w, 120);
+    ctx.fillStyle = '#F9E61E';
+    ctx.fillRect(0, 120, w, 6);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 34px Inter, Arial, sans-serif';
+    ctx.fillText('KMI BOARD INDUSTRIES • MDF-1', 42, 54);
+    ctx.fillStyle = '#F9E61E';
+    ctx.font = 'bold 26px Inter, Arial, sans-serif';
+    ctx.fillText(String(title || 'ERP Report'), 42, 96);
+    // Subtitle strip
+    ctx.fillStyle = '#F1F5F9';
+    ctx.fillRect(42, 146, w - 84, 44);
+    ctx.fillStyle = '#0F2342';
+    ctx.font = 'bold 21px Inter, Arial, sans-serif';
+    ctx.fillText(String(subtitle || ''), 60, 175);
+    // Rows
+    let y = 210;
+    kvRows.forEach(function(pair, i) {
+      if (i % 2 === 0) { ctx.fillStyle = '#F8FAFC'; ctx.fillRect(42, y, w - 84, rowH); }
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(42, y, w - 84, rowH);
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 20px Inter, Arial, sans-serif';
+      ctx.fillText(String(pair[0] || ''), 62, y + 34);
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 22px Inter, Arial, sans-serif';
+      ctx.fillText(String(pair[1] == null ? '-' : pair[1]).slice(0, 56), 360, y + 34);
+      y += rowH;
+    });
+    // Footer
+    ctx.fillStyle = '#64748B';
+    ctx.font = '16px Inter, Arial, sans-serif';
+    ctx.fillText('Generated by KMI-MDF-1 ERP • ' + new Date().toLocaleString(), 42, h - 28);
+    c.toBlob(async function(blob) {
+      if (!blob) return;
+      const fname = (fileBase || 'KMI_Report') + '.jpg';
+      const file = (typeof File !== 'undefined') ? new File([blob], fname, { type: 'image/jpeg' }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: title, text: waText || title });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
+      if (typeof KMIToast === 'function') KMIToast('📲 HD JPEG saved — attach on WhatsApp!');
+    }, 'image/jpeg', 0.96);
+  }
+
+  function shareShiftHandoverJPEG(id) {
+    const r = (shiftHandovers || []).find(function(x) { return String(x.id) === String(id); });
+    if (!r) return;
+    _kmiShareCardJPEG(
+      'SHIFT HANDOVER REPORT',
+      'Date: ' + (r.date || '-') + '   |   Shift: ' + (r.shift || '-'),
+      [
+        ['Outgoing Supervisor', r.outgoingSup || '-'],
+        ['Active Thickness', r.activeThickness || '-'],
+        ['Press Status', r.pressStatus || '-'],
+        ['Refiner Status', r.refinerStatus || '-'],
+        ['Pending Faults', r.pendingFaults || 'None'],
+        ['Safety Notes', r.safetyNotes || 'All clear'],
+        ['Handover Status', r.status || 'PENDING']
+      ],
+      'KMI_Handover_' + (r.date || 'report'),
+      'Shift Handover Report • ' + (r.date || '') + ' (' + (r.shift || '') + ')',
+      'viewShiftHandover'
+    );
+  }
+
+  function editSandingProdRecord(id) {
+    const r = (sandingProdRecords || []).find(function(x) { return String(x.id) === String(id); });
+    if (!r) return;
+    _editSpId = r.id;
+    const set = function(elId, v) { const el = document.getElementById(elId); if (el) el.value = (v == null ? '' : v); };
+    set('spDate', r.date); set('spShift', r.shift); set('spThick', r.thick);
+    set('spBoards', r.boards); set('spVolume', r.volume); set('spOkBoards', r.okBoards);
+    set('spReject', r.reject); set('spRunHrs', r.runHrs); set('spOperator', r.operator); set('spRemarks', r.remarks);
+    if (typeof KMIToast === 'function') KMIToast('✎ Editing Sanding Production (' + (r.date || '') + ') — update and click Save.');
+    const el = document.getElementById('spDate'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function shareSandingProdJPEG(id) {
+    const r = (sandingProdRecords || []).find(function(x) { return String(x.id) === String(id); });
+    if (!r) return;
+    _kmiShareCardJPEG(
+      'SANDING PRODUCTION REPORT',
+      'Date: ' + (r.date || '-') + '   |   Shift: ' + (r.shift || '-'),
+      [
+        ['Thickness (mm)', r.thick || '-'],
+        ['Boards Sanded', Number(r.boards || 0).toLocaleString()],
+        ['Volume (m³)', Number(r.volume || 0).toFixed(2)],
+        ['OK / Reject', (r.okBoards || 0) + ' / ' + (r.reject || 0)],
+        ['Run Hours', r.runHrs || '-'],
+        ['Operator', r.operator || '-'],
+        ['Remarks', r.remarks || '-']
+      ],
+      'KMI_Sanding_Prod_' + (r.date || 'report'),
+      'Sanding Production • ' + (r.date || '') + ' (' + (r.shift || '') + ')',
+      'viewSanding'
+    );
+  }
+
+  function editSandingConsumptionRecord(id) {
+    const r = (sandingConsRecords || []).find(function(x) { return String(x.id) === String(id); });
+    if (!r) return;
+    _editScId = r.id;
+    const set = function(elId, v) { const el = document.getElementById(elId); if (el) el.value = (v == null ? '' : v); };
+    set('scDate', r.date); set('scShift', r.shift); set('scHead', r.head); set('scGrit', r.grit);
+    set('scQty', r.qty); set('scDust', r.dust); set('scPower', r.power); set('scCost', r.cost);
+    set('scBrand', r.brand); set('scRemarks', r.remarks);
+    if (typeof KMIToast === 'function') KMIToast('✎ Editing Sanding Consumption (' + (r.date || '') + ') — update and click Save.');
+    const el = document.getElementById('scDate'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function shareSandingConsumptionJPEG(id) {
+    const r = (sandingConsRecords || []).find(function(x) { return String(x.id) === String(id); });
+    if (!r) return;
+    _kmiShareCardJPEG(
+      'SANDING CONSUMPTION REPORT',
+      'Date: ' + (r.date || '-') + '   |   Shift: ' + (r.shift || '-'),
+      [
+        ['Head', r.head || '-'],
+        ['Grit', r.grit || '-'],
+        ['Qty (Belts)', Number(r.qty || 0)],
+        ['Dust (kg)', Number(r.dust || 0).toFixed(1)],
+        ['Power (kWh)', Number(r.power || 0).toLocaleString()],
+        ['Cost (PKR)', Number(r.cost || 0).toLocaleString()],
+        ['Brand', r.brand || '-'],
+        ['Remarks', r.remarks || '-']
+      ],
+      'KMI_Sanding_Cons_' + (r.date || 'report'),
+      'Sanding Consumption • ' + (r.date || '') + ' (' + (r.shift || '') + ')',
+      'viewSanding'
+    );
+  }
   try { sandingProdRecords = JSON.parse(localStorage.getItem(KEY_SANDING_PROD) || '[]') || []; } catch (e) { sandingProdRecords = []; }
   try { sandingConsRecords = JSON.parse(localStorage.getItem(KEY_SANDING_CONS) || '[]') || []; } catch (e) { sandingConsRecords = []; }
 
@@ -46411,6 +46642,7 @@ setInterval(function() {
   }
 
   function clearSandingProdForm() {
+    _editSpId = '';
     ['spThick', 'spBoards', 'spVolume', 'spOkBoards', 'spReject', 'spRunHrs', 'spOperator', 'spRemarks'].forEach(function(id) {
       const el = document.getElementById(id);
       if (el) el.value = '';
@@ -46439,9 +46671,9 @@ setInterval(function() {
       if (typeof KMIToast === 'function') KMIToast('Please enter Boards Sanded or Volume (m³).');
       return;
     }
-
-    sandingProdRecords.unshift({
-      id: 'sp_' + Date.now(),
+    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(sandingProdRecords, date, shift, _editSpId || null, 'Sanding Production')) return;
+    const _spRec = {
+      id: _editSpId || ('sp_' + Date.now()),
       date: date,
       shift: shift,
       thick: thick,
@@ -46453,7 +46685,14 @@ setInterval(function() {
       operator: operator,
       remarks: remarks,
       updatedAt: Date.now()
-    });
+    };
+    if (_editSpId) {
+      const idx = sandingProdRecords.findIndex(function(x) { return String(x.id) === String(_editSpId); });
+      if (idx >= 0) sandingProdRecords[idx] = _spRec; else sandingProdRecords.unshift(_spRec);
+      _editSpId = '';
+    } else {
+      sandingProdRecords.unshift(_spRec);
+    }
     try { localStorage.setItem(KEY_SANDING_PROD, JSON.stringify(sandingProdRecords)); } catch (e) {}
     if (typeof pushSandingProdCloud === 'function') pushSandingProdCloud();
     clearSandingProdForm();
@@ -46463,11 +46702,13 @@ setInterval(function() {
   }
 
   function deleteSandingProdRecord(id) {
-    sandingProdRecords = sandingProdRecords.filter(function(r) { return r.id !== id; });
+    if (typeof markRecordDeleted === 'function') markRecordDeleted(id);
+    sandingProdRecords = sandingProdRecords.filter(function(r) { return String(r.id) !== String(id); });
     try { localStorage.setItem(KEY_SANDING_PROD, JSON.stringify(sandingProdRecords)); } catch (e) {}
     if (typeof pushSandingProdCloud === 'function') pushSandingProdCloud();
     renderSandingProdModule();
     renderSandingHub();
+    if (typeof KMIToast === 'function') KMIToast('🗑 Sanding Production report deleted permanently.');
   }
 
   function renderSandingProdModule() {
@@ -46481,7 +46722,7 @@ setInterval(function() {
 
     const sh = (document.getElementById('spFilterShift') || {}).value || 'ALL';
     const q = String((document.getElementById('spSearch') || {}).value || '').trim().toLowerCase();
-    const filtered = sandingProdRecords.filter(function(r) {
+    const filtered = sortRecordsNewestFirst(sandingProdRecords).filter(function(r) {
       if (sh !== 'ALL' && r.shift !== sh) return false;
       if (q && JSON.stringify(r).toLowerCase().indexOf(q) < 0) return false;
       return true;
@@ -46504,7 +46745,7 @@ setInterval(function() {
         '<td>' + (r.runHrs || '-') + '</td>' +
         '<td>' + _sEsc(r.operator || '-') + '</td>' +
         '<td>' + _sEsc(r.remarks || '-') + '</td>' +
-        '<td><button type="button" class="btn-danger btn-xs" onclick="deleteSandingProdRecord(\'' + _sEsc(r.id) + '\')">🗑</button></td>' +
+        '<td style="white-space:nowrap;"><button type="button" class="btn-xs" onclick="editSandingProdRecord(\'' + _sEsc(r.id) + '\')" title="Edit">✎</button> <button type="button" class="btn-success btn-xs" onclick="shareSandingProdJPEG(\'' + _sEsc(r.id) + '\')" title="WhatsApp JPEG Share">📲</button> <button type="button" class="btn-danger btn-xs" onclick="deleteSandingProdRecord(\'' + _sEsc(r.id) + '\')" title="Delete">🗑</button></td>' +
       '</tr>';
     }).join('');
   }
@@ -46527,6 +46768,7 @@ setInterval(function() {
   }
 
   function clearSandingConsumptionForm() {
+    _editScId = '';
     ['scGrit', 'scQty', 'scDust', 'scPower', 'scCost', 'scBrand', 'scRemarks'].forEach(function(id) {
       const el = document.getElementById(id);
       if (el) el.value = '';
@@ -46551,9 +46793,9 @@ setInterval(function() {
       if (typeof KMIToast === 'function') KMIToast('Please enter at least Qty, Dust, Power, or Cost.');
       return;
     }
-
-    sandingConsRecords.unshift({
-      id: 'sc_' + Date.now(),
+    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(sandingConsRecords, date, shift, _editScId || null, 'Sanding Consumption')) return;
+    const _scRec = {
+      id: _editScId || ('sc_' + Date.now()),
       date: date,
       shift: shift,
       head: head,
@@ -46565,7 +46807,14 @@ setInterval(function() {
       brand: brand,
       remarks: remarks,
       updatedAt: Date.now()
-    });
+    };
+    if (_editScId) {
+      const idx = sandingConsRecords.findIndex(function(x) { return String(x.id) === String(_editScId); });
+      if (idx >= 0) sandingConsRecords[idx] = _scRec; else sandingConsRecords.unshift(_scRec);
+      _editScId = '';
+    } else {
+      sandingConsRecords.unshift(_scRec);
+    }
     try { localStorage.setItem(KEY_SANDING_CONS, JSON.stringify(sandingConsRecords)); } catch (e) {}
     if (typeof pushSandingConsCloud === 'function') pushSandingConsCloud();
     clearSandingConsumptionForm();
@@ -46575,11 +46824,13 @@ setInterval(function() {
   }
 
   function deleteSandingConsumptionRecord(id) {
-    sandingConsRecords = sandingConsRecords.filter(function(r) { return r.id !== id; });
+    if (typeof markRecordDeleted === 'function') markRecordDeleted(id);
+    sandingConsRecords = sandingConsRecords.filter(function(r) { return String(r.id) !== String(id); });
     try { localStorage.setItem(KEY_SANDING_CONS, JSON.stringify(sandingConsRecords)); } catch (e) {}
     if (typeof pushSandingConsCloud === 'function') pushSandingConsCloud();
     renderSandingConsumptionModule();
     renderSandingHub();
+    if (typeof KMIToast === 'function') KMIToast('🗑 Sanding Consumption report deleted permanently.');
   }
 
   function renderSandingConsumptionModule() {
@@ -46594,7 +46845,7 @@ setInterval(function() {
 
     const sh = (document.getElementById('scFilterShift') || {}).value || 'ALL';
     const q = String((document.getElementById('scSearch') || {}).value || '').trim().toLowerCase();
-    const filtered = sandingConsRecords.filter(function(r) {
+    const filtered = sortRecordsNewestFirst(sandingConsRecords).filter(function(r) {
       if (sh !== 'ALL' && r.shift !== sh) return false;
       if (q && JSON.stringify(r).toLowerCase().indexOf(q) < 0) return false;
       return true;
@@ -46618,7 +46869,7 @@ setInterval(function() {
         '<td>' + Number(r.cost || 0).toLocaleString() + '</td>' +
         '<td>' + _sEsc(r.brand || '-') + '</td>' +
         '<td>' + _sEsc(r.remarks || '-') + '</td>' +
-        '<td><button type="button" class="btn-danger btn-xs" onclick="deleteSandingConsumptionRecord(\'' + _sEsc(r.id) + '\')">🗑</button></td>' +
+        '<td style="white-space:nowrap;"><button type="button" class="btn-xs" onclick="editSandingConsumptionRecord(\'' + _sEsc(r.id) + '\')" title="Edit">✎</button> <button type="button" class="btn-success btn-xs" onclick="shareSandingConsumptionJPEG(\'' + _sEsc(r.id) + '\')" title="WhatsApp JPEG Share">📲</button> <button type="button" class="btn-danger btn-xs" onclick="deleteSandingConsumptionRecord(\'' + _sEsc(r.id) + '\')" title="Delete">🗑</button></td>' +
       '</tr>';
     }).join('');
   }
@@ -57929,5 +58180,216 @@ setInterval(function() {
 })();
 </script>
 
+<style id="kmiSmartOutlierGuardStyle">
+  .kmi-outlier-warn {
+    border-color: #f59e0b !important;
+    background: rgba(245, 158, 11, 0.14) !important;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35) !important;
+  }
+  #kmiOutlierBanner {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 100005;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    max-width: min(94vw, 540px);
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #1e293b;
+    color: #fff;
+    border: 2px solid #f59e0b;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  #kmiOutlierBanner.show { display: flex; }
+  #kmiOutlierBanner .kob-msg { flex: 1; min-width: 180px; }
+  #kmiOutlierBanner .kob-fix {
+    background: #10b981;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-weight: 800;
+    font-size: 11.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #kmiOutlierBanner .kob-keep {
+    background: rgba(255, 255, 255, 0.14);
+    color: #f1f5f9;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-weight: 700;
+    font-size: 11.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+</style>
+<div id="kmiOutlierBanner" role="alert" aria-live="assertive">
+  <div class="kob-msg" id="kmiOutlierMsg"></div>
+  <button type="button" class="kob-fix" id="kmiOutlierFixBtn" style="display:none;"></button>
+  <button type="button" class="kob-keep" id="kmiOutlierKeepBtn">Keep</button>
+</div>
+<script id="kmiSmartOutlierGuard">
+(function() {
+  let _activeEl = null;
+  let _suggestedVal = null;
+  let _hideTimer = null;
+
+  function _getBanner() { return document.getElementById('kmiOutlierBanner'); }
+  function _hideBanner() {
+    if (_hideTimer) { clearTimeout(_hideTimer); _hideTimer = null; }
+    const b = _getBanner();
+    if (b) b.classList.remove('show');
+  }
+
+  function _collectColumnPeers(el) {
+    const scope = el.closest('tbody') || el.closest('table') || el.closest('.view-pane');
+    if (!scope) return [];
+    const peers = [];
+    const td = el.closest('td');
+    const tr = el.closest('tr');
+    const tbody = el.closest('tbody');
+    if (td && tr && tbody) {
+      const colIdx = Array.prototype.indexOf.call(tr.children, td);
+      if (colIdx >= 0) {
+        tbody.querySelectorAll('tr').forEach(function(row) {
+          if (row === tr) return;
+          const cell = row.children[colIdx];
+          if (!cell) return;
+          const inp = cell.querySelector('input[type="number"], input[inputmode="decimal"]');
+          if (inp && inp !== el && inp.value !== '') {
+            const v = parseFloat(String(inp.value).replace(/,/g, '.'));
+            if (isFinite(v) && v > 0) peers.push(v);
+          }
+        });
+      }
+    }
+    if (peers.length < 2) {
+      const cls = Array.from(el.classList || []).filter(function(c) {
+        return c && c !== 'kmi-outlier-warn' && c !== 'form-control' && c !== 'inp-sm' && c !== 'cell-inp';
+      });
+      if (cls.length) {
+        const sel = '.' + cls[0];
+        scope.querySelectorAll('input' + sel).forEach(function(inp) {
+          if (inp === el || inp.value === '') return;
+          const v = parseFloat(String(inp.value).replace(/,/g, '.'));
+          if (isFinite(v) && v > 0) peers.push(v);
+        });
+      }
+    }
+    return peers;
+  }
+
+  function _median(arr) {
+    if (!arr.length) return 0;
+    const s = arr.slice().sort(function(a, b) { return a - b; });
+    const mid = Math.floor(s.length / 2);
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  }
+
+  function _findDecimalSuggestion(val, med) {
+    const factors = [10, 100, 1000, 0.1, 0.01];
+    for (let i = 0; i < factors.length; i++) {
+      const cand = Number((val / factors[i]).toFixed(4));
+      if (cand >= med * 0.5 && cand <= med * 2.0) {
+        return String(Number(cand.toFixed(2)));
+      }
+    }
+    return null;
+  }
+
+  function _checkField(el) {
+    if (!el || el.tagName !== 'INPUT') return;
+    if (el.disabled || el.readOnly) return;
+    const isNum = el.type === 'number' || el.getAttribute('inputmode') === 'decimal';
+    if (!isNum) return;
+    const raw = String(el.value || '').trim().replace(/,/g, '.');
+    if (!raw) { el.classList.remove('kmi-outlier-warn'); return; }
+    const val = parseFloat(raw);
+    if (!isFinite(val) || val <= 0) { el.classList.remove('kmi-outlier-warn'); return; }
+    if (el.dataset.outlierAccepted === raw) return;
+
+    const peers = _collectColumnPeers(el);
+    if (peers.length < 2) { el.classList.remove('kmi-outlier-warn'); return; }
+
+    const med = _median(peers);
+    if (!(med > 0)) return;
+
+    const isOutlier = (val >= med * 5) || (val <= med / 5);
+    if (!isOutlier) {
+      el.classList.remove('kmi-outlier-warn');
+      if (_activeEl === el) _hideBanner();
+      return;
+    }
+
+    const sug = _findDecimalSuggestion(val, med);
+    el.classList.add('kmi-outlier-warn');
+    _activeEl = el;
+    _suggestedVal = sug;
+
+    const msgEl = document.getElementById('kmiOutlierMsg');
+    const fixBtn = document.getElementById('kmiOutlierFixBtn');
+    const banner = _getBanner();
+    if (msgEl) {
+      const medTxt = Number(med.toFixed(2));
+      msgEl.innerHTML = '<strong>⚠️ Uncommon Value: ' + raw + '</strong> — Other entries in this column are around <strong>' + medTxt + '</strong>.' +
+        (sug ? ' Did you miss a decimal?' : ' Please double-check this entry.');
+    }
+    if (fixBtn) {
+      if (sug) {
+        fixBtn.textContent = 'Use ' + sug;
+        fixBtn.style.display = 'inline-block';
+      } else {
+        fixBtn.style.display = 'none';
+      }
+    }
+    if (banner) {
+      banner.classList.add('show');
+      if (_hideTimer) clearTimeout(_hideTimer);
+      _hideTimer = setTimeout(_hideBanner, 12000);
+    }
+  }
+
+  document.addEventListener('change', function(e) { _checkField(e.target); }, true);
+  document.addEventListener('blur', function(e) { _checkField(e.target); }, true);
+
+  function _bindBannerButtons() {
+    const fixBtn = document.getElementById('kmiOutlierFixBtn');
+    const keepBtn = document.getElementById('kmiOutlierKeepBtn');
+    if (fixBtn && !fixBtn.dataset.bound) {
+      fixBtn.dataset.bound = '1';
+      fixBtn.addEventListener('click', function() {
+        if (_activeEl && _suggestedVal !== null) {
+          _activeEl.value = _suggestedVal;
+          _activeEl.classList.remove('kmi-outlier-warn');
+          _activeEl.dataset.outlierAccepted = _suggestedVal;
+          _activeEl.dispatchEvent(new Event('input', { bubbles: true }));
+          _activeEl.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        _hideBanner();
+      });
+    }
+    if (keepBtn && !keepBtn.dataset.bound) {
+      keepBtn.dataset.bound = '1';
+      keepBtn.addEventListener('click', function() {
+        if (_activeEl) {
+          _activeEl.dataset.outlierAccepted = String(_activeEl.value || '').trim().replace(/,/g, '.');
+          _activeEl.classList.remove('kmi-outlier-warn');
+        }
+        _hideBanner();
+      });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _bindBannerButtons);
+  else _bindBannerButtons();
+})();
+</script>
 </body>
 </html>
