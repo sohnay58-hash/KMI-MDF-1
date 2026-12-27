@@ -10065,18 +10065,58 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <option value="General">General</option>
           </select>
         </div>
-        <div class="f-group"><label>Thickness (mm)</label><input type="number" step="0.1" id="spThick" placeholder="e.g. 16"></div>
-        <div class="f-group"><label>Boards Sanded</label><input type="number" id="spBoards" placeholder="e.g. 1200"></div>
-        <div class="f-group"><label>Volume (m³)</label><input type="number" step="0.01" id="spVolume" placeholder="Auto or manual"></div>
-        <div class="f-group"><label>A-Grade / OK Boards</label><input type="number" id="spOkBoards" placeholder="e.g. 1180"></div>
-        <div class="f-group"><label>Reject / Re-Sand</label><input type="number" id="spReject" placeholder="e.g. 20"></div>
-        <div class="f-group"><label>Run Hours</label><input type="number" step="0.1" id="spRunHrs" placeholder="e.g. 10.5"></div>
         <div class="f-group"><label>Operator / Supervisor</label><input type="text" id="spOperator" placeholder="Name"></div>
-        <div class="f-group"><label>Remarks</label><input type="text" id="spRemarks" placeholder="Quality, belt change, downtime..."></div>
+        <div class="f-group"><label>Remarks</label><input type="text" id="spRemarks" placeholder="Belt change, quality, downtime..."></div>
       </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-        <button type="button" class="btn-outline btn-xs" onclick="clearSandingProdForm()">Clear</button>
-        <button type="button" class="btn-success" onclick="saveSandingProdRecord()">✔ Save Sanding Production</button>
+
+      <div class="table-wrap" style="overflow-x:auto; margin-bottom:8px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="min-width:115px;">Process</th>
+              <th style="min-width:120px;">Thickness (mm)</th>
+              <th style="min-width:100px;">Boards</th>
+              <th style="min-width:120px;">Volume (m³) Auto</th>
+              <th style="width:44px;"></th>
+            </tr>
+          </thead>
+          <tbody id="spEntryBody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
+        <button type="button" class="btn-primary btn-xs" onclick="addSandingProdEntryRow()">＋ Add Entry (Sand / Polish)</button>
+      </div>
+
+      <!-- Shift Stoppages Section (Auto-calculates 12h Running Time) -->
+      <div style="border-top:1px dashed var(--border-1); padding-top:10px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <strong style="font-size:12.5px; color:var(--text-1);">⏱ Shift Stoppages <span style="font-weight:500; color:var(--text-3); font-size:11px;">(Running Time = 12h Shift − Stoppage)</span></strong>
+          <button type="button" class="btn-outline btn-xs" onclick="addSandingProdStopRow()">＋ Add Stoppage</button>
+        </div>
+        <div class="table-wrap" style="overflow-x:auto; margin-bottom:6px;">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:190px;">Stoppage Description</th>
+                <th style="min-width:145px;">Responsible Dept</th>
+                <th style="min-width:155px;">Stoppage Time (Hrs / Min)</th>
+                <th style="width:44px;"></th>
+              </tr>
+            </thead>
+            <tbody id="spStopBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap; padding-top:6px; border-top:1px solid var(--border-1);">
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-size:11.5px; font-weight:700;">
+          <span id="spFormTotalHint" style="color:var(--text-2);"></span>
+          <span id="spAutoRunHint" style="color:var(--emerald);">Auto Running Time: 12h 00m</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline btn-xs" onclick="clearSandingProdForm()">Clear</button>
+          <button type="button" class="btn-success" onclick="saveSandingProdRecord()">✔ Save Sanding Production</button>
+        </div>
       </div>
     </div>
 
@@ -10090,7 +10130,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <option value="Night">Night</option>
             <option value="General">General</option>
           </select>
-          <input type="text" id="spSearch" placeholder="Search thickness / operator..." oninput="renderSandingProdModule()" style="min-height:30px; font-size:11.5px; max-width:190px;">
+          <input type="text" id="spSearch" placeholder="Search process / thickness / operator..." oninput="renderSandingProdModule()" style="min-height:30px; font-size:11.5px; max-width:210px;">
         </div>
       </div>
       <div class="table-wrap" style="overflow-x:auto;">
@@ -10099,11 +10139,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <tr>
               <th>Date</th>
               <th>Shift</th>
+              <th>Process</th>
               <th>Thick (mm)</th>
               <th>Boards</th>
               <th>Vol (m³)</th>
-              <th>OK / Reject</th>
-              <th>Run Hrs</th>
+              <th>Stoppage</th>
+              <th>Run Time (Auto)</th>
               <th>Operator</th>
               <th>Remarks</th>
               <th>Action</th>
@@ -10123,7 +10164,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       <div class="card-header">
         <div>
           <h2>📊 2. Sanding Consumption Report</h2>
-          <div style="font-size:11px; color:var(--text-3);">Log abrasive belts, grit sizes, sheets used, dust/wastage (kg), power (kWh) &amp; cost.</div>
+          <div style="font-size:11px; color:var(--text-3);">Log paper grit changes (P-36 to P-320) &amp; cutter blades (T-96 / T-72) by date and shift.</div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
           <button type="button" class="btn-outline btn-xs" onclick="switchView('viewHubSanding')">← Sanding Hub</button>
@@ -10132,12 +10173,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       </div>
       <div class="summary-strip" style="margin-bottom:12px;">
         <div><span>Total Reports</span><strong id="scKpiCount" style="color:var(--accent);">0</strong></div>
-        <div><span>Belts / Qty Used</span><strong id="scKpiBelts" style="color:var(--amber);">0</strong></div>
+        <div><span>Papers Changed</span><strong id="scKpiBelts" style="color:var(--amber);">0</strong></div>
+        <div><span>Blades Changed</span><strong id="scKpiBlades" style="color:var(--cyan);">0</strong></div>
         <div><span>Total Dust (kg)</span><strong id="scKpiDust" style="color:var(--rose);">0.0</strong></div>
         <div><span>Power (kWh)</span><strong id="scKpiPower" style="color:var(--emerald);">0</strong></div>
         <div><span>Total Cost</span><strong id="scKpiCost">0</strong></div>
       </div>
-      <div class="field-grid" style="margin-bottom:10px;">
+
+      <!-- Sequence 1: Date & Shift -->
+      <div class="field-grid" style="margin-bottom:10px; max-width:460px;">
         <div class="f-group"><label>Date</label><input type="date" id="scDate"></div>
         <div class="f-group">
           <label>Shift</label>
@@ -10147,28 +10191,79 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <option value="General">General</option>
           </select>
         </div>
-        <div class="f-group">
-          <label>Head / Position</label>
-          <select id="scHead">
-            <option value="All Heads">All Heads</option>
-            <option value="Head 1 (Calibrating)">Head 1 (Calibrating)</option>
-            <option value="Head 2 (Calibrating)">Head 2 (Calibrating)</option>
-            <option value="Head 3 (Intermediate)">Head 3 (Intermediate)</option>
-            <option value="Head 4 (Fine)">Head 4 (Fine)</option>
-            <option value="Head 5 (Finishing)">Head 5 (Finishing)</option>
-          </select>
-        </div>
-        <div class="f-group"><label>Grit / Spec</label><input type="text" id="scGrit" placeholder="e.g. P60 / P120 / P150"></div>
-        <div class="f-group"><label>Belt / Sheet Qty Used</label><input type="number" step="1" id="scQty" placeholder="e.g. 2"></div>
-        <div class="f-group"><label>Dust / Wastage (kg)</label><input type="number" step="0.1" id="scDust" placeholder="e.g. 420"></div>
-        <div class="f-group"><label>Power Used (kWh)</label><input type="number" step="1" id="scPower" placeholder="e.g. 380"></div>
-        <div class="f-group"><label>Est. Cost (PKR)</label><input type="number" step="1" id="scCost" placeholder="e.g. 24000"></div>
-        <div class="f-group"><label>Supplier / Brand</label><input type="text" id="scBrand" placeholder="e.g. Sia / Hermes / VSM"></div>
-        <div class="f-group"><label>Remarks</label><input type="text" id="scRemarks" placeholder="Change reason, wear note..."></div>
       </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-        <button type="button" class="btn-outline btn-xs" onclick="clearSandingConsumptionForm()">Clear</button>
-        <button type="button" class="btn-success" onclick="saveSandingConsumptionRecord()">✔ Save Consumption Entry</button>
+
+      <!-- Sequence 2: Paper Change Entries -->
+      <div style="margin-bottom:12px; padding:10px; border:1px solid var(--border-1); border-radius:10px; background:rgba(245,158,11,0.04);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <div style="font-size:12px; font-weight:800; color:var(--amber);">🧻 Paper Change (Individual Entries)</div>
+          <button type="button" class="btn-amber btn-xs" onclick="addSandingConsPaperRow()">＋ Add Paper</button>
+        </div>
+        <div class="table-wrap" style="overflow-x:auto;">
+          <table style="margin:0;">
+            <thead>
+              <tr>
+                <th style="min-width:170px;">Paper Grit</th>
+                <th style="min-width:160px;">No. of Papers Changed</th>
+                <th style="width:44px;"></th>
+              </tr>
+            </thead>
+            <tbody id="scPaperBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sequence 3: Cutter Blade Entries -->
+      <div style="margin-bottom:12px; padding:10px; border:1px solid var(--border-1); border-radius:10px; background:rgba(56,189,248,0.04);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <div style="font-size:12px; font-weight:800; color:var(--accent);">🪚 Cutter Blade</div>
+          <button type="button" class="btn-primary btn-xs" onclick="addSandingConsBladeRow()">＋ Add Blade</button>
+        </div>
+        <div class="table-wrap" style="overflow-x:auto;">
+          <table style="margin:0;">
+            <thead>
+              <tr>
+                <th style="min-width:170px;">Cutter Blade Type</th>
+                <th style="min-width:160px;">No. of Blades</th>
+                <th style="width:44px;"></th>
+              </tr>
+            </thead>
+            <tbody id="scBladeBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Remarks & Optional Legacy Fields -->
+      <div class="field-grid" style="margin-bottom:8px;">
+        <div class="f-group" style="grid-column:1 / -1;"><label>Remarks</label><input type="text" id="scRemarks" placeholder="Change reason, wear note..."></div>
+      </div>
+      <details style="margin-bottom:10px; font-size:11.5px; color:var(--text-3);">
+        <summary style="cursor:pointer; font-weight:700; color:var(--text-2); margin-bottom:6px;">Optional Details (Head / Dust / Power / Cost / Brand)</summary>
+        <div class="field-grid" style="margin-top:6px;">
+          <div class="f-group">
+            <label>Head / Position</label>
+            <select id="scHead">
+              <option value="All Heads">All Heads</option>
+              <option value="Head 1 (Calibrating)">Head 1 (Calibrating)</option>
+              <option value="Head 2 (Calibrating)">Head 2 (Calibrating)</option>
+              <option value="Head 3 (Intermediate)">Head 3 (Intermediate)</option>
+              <option value="Head 4 (Fine)">Head 4 (Fine)</option>
+              <option value="Head 5 (Finishing)">Head 5 (Finishing)</option>
+            </select>
+          </div>
+          <div class="f-group"><label>Dust / Wastage (kg)</label><input type="number" step="0.1" id="scDust" placeholder="e.g. 420"></div>
+          <div class="f-group"><label>Power Used (kWh)</label><input type="number" step="1" id="scPower" placeholder="e.g. 380"></div>
+          <div class="f-group"><label>Est. Cost (PKR)</label><input type="number" step="1" id="scCost" placeholder="e.g. 24000"></div>
+          <div class="f-group"><label>Supplier / Brand</label><input type="text" id="scBrand" placeholder="e.g. Sia / Hermes / VSM"></div>
+        </div>
+      </details>
+
+      <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; flex-wrap:wrap; padding-top:6px; border-top:1px solid var(--border-1);">
+        <span id="scFormTotalHint" style="font-size:11.5px; font-weight:700; color:var(--text-2);">Papers: 0 | Blades: 0</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline btn-xs" onclick="clearSandingConsumptionForm()">Clear</button>
+          <button type="button" class="btn-success" onclick="saveSandingConsumptionRecord()">✔ Save Consumption Entry</button>
+        </div>
       </div>
     </div>
 
@@ -10182,7 +10277,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <option value="Night">Night</option>
             <option value="General">General</option>
           </select>
-          <input type="text" id="scSearch" placeholder="Search grit / head / brand..." oninput="renderSandingConsumptionModule()" style="min-height:30px; font-size:11.5px; max-width:190px;">
+          <input type="text" id="scSearch" placeholder="Search grit / blade / remarks..." oninput="renderSandingConsumptionModule()" style="min-height:30px; font-size:11.5px; max-width:210px;">
         </div>
       </div>
       <div class="table-wrap" style="overflow-x:auto;">
@@ -10191,13 +10286,10 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
             <tr>
               <th>Date</th>
               <th>Shift</th>
-              <th>Head</th>
-              <th>Grit</th>
-              <th>Qty</th>
-              <th>Dust (kg)</th>
-              <th>Power (kWh)</th>
-              <th>Cost (PKR)</th>
-              <th>Brand</th>
+              <th>Paper Changed</th>
+              <th>Paper Qty</th>
+              <th>Cutter Blade</th>
+              <th>Blades Qty</th>
               <th>Remarks</th>
               <th>Action</th>
             </tr>
@@ -12037,8 +12129,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         </div>
         <div id="msgEmojiPicker" class="msg-emoji-picker" style="display:none;"></div>
         <div class="msg-compose-bar">
-          <input type="file" id="msgImgInput" accept="image/*" style="display:none;" onchange="handleMsgImagePick(this)">
-          <button type="button" class="msg-attach-btn" id="msgAttachBtn" title="Attach Picture" onclick="if(!this.disabled) document.getElementById('msgImgInput').click();" disabled>📷</button>
+          <input type="file" id="msgImgInput" accept="image/*,image/gif,.gif" style="display:none;" onchange="handleMsgImagePick(this)">
+          <button type="button" class="msg-attach-btn" id="msgAttachBtn" title="Attach Picture or GIF" onclick="if(!this.disabled) document.getElementById('msgImgInput').click();" disabled>📷</button>
           <button type="button" class="msg-mic-btn" id="msgMicBtn" title="Record Voice Message" onclick="toggleMsgVoiceRec()" disabled>🎤</button>
           <button type="button" class="msg-emoji-btn" id="msgEmojiBtn" title="Add Emoji" onclick="toggleMsgEmojiPicker()" disabled>😊</button>
           <input type="text" id="msgComposeInput" placeholder="Select a user or group first..." disabled onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessengerMessage();}">
@@ -14739,6 +14831,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const d = calcShiftSortTable('day'), n = calcShiftSortTable('night');
     if (!d.rows.length && !n.rows.length) return KMIToast('Enter at least one thickness and board count.');
     const editId = document.getElementById('editSortId').value;
+    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(sortRecords, date, '', editId, 'Shift Sorting')) return;
     const rec = { id: editId || 'sort_' + Date.now(), date: date, segment: document.getElementById('sortSegment').value || 'Standard', day: d.rows, night: n.rows, updatedAt: Date.now() };
     if (editId) {
       const idx = sortRecords.findIndex(function(r) { return String(r.id) === String(editId); });
@@ -14967,6 +15060,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const np = nightItems.reduce(function(s, x) { return s + Number(x.presses || 0); }, 0);
     if (dp + np === 0) return KMIToast('Enter Day or Night Presses in Thickness table');
     const editId = document.getElementById('editPowId').value;
+    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(powderState.records || [], date, '', editId, 'Consumption Report')) return;
     const existingPow = editId ? (powderState.records || []).find(function(x) { return String(x.id) === String(editId); }) : null;
     const rec = {
       id: editId || String(Date.now()),
@@ -17974,6 +18068,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (!calc.prodThick) return KMIToast('Please enter Production Thickness (mm).');
 
     const editId = _vpdStr('editVpdId', '');
+    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(vpdRecords, calc.date, calc.shift || '', editId, 'MDF Vertical Profile Density')) return;
     const rec = Object.assign({
       id: editId ? (Number(editId) || editId) : Date.now(),
       updatedAt: Date.now()
@@ -28089,7 +28184,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
     if (dup) {
       const shTxt = shiftVal ? (' • ' + shiftVal) : '';
-      const msg = '⚠️ Duplicate Entry Blocked! ' + (reportLabel || 'Report') + ' for ' + d + shTxt + ' already exists. Please edit the existing saved report instead.';
+      const msg = '⚠️ This report is already saved! (' + (reportLabel || 'Report') + ' • ' + d + shTxt + ') — Not saved again. Please edit the existing report instead.';
       if (typeof KMIToast === 'function') KMIToast(msg);
       return true;
     }
@@ -32510,12 +32605,57 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   window.handleMsgImagePick = function(inputEl) {
     const file = inputEl && inputEl.files ? inputEl.files[0] : null;
     if (!file) return;
-    if (!/^image\//.test(file.type || '')) {
+    const isGif = (file.type === 'image/gif') || /\.gif$/i.test(file.name || '');
+    if (!isGif && !/^image\//.test(file.type || '')) {
       inputEl.value = '';
-      return KMIToast('Please choose an image file.');
+      return KMIToast('Please choose an image or GIF file.');
     }
     const reader = new FileReader();
     reader.onload = function(ev) {
+      const rawDataUrl = ev.target.result;
+      if (isGif) {
+        const approxKB = Math.max(1, Math.round(rawDataUrl.length * 0.75 / 1024));
+        if (approxKB > 2048) {
+          inputEl.value = '';
+          return KMIToast('⚠️ GIF is too large (' + approxKB + ' KB). Please pick a GIF under 2 MB.');
+        }
+        const finishGif = function(thumbUrl) {
+          const baseName = (file.name || ('KMI_GIF_' + Date.now() + '.gif')).replace(/[^a-zA-Z0-9._-]/g, '_');
+          const safeName = /\.gif$/i.test(baseName) ? baseName : (baseName + '.gif');
+          _msgPendingImgData = rawDataUrl;
+          _msgPendingThumbData = thumbUrl;
+          _msgPendingImgName = safeName;
+          _msgPendingImgKB = approxKB;
+
+          const bar = document.getElementById('msgImgPreviewBar');
+          const prev = document.getElementById('msgImgPreviewEl');
+          const meta = document.getElementById('msgImgPreviewMeta');
+          if (prev) prev.src = rawDataUrl;
+          if (meta) meta.textContent = '🎞 Animated GIF ready: ~' + approxKB + ' KB • Downloadable in chat';
+          if (bar) bar.style.display = 'flex';
+        };
+        // If GIF is small (<= 280 KB), keep animated preview directly in chat bubble
+        if (approxKB <= 280) {
+          finishGif(rawDataUrl);
+        } else {
+          const gImg = new Image();
+          gImg.onload = function() {
+            const tMax = 180;
+            let tw = gImg.width, th = gImg.height;
+            if (tw > tMax || th > tMax) {
+              if (tw >= th) { th = Math.round(th * (tMax / tw)); tw = tMax; }
+              else { tw = Math.round(tw * (tMax / th)); th = tMax; }
+            }
+            const tcv = document.createElement('canvas');
+            tcv.width = tw; tcv.height = th;
+            tcv.getContext('2d').drawImage(gImg, 0, 0, tw, th);
+            finishGif(tcv.toDataURL('image/jpeg', 0.58));
+          };
+          gImg.onerror = function() { finishGif(''); };
+          gImg.src = rawDataUrl;
+        }
+        return;
+      }
       const img = new Image();
       img.onload = function() {
         // Full image stored in separate Cloud node (kmi_chat_media/<id>)
@@ -32555,7 +32695,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (meta) meta.textContent = 'Cloud upload: ~' + _msgPendingImgKB + ' KB • Thumbnail preview in chat';
         if (bar) bar.style.display = 'flex';
       };
-      img.src = ev.target.result;
+      img.src = rawDataUrl;
     };
     reader.readAsDataURL(file);
   };
@@ -32609,7 +32749,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         if (typeof KMIToast === 'function') KMIToast('Download failed — check internet.');
         return '';
       }).finally(function() {
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = _msgDownloadedCache[imgId] ? '👁 View' : prevTxt; }
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = autoDownload ? prevTxt : (_msgDownloadedCache[imgId] ? '👁 View' : prevTxt); }
       });
   };
   function msgFmtShortTime(ts) {
@@ -32958,21 +33098,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const tStr = m.timeStr || (m.ts ? new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
       let imgHtml = '';
       if (m.imgId && !m._queued) {
-        const fName = escapeHtml(m.imgName || ('KMI_Photo_' + (m.ts || '') + '.jpg')).replace(/'/g, '&#39;');
+        const isGifMsg = /\.gif$/i.test(m.imgName || '') || /^data:image\/gif/i.test(m.thumb || m.img || '');
+        const fName = escapeHtml(m.imgName || ((isGifMsg ? 'KMI_GIF_' : 'KMI_Photo_') + (m.ts || '') + (isGifMsg ? '.gif' : '.jpg'))).replace(/'/g, '&#39;');
         const safeId = escapeHtml(m.imgId).replace(/'/g, '&#39;');
-        const sizeLbl = m.imgKB ? (m.imgKB + ' KB') : 'Cloud';
+        const sizeLbl = (isGifMsg ? '🎞 GIF • ' : '☁ ') + (m.imgKB ? (m.imgKB + ' KB') : 'Cloud');
         const isDl = !!_msgDownloadedCache[m.imgId];
         const thumbSrc = m.thumb || m.img || '';
         imgHtml = '<div class="msg-media-card">' +
-          (thumbSrc ? ('<img class="msg-bubble-img" src="' + thumbSrc + '" alt="Thumbnail" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',false,null)">') : '') +
-          '<div class="msg-media-meta"><span>☁ ' + escapeHtml(sizeLbl) + '</span><span>' + (isDl ? 'Saved' : 'Tap to load') + '</span></div>' +
+          (thumbSrc ? ('<img class="msg-bubble-img" src="' + thumbSrc + '" alt="' + (isGifMsg ? 'GIF' : 'Thumbnail') + '" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',false,null)">') : '') +
+          '<div class="msg-media-meta"><span>' + escapeHtml(sizeLbl) + '</span><span>' + (isDl ? 'Saved' : (isGifMsg ? 'Animated GIF' : 'Tap to load')) + '</span></div>' +
           '<div class="msg-media-actions">' +
-            '<button type="button" class="msg-media-btn" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',true,this)">⬇ Download</button>' +
+            '<button type="button" class="msg-media-btn" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',true,this)">⬇ ' + (isGifMsg ? 'Download GIF' : 'Download') + '</button>' +
             '<button type="button" class="msg-media-btn" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',false,this)">👁 View</button>' +
           '</div>' +
         '</div>';
       } else if (m.thumb || m.img) {
-        imgHtml = '<img class="msg-bubble-img" src="' + (m.thumb || m.img) + '" alt="Photo" onclick="openMsgImgZoom(this.src,\'KMI_Photo.jpg\')">';
+        const qIsGif = /\.gif$/i.test(m.imgName || '') || /^data:image\/gif/i.test(m.thumb || m.img || '');
+        const qName = escapeHtml(m.imgName || (qIsGif ? 'KMI_GIF.gif' : 'KMI_Photo.jpg')).replace(/'/g, '&#39;');
+        imgHtml = '<img class="msg-bubble-img" src="' + (m.thumb || m.img) + '" alt="' + (qIsGif ? 'GIF' : 'Photo') + '" onclick="openMsgImgZoom(this.src,\'' + qName + '\')">';
       }
       const senderTag = (!mine && _msgActiveIsGroup) ? ('<div class="msg-sender-tag">' + escapeHtml(m.displayFrom || m.from) + '</div>') : '';
       let voiceHtml = '';
@@ -46533,15 +46676,168 @@ setInterval(function() {
     );
   }
 
+  const _SP_THICKNESS_OPTS = [3, 4, 6, 8, 9, 11, 12, 14, 15, 16, 17, 18, 22, 25];
+  const _SP_STOP_DEPTS = ['Mechanical', 'Electrical', 'Sanding', 'Production', 'Instrument / PLC', 'Power / WAPDA', 'Material / Boards', 'Belt Change / Cleaning', 'Other'];
+
+  function _spFmtMins(totalMins) {
+    const mAll = Math.max(0, Math.round(Number(totalMins) || 0));
+    const h = Math.floor(mAll / 60);
+    const m = mAll % 60;
+    return h + 'h ' + String(m).padStart(2, '0') + 'm';
+  }
+
+  function _spFmtRunTime(r) {
+    if (r.runHours != null || r.runMins != null) {
+      const h = parseInt(r.runHours || 0, 10) || 0;
+      const m = parseInt(r.runMins || 0, 10) || 0;
+      return (h || m) ? (h + 'h ' + String(m).padStart(2, '0') + 'm') : '12h 00m';
+    }
+    const hrs = Number(r.runHrs || 0);
+    if (!hrs) return '-';
+    const h = Math.floor(hrs);
+    const m = Math.round((hrs - h) * 60);
+    return h + 'h ' + String(m).padStart(2, '0') + 'm';
+  }
+
+  function _spFmtStopSummary(r) {
+    const stMin = Number(r.stopTotalMins || 0);
+    if (!stMin) return '0h 00m';
+    const list = Array.isArray(r.stoppages) ? r.stoppages : [];
+    const depts = Array.from(new Set(list.map(function(s) { return s.dept || ''; }).filter(Boolean)));
+    return _spFmtMins(stMin) + (depts.length ? ' (' + depts.join(', ') + ')' : '');
+  }
+
+  function _spCalcVol(boards, thick) {
+    const b = parseFloat(boards) || 0;
+    const t = parseFloat(thick) || 0;
+    if (b <= 0 || t <= 0) return 0;
+    return Number((b * 2.9768 * (t / 1000)).toFixed(2));
+  }
+
+  function addSandingProdEntryRow(data) {
+    data = data || {};
+    const tb = document.getElementById('spEntryBody');
+    if (!tb) return;
+    const tr = document.createElement('tr');
+    const procVal = data.process === 'Polish' ? 'Polish' : 'Sand';
+    const thVal = String(data.thick || '16');
+    const thOpts = _SP_THICKNESS_OPTS.map(function(t) {
+      return '<option value="' + t + '"' + (String(t) === thVal ? ' selected' : '') + '>' + t + ' mm</option>';
+    }).join('');
+    const volVal = _spCalcVol(data.boards, thVal);
+    tr.innerHTML =
+      '<td><select class="sp-row-proc">' +
+        '<option value="Sand"' + (procVal === 'Sand' ? ' selected' : '') + '>Sand</option>' +
+        '<option value="Polish"' + (procVal === 'Polish' ? ' selected' : '') + '>Polish</option>' +
+      '</select></td>' +
+      '<td><select class="sp-row-thick" onchange="recalcSandingProdEntries()">' + thOpts + '</select></td>' +
+      '<td><input type="number" min="0" class="sp-row-boards" value="' + (data.boards != null ? data.boards : '') + '" placeholder="Boards" oninput="recalcSandingProdEntries()"></td>' +
+      '<td><input type="text" class="sp-row-vol" value="' + (volVal ? volVal.toFixed(2) : '') + '" readonly style="background:rgba(15,35,66,0.06); font-weight:800; color:var(--accent);" placeholder="Auto"></td>' +
+      '<td><button type="button" class="btn-danger btn-xs" title="Remove row" onclick="removeSandingProdEntryRow(this)">✕</button></td>';
+    tb.appendChild(tr);
+    recalcSandingProdEntries();
+  }
+
+  function addSandingProdStopRow(data) {
+    data = data || {};
+    const tb = document.getElementById('spStopBody');
+    if (!tb) return;
+    const tr = document.createElement('tr');
+    const dVal = data.dept || 'Mechanical';
+    const dOpts = _SP_STOP_DEPTS.map(function(dp) {
+      return '<option value="' + dp + '"' + (dp === dVal ? ' selected' : '') + '>' + dp + '</option>';
+    }).join('');
+    tr.innerHTML =
+      '<td><input type="text" class="sp-stop-desc" value="' + _sEsc(data.desc || '') + '" placeholder="Stoppage reason / fault details..."></td>' +
+      '<td><select class="sp-stop-dept">' + dOpts + '</select></td>' +
+      '<td><div style="display:flex; gap:4px; align-items:center;">' +
+        '<input type="number" min="0" max="12" class="sp-stop-hrs" value="' + (data.hrs != null && data.hrs !== '' ? data.hrs : '') + '" placeholder="Hrs" style="width:64px;" oninput="recalcSandingProdEntries()">' +
+        '<span style="font-size:11px; color:var(--text-3);">h</span>' +
+        '<input type="number" min="0" max="59" class="sp-stop-mins" value="' + (data.mins != null && data.mins !== '' ? data.mins : '') + '" placeholder="Min" style="width:64px;" oninput="recalcSandingProdEntries()">' +
+        '<span style="font-size:11px; color:var(--text-3);">m</span>' +
+      '</div></td>' +
+      '<td><button type="button" class="btn-danger btn-xs" title="Remove stoppage" onclick="this.closest(\'tr\').remove(); recalcSandingProdEntries();">✕</button></td>';
+    tb.appendChild(tr);
+    recalcSandingProdEntries();
+  }
+
+  function _readSandingProdStoppages() {
+    const list = [];
+    let totalMins = 0;
+    document.querySelectorAll('#spStopBody tr').forEach(function(tr) {
+      const desc = String((tr.querySelector('.sp-stop-desc') || {}).value || '').trim();
+      const dept = String((tr.querySelector('.sp-stop-dept') || {}).value || 'Other');
+      const hrs = Math.max(0, Math.min(12, parseInt((tr.querySelector('.sp-stop-hrs') || {}).value || 0, 10) || 0));
+      const mins = Math.max(0, Math.min(59, parseInt((tr.querySelector('.sp-stop-mins') || {}).value || 0, 10) || 0));
+      const rowMin = (hrs * 60) + mins;
+      if (desc || rowMin > 0) {
+        list.push({ desc: desc || '-', dept: dept, hrs: hrs, mins: mins, totalMins: rowMin });
+        totalMins += rowMin;
+      }
+    });
+    const clampedStop = Math.min(720, totalMins);
+    const runTotalMins = Math.max(0, 720 - clampedStop);
+    return {
+      stoppages: list,
+      stopTotalMins: clampedStop,
+      runTotalMins: runTotalMins,
+      runHours: Math.floor(runTotalMins / 60),
+      runMins: runTotalMins % 60,
+      runHrs: Number((runTotalMins / 60).toFixed(2))
+    };
+  }
+
+  function removeSandingProdEntryRow(btn) {
+    const tb = document.getElementById('spEntryBody');
+    if (!tb) return;
+    if (tb.children.length <= 1) return KMIToast('At least 1 entry row is required.');
+    const tr = btn && btn.closest('tr');
+    if (tr) tr.remove();
+    recalcSandingProdEntries();
+  }
+
+  function recalcSandingProdEntries() {
+    let totB = 0, totV = 0;
+    document.querySelectorAll('#spEntryBody tr').forEach(function(tr) {
+      const th = parseFloat((tr.querySelector('.sp-row-thick') || {}).value) || 0;
+      const b = parseFloat((tr.querySelector('.sp-row-boards') || {}).value) || 0;
+      const vol = _spCalcVol(b, th);
+      const vEl = tr.querySelector('.sp-row-vol');
+      if (vEl) vEl.value = vol > 0 ? vol.toFixed(2) : '';
+      totB += b;
+      totV += vol;
+    });
+    const st = _readSandingProdStoppages();
+    const hint = document.getElementById('spFormTotalHint');
+    if (hint) {
+      hint.textContent = totB > 0 ? ('Total: ' + totB.toLocaleString() + ' boards • ' + totV.toFixed(2) + ' m³') : '';
+    }
+    const runHint = document.getElementById('spAutoRunHint');
+    if (runHint) {
+      runHint.textContent = 'Stoppage: ' + _spFmtMins(st.stopTotalMins) + '  |  Auto Run Time (12h): ' + _spFmtMins(st.runTotalMins);
+    }
+  }
+
   function editSandingProdRecord(id) {
     const r = (sandingProdRecords || []).find(function(x) { return String(x.id) === String(id); });
     if (!r) return;
     _editSpId = r.id;
     const set = function(elId, v) { const el = document.getElementById(elId); if (el) el.value = (v == null ? '' : v); };
-    set('spDate', r.date); set('spShift', r.shift); set('spThick', r.thick);
-    set('spBoards', r.boards); set('spVolume', r.volume); set('spOkBoards', r.okBoards);
-    set('spReject', r.reject); set('spRunHrs', r.runHrs); set('spOperator', r.operator); set('spRemarks', r.remarks);
-    if (typeof KMIToast === 'function') KMIToast('✎ Editing Sanding Production (' + (r.date || '') + ') — update and click Save.');
+    set('spDate', r.date); set('spShift', r.shift); set('spOperator', r.operator); set('spRemarks', r.remarks);
+    const tb = document.getElementById('spEntryBody');
+    if (tb) {
+      tb.innerHTML = '';
+      addSandingProdEntryRow(r);
+    }
+    const stb = document.getElementById('spStopBody');
+    if (stb) {
+      stb.innerHTML = '';
+      const stops = Array.isArray(r.stoppages) ? r.stoppages : [];
+      if (stops.length) stops.forEach(function(s) { addSandingProdStopRow(s); });
+      else addSandingProdStopRow();
+    }
+    recalcSandingProdEntries();
+    if (typeof KMIToast === 'function') KMIToast('✎ Editing Sanding Production (' + (r.date || '') + ' • ' + (r.process || 'Sand') + ') — update and click Save.');
     const el = document.getElementById('spDate'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
@@ -46552,18 +46848,168 @@ setInterval(function() {
       'SANDING PRODUCTION REPORT',
       'Date: ' + (r.date || '-') + '   |   Shift: ' + (r.shift || '-'),
       [
-        ['Thickness (mm)', r.thick || '-'],
-        ['Boards Sanded', Number(r.boards || 0).toLocaleString()],
+        ['Process Type', r.process || 'Sand'],
+        ['Thickness (mm)', r.thick ? (r.thick + ' mm') : '-'],
+        ['Boards', Number(r.boards || 0).toLocaleString()],
         ['Volume (m³)', Number(r.volume || 0).toFixed(2)],
-        ['OK / Reject', (r.okBoards || 0) + ' / ' + (r.reject || 0)],
-        ['Run Hours', r.runHrs || '-'],
+        ['Stoppage', _spFmtStopSummary(r)],
+        ['Running Time (12h Auto)', _spFmtRunTime(r)],
         ['Operator', r.operator || '-'],
         ['Remarks', r.remarks || '-']
       ],
       'KMI_Sanding_Prod_' + (r.date || 'report'),
-      'Sanding Production • ' + (r.date || '') + ' (' + (r.shift || '') + ')',
+      'Sanding Production • ' + (r.date || '') + ' (' + (r.shift || '') + ' • ' + (r.process || 'Sand') + ')',
       'viewSanding'
     );
+  }
+
+  const _SC_PAPER_GRITS = ['P-36', 'P-40', 'P-60', 'P-80', 'P-100', 'P-120', 'P-150', 'P-180', 'P-220', 'P-240', 'P-320'];
+  const _SC_BLADE_TYPES = ['T-96', 'T-72'];
+
+  function _scFmtPapersSummary(r) {
+    if (Array.isArray(r.papers) && r.papers.length) {
+      return r.papers.map(function(p) { return p.grit + ' (' + p.qty + ')'; }).join(', ');
+    }
+    return r.grit || '-';
+  }
+
+  function _scFmtBladesSummary(r) {
+    if (Array.isArray(r.blades) && r.blades.length) {
+      return r.blades.map(function(b) { return b.type + ' (' + b.qty + ')'; }).join(', ');
+    }
+    return r.cutterBlade || '-';
+  }
+
+  function _scTotalPaperQty(r) {
+    if (Array.isArray(r.papers) && r.papers.length) {
+      return r.papers.reduce(function(s, p) { return s + (Number(p.qty) || 0); }, 0);
+    }
+    return Number(r.qty || 0);
+  }
+
+  function _scTotalBladeQty(r) {
+    if (Array.isArray(r.blades) && r.blades.length) {
+      return r.blades.reduce(function(s, b) { return s + (Number(b.qty) || 0); }, 0);
+    }
+    return Number(r.bladeQty || 0);
+  }
+
+  function _scPaperOptionsHtml(selected) {
+    const sel = String(selected || '').trim();
+    const list = _SC_PAPER_GRITS.slice();
+    if (sel && list.indexOf(sel) < 0) list.push(sel);
+    return '<option value="">-- Select Paper --</option>' + list.map(function(g) {
+      return '<option value="' + _sEsc(g) + '"' + (sel === g ? ' selected' : '') + '>' + _sEsc(g) + '</option>';
+    }).join('');
+  }
+
+  function _scBladeOptionsHtml(selected) {
+    const sel = String(selected || '').trim();
+    const list = _SC_BLADE_TYPES.slice();
+    if (sel && list.indexOf(sel) < 0) list.push(sel);
+    return '<option value="">-- Select Blade --</option>' + list.map(function(b) {
+      return '<option value="' + _sEsc(b) + '"' + (sel === b ? ' selected' : '') + '>' + _sEsc(b) + '</option>';
+    }).join('');
+  }
+
+  function _scUpdateFormTotals() {
+    let pQty = 0, bQty = 0;
+    document.querySelectorAll('#scPaperBody .sc-paper-qty').forEach(function(el) {
+      const tr = el.closest('tr');
+      const g = tr ? ((tr.querySelector('.sc-paper-grit') || {}).value || '') : '';
+      if (g) pQty += parseFloat(el.value) || 0;
+    });
+    document.querySelectorAll('#scBladeBody .sc-blade-qty').forEach(function(el) {
+      const tr = el.closest('tr');
+      const t = tr ? ((tr.querySelector('.sc-blade-type') || {}).value || '') : '';
+      if (t) bQty += parseFloat(el.value) || 0;
+    });
+    const h = document.getElementById('scFormTotalHint');
+    if (h) h.textContent = 'Papers: ' + pQty + '  |  Blades: ' + bQty;
+  }
+
+  function _scTogglePaperQty(selEl) {
+    const tr = selEl.closest('tr');
+    if (!tr) return;
+    const qtyEl = tr.querySelector('.sc-paper-qty');
+    const hintEl = tr.querySelector('.sc-paper-qty-hint');
+    const hasVal = !!String(selEl.value || '').trim();
+    if (qtyEl) {
+      qtyEl.style.display = hasVal ? 'block' : 'none';
+      if (!hasVal) qtyEl.value = '';
+    }
+    if (hintEl) hintEl.style.display = hasVal ? 'none' : 'inline';
+    _scUpdateFormTotals();
+  }
+
+  function _scToggleBladeQty(selEl) {
+    const tr = selEl.closest('tr');
+    if (!tr) return;
+    const qtyEl = tr.querySelector('.sc-blade-qty');
+    const hintEl = tr.querySelector('.sc-blade-qty-hint');
+    const hasVal = !!String(selEl.value || '').trim();
+    if (qtyEl) {
+      qtyEl.style.display = hasVal ? 'block' : 'none';
+      if (!hasVal) qtyEl.value = '';
+    }
+    if (hintEl) hintEl.style.display = hasVal ? 'none' : 'inline';
+    _scUpdateFormTotals();
+  }
+
+  function addSandingConsPaperRow(prefill) {
+    const tb = document.getElementById('scPaperBody');
+    if (!tb) return;
+    const p = prefill || {};
+    const grit = String(p.grit || '').trim();
+    const qty = (p.qty != null && p.qty !== '') ? p.qty : '';
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><select class="sc-paper-grit" style="width:100%; min-width:140px;" onchange="_scTogglePaperQty(this)">' + _scPaperOptionsHtml(grit) + '</select></td>' +
+      '<td>' +
+        '<span class="sc-paper-qty-hint" style="font-size:11px; color:var(--text-3); display:' + (grit ? 'none' : 'inline') + ';">Select paper grit first</span>' +
+        '<input type="number" min="0" step="1" class="sc-paper-qty" placeholder="No. of papers" value="' + _sEsc(qty) + '" style="width:100%; min-width:110px; display:' + (grit ? 'block' : 'none') + ';" oninput="_scUpdateFormTotals()">' +
+      '</td>' +
+      '<td style="text-align:center;"><button type="button" class="btn-danger btn-xs" onclick="const tb=this.closest(\'tbody\'); this.closest(\'tr\').remove(); if(tb && !tb.children.length) addSandingConsPaperRow(); _scUpdateFormTotals();" title="Remove Row">✕</button></td>';
+    tb.appendChild(tr);
+    _scUpdateFormTotals();
+  }
+
+  function addSandingConsBladeRow(prefill) {
+    const tb = document.getElementById('scBladeBody');
+    if (!tb) return;
+    const b = prefill || {};
+    const type = String(b.type || '').trim();
+    const qty = (b.qty != null && b.qty !== '') ? b.qty : '';
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><select class="sc-blade-type" style="width:100%; min-width:140px;" onchange="_scToggleBladeQty(this)">' + _scBladeOptionsHtml(type) + '</select></td>' +
+      '<td>' +
+        '<span class="sc-blade-qty-hint" style="font-size:11px; color:var(--text-3); display:' + (type ? 'none' : 'inline') + ';">Select cutter blade first</span>' +
+        '<input type="number" min="0" step="1" class="sc-blade-qty" placeholder="No. of blades" value="' + _sEsc(qty) + '" style="width:100%; min-width:110px; display:' + (type ? 'block' : 'none') + ';" oninput="_scUpdateFormTotals()">' +
+      '</td>' +
+      '<td style="text-align:center;"><button type="button" class="btn-danger btn-xs" onclick="const tb=this.closest(\'tbody\'); this.closest(\'tr\').remove(); if(tb && !tb.children.length) addSandingConsBladeRow(); _scUpdateFormTotals();" title="Remove Row">✕</button></td>';
+    tb.appendChild(tr);
+    _scUpdateFormTotals();
+  }
+
+  function _readSandingConsPapers() {
+    const out = [];
+    document.querySelectorAll('#scPaperBody tr').forEach(function(tr) {
+      const grit = String((tr.querySelector('.sc-paper-grit') || {}).value || '').trim();
+      const qty = parseFloat((tr.querySelector('.sc-paper-qty') || {}).value) || 0;
+      if (grit) out.push({ grit: grit, qty: qty });
+    });
+    return out;
+  }
+
+  function _readSandingConsBlades() {
+    const out = [];
+    document.querySelectorAll('#scBladeBody tr').forEach(function(tr) {
+      const type = String((tr.querySelector('.sc-blade-type') || {}).value || '').trim();
+      const qty = parseFloat((tr.querySelector('.sc-blade-qty') || {}).value) || 0;
+      if (type) out.push({ type: type, qty: qty });
+    });
+    return out;
   }
 
   function editSandingConsumptionRecord(id) {
@@ -46571,9 +47017,40 @@ setInterval(function() {
     if (!r) return;
     _editScId = r.id;
     const set = function(elId, v) { const el = document.getElementById(elId); if (el) el.value = (v == null ? '' : v); };
-    set('scDate', r.date); set('scShift', r.shift); set('scHead', r.head); set('scGrit', r.grit);
-    set('scQty', r.qty); set('scDust', r.dust); set('scPower', r.power); set('scCost', r.cost);
-    set('scBrand', r.brand); set('scRemarks', r.remarks);
+    set('scDate', r.date);
+    set('scShift', r.shift);
+    set('scHead', r.head || 'All Heads');
+    set('scDust', r.dust || '');
+    set('scPower', r.power || '');
+    set('scCost', r.cost || '');
+    set('scBrand', r.brand || '');
+    set('scRemarks', r.remarks || '');
+
+    const pTb = document.getElementById('scPaperBody');
+    if (pTb) {
+      pTb.innerHTML = '';
+      if (Array.isArray(r.papers) && r.papers.length) {
+        r.papers.forEach(function(p) { addSandingConsPaperRow(p); });
+      } else if (r.grit) {
+        addSandingConsPaperRow({ grit: r.grit, qty: r.qty || 0 });
+      } else {
+        addSandingConsPaperRow();
+      }
+    }
+
+    const bTb = document.getElementById('scBladeBody');
+    if (bTb) {
+      bTb.innerHTML = '';
+      if (Array.isArray(r.blades) && r.blades.length) {
+        r.blades.forEach(function(b) { addSandingConsBladeRow(b); });
+      } else if (r.cutterBlade) {
+        addSandingConsBladeRow({ type: r.cutterBlade, qty: r.bladeQty || 0 });
+      } else {
+        addSandingConsBladeRow();
+      }
+    }
+
+    _scUpdateFormTotals();
     if (typeof KMIToast === 'function') KMIToast('✎ Editing Sanding Consumption (' + (r.date || '') + ') — update and click Save.');
     const el = document.getElementById('scDate'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -46581,19 +47058,21 @@ setInterval(function() {
   function shareSandingConsumptionJPEG(id) {
     const r = (sandingConsRecords || []).find(function(x) { return String(x.id) === String(id); });
     if (!r) return;
+    const rows = [
+      ['Paper Changed', _scFmtPapersSummary(r)],
+      ['Total Papers', _scTotalPaperQty(r)],
+      ['Cutter Blade', _scFmtBladesSummary(r)],
+      ['Total Blades', _scTotalBladeQty(r)]
+    ];
+    if (Number(r.dust || 0) > 0) rows.push(['Dust (kg)', Number(r.dust || 0).toFixed(1)]);
+    if (Number(r.power || 0) > 0) rows.push(['Power (kWh)', Number(r.power || 0).toLocaleString()]);
+    if (Number(r.cost || 0) > 0) rows.push(['Cost (PKR)', Number(r.cost || 0).toLocaleString()]);
+    if (r.brand) rows.push(['Brand', r.brand]);
+    rows.push(['Remarks', r.remarks || '-']);
     _kmiShareCardJPEG(
       'SANDING CONSUMPTION REPORT',
       'Date: ' + (r.date || '-') + '   |   Shift: ' + (r.shift || '-'),
-      [
-        ['Head', r.head || '-'],
-        ['Grit', r.grit || '-'],
-        ['Qty (Belts)', Number(r.qty || 0)],
-        ['Dust (kg)', Number(r.dust || 0).toFixed(1)],
-        ['Power (kWh)', Number(r.power || 0).toLocaleString()],
-        ['Cost (PKR)', Number(r.cost || 0).toLocaleString()],
-        ['Brand', r.brand || '-'],
-        ['Remarks', r.remarks || '-']
-      ],
+      rows,
       'KMI_Sanding_Cons_' + (r.date || 'report'),
       'Sanding Consumption • ' + (r.date || '') + ' (' + (r.shift || '') + ')',
       'viewSanding'
@@ -46625,9 +47104,10 @@ setInterval(function() {
   }
 
   function getSandingConsStats() {
-    let totalBelts = 0, totalDust = 0, totalPower = 0, totalCost = 0;
+    let totalBelts = 0, totalBlades = 0, totalDust = 0, totalPower = 0, totalCost = 0;
     sandingConsRecords.forEach(function(r) {
-      totalBelts += Number(r.qty || 0);
+      totalBelts += _scTotalPaperQty(r);
+      totalBlades += _scTotalBladeQty(r);
       totalDust += Number(r.dust || 0);
       totalPower += Number(r.power || 0);
       totalCost += Number(r.cost || 0);
@@ -46635,6 +47115,7 @@ setInterval(function() {
     return {
       total: sandingConsRecords.length,
       belts: totalBelts,
+      blades: totalBlades,
       dust: totalDust,
       power: totalPower,
       cost: totalCost
@@ -46643,62 +47124,91 @@ setInterval(function() {
 
   function clearSandingProdForm() {
     _editSpId = '';
-    ['spThick', 'spBoards', 'spVolume', 'spOkBoards', 'spReject', 'spRunHrs', 'spOperator', 'spRemarks'].forEach(function(id) {
+    ['spOperator', 'spRemarks'].forEach(function(id) {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
     const d = document.getElementById('spDate');
-    if (d && !d.value) d.value = _todayISO();
+    if (d) d.value = _todayISO();
+    const tb = document.getElementById('spEntryBody');
+    if (tb) {
+      tb.innerHTML = '';
+      addSandingProdEntryRow();
+    }
+    const stb = document.getElementById('spStopBody');
+    if (stb) {
+      stb.innerHTML = '';
+      addSandingProdStopRow();
+    }
+    recalcSandingProdEntries();
   }
 
   function saveSandingProdRecord() {
     const date = (document.getElementById('spDate') || {}).value || _todayISO();
     const shift = (document.getElementById('spShift') || {}).value || 'Day';
-    const thick = parseFloat((document.getElementById('spThick') || {}).value) || 0;
-    const boards = parseFloat((document.getElementById('spBoards') || {}).value) || 0;
-    let volume = parseFloat((document.getElementById('spVolume') || {}).value) || 0;
-    if (!volume && thick > 0 && boards > 0) {
-      // Standard 4x8 ft MDF board volume estimate: 2.9768 m2 * (thick / 1000)
-      volume = Number((boards * 2.9768 * (thick / 1000)).toFixed(2));
-    }
-    const okBoards = parseFloat((document.getElementById('spOkBoards') || {}).value) || 0;
-    const reject = parseFloat((document.getElementById('spReject') || {}).value) || 0;
-    const runHrs = parseFloat((document.getElementById('spRunHrs') || {}).value) || 0;
     const operator = String((document.getElementById('spOperator') || {}).value || '').trim();
     const remarks = String((document.getElementById('spRemarks') || {}).value || '').trim();
+    const rows = Array.from(document.querySelectorAll('#spEntryBody tr'));
+    const stopCalc = _readSandingProdStoppages();
+    const entries = rows.map(function(tr) {
+      const proc = ((tr.querySelector('.sp-row-proc') || {}).value) || 'Sand';
+      const thick = parseFloat((tr.querySelector('.sp-row-thick') || {}).value) || 0;
+      const boards = parseFloat((tr.querySelector('.sp-row-boards') || {}).value) || 0;
+      const volume = _spCalcVol(boards, thick);
+      return {
+        process: proc, thick: thick, boards: boards, volume: volume,
+        stoppages: stopCalc.stoppages,
+        stopTotalMins: stopCalc.stopTotalMins,
+        runHours: stopCalc.runHours,
+        runMins: stopCalc.runMins,
+        runHrs: stopCalc.runHrs
+      };
+    }).filter(function(e) { return e.boards > 0; });
 
-    if (!boards && !volume) {
-      if (typeof KMIToast === 'function') KMIToast('Please enter Boards Sanded or Volume (m³).');
+    if (!entries.length) {
+      if (typeof KMIToast === 'function') KMIToast('Please enter Boards for at least one entry row.');
       return;
     }
-    if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(sandingProdRecords, date, shift, _editSpId || null, 'Sanding Production')) return;
-    const _spRec = {
-      id: _editSpId || ('sp_' + Date.now()),
-      date: date,
-      shift: shift,
-      thick: thick,
-      boards: boards,
-      volume: volume,
-      okBoards: okBoards,
-      reject: reject,
-      runHrs: runHrs,
-      operator: operator,
-      remarks: remarks,
-      updatedAt: Date.now()
-    };
+
+    // Duplicate check: allows both Sand AND Polish on the same shift, blocks exact same (date + shift + process + thickness)
+    const shNorm = typeof _normShiftKey === 'function' ? _normShiftKey(shift) : shift.toLowerCase();
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      const dup = (sandingProdRecords || []).find(function(r) {
+        if (!r || (_editSpId && String(r.id) === String(_editSpId))) return false;
+        const rSh = typeof _normShiftKey === 'function' ? _normShiftKey(r.shift) : String(r.shift || '').toLowerCase();
+        return String(r.date || '').slice(0, 10) === String(date).slice(0, 10) &&
+               rSh === shNorm &&
+               String(r.process || 'Sand') === String(e.process) &&
+               String(r.thick || '') === String(e.thick);
+      });
+      if (dup) {
+        if (typeof KMIToast === 'function') KMIToast('⚠️ This report is already saved! (Sanding Production • ' + date + ' • ' + shift + ' • ' + e.process + ' ' + e.thick + 'mm)');
+        return;
+      }
+    }
+
+    const now = Date.now();
     if (_editSpId) {
+      const e = entries[0];
       const idx = sandingProdRecords.findIndex(function(x) { return String(x.id) === String(_editSpId); });
-      if (idx >= 0) sandingProdRecords[idx] = _spRec; else sandingProdRecords.unshift(_spRec);
+      const rec = Object.assign({ id: _editSpId, date: date, shift: shift, operator: operator, remarks: remarks, updatedAt: now }, e);
+      if (idx >= 0) sandingProdRecords[idx] = rec; else sandingProdRecords.unshift(rec);
+      for (let i = 1; i < entries.length; i++) {
+        sandingProdRecords.unshift(Object.assign({ id: 'sp_' + (now + i), date: date, shift: shift, operator: operator, remarks: remarks, updatedAt: now + i }, entries[i]));
+      }
       _editSpId = '';
     } else {
-      sandingProdRecords.unshift(_spRec);
+      entries.forEach(function(e, i) {
+        sandingProdRecords.unshift(Object.assign({ id: 'sp_' + (now + i), date: date, shift: shift, operator: operator, remarks: remarks, updatedAt: now + i }, e));
+      });
     }
     try { localStorage.setItem(KEY_SANDING_PROD, JSON.stringify(sandingProdRecords)); } catch (e) {}
     if (typeof pushSandingProdCloud === 'function') pushSandingProdCloud();
     clearSandingProdForm();
     renderSandingProdModule();
     renderSandingHub();
-    if (typeof KMIToast === 'function') KMIToast('✔ Sanding Production saved.');
+    if (typeof KMIToast === 'function') KMIToast('✔ Saved ' + entries.length + ' Sanding Production ' + (entries.length === 1 ? 'entry.' : 'entries.'));
   }
 
   function deleteSandingProdRecord(id) {
@@ -46714,6 +47224,10 @@ setInterval(function() {
   function renderSandingProdModule() {
     const dEl = document.getElementById('spDate');
     if (dEl && !dEl.value) dEl.value = _todayISO();
+    const eTb = document.getElementById('spEntryBody');
+    if (eTb && !eTb.children.length) addSandingProdEntryRow();
+    const sTb = document.getElementById('spStopBody');
+    if (sTb && !sTb.children.length) addSandingProdStopRow();
     const st = getSandingProdStats();
     const c = document.getElementById('spKpiCount'); if (c) c.textContent = st.total;
     const b = document.getElementById('spKpiBoards'); if (b) b.textContent = st.boards.toLocaleString();
@@ -46738,11 +47252,12 @@ setInterval(function() {
       return '<tr>' +
         '<td>' + _sEsc(r.date) + '</td>' +
         '<td>' + _sEsc(r.shift) + '</td>' +
-        '<td>' + (r.thick ? _sEsc(r.thick) : '-') + '</td>' +
+        '<td><span class="badge ' + ((r.process === 'Polish') ? 'b-amber' : 'b-cyan') + '">' + _sEsc(r.process || 'Sand') + '</span></td>' +
+        '<td>' + (r.thick ? _sEsc(r.thick) + ' mm' : '-') + '</td>' +
         '<td><strong>' + Number(r.boards || 0).toLocaleString() + '</strong></td>' +
         '<td>' + Number(r.volume || 0).toFixed(2) + '</td>' +
-        '<td>' + (r.okBoards || 0) + ' / ' + (r.reject || 0) + '</td>' +
-        '<td>' + (r.runHrs || '-') + '</td>' +
+        '<td style="font-size:11px;">' + _sEsc(_spFmtStopSummary(r)) + '</td>' +
+        '<td><strong style="color:var(--emerald);">' + _spFmtRunTime(r) + '</strong></td>' +
         '<td>' + _sEsc(r.operator || '-') + '</td>' +
         '<td>' + _sEsc(r.remarks || '-') + '</td>' +
         '<td style="white-space:nowrap;"><button type="button" class="btn-xs" onclick="editSandingProdRecord(\'' + _sEsc(r.id) + '\')" title="Edit">✎</button> <button type="button" class="btn-success btn-xs" onclick="shareSandingProdJPEG(\'' + _sEsc(r.id) + '\')" title="WhatsApp JPEG Share">📲</button> <button type="button" class="btn-danger btn-xs" onclick="deleteSandingProdRecord(\'' + _sEsc(r.id) + '\')" title="Delete">🗑</button></td>' +
@@ -46752,9 +47267,9 @@ setInterval(function() {
 
   function exportSandingProdCSV() {
     if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewSanding', 'Sanding Production CSV')) return;
-    const rows = [['Date', 'Shift', 'Thickness_mm', 'Boards', 'Volume_m3', 'OK_Boards', 'Reject', 'Run_Hours', 'Operator', 'Remarks']];
-    sandingProdRecords.forEach(function(r) {
-      rows.push([r.date, r.shift, r.thick, r.boards, r.volume, r.okBoards, r.reject, r.runHrs, r.operator, r.remarks].map(function(x) {
+    const rows = [['Date', 'Shift', 'Process', 'Thickness_mm', 'Boards', 'Volume_m3', 'Stoppage', 'Auto_Running_Time_12h', 'Operator', 'Remarks']];
+    sortRecordsNewestFirst(sandingProdRecords).forEach(function(r) {
+      rows.push([r.date, r.shift, r.process || 'Sand', r.thick, r.boards, r.volume, _spFmtStopSummary(r), _spFmtRunTime(r), r.operator, r.remarks].map(function(x) {
         return '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
       }));
     });
@@ -46769,38 +47284,70 @@ setInterval(function() {
 
   function clearSandingConsumptionForm() {
     _editScId = '';
-    ['scGrit', 'scQty', 'scDust', 'scPower', 'scCost', 'scBrand', 'scRemarks'].forEach(function(id) {
+    ['scDust', 'scPower', 'scCost', 'scBrand', 'scRemarks'].forEach(function(id) {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
+    const h = document.getElementById('scHead');
+    if (h) h.value = 'All Heads';
     const d = document.getElementById('scDate');
-    if (d && !d.value) d.value = _todayISO();
+    if (d) d.value = _todayISO();
+    const pTb = document.getElementById('scPaperBody');
+    if (pTb) {
+      pTb.innerHTML = '';
+      addSandingConsPaperRow();
+    }
+    const bTb = document.getElementById('scBladeBody');
+    if (bTb) {
+      bTb.innerHTML = '';
+      addSandingConsBladeRow();
+    }
+    _scUpdateFormTotals();
   }
 
   function saveSandingConsumptionRecord() {
     const date = (document.getElementById('scDate') || {}).value || _todayISO();
     const shift = (document.getElementById('scShift') || {}).value || 'Day';
     const head = (document.getElementById('scHead') || {}).value || 'All Heads';
-    const grit = String((document.getElementById('scGrit') || {}).value || '').trim();
-    const qty = parseFloat((document.getElementById('scQty') || {}).value) || 0;
+    const papers = _readSandingConsPapers();
+    const blades = _readSandingConsBlades();
     const dust = parseFloat((document.getElementById('scDust') || {}).value) || 0;
     const power = parseFloat((document.getElementById('scPower') || {}).value) || 0;
     const cost = parseFloat((document.getElementById('scCost') || {}).value) || 0;
     const brand = String((document.getElementById('scBrand') || {}).value || '').trim();
     const remarks = String((document.getElementById('scRemarks') || {}).value || '').trim();
 
-    if (!qty && !dust && !power && !cost) {
-      if (typeof KMIToast === 'function') KMIToast('Please enter at least Qty, Dust, Power, or Cost.');
+    const totalPaperQty = papers.reduce(function(s, p) { return s + (Number(p.qty) || 0); }, 0);
+    const totalBladeQty = blades.reduce(function(s, b) { return s + (Number(b.qty) || 0); }, 0);
+    const hasMissingPaperQty = papers.some(function(p) { return !p.qty || p.qty <= 0; });
+    const hasMissingBladeQty = blades.some(function(b) { return !b.qty || b.qty <= 0; });
+
+    if (hasMissingPaperQty) {
+      if (typeof KMIToast === 'function') KMIToast('Please enter No. of Papers Changed for each selected paper grit.');
+      return;
+    }
+    if (hasMissingBladeQty) {
+      if (typeof KMIToast === 'function') KMIToast('Please enter No. of Blades for each selected cutter blade.');
+      return;
+    }
+    if (!papers.length && !blades.length && !dust && !power && !cost) {
+      if (typeof KMIToast === 'function') KMIToast('Please select at least one Paper Grit or Cutter Blade entry.');
       return;
     }
     if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(sandingConsRecords, date, shift, _editScId || null, 'Sanding Consumption')) return;
+    const gritSummary = papers.map(function(p) { return p.grit + ' (' + p.qty + ')'; }).join(', ');
+    const bladeSummary = blades.map(function(b) { return b.type + ' (' + b.qty + ')'; }).join(', ');
     const _scRec = {
       id: _editScId || ('sc_' + Date.now()),
       date: date,
       shift: shift,
       head: head,
-      grit: grit,
-      qty: qty,
+      papers: papers,
+      blades: blades,
+      grit: gritSummary,
+      qty: totalPaperQty,
+      cutterBlade: bladeSummary,
+      bladeQty: totalBladeQty,
       dust: dust,
       power: power,
       cost: cost,
@@ -46836,9 +47383,16 @@ setInterval(function() {
   function renderSandingConsumptionModule() {
     const dEl = document.getElementById('scDate');
     if (dEl && !dEl.value) dEl.value = _todayISO();
+    const pTb = document.getElementById('scPaperBody');
+    if (pTb && !pTb.children.length) addSandingConsPaperRow();
+    const bTb = document.getElementById('scBladeBody');
+    if (bTb && !bTb.children.length) addSandingConsBladeRow();
+    _scUpdateFormTotals();
+
     const st = getSandingConsStats();
     const c = document.getElementById('scKpiCount'); if (c) c.textContent = st.total;
     const b = document.getElementById('scKpiBelts'); if (b) b.textContent = st.belts.toLocaleString();
+    const bl = document.getElementById('scKpiBlades'); if (bl) bl.textContent = st.blades.toLocaleString();
     const d = document.getElementById('scKpiDust'); if (d) d.textContent = st.dust.toFixed(1);
     const p = document.getElementById('scKpiPower'); if (p) p.textContent = st.power.toLocaleString();
     const co = document.getElementById('scKpiCost'); if (co) co.textContent = st.cost.toLocaleString();
@@ -46854,20 +47408,17 @@ setInterval(function() {
     const tb = document.getElementById('scTableBody');
     if (!tb) return;
     if (!filtered.length) {
-      tb.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:16px; color:var(--text-3);">No sanding consumption entries yet. Add your first report above.</td></tr>';
+      tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:16px; color:var(--text-3);">No sanding consumption entries yet. Add your first report above.</td></tr>';
       return;
     }
     tb.innerHTML = filtered.map(function(r) {
       return '<tr>' +
         '<td>' + _sEsc(r.date) + '</td>' +
         '<td>' + _sEsc(r.shift) + '</td>' +
-        '<td>' + _sEsc(r.head) + '</td>' +
-        '<td>' + _sEsc(r.grit || '-') + '</td>' +
-        '<td><strong>' + Number(r.qty || 0) + '</strong></td>' +
-        '<td>' + Number(r.dust || 0).toFixed(1) + '</td>' +
-        '<td>' + Number(r.power || 0).toLocaleString() + '</td>' +
-        '<td>' + Number(r.cost || 0).toLocaleString() + '</td>' +
-        '<td>' + _sEsc(r.brand || '-') + '</td>' +
+        '<td>' + _sEsc(_scFmtPapersSummary(r)) + '</td>' +
+        '<td><strong>' + _scTotalPaperQty(r) + '</strong></td>' +
+        '<td>' + _sEsc(_scFmtBladesSummary(r)) + '</td>' +
+        '<td><strong>' + _scTotalBladeQty(r) + '</strong></td>' +
         '<td>' + _sEsc(r.remarks || '-') + '</td>' +
         '<td style="white-space:nowrap;"><button type="button" class="btn-xs" onclick="editSandingConsumptionRecord(\'' + _sEsc(r.id) + '\')" title="Edit">✎</button> <button type="button" class="btn-success btn-xs" onclick="shareSandingConsumptionJPEG(\'' + _sEsc(r.id) + '\')" title="WhatsApp JPEG Share">📲</button> <button type="button" class="btn-danger btn-xs" onclick="deleteSandingConsumptionRecord(\'' + _sEsc(r.id) + '\')" title="Delete">🗑</button></td>' +
       '</tr>';
@@ -46876,9 +47427,9 @@ setInterval(function() {
 
   function exportSandingConsumptionCSV() {
     if (typeof guardShareDownloadReport === 'function' && !guardShareDownloadReport('viewSanding', 'Sanding Consumption CSV')) return;
-    const rows = [['Date', 'Shift', 'Head', 'Grit', 'Qty', 'Dust_kg', 'Power_kWh', 'Cost_PKR', 'Brand', 'Remarks']];
+    const rows = [['Date', 'Shift', 'Paper_Changed', 'Total_Papers', 'Cutter_Blade', 'Total_Blades', 'Head', 'Dust_kg', 'Power_kWh', 'Cost_PKR', 'Brand', 'Remarks']];
     sandingConsRecords.forEach(function(r) {
-      rows.push([r.date, r.shift, r.head, r.grit, r.qty, r.dust, r.power, r.cost, r.brand, r.remarks].map(function(x) {
+      rows.push([r.date, r.shift, _scFmtPapersSummary(r), _scTotalPaperQty(r), _scFmtBladesSummary(r), _scTotalBladeQty(r), r.head, r.dust, r.power, r.cost, r.brand, r.remarks].map(function(x) {
         return '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
       }));
     });
@@ -52138,6 +52689,13 @@ setInterval(function() {
       values: vals
     };
     const all = _isoLoadAll();
+    const _isoDup = all.find(function(r) {
+      return r && String(r.code) === String(code) && String(r.sheet || '') === String(sk || '') && String(r.date || '').slice(0, 10) === String(dateVal).slice(0, 10);
+    });
+    if (_isoDup) {
+      if (typeof KMIToast === 'function') KMIToast('⚠️ This report is already saved! (KMI-' + code + ' • ' + sk + ' • ' + dateVal + ') — Not saved again.');
+      return;
+    }
     all.push(rec);
     _isoSaveAll(all);
     _isoRenderLedger(code);
