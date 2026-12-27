@@ -32615,10 +32615,6 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const rawDataUrl = ev.target.result;
       if (isGif) {
         const approxKB = Math.max(1, Math.round(rawDataUrl.length * 0.75 / 1024));
-        if (approxKB > 2048) {
-          inputEl.value = '';
-          return KMIToast('⚠️ GIF is too large (' + approxKB + ' KB). Please pick a GIF under 2 MB.');
-        }
         const finishGif = function(thumbUrl) {
           const baseName = (file.name || ('KMI_GIF_' + Date.now() + '.gif')).replace(/[^a-zA-Z0-9._-]/g, '_');
           const safeName = /\.gif$/i.test(baseName) ? baseName : (baseName + '.gif');
@@ -33103,7 +33099,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const safeId = escapeHtml(m.imgId).replace(/'/g, '&#39;');
         const sizeLbl = (isGifMsg ? '🎞 GIF • ' : '☁ ') + (m.imgKB ? (m.imgKB + ' KB') : 'Cloud');
         const isDl = !!_msgDownloadedCache[m.imgId];
-        const thumbSrc = m.thumb || m.img || '';
+        const thumbSrc = (isGifMsg && _msgDownloadedCache[m.imgId]) ? _msgDownloadedCache[m.imgId] : (m.thumb || m.img || '');
         imgHtml = '<div class="msg-media-card">' +
           (thumbSrc ? ('<img class="msg-bubble-img" src="' + thumbSrc + '" alt="' + (isGifMsg ? 'GIF' : 'Thumbnail') + '" onclick="fetchCloudChatMedia(\'' + safeId + '\',\'' + fName + '\',false,null)">') : '') +
           '<div class="msg-media-meta"><span>' + escapeHtml(sizeLbl) + '</span><span>' + (isDl ? 'Saved' : (isGifMsg ? 'Animated GIF' : 'Tap to load')) + '</span></div>' +
@@ -33317,7 +33313,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const isGrp = !!_msgActiveIsGroup;
     const convId = isGrp ? _msgActivePeerKey : msgConvId(myK, _msgActivePeerKey);
     const ts = Date.now();
-    const previewTxt = text || (voiceData ? ('🎤 Voice (' + voiceDur + ')') : '📷 Cloud Photo');
+    const isSendingGif = !!imgData && (/^data:image\/gif/i.test(imgData) || /\.gif$/i.test(imgName || ''));
+    const previewTxt = text || (voiceData ? ('🎤 Voice (' + voiceDur + ')') : (isSendingGif ? '🎞 GIF' : '📷 Cloud Photo'));
     const imgId = imgData ? ('m_' + ts + '_' + Math.random().toString(36).slice(2, 6)) : '';
     const voiceId = voiceData ? ('v_' + ts + '_' + Math.random().toString(36).slice(2, 6)) : '';
     const ext = voiceMime.indexOf('mp4') !== -1 ? 'm4a' : (voiceMime.indexOf('ogg') !== -1 ? 'ogg' : 'webm');
@@ -33372,7 +33369,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       if (typeof KMIToast === 'function') KMIToast('🕒 Offline — message queued & will send automatically');
       return;
     }
-    if (imgId) KMIToast('☁ Uploading picture to cloud...');
+    if (imgId) KMIToast(isSendingGif ? '☁ Uploading GIF to cloud...' : '☁ Uploading picture to cloud...');
     if (voiceId) KMIToast('☁ Uploading voice message to cloud...');
     msgDispatchCloudItem(outboxItem).then(function() {
       loadActiveConversation(false);
