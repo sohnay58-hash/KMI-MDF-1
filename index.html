@@ -8918,8 +8918,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="f-group"><label>Shift *</label><select id="sndShift"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select></div>
         <div class="f-group"><label>Report # (Same Shift)</label><input type="text" id="sndReportNo" list="sndReportNoList" value="Report 1" placeholder="e.g. Report 1"><datalist id="sndReportNoList"><option value="Report 1"><option value="Report 2"><option value="Report 3"><option value="Report 4"><option value="Report 5"></datalist></div>
         <div class="f-group"><label>Production Thickness (mm) *</label><input type="text" id="sndProdThick" list="sndThickList" placeholder="e.g. 16"><datalist id="sndThickList"><option value="2.5"><option value="3"><option value="4"><option value="6"><option value="8"><option value="12"><option value="16"><option value="17"><option value="18"><option value="22"><option value="25"></datalist></div>
-        <div class="f-group"><label>Batch / Sample Note</label><input type="text" id="sndProdBatch" placeholder="e.g. 16mm Batch A"></div>
+        <div class="f-group"><label>Press No / Sample Note</label><input type="text" id="sndProdBatch" placeholder="e.g. Press 12 / 16mm Sample"></div>
         <div class="f-group"><label>Production Mode</label><select id="sndMode"><option value="Regular Production">Regular Production</option><option value="Trial Production">Trial Production</option></select></div>
+        <div class="f-group"><label>Lab Analyst Name</label><input type="text" id="sndLabAnalyst" placeholder="Enter Lab Analyst Name"></div>
         <div class="f-group"><label>Operator / Remarks</label><input type="text" id="sndRemarks" placeholder="Sample observations"></div>
         <div class="f-group"><label>Wastage Target (kg/bd)</label><div style="display:flex; gap:6px; align-items:center;"><input type="number" step="0.01" min="0" id="sndTargetKg" placeholder="e.g. 7.50"><button type="button" class="btn-primary btn-xs" style="white-space:nowrap;" onclick="saveSandingTargetKg('snd')">🎯 Set Target</button></div></div>
       </div>
@@ -8968,14 +8969,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <thead>
             <tr>
               <th>Date / Shift</th>
-              <th>Thick / Batch</th>
+              <th>Thick / Press No</th>
               <th>Samples &amp; Boards</th>
               <th>Avg Thick (Unsand→Sand)</th>
               <th>Avg Wt (kg/bd)</th>
               <th>Avg Patti (kg/bd)</th>
               <th>Avg Dust (kg/bd)</th>
               <th>Avg Wastage / Board</th>
-              <th>Remarks</th>
+              <th>Lab Analyst / Remarks</th>
               <th class="no-print">Edit / Del</th>
             </tr>
           </thead>
@@ -21349,6 +21350,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (document.getElementById('sndReportNo')) document.getElementById('sndReportNo').value = 'Report 1';
     if (document.getElementById('sndProdThick')) document.getElementById('sndProdThick').value = '';
     document.getElementById('sndProdBatch').value = '';
+    if (document.getElementById('sndLabAnalyst')) document.getElementById('sndLabAnalyst').value = '';
     document.getElementById('sndRemarks').value = '';
     document.getElementById('sndBundleBody').innerHTML = '';
     addSandingBundleRow();
@@ -21383,6 +21385,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         prodThick: String(r.prodThick || '').trim(),
         batch: String(r.batch || 'Standard').trim(),
         mode: String(r.mode || 'Regular Production').trim(),
+        labAnalyst: String(r.labAnalyst || '').trim(),
         remarks: String(r.remarks || '-').trim(),
         bundles: bArr
       });
@@ -21406,6 +21409,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       prodThick: (document.getElementById('sndProdThick') ? document.getElementById('sndProdThick').value.trim() : '') || '',
       batch: document.getElementById('sndProdBatch').value.trim() || 'Standard',
       mode: document.getElementById('sndMode').value,
+      labAnalyst: (document.getElementById('sndLabAnalyst') ? document.getElementById('sndLabAnalyst').value.trim() : ''),
       remarks: document.getElementById('sndRemarks').value.trim() || '-',
       bundles: calc.bundles,
       bundleCount: calc.bundleCount,
@@ -21454,6 +21458,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (document.getElementById('sndProdThick')) document.getElementById('sndProdThick').value = r.prodThick || '';
     document.getElementById('sndProdBatch').value = r.batch || '';
     document.getElementById('sndMode').value = r.mode || 'Regular Production';
+    if (document.getElementById('sndLabAnalyst')) document.getElementById('sndLabAnalyst').value = r.labAnalyst || '';
     document.getElementById('sndRemarks').value = r.remarks !== '-' ? (r.remarks || '') : '';
 
     const tbody = document.getElementById('sndBundleBody');
@@ -21525,7 +21530,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
                 const shBds = prR ? (String(r.shift || '').toLowerCase().indexOf('night') >= 0 ? Number((prR.night && prR.night.boards) || 0) : Number((prR.day && prR.day.boards) || 0)) : 0;
                 return shBds > 0 ? ('<br><span style="font-size:10px;color:var(--rose);">Shift: ' + shBds + ' bds = ' + (wstPerBd * shBds).toFixed(1) + ' kg</span>') : '';
               })() + '</td>' +
-            '<td style="text-align:left;">' + escapeHtml(r.remarks || '-') + '</td>' +
+            '<td style="text-align:left;">' + (r.labAnalyst ? ('<strong>' + escapeHtml(r.labAnalyst) + '</strong><br>') : '') + escapeHtml(r.remarks || '-') + '</td>' +
             '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editSandingRecord(\'' + r.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteSandingRecord(\'' + r.id + '\')">🗑</button></td></tr>';
         }).join('')
       : '<tr><td colspan="10">No sanding sample wastage reports found.</td></tr>';
