@@ -62506,49 +62506,151 @@ setInterval(function() {
     const labEmps = Array.isArray(lab.employees) ? lab.employees : [];
     const stfEmps = Array.isArray(stf.employees) ? stf.employees : [];
     const dStr = (typeof todayStr !== 'undefined') ? todayStr : new Date().toISOString().slice(0, 10);
-    const labLog = (lab.logs && lab.logs[dStr]) || {};
-    const stfLog = (stf.logs && stf.logs[dStr]) || {};
-    let lP = 0, lA = 0, lL = 0, sP = 0, sA = 0, sL = 0;
-    labEmps.forEach(function(w) { const st = labLog[w.id]; if (st === 'P') lP++; else if (st === 'A') lA++; else if (st === 'L') lL++; });
-    stfEmps.forEach(function(w) { const st = stfLog[w.id]; if (st === 'P') sP++; else if (st === 'A') sA++; else if (st === 'L') sL++; });
-    const deptCounts = {};
-    stfEmps.concat(labEmps).forEach(function(w) {
-      const dp = String((w && w.dept) || 'General').trim() || 'General';
-      deptCounts[dp] = (deptCounts[dp] || 0) + 1;
-    });
+    const labLogs = (lab && lab.logs && typeof lab.logs === 'object') ? lab.logs : {};
+    const stfLogs = (stf && stf.logs && typeof stf.logs === 'object') ? stf.logs : {};
+    const m = _sdMonth();
+
+    function _attCode(raw) {
+      if (!raw) return '';
+      if (typeof raw === 'object') return String(raw.status || '').trim().toUpperCase();
+      return String(raw).trim().toUpperCase();
+    }
+    function _shiftLabel(w) {
+      const s = String((w && w.shift) || '').trim();
+      if (!s) return 'Unassigned';
+      return s;
+    }
+    function _countByShift(emps, dayMap) {
+      const dm = (dayMap && typeof dayMap === 'object') ? dayMap : {};
+      const byShift = {};
+      let P = 0, A = 0, L = 0, U = 0;
+      emps.forEach(function(w) {
+        if (!w || !w.id) return;
+        const sh = _shiftLabel(w);
+        if (!byShift[sh]) byShift[sh] = { shift: sh, total: 0, P: 0, A: 0, L: 0, U: 0 };
+        byShift[sh].total++;
+        const st = _attCode(dm[w.id]);
+        if (st === 'P') { P++; byShift[sh].P++; }
+        else if (st === 'A') { A++; byShift[sh].A++; }
+        else if (st === 'L') { L++; byShift[sh].L++; }
+        else { U++; byShift[sh].U++; }
+      });
+      const order = { 'Shift A': 1, 'Shift B': 2, 'Shift C': 3, 'General': 4 };
+      const shifts = Object.keys(byShift).sort(function(a, b) {
+        const oa = order[a] || 99, ob = order[b] || 99;
+        return oa !== ob ? oa - ob : a.localeCompare(b);
+      }).map(function(k) { return byShift[k]; });
+      return { P: P, A: A, L: L, U: U, marked: P + A + L, shifts: shifts };
+    }
+    function _pickActiveDate(emps, logsObj) {
+      const todayCnt = _countByShift(emps, logsObj[dStr]);
+      if (todayCnt.P > 0 || todayCnt.A > 0) return { date: dStr, isToday: true, cnt: todayCnt };
+      const dates = Object.keys(logsObj).filter(function(dt) {
+        return /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt <= dStr && (!m || dt.slice(0, 7) === m);
+      }).sort().reverse();
+      for (let i = 0; i < dates.length; i++) {
+        const c = _countByShift(emps, logsObj[dates[i]]);
+        if (c.P > 0 || c.A > 0) return { date: dates[i], isToday: dates[i] === dStr, cnt: c };
+      }
+      return { date: dStr, isToday: true, cnt: todayCnt };
+    }
+    function _shiftTableRows(shifts) {
+      return shifts.map(function(s) {
+        const mk = s.P + s.A + s.L;
+        const pct = mk > 0 ? ((s.P / mk) * 100).toFixed(1) + '%' : '-';
+        return [
+          '<strong>' + _sdEsc(s.shift) + '</strong>',
+          String(s.total),
+          '<span style="color:#047857;font-weight:800;">' + s.P + '</span>',
+          '<span style="color:#b91c1c;font-weight:800;">' + s.A + '</span>',
+          '<span style="color:#b45309;font-weight:800;">' + s.L + '</span>',
+          String(s.U),
+          pct
+        ];
+      });
+    }
+    function _shiftMiniCards(titlePrefix, shifts, accent, dateLbl) {
+      return shifts.map(function(s) {
+        const mk = s.P + s.A + s.L;
+        const pct = mk > 0 ? ((s.P / mk) * 100).toFixed(1) + '%' : '0%';
+        return '<div class="kmi-sdash-qbox" style="--qb-c:' + accent + ';">' +
+          '<div class="kmi-sdash-qbox-head">' +
+            '<div class="kmi-sdash-qbox-title">' + _sdEsc(titlePrefix + ' — ' + s.shift) + '</div>' +
+            '<span class="kmi-sdash-qbox-cat">' + _sdEsc(s.total + ' total') + '</span>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;">' +
+            '<div class="kmi-sdash-qbox-stat"><div class="q-lbl">Present</div><div class="q-val" style="color:#047857;">' + s.P + '</div><div class="q-sub">' + _sdEsc(pct) + '</div></div>' +
+            '<div class="kmi-sdash-qbox-stat"><div class="q-lbl">Absent</div><div class="q-val" style="color:#b91c1c;">' + s.A + '</div><div class="q-sub">As on ' + _sdEsc(dateLbl.slice(5)) + '</div></div>' +
+            '<div class="kmi-sdash-qbox-stat"><div class="q-lbl">Leave</div><div class="q-val" style="color:#b45309;">' + s.L + '</div><div class="q-sub">' + _sdEsc(s.U + ' unmk') + '</div></div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    const labPick = _pickActiveDate(labEmps, labLogs);
+    const stfPick = _pickActiveDate(stfEmps, stfLogs);
+    const lP = labPick.cnt.P, lA = labPick.cnt.A, lL = labPick.cnt.L;
+    const sP = stfPick.cnt.P, sA = stfPick.cnt.A, sL = stfPick.cnt.L;
+    const totMarked = labPick.cnt.marked + stfPick.cnt.marked;
+    const dispDate = (labPick.isToday && stfPick.isToday) ? dStr : (labPick.date === stfPick.date ? labPick.date : labPick.date + ' / ' + stfPick.date);
+    const dateBadge = (labPick.isToday && stfPick.isToday) ? dStr + ' (Today)' : 'As on ' + dispDate;
+
+    // Normalize department names case-insensitively and track Labour vs Staff separately
+    const deptMap = {};
+    function _addDept(w, kind) {
+      const rawName = String((w && w.dept) || 'General').trim() || 'General';
+      const key = rawName.toLowerCase().replace(/\s+/g, ' ');
+      if (!deptMap[key]) {
+        const pretty = rawName === rawName.toUpperCase()
+          ? rawName.toLowerCase().replace(/\b\w/g, function(ch) { return ch.toUpperCase(); })
+          : rawName;
+        deptMap[key] = { name: pretty, labour: 0, staff: 0, total: 0 };
+      } else if (rawName !== rawName.toUpperCase() && deptMap[key].name === deptMap[key].name.toUpperCase()) {
+        deptMap[key].name = rawName;
+      }
+      deptMap[key][kind]++;
+      deptMap[key].total++;
+    }
+    stfEmps.forEach(function(w) { _addDept(w, 'staff'); });
+    labEmps.forEach(function(w) { _addDept(w, 'labour'); });
+
+    const deptList = Object.keys(deptMap).map(function(k) { return deptMap[k]; }).sort(function(a, b) { return b.total - a.total; });
     const tot = labEmps.length + stfEmps.length;
-    const attPct = tot > 0 ? ((lP + sP) / tot) * 100 : 0;
-    const topDepts = Object.keys(deptCounts).sort(function(a, b) { return deptCounts[b] - deptCounts[a]; }).slice(0, 8);
-    const rows = topDepts.map(function(dp) {
-      const share = tot ? ((deptCounts[dp] / tot) * 100).toFixed(1) + '%' : '0%';
-      return ['<strong>' + _sdEsc(dp) + '</strong>', String(deptCounts[dp]), share];
+    const lPct = labPick.cnt.marked > 0 ? ((lP / labPick.cnt.marked) * 100).toFixed(1) + '%' : '0.0%';
+    const sPct = stfPick.cnt.marked > 0 ? ((sP / stfPick.cnt.marked) * 100).toFixed(1) + '%' : '0.0%';
+    const rows = deptList.slice(0, 12).map(function(dp) {
+      const share = tot ? ((dp.total / tot) * 100).toFixed(1) + '%' : '0%';
+      return ['<strong>' + _sdEsc(dp.name) + '</strong>', String(dp.labour), String(dp.staff), String(dp.total), share];
     });
+
+    const shiftCardsHtml = '<div class="kmi-sdash-qbox-grid">' +
+      _shiftMiniCards('Labour', labPick.cnt.shifts, '#0284c7', labPick.date) +
+      _shiftMiniCards('Operating Staff', stfPick.cnt.shifts, '#163a8c', stfPick.date) +
+    '</div>';
+
     return _sdShell({
       title: '👥 Staff & Labour Section Dashboard',
-      sub: 'Live workforce & attendance overview (' + dStr + ')',
+      sub: 'Separate Labour & Operating Staff attendance by shift • ' + dateBadge,
       nav: [
         { label: 'Labour Attendance', primary: true, onclick: "switchView('viewLabour')" },
         { label: 'Operating Staff', onclick: "switchView('viewStaff')" }
       ],
       kpis: [
         { lbl: 'Total Workforce', val: String(tot), sub: 'Labour: ' + labEmps.length + ' • Staff: ' + stfEmps.length, border: '#163a8c', valColor: '#163a8c' },
-        { lbl: 'Present Today', val: String(lP + sP), sub: attPct.toFixed(1) + '% Attendance', border: '#059669', valColor: '#047857' },
-        { lbl: 'Absent Today', val: String(lA + sA), sub: 'Labour: ' + lA + ' • Staff: ' + sA, border: '#dc2626', valColor: '#b91c1c' },
-        { lbl: 'Leave Today', val: String(lL + sL), sub: 'Labour: ' + lL + ' • Staff: ' + sL, border: '#d97706', valColor: '#b45309' },
-        { lbl: 'Departments', val: String(Object.keys(deptCounts).length), sub: 'Active sections', border: '#7c3aed', valColor: '#6d28d9' }
+        { lbl: 'Labour Present', val: String(lP), sub: lPct + ' • A: ' + lA + ' • L: ' + lL + ' (' + labPick.date.slice(5) + ')', border: '#0284c7', valColor: '#0369a1' },
+        { lbl: 'Staff Present', val: String(sP), sub: sPct + ' • A: ' + sA + ' • L: ' + sL + ' (' + stfPick.date.slice(5) + ')', border: '#059669', valColor: '#047857' },
+        { lbl: 'Total Absent', val: String(lA + sA), sub: 'Labour: ' + lA + ' • Staff: ' + sA, border: '#dc2626', valColor: '#b91c1c' },
+        { lbl: 'Total Leave', val: String(lL + sL), sub: 'Labour: ' + lL + ' • Staff: ' + sL, border: '#d97706', valColor: '#b45309' }
       ],
       middleCards: [
-        _sdCard('Today Attendance Breakdown', dStr, _sdBars([
-          { label: 'Staff Present', val: sP, display: String(sP), color: 'linear-gradient(90deg, #059669, #34d399)' },
-          { label: 'Labour Present', val: lP, display: String(lP), color: 'linear-gradient(90deg, #0284c7, #38bdf8)' },
-          { label: 'Absent Total', val: lA + sA, display: String(lA + sA), color: 'linear-gradient(90deg, #dc2626, #fb7185)' },
-          { label: 'Leave Total', val: lL + sL, display: String(lL + sL), color: 'linear-gradient(90deg, #d97706, #fbbf24)' }
-        ])),
-        _sdCard('Top Departments', Object.keys(deptCounts).length + ' total', _sdBars(topDepts.slice(0, 5).map(function(dp) {
-          return { label: dp, val: deptCounts[dp], display: String(deptCounts[dp]), color: 'linear-gradient(90deg, #163a8c, #3b82f6)' };
-        })))
+        _sdCard('Labour Attendance by Shift', 'As on ' + labPick.date, _sdTable(['Shift', 'Total', 'Present', 'Absent', 'Leave', 'Unmarked', 'Att %'], _shiftTableRows(labPick.cnt.shifts))),
+        _sdCard('Operating Staff Attendance by Shift', 'As on ' + stfPick.date, _sdTable(['Shift', 'Total', 'Present', 'Absent', 'Leave', 'Unmarked', 'Att %'], _shiftTableRows(stfPick.cnt.shifts)))
       ],
-      bottomHtml: _sdCard('Headcount by Department / Section', rows.length + ' shown', _sdTable(['Department / Section', 'Employees', 'Share'], rows))
+      bottomHtml:
+        _sdCard('Shift-wise Summary Cards — Present / Absent / Leave', dateBadge, shiftCardsHtml) +
+        '<div style="margin-top:14px;">' +
+          _sdCard('Headcount by Department / Section', deptList.length + ' merged sections', _sdTable(['Department / Section', 'Labour', 'Staff', 'Total', 'Share'], rows)) +
+        '</div>'
     });
   }
 
