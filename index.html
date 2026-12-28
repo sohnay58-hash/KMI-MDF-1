@@ -6246,7 +6246,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <input type="text" id="myAccUsername" placeholder="Enter new username" style="width:100%;">
       </div>
       <div>
-        <label style="display:block; font-size:11px; font-weight:700; color:var(--text-2); margin-bottom:4px;">Designation (Visible to you &amp; Admin)</label>
+        <label style="display:block; font-size:11px; font-weight:700; color:var(--text-2); margin-bottom:4px;">Designation <span id="myAccDesigLockNote" style="font-size:10px; font-weight:700; color:var(--text-3);">(Visible to you &amp; Admin)</span></label>
         <input type="text" id="myAccDesignation" placeholder="e.g. Shift Incharge / Lab Analyst / Operator" style="width:100%;">
       </div>
       <div>
@@ -6739,6 +6739,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <span class="shift-chip" id="topShiftBadge">SHIFT A • LIVE</span>
           <span class="clock-chip" id="topLiveClock">--:--</span>
           <button type="button" id="adminMissingAlertBtn" class="no-print" onclick="openMissingReportsModal()" title="Admin 24-Hour Missing Reports Alert">🔔 <span id="adminMissingAlertCount">0 Missing</span></button>
+          <button type="button" id="hdrTopRefreshBtn" class="btn-xs no-print" onclick="kmiHardRefreshApp()" title="Refresh entire web app and load latest updates" style="display:inline-flex; align-items:center; gap:4px; font-weight:800; padding:5px 10px; border-radius:999px; cursor:pointer; flex:0 0 auto; white-space:nowrap;">🔄 <span class="hdr-ref-lbl">Refresh</span></button>
           <button type="button" id="hdrTopProfileBtn" class="hdr-top-profile-btn" onclick="openMyAccountModal()" title="My Profile: Change Username, Password &amp; Photo">
             <img id="hdrTopProfilePhoto" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:999px;">
             <span id="hdrTopProfileFallback">👤</span>
@@ -6755,10 +6756,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
           <span id="offlineSyncBadge" onclick="flushOfflineSyncQueue(true)" title="Offline Cache &amp; Auto-Sync Status" style="display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:8px; font-size:10.5px; font-weight:800; background:rgba(16,185,129,0.12); color:#10b981; border:1px solid rgba(16,185,129,0.35); cursor:pointer;">🟢 Online</span>
 
-          <button type="button" class="btn-primary" onclick="printCurrentView()">🖨 Print</button>
           <button type="button" id="headerMessengerBtn" class="btn-xs" onclick="switchView('viewMessenger')" title="Team Messenger &amp; Online Users" style="display:inline-flex; align-items:center; gap:5px; font-weight:800;">💬 Chat <span id="headerMsgUnreadCount" style="display:none; background:#EF4444; color:#fff; border-radius:999px; padding:1px 6px; font-size:10px; font-weight:800;">0</span></button>
-          <button type="button" id="aiCopilotBtn" onclick="openAiCopilotDrawer()" title="AI Plant Diagnostics & Live Insights">✨ AI Copilot</button>
-          <button type="button" class="btn-success" onclick="openWhatsAppSummaryModal()" title="One-Click WhatsApp Shift Management Summary">📲 Shift Summary</button>
+          <button type="button" id="btnCommandDashSummary" class="btn-success" style="display:none;" onclick="shareCommandDashboardJPEG()" title="Admin Only: Share full Command Dashboard data report as JPEG">📲 Command Summary</button>
 
           <button type="button" id="headerUserPill" class="header-user-pill" onclick="openMyAccountModal()" title="My Profile: Change Username, Password & Photo">
             <span class="header-user-avatar">
@@ -14382,7 +14381,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       });
       const runMins = Math.max(0, shiftMins - stopMins);
       const eff = shiftMins > 0 ? (runMins / shiftMins) * 100 : 0;
-      document.getElementById(sh === 'day' ? 'dayRunBadge' : 'nightRunBadge').textContent = 'Run: ' + fmtMins(runMins) + ' | Eff: ' + eff.toFixed(1) + '%';
+      document.getElementById(sh === 'day' ? 'dayRunBadge' : 'nightRunBadge').textContent = 'Run: ' + fmtMins(runMins) + ' | Eff: ' + eff.toFixed(1) + '%' + (stopMins >= shiftMins && boards === 0 ? ' • Full Shift Stop (0 Prod Allowed)' : '');
       const leadRole = (document.getElementById(sh + 'LeadRole') || {}).value || 'Shift Incharge';
       const leadBy = ((document.getElementById(sh + 'LeadName') || {}).value || '').trim();
       return { press: press, boards: boards, stopMins: stopMins, runMins: runMins, thicks: thicks, stops: stops, leadRole: leadRole, leadBy: leadBy };
@@ -14426,6 +14425,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const date = document.getElementById('prodDate').value;
     if (!date) return KMIToast('Select Production Date');
     const calc = recalcProdForm();
+    const shiftMins = SHIFT_HRS * 60;
+    const totalProdBoards = (calc.d.boards || 0) + (calc.n.boards || 0);
+    const hasFullShiftStop = (calc.d.stopMins >= shiftMins) || (calc.n.stopMins >= shiftMins);
+    if (totalProdBoards <= 0 && !hasFullShiftStop) {
+      return KMIToast('Enter production boards, or record 12 hrs (720 min) stoppage for a full-shift zero-production entry.');
+    }
     const editId = document.getElementById('editProdId').value;
     if (typeof checkDuplicateDateShift === 'function' && checkDuplicateDateShift(prodRecords, date, '', editId, 'Production & Stoppage')) return;
     const rec = {
@@ -30642,6 +30647,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function renderSubStrip(hostId, items, activeViewId) {
     const el = document.getElementById(hostId);
     if (!el) return;
+    el.innerHTML = '';
+    el.style.display = 'none';
+    return;
     const htmlStr = '<div class="sub-strip-grid">' + items.map(function(it) {
       if (it.permId && typeof getModulePerm === 'function' && getModulePerm(it.permId) === 'none') return '';
       const isAct = it.target === activeViewId ? ' active' : '';
@@ -30696,9 +30704,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const tGl = document.getElementById('consTabGlue');
     const tEl = document.getElementById('consTabElec');
     if (streamType === 'electricity') { if (typeof switchView === 'function') switchView('viewElecConsumption'); return; }
-    const mode = (streamType === 'glue' || streamType === 'all') ? streamType : 'caco3';
-    if (hubGrid) hubGrid.style.display = (mode === 'all') ? '' : 'none';
-    if (tAll) tAll.style.display = (mode === 'all') ? 'none' : 'inline-flex';
+    const mode = (streamType === 'glue') ? 'glue' : 'caco3';
+    if (hubGrid) hubGrid.style.display = 'none';
+    if (tAll) tAll.style.display = 'none';
     if (pCa) pCa.style.display = (mode === 'caco3') ? 'block' : 'none';
     if (pGl) pGl.style.display = (mode === 'glue') ? 'block' : 'none';
     if (pEl) pEl.style.display = (mode === 'electricity') ? 'block' : 'none';
@@ -32456,8 +32464,21 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const pwEl = document.getElementById('myAccPassword');
     const rlEl = document.getElementById('myAccRoleLbl');
     const curDesig = (uObj && uObj.desig) ? uObj.desig : (activeUserDesig || '');
+    const _isAdmAcc = (typeof isAdminUser === 'function') ? isAdminUser() : (activeUserRole === 'admin');
     if (unEl) unEl.value = activeUserName || '';
-    if (dsEl) dsEl.value = curDesig;
+    if (dsEl) {
+      dsEl.value = curDesig;
+      dsEl.readOnly = !_isAdmAcc;
+      dsEl.disabled = !_isAdmAcc;
+      dsEl.style.opacity = _isAdmAcc ? '1' : '0.68';
+      dsEl.style.cursor = _isAdmAcc ? 'text' : 'not-allowed';
+      dsEl.title = _isAdmAcc ? 'Edit designation' : 'Locked — only Admin can edit designation';
+    }
+    const dsNote = document.getElementById('myAccDesigLockNote');
+    if (dsNote) {
+      dsNote.textContent = _isAdmAcc ? '(Admin Editable)' : '(🔒 Locked — Only Admin can edit)';
+      dsNote.style.color = _isAdmAcc ? 'var(--emerald)' : 'var(--rose)';
+    }
     if (pwEl) {
       pwEl.value = (uObj && uObj.p) ? uObj.p : '';
       pwEl.type = 'password';
@@ -32495,10 +32516,13 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     found.customU = (newUn.toLowerCase() === String(found.u).toLowerCase()) ? '' : newUn;
     found.p = newPw;
-    found.desig = newDesig;
+    const _isAdmSave = (typeof isAdminUser === 'function') ? isAdminUser() : (activeUserRole === 'admin');
+    if (_isAdmSave) {
+      found.desig = newDesig;
+      if (typeof applyUserDesignationUI === 'function') applyUserDesignationUI(newDesig);
+    }
     const _ltEl = document.getElementById('myAccLockTimeout');
     if (_ltEl && typeof setUserAppLockMinutes === 'function') setUserAppLockMinutes(Number(_ltEl.value));
-    if (typeof applyUserDesignationUI === 'function') applyUserDesignationUI(newDesig);
 
     const oldPhoto = getUserPhotoUrlFor(activeUserName, activeUserBaseName);
     activeUserBaseName = found.u;
@@ -41910,6 +41934,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       hEl.textContent = d;
       hEl.style.display = d ? 'block' : 'none';
     }
+    if (typeof syncAdminCommandSummaryBtn === 'function') syncAdminCommandSummaryBtn();
   }
 
   function syncMobileBottomNav(viewId) {
@@ -47740,7 +47765,13 @@ setInterval(function() {
     const st = _readSandingProdStoppages();
     const hint = document.getElementById('spFormTotalHint');
     if (hint) {
-      hint.textContent = totB > 0 ? ('Total: ' + totB.toLocaleString() + ' boards • ' + totV.toFixed(2) + ' m³') : '';
+      if (totB > 0) {
+        hint.textContent = 'Total: ' + totB.toLocaleString() + ' boards • ' + totV.toFixed(2) + ' m³';
+      } else if (st.stopTotalMins >= 720) {
+        hint.textContent = 'Total: 0 boards • Full shift stoppage (12h) — zero production allowed';
+      } else {
+        hint.textContent = '';
+      }
     }
     const runHint = document.getElementById('spAutoRunHint');
     if (runHint) {
@@ -48080,7 +48111,8 @@ setInterval(function() {
     const remarks = String((document.getElementById('spRemarks') || {}).value || '').trim();
     const rows = Array.from(document.querySelectorAll('#spEntryBody tr'));
     const stopCalc = _readSandingProdStoppages();
-    const entries = rows.map(function(tr) {
+    const isFullShiftStop = stopCalc.stopTotalMins >= 720;
+    const allRows = rows.map(function(tr) {
       const proc = ((tr.querySelector('.sp-row-proc') || {}).value) || 'Sand';
       const thick = parseFloat((tr.querySelector('.sp-row-thick') || {}).value) || 0;
       const boards = parseFloat((tr.querySelector('.sp-row-boards') || {}).value) || 0;
@@ -48093,10 +48125,25 @@ setInterval(function() {
         runMins: stopCalc.runMins,
         runHrs: stopCalc.runHrs
       };
-    }).filter(function(e) { return e.boards > 0; });
+    });
+    let entries = allRows.filter(function(e) { return e.boards > 0; });
+    if (!entries.length && isFullShiftStop) {
+      const firstRow = allRows[0] || { process: 'Sand', thick: 16 };
+      entries = [{
+        process: firstRow.process || 'Sand',
+        thick: firstRow.thick || 0,
+        boards: 0,
+        volume: 0,
+        stoppages: stopCalc.stoppages,
+        stopTotalMins: stopCalc.stopTotalMins,
+        runHours: stopCalc.runHours,
+        runMins: stopCalc.runMins,
+        runHrs: stopCalc.runHrs
+      }];
+    }
 
     if (!entries.length) {
-      if (typeof KMIToast === 'function') KMIToast('Please enter Boards for at least one entry row.');
+      if (typeof KMIToast === 'function') KMIToast('Please enter Boards for at least one entry row (or 12 hrs stoppage for zero production).');
       return;
     }
 
@@ -53124,7 +53171,7 @@ setInterval(function() {
 </style>
 
 <style id="kmiMobileCardsFix">
-  /* Ensure ALL hub grids always render visible & crisp */
+  /* Module card hub grids are intentionally hidden across all modules and sections */
   #hubTechDataGrid,
   #hubMaintGrid,
   #hubConsumptionGrid,
@@ -53132,14 +53179,12 @@ setInterval(function() {
   #hubStaffGrid,
   #hubSandingGrid,
   #hubMechanicalGrid,
-  #hubProductionGrid {
-    display: grid !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    contain: none !important;
-    content-visibility: visible !important;
+  #hubProductionGrid,
+  #hubElectricalGrid,
+  #hubIsoReportsGrid,
+  #hubAllModulesGrid,
+  #hubAllModulesRow2 {
+    display: none !important;
   }
   #hubConsumptionGrid {
     grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)) !important;
@@ -53150,9 +53195,7 @@ setInterval(function() {
     box-sizing: border-box !important;
   }
   @media (max-width: 720px) {
-    /* Force ALL module hub grids to clean full-width 1 card per row on phones */
-    html[data-theme="kmi"] .ai-col-grid,
-    html[data-theme="kmi"] .ai-col-grid-3,
+    /* Keep all module card hub grids hidden on phones too */
     html[data-theme="kmi"] #hubConsumptionGrid,
     html[data-theme="kmi"] #hubQcLabGrid,
     html[data-theme="kmi"] #hubStaffGrid,
@@ -53160,14 +53203,12 @@ setInterval(function() {
     html[data-theme="kmi"] #hubSandingGrid,
     html[data-theme="kmi"] #hubMechanicalGrid,
     html[data-theme="kmi"] #hubProductionGrid,
-    html[data-theme="kmi"] #hubMaintGrid {
-      display: grid !important;
-      grid-template-columns: 1fr !important;
-      gap: 10px !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      margin-left: 0 !important;
-      margin-right: 0 !important;
+    html[data-theme="kmi"] #hubMaintGrid,
+    html[data-theme="kmi"] #hubElectricalGrid,
+    html[data-theme="kmi"] #hubIsoReportsGrid,
+    html[data-theme="kmi"] #hubAllModulesGrid,
+    html[data-theme="kmi"] #hubAllModulesRow2 {
+      display: none !important;
     }
     html[data-theme="kmi"] .ai-col-card.kmi-ref-card {
       width: 100% !important;
@@ -56804,7 +56845,13 @@ setInterval(function() {
   /* ── Mobile Auto-Adjust Module Cards (2 or 3 Columns Per Row, Shorter, Zero Overflow) ── */
   @media (max-width: 820px) {
     html[data-theme] .ai-col-grid,
-    html[data-theme] .ai-col-grid-3,
+    html[data-theme] .ai-col-grid-3 {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
     html[data-theme] #hubAllModulesGrid,
     html[data-theme] #hubAllModulesRow2,
     html[data-theme] #hubConsumptionGrid,
@@ -56815,12 +56862,10 @@ setInterval(function() {
     html[data-theme] #hubMechanicalGrid,
     html[data-theme] #hubProductionGrid,
     html[data-theme] #hubMaintGrid,
+    html[data-theme] #hubElectricalGrid,
+    html[data-theme] #hubIsoReportsGrid,
     .iso-hub-grid {
-      display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 7px !important;
-      width: 100% !important;
-      max-width: 100% !important;
+      display: none !important;
     }
   }
   @media (min-width: 560px) and (max-width: 820px) {
@@ -62033,7 +62078,7 @@ setInterval(function() {
     border: 1px dashed #cbd5e1;
   }
 
-  /* Hide legacy module-card grids inside section hubs so each section opens as a clean dashboard */
+  /* Hide ALL legacy module-card grids and top sub-strips across every module and section */
   #viewHubProduction > .ai-col-grid,
   #viewHubProduction #hubProductionGrid,
   #viewHubQcLab > .ai-col-grid,
@@ -62049,7 +62094,24 @@ setInterval(function() {
   #viewHubTechData > .ai-col-grid,
   #viewHubTechData #hubTechDataGrid,
   #viewHubIsoReports > .ai-col-grid,
-  #viewHubIsoReports #hubIsoReportsGrid {
+  #viewHubIsoReports #hubIsoReportsGrid,
+  #hubAllModulesGrid,
+  #hubAllModulesRow2,
+  #hubProductionGrid,
+  #hubConsumptionGrid,
+  #hubQcLabGrid,
+  #hubStaffGrid,
+  #hubMaintGrid,
+  #hubSandingGrid,
+  #hubElectricalGrid,
+  #hubMechanicalGrid,
+  #hubTechDataGrid,
+  #hubIsoReportsGrid,
+  .iso-hub-grid,
+  .sub-strip-host,
+  .sub-nav-strip,
+  .sub-strip-grid,
+  #consTabAll {
     display: none !important;
   }
   .kmi-sdash-hide-legacy {
@@ -62290,8 +62352,11 @@ setInterval(function() {
       nav: [
         { label: 'Production', primary: true, onclick: "switchView('viewProdEntry')" },
         { label: 'Shift Sorting', onclick: "switchView('viewSorting')" },
-        { label: 'Consumption / Glue', onclick: "switchView('viewPowder')" },
         { label: 'Process & PLC', onclick: "switchView('viewParams')" },
+        { label: 'OEE & Cost/Board', onclick: "switchView('viewOeeCost')" },
+        { label: 'Shift Handover', onclick: "switchView('viewShiftHandover')" },
+        { label: 'Shift Leaderboard', onclick: "switchView('viewShiftLeaderboard')" },
+        { label: 'Consumption / Glue', onclick: "switchView('viewPowder')" },
         { label: 'Electricity', onclick: "switchView('viewElecConsumption')" }
       ],
       kpis: [
@@ -62484,7 +62549,8 @@ setInterval(function() {
         { label: 'QC Physical', onclick: "switchView('viewQcPhys')" },
         { label: 'Wood Moisture', onclick: "switchView('viewWoodMoist')" },
         { label: 'APT', onclick: "switchView('viewAfterPressThick')" },
-        { label: 'VPD', onclick: "switchView('viewVerticleProfileDensity')" }
+        { label: 'VPD', onclick: "switchView('viewVerticleProfileDensity')" },
+        { label: 'Sanding Wastage', onclick: "switchView('viewSanding')" }
       ],
       kpis: [
         { lbl: 'Sorting A-Grade %', val: _fmt(sAMo, 1, '%'), sub: 'Daily: ' + _fmt(sA24, 1, '%') + ' • Monthly: ' + _fmt(sAMo, 1, '%'), border: '#0284c7', valColor: '#0369a1' },
@@ -62855,9 +62921,11 @@ setInterval(function() {
       sub: 'Mechanical maintenance overview • Work Orders, Demands & Vibration Analysis',
       nav: [
         { label: 'Maintenance WOs', primary: true, onclick: "switchView('viewMaint')" },
-        { label: 'Mech. Demands', onclick: "switchView('viewMechDemands')" },
         { label: 'Vibration Analysis', onclick: "switchView('viewVibration')" },
-        { label: 'Machine Data', onclick: "switchView('viewMechMachineData')" }
+        { label: 'Mech. Drawings', onclick: "switchView('viewMechDrawings')" },
+        { label: 'Machine Data', onclick: "switchView('viewMechMachineData')" },
+        { label: 'Mech. Demands', onclick: "switchView('viewMechDemands')" },
+        { label: 'New Project', onclick: "switchView('viewNewProject')" }
       ],
       kpis: [
         { lbl: 'Total Work Orders', val: String(wos.length), sub: closedWos + ' closed • ' + openWos + ' open', border: '#163a8c', valColor: '#163a8c' },
@@ -62909,9 +62977,13 @@ setInterval(function() {
       sub: 'Source record readiness across printable ISO report formats',
       nav: [
         { label: 'Consolidated Reports', primary: true, onclick: "switchView('viewReports')" },
-        { label: 'Production', onclick: "switchView('viewProdEntry')" },
-        { label: 'Sorting', onclick: "switchView('viewSorting')" },
-        { label: 'Sanding', onclick: "switchView('viewSanding')" }
+        { label: 'Defi Process Control', onclick: "switchView('viewIsoPrd003')" },
+        { label: 'Forming Process Control', onclick: "switchView('viewIsoPrd005')" },
+        { label: 'Hot Press Process Control', onclick: "switchView('viewIsoPrd006')" },
+        { label: 'Production ShiftWise', onclick: "switchView('viewIsoPrd008')" },
+        { label: 'Glue', onclick: "switchView('viewIsoPrd004')" },
+        { label: 'Boiler Process Control', onclick: "switchView('viewIsoPrd009')" },
+        { label: 'Sanding Progress Report', onclick: "switchView('viewIsoPrd010')" }
       ],
       kpis: [
         { lbl: 'Total Source Logs', val: totalN.toLocaleString(), sub: 'Ready for ISO export', border: '#059669', valColor: '#047857' },
@@ -63185,5 +63257,112 @@ setInterval(function() {
 })();
 </script>
 
+
+<style id="kmiTopRefreshStyle">
+  @keyframes kmiSpinRefresh { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  #hdrTopRefreshBtn.is-refreshing { opacity: 0.78; pointer-events: none; }
+  #hdrTopRefreshBtn .hdr-ref-ico { display: inline-block; }
+  #hdrTopRefreshBtn.is-refreshing .hdr-ref-ico { animation: kmiSpinRefresh 0.8s linear infinite; }
+  @media (max-width: 640px) {
+    #hdrTopRefreshBtn { padding: 4px 8px !important; font-size: 11px !important; }
+  }
+</style>
+<script>
+window.kmiHardRefreshApp = async function() {
+  var btn = document.getElementById('hdrTopRefreshBtn');
+  if (btn) {
+    btn.classList.add('is-refreshing');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="hdr-ref-ico">🔄</span> <span class="hdr-ref-lbl">Refreshing…</span>';
+  }
+  if (typeof KMIToast === 'function') {
+    KMIToast('Refreshing web app and checking for latest updates…');
+  }
+  try {
+    if (window.caches && typeof caches.keys === 'function') {
+      var keys = await caches.keys();
+      await Promise.all(keys.map(function(k) { return caches.delete(k); }));
+    }
+  } catch (e) {}
+  try {
+    if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
+      var regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(function(reg) {
+        return (typeof reg.update === 'function' ? reg.update().catch(function(){}) : Promise.resolve());
+      }));
+    }
+  } catch (e) {}
+  try {
+    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+      var u = new URL(window.location.href);
+      u.searchParams.set('_r', String(Date.now()));
+      window.location.replace(u.toString());
+      return;
+    }
+  } catch (e) {}
+  window.location.reload();
+};
+</script>
+
+<script>
+window.syncAdminCommandSummaryBtn = function() {
+  var btn = document.getElementById('btnCommandDashSummary');
+  if (!btn) return;
+  var isAdm = (typeof isAdminUser === 'function') ? isAdminUser() : (typeof activeUserRole !== 'undefined' && activeUserRole === 'admin');
+  btn.style.display = isAdm ? 'inline-flex' : 'none';
+};
+
+window.shareCommandDashboardJPEG = function() {
+  var isAdm = (typeof isAdminUser === 'function') ? isAdminUser() : (typeof activeUserRole !== 'undefined' && activeUserRole === 'admin');
+  if (!isAdm) {
+    if (typeof KMIToast === 'function') KMIToast('⚠️ Only Admin can share the Command Dashboard report.');
+    return;
+  }
+  function _txt(id, fallback) {
+    var el = document.getElementById(id);
+    return el ? String(el.textContent || el.value || '').trim() : (fallback || '-');
+  }
+  var mVal = _txt('reportMonth', '') || 'All Months';
+  var sysStatus = _txt('topSystemChip', 'SYSTEM');
+  var shiftLbl = _txt('topShiftBadge', 'LIVE');
+  var dateStr = new Date().toLocaleString();
+  var kvRows = [
+    ['Report Period', mVal + '  |  ' + shiftLbl],
+    ['Plant Status', sysStatus.replace(/[●•]/g, '').trim()],
+    ['Last 24 Hr Stoppage', _txt('kpi24hStopTime', '0h 00m') + '  (' + _txt('kpi24hStopSub', '') + ')'],
+    ['Last 24 Hr Efficiency', _txt('kpi24hEff', '0.0%') + '  (' + _txt('kpi24hEffSub', '') + ')'],
+    ['Last 24 Hr Volume', _txt('kpi24hM3', '0.00 m³') + '  (' + _txt('kpi24hM3Sub', '') + ')'],
+    ['Monthly Running Time', _txt('kpiRunTime', '0h 00m') + '  (' + _txt('kpiSchedTime', '') + ')'],
+    ['Running Efficiency (OEE)', _txt('kpiEff', '0.0%')],
+    ['Monthly Stoppage Time', _txt('kpiStopTime', '0h 00m') + '  (' + _txt('kpiStopEntriesSub', '') + ')'],
+    ['Total Boards & Presses', _txt('kpiMonthlyBoards', '0') + '  (' + _txt('kpiTotalPressSub', '') + ')'],
+    ['Total Volume & Glue', _txt('kpiMonthlyM3', '0.000 m³') + '  |  Glue: ' + _txt('kpiGlueConsumption', '0.000 kg')],
+    ['Sorting A-Grade %', _txt('kpiDashSortAGradePct', '0.0%') + '  (' + _txt('kpiDashSortAGradeSub', '') + ')'],
+    ['Monthly Glue Used', _txt('dashConsGlue', '0.0 kg') + '  (' + _txt('dashConsGlueSub', '') + ')'],
+    ['Calcium Carbonate Used', _txt('dashConsPow', '0.0 kg') + '  (' + _txt('dashConsPowSub', '') + ')'],
+    ['Monthly Wood (Cake×1.5)', _txt('dashConsWood', '0.0 kg') + '  (' + _txt('dashConsWoodSub', '') + ')'],
+    ['Monthly Power (kWh)', _txt('dashConsPower', '0.0 kWh')],
+    ['Generated By', (typeof activeUserName !== 'undefined' ? activeUserName : 'Admin') + ' (ADMIN) • ' + dateStr]
+  ];
+  var waText = 'KMI-MDF-1 Command Dashboard Summary (' + mVal + ')\n' +
+    '• 24h Stoppage: ' + _txt('kpi24hStopTime', '-') + '\n' +
+    '• 24h Efficiency: ' + _txt('kpi24hEff', '-') + '\n' +
+    '• 24h Volume: ' + _txt('kpi24hM3', '-') + '\n' +
+    '• Monthly Boards: ' + _txt('kpiMonthlyBoards', '-') + ' | Volume: ' + _txt('kpiMonthlyM3', '-') + '\n' +
+    '• OEE: ' + _txt('kpiEff', '-') + ' | A-Grade: ' + _txt('kpiDashSortAGradePct', '-');
+  if (typeof _kmiShareCardJPEG === 'function') {
+    _kmiShareCardJPEG(
+      'COMMAND DASHBOARD FULL SUMMARY REPORT',
+      'KMI-MDF-1 • ' + mVal + ' • ' + shiftLbl + ' • ' + dateStr,
+      kvRows,
+      'KMI_Command_Dashboard_Summary_' + (new Date().toISOString().slice(0, 10)),
+      waText
+    );
+  } else if (typeof KMIToast === 'function') {
+    KMIToast('JPEG export helper not ready yet.');
+  }
+};
+setTimeout(function() { if (typeof syncAdminCommandSummaryBtn === 'function') syncAdminCommandSummaryBtn(); }, 250);
+</script>
 </body>
 </html>
