@@ -5254,7 +5254,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     color: #FFFFFF !important;
     border: 1px solid #DC2626 !important;
   }
-  html[data-theme="kmi"] button:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warn):not(.sidebar-item):not(.mob-nav-btn):not(.st-btn.active) {
+  html[data-theme="kmi"] button:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warn):not(.sidebar-item):not(.mob-nav-btn):not(.st-btn.active):not(.kmi-sdash-tab) {
     background: #FFFFFF !important;
     color: #163A8C !important;
     border: 1px solid #D6CE8A !important;
@@ -61217,7 +61217,7 @@ setInterval(function() {
 </script>
 
 
-<!-- KMI OFFLINE-FIRST CACHE & STICKY NETWORK NOTIFICATION -->
+<!-- KMI OFFLINE-FIRST CACHE, MOBILE INDEXEDDB SNAPSHOT & STICKY NETWORK NOTIFICATION -->
 <style>
   #kmiOfflineStickyBar {
     position: fixed;
@@ -61232,17 +61232,14 @@ setInterval(function() {
     padding: 8px 14px;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-size: 12.5px;
-    font-weight: 700;
+    font-weight: 800;
     color: #ffffff;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-    transition: transform 0.22s ease, opacity 0.22s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
     box-sizing: border-box;
     flex-wrap: wrap;
     text-align: center;
   }
-  #kmiOfflineStickyBar.show {
-    display: flex;
-  }
+  #kmiOfflineStickyBar.show { display: flex; }
   #kmiOfflineStickyBar.state-offline {
     background: linear-gradient(90deg, #991b1b 0%, #dc2626 50%, #991b1b 100%);
     border-bottom: 2px solid #fca5a5;
@@ -61256,97 +61253,82 @@ setInterval(function() {
     border-bottom: 2px solid #6ee7b7;
   }
   #kmiOfflineStickyBar .kmi-net-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #fef2f2;
-    flex: 0 0 9px;
+    width: 9px; height: 9px; border-radius: 50%; background: #fef2f2; flex: 0 0 9px;
     box-shadow: 0 0 0 3px rgba(255,255,255,0.28);
     animation: kmiNetPulse 1.6s infinite;
   }
-  #kmiOfflineStickyBar.state-online .kmi-net-dot {
-    animation: none;
-    background: #d1fae5;
-  }
+  #kmiOfflineStickyBar.state-online .kmi-net-dot { animation: none; background: #d1fae5; }
   @keyframes kmiNetPulse {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.45; transform: scale(0.85); }
   }
-  #kmiOfflineStickyBar .kmi-net-meta {
-    font-weight: 500;
-    font-size: 11px;
-    opacity: 0.92;
-  }
+  #kmiOfflineStickyBar .kmi-net-meta { font-weight: 600; font-size: 11px; opacity: 0.94; }
   #kmiOfflineStickyBar .kmi-net-btn {
-    background: rgba(255,255,255,0.2);
-    border: 1px solid rgba(255,255,255,0.45);
-    color: #fff;
-    border-radius: 6px;
-    padding: 3px 9px;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    line-height: 1.3;
+    background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.5);
+    color: #fff; border-radius: 6px; padding: 3px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
   }
-  #kmiOfflineStickyBar .kmi-net-btn:hover {
-    background: rgba(255,255,255,0.32);
-  }
+  #kmiOfflineStickyBar .kmi-net-btn:hover { background: rgba(255,255,255,0.34); }
   #kmiOfflineStickyPill {
-    position: fixed;
-    bottom: 14px;
-    right: 14px;
-    z-index: 999998;
-    display: none;
-    align-items: center;
-    gap: 7px;
-    padding: 7px 12px;
-    border-radius: 999px;
+    position: fixed; bottom: 14px; right: 14px; z-index: 999998; display: none;
+    align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 11.5px;
-    font-weight: 800;
-    color: #fff;
-    border: 1.5px solid rgba(255,255,255,0.5);
-    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
-    cursor: pointer;
+    font-size: 11.5px; font-weight: 800; color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.55); box-shadow: 0 6px 18px rgba(0,0,0,0.3); cursor: pointer;
   }
-  #kmiOfflineStickyPill.show {
-    display: inline-flex;
-  }
-  #kmiOfflineStickyPill.state-offline {
-    background: #b91c1c;
-  }
-  #kmiOfflineStickyPill.state-slow {
-    background: #b45309;
-  }
-  body.kmi-net-bar-open {
-    padding-top: 38px !important;
-  }
+  #kmiOfflineStickyPill.show { display: inline-flex; }
+  #kmiOfflineStickyPill.state-offline { background: #b91c1c; }
+  #kmiOfflineStickyPill.state-slow { background: #b45309; }
+  body.kmi-net-bar-open { padding-top: 40px !important; }
   @media print {
-    #kmiOfflineStickyBar, #kmiOfflineStickyPill {
-      display: none !important;
-    }
-    body.kmi-net-bar-open {
-      padding-top: 0 !important;
-    }
+    #kmiOfflineStickyBar, #kmiOfflineStickyPill { display: none !important; }
+    body.kmi-net-bar-open { padding-top: 0 !important; }
   }
 </style>
 
 <div id="kmiOfflineStickyBar" role="status" aria-live="polite">
   <span class="kmi-net-dot" aria-hidden="true"></span>
-  <span id="kmiOfflineStickyMsg">Offline — Network not available. Running from last cached data.</span>
+  <span id="kmiOfflineStickyMsg">No Network — Offline Data. Showing last saved data.</span>
   <span id="kmiOfflineStickyMeta" class="kmi-net-meta"></span>
-  <button type="button" class="kmi-net-btn" id="kmiOfflineRetryBtn">Retry</button>
+  <button type="button" class="kmi-net-btn" id="kmiOfflineRetryBtn">Retry Sync</button>
   <button type="button" class="kmi-net-btn" id="kmiOfflineMinBtn" title="Minimize to corner badge">Hide</button>
 </div>
 <button type="button" id="kmiOfflineStickyPill" title="Show network status">
   <span>&#9888;</span>
-  <span id="kmiOfflinePillText">Offline Mode</span>
+  <span id="kmiOfflinePillText">Offline Data</span>
 </button>
 
 <script>
 (function() {
-  var CACHE_NAME = 'kmi-mdf1-shell-v1';
+  var CACHE_NAME = 'kmi-mdf1-shell-v2';
   var LAST_CACHE_KEY = 'kmi_last_cached_at';
+  var IDB_NAME = 'KMI_MDF1_OfflineDB';
+  var IDB_STORE = 'snapshots';
+  var IDB_KEY = 'full_erp_snapshot_v1';
+
+  var SNAP_DATASETS = [
+    { varName: 'prodRecords', lsKey: 'KEY_PROD' },
+    { varName: 'sortRecords', lsKey: 'KEY_SORT' },
+    { varName: 'powderState', lsKey: 'KEY_POWDER' },
+    { varName: 'qc1Records', lsKey: 'KEY_QC1' },
+    { varName: 'qc2Records', lsKey: 'KEY_QC2' },
+    { varName: 'woodRecords', lsKey: 'KEY_WOOD' },
+    { varName: 'aptRecords', lsKey: 'KEY_APT' },
+    { varName: 'vpdRecords', lsKey: 'KEY_VPD' },
+    { varName: 'sandingRecords', lsKey: 'KEY_SANDING' },
+    { varName: 'sandingProdRecords', lsKey: 'KEY_SANDING_PROD' },
+    { varName: 'sandingConsRecords', lsKey: 'KEY_SANDING_CONS' },
+    { varName: 'workOrders', lsKey: 'KEY_WO' },
+    { varName: 'mechDemands', lsKey: 'KEY_MECH_DEMANDS' },
+    { varName: 'vibrationRecords', lsKey: 'KEY_VIBRATION' },
+    { varName: 'elecMotorsRecords', lsKey: 'KEY_ELEC_MOTORS' },
+    { varName: 'paramRecords', lsKey: 'KEY_PARAMS' },
+    { varName: 'labourState', lsKey: 'KEY_LABOUR' },
+    { varName: 'staffState', lsKey: 'KEY_STAFF' },
+    { varName: 'shiftHandovers', lsKey: 'KEY_HANDOVER' },
+    { varName: 'oeeConfig', lsKey: 'KEY_OEE_CFG' },
+    { varName: 'stopSections', lsKey: 'KEY_SECTIONS' }
+  ];
+
   var bar = document.getElementById('kmiOfflineStickyBar');
   var msgEl = document.getElementById('kmiOfflineStickyMsg');
   var metaEl = document.getElementById('kmiOfflineStickyMeta');
@@ -61355,9 +61337,32 @@ setInterval(function() {
   var pill = document.getElementById('kmiOfflineStickyPill');
   var pillText = document.getElementById('kmiOfflinePillText');
 
-  var currentState = 'unknown'; // 'offline' | 'slow' | 'online'
+  var currentState = 'unknown';
   var minimized = false;
   var onlineHideTimer = null;
+
+  function openOfflineDb() {
+    return new Promise(function(resolve, reject) {
+      if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+      var req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = function(ev) {
+        var db = ev.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = function(ev) { resolve(ev.target.result); };
+      req.onerror = function() { reject(req.error); };
+    });
+  }
+
+  function requestPersistentStorage() {
+    try {
+      if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(function() {});
+      }
+    } catch (e) {}
+  }
 
   function formatLastCached() {
     try {
@@ -61365,16 +61370,99 @@ setInterval(function() {
       if (!ts) return '';
       var d = new Date(Number(ts));
       if (isNaN(d.getTime())) return '';
-      return '(Last cache: ' + d.toLocaleString() + ')';
-    } catch (e) {
-      return '';
-    }
+      return '(Saved: ' + d.toLocaleString() + ')';
+    } catch (e) { return ''; }
   }
 
   function markCachedNow() {
+    try { localStorage.setItem(LAST_CACHE_KEY, String(Date.now())); } catch (e) {}
+  }
+
+  function readLiveGlobal(name) {
     try {
-      localStorage.setItem(LAST_CACHE_KEY, String(Date.now()));
+      return (new Function('return (typeof ' + name + ' !== "undefined") ? ' + name + ' : undefined;'))();
+    } catch (e) { return undefined; }
+  }
+
+  function writeLiveGlobal(name, val) {
+    try {
+      window[name] = val;
+      (new Function('v', 'if (typeof ' + name + ' !== "undefined") { ' + name + ' = v; }'))(val);
     } catch (e) {}
+  }
+
+  function safeLocalMirror(lsKeyVar, val) {
+    try {
+      var k = readLiveGlobal(lsKeyVar);
+      if (!k || typeof k !== 'string') return;
+      var s = JSON.stringify(val);
+      if (s && s.length < 350000) localStorage.setItem(k, s);
+    } catch (e) {}
+  }
+
+  function saveOfflineSnapshot() {
+    try {
+      var payload = { savedAt: Date.now(), data: {} };
+      var count = 0;
+      SNAP_DATASETS.forEach(function(ds) {
+        var val = readLiveGlobal(ds.varName);
+        if (val !== undefined && val !== null) {
+          payload.data[ds.varName] = val;
+          count++;
+        }
+      });
+      if (!count) return Promise.resolve(false);
+      return openOfflineDb().then(function(db) {
+        return new Promise(function(resolve) {
+          var tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(payload, IDB_KEY);
+          tx.oncomplete = function() {
+            markCachedNow();
+            resolve(true);
+          };
+          tx.onerror = function() { resolve(false); };
+        });
+      }).catch(function() { return false; });
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function hydrateOfflineSnapshotIfNeeded() {
+    return openOfflineDb().then(function(db) {
+      return new Promise(function(resolve) {
+        var tx = db.transaction(IDB_STORE, 'readonly');
+        var req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+        req.onsuccess = function() {
+          var snap = req.result;
+          if (!snap || !snap.data) return resolve(false);
+          var restored = 0;
+          SNAP_DATASETS.forEach(function(ds) {
+            if (!Object.prototype.hasOwnProperty.call(snap.data, ds.varName)) return;
+            var cur = readLiveGlobal(ds.varName);
+            var isEmptyArr = Array.isArray(cur) && cur.length === 0;
+            var isEmptyObj = cur && typeof cur === 'object' && !Array.isArray(cur) && Object.keys(cur).length === 0;
+            var incoming = snap.data[ds.varName];
+            var hasIncoming = Array.isArray(incoming) ? incoming.length > 0 : (incoming && typeof incoming === 'object');
+            if ((cur === undefined || cur === null || isEmptyArr || isEmptyObj) && hasIncoming) {
+              writeLiveGlobal(ds.varName, incoming);
+              safeLocalMirror(ds.lsKey, incoming);
+              restored++;
+            }
+          });
+          if (snap.savedAt) {
+            try { localStorage.setItem(LAST_CACHE_KEY, String(snap.savedAt)); } catch (e) {}
+          }
+          if (restored > 0) {
+            try { if (typeof renderAllSectionDashboards === 'function') renderAllSectionDashboards(); } catch (e) {}
+            try { if (typeof renderDashboard === 'function') renderDashboard(); } catch (e) {}
+            try { if (typeof renderSectionHubs === 'function') renderSectionHubs(); } catch (e) {}
+          }
+          resolve(restored > 0);
+        };
+        req.onerror = function() { resolve(false); };
+      });
+    }).catch(function() { return false; });
   }
 
   function cacheAppShell() {
@@ -61404,29 +61492,26 @@ setInterval(function() {
 
   function renderState(state, customMsg) {
     if (!bar || !pill) return;
-    if (onlineHideTimer) {
-      clearTimeout(onlineHideTimer);
-      onlineHideTimer = null;
-    }
+    if (onlineHideTimer) { clearTimeout(onlineHideTimer); onlineHideTimer = null; }
     currentState = state;
     bar.classList.remove('state-offline', 'state-slow', 'state-online', 'show');
     pill.classList.remove('state-offline', 'state-slow', 'show');
 
     if (state === 'offline') {
-      msgEl.textContent = customMsg || 'Offline — Network not available. Running from last cached data; changes save locally.';
+      msgEl.textContent = customMsg || 'No Network — Offline Data. Showing last saved local data; changes auto-sync when online.';
       metaEl.textContent = formatLastCached();
       retryBtn.style.display = '';
       minBtn.style.display = '';
       if (minimized) {
         pill.classList.add('state-offline', 'show');
-        pillText.textContent = 'Offline Mode';
+        pillText.textContent = 'No Network • Offline Data';
         document.body.classList.remove('kmi-net-bar-open');
       } else {
         bar.classList.add('state-offline', 'show');
         document.body.classList.add('kmi-net-bar-open');
       }
     } else if (state === 'slow') {
-      msgEl.textContent = customMsg || 'Slow / unstable network — Showing last cached data while connecting.';
+      msgEl.textContent = customMsg || 'Slow Network — Offline Data shown until cloud sync completes.';
       metaEl.textContent = formatLastCached();
       retryBtn.style.display = '';
       minBtn.style.display = '';
@@ -61441,7 +61526,7 @@ setInterval(function() {
     } else if (state === 'online') {
       minimized = false;
       document.body.classList.add('kmi-net-bar-open');
-      msgEl.textContent = customMsg || 'Back online — Syncing latest data...';
+      msgEl.textContent = customMsg || 'Back Online — Updating from cloud & saving to mobile storage...';
       metaEl.textContent = '';
       retryBtn.style.display = 'none';
       minBtn.style.display = 'none';
@@ -61455,31 +61540,34 @@ setInterval(function() {
     }
   }
 
+  function triggerCloudRefresh() {
+    try {
+      if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
+      if (typeof syncAllCloud === 'function') {
+        var res = syncAllCloud(false);
+        if (res && typeof res.then === 'function') {
+          res.then(function() { saveOfflineSnapshot(); }).catch(function() {});
+        } else {
+          setTimeout(saveOfflineSnapshot, 2000);
+        }
+      } else {
+        setTimeout(saveOfflineSnapshot, 1500);
+      }
+    } catch (e) {}
+  }
+
   function evaluateConnection() {
-    if (navigator.onLine === false) {
-      renderState('offline');
-      return;
-    }
-    if (isSlowConnection()) {
-      renderState('slow');
-      return;
-    }
+    if (navigator.onLine === false) { renderState('offline'); return; }
+    if (isSlowConnection()) { renderState('slow'); return; }
     if (currentState === 'offline' || currentState === 'slow') {
-      markCachedNow();
       renderState('online');
       cacheAppShell();
-      try {
-        if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
-        if (typeof syncAllCloud === 'function') syncAllCloud(false);
-      } catch (e) {}
+      triggerCloudRefresh();
     }
   }
 
   function probeNetwork(manual) {
-    if (navigator.onLine === false) {
-      renderState('offline');
-      return;
-    }
+    if (navigator.onLine === false) { renderState('offline'); return; }
     if (location.protocol !== 'http:' && location.protocol !== 'https:') {
       if (manual) renderState('online', 'Local file mode — Ready offline.');
       return;
@@ -61489,86 +61577,82 @@ setInterval(function() {
     var t = setTimeout(function() {
       timedOut = true;
       if (ctrl) { try { ctrl.abort(); } catch (e) {} }
-      renderState('slow', 'Network is very slow or unreachable — Using last cached data.');
+      renderState('slow', 'No Network / Very Slow — Showing offline saved data.');
     }, 4500);
-
     var opts = { method: 'HEAD', cache: 'no-store' };
     if (ctrl) opts.signal = ctrl.signal;
     fetch(location.href.split('#')[0] + (location.search ? '&' : '?') + '_kmiPing=' + Date.now(), opts)
       .then(function() {
         clearTimeout(t);
         if (timedOut) return;
-        markCachedNow();
+        cacheAppShell();
         if (currentState === 'offline' || currentState === 'slow' || manual) {
-          renderState('online', 'Connected — Running live.');
-          cacheAppShell();
-          try {
-            if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
-            if (typeof syncAllCloud === 'function') syncAllCloud(false);
-          } catch (e) {}
+          renderState('online', 'Connected — Synced with cloud & saved locally.');
+          triggerCloudRefresh();
         }
       })
       .catch(function() {
         clearTimeout(t);
         if (timedOut) return;
-        if (navigator.onLine === false) {
-          renderState('offline');
-        } else {
-          renderState('slow', 'Network not reachable — Running from last cached data.');
-        }
+        renderState(navigator.onLine === false ? 'offline' : 'slow', 'No Network — Offline Data shown.');
       });
   }
 
+  // Expose helpers for manual or hook calls
+  window.kmiSaveOfflineSnapshot = saveOfflineSnapshot;
+  window.kmiHydrateOfflineSnapshot = hydrateOfflineSnapshotIfNeeded;
+
   window.addEventListener('offline', function() {
     minimized = false;
+    saveOfflineSnapshot();
     renderState('offline');
   });
-
   window.addEventListener('online', function() {
     minimized = false;
     renderState('online');
     cacheAppShell();
-    try {
-      if (typeof flushOfflineSyncQueue === 'function') flushOfflineSyncQueue(false);
-      if (typeof syncAllCloud === 'function') syncAllCloud(false);
-    } catch (e) {}
+    triggerCloudRefresh();
   });
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) saveOfflineSnapshot();
+  });
+  window.addEventListener('pagehide', saveOfflineSnapshot);
 
   try {
     var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    if (conn && typeof conn.addEventListener === 'function') {
-      conn.addEventListener('change', evaluateConnection);
-    }
+    if (conn && typeof conn.addEventListener === 'function') conn.addEventListener('change', evaluateConnection);
   } catch (e) {}
 
-  if (retryBtn) {
-    retryBtn.addEventListener('click', function() {
-      msgEl.textContent = 'Checking network connection...';
-      probeNetwork(true);
-    });
-  }
-  if (minBtn) {
-    minBtn.addEventListener('click', function() {
-      minimized = true;
-      renderState(currentState);
-    });
-  }
-  if (pill) {
-    pill.addEventListener('click', function() {
-      minimized = false;
-      renderState(currentState);
-    });
+  if (retryBtn) retryBtn.addEventListener('click', function() { msgEl.textContent = 'Checking network & syncing...'; probeNetwork(true); });
+  if (minBtn) minBtn.addEventListener('click', function() { minimized = true; renderState(currentState); });
+  if (pill) pill.addEventListener('click', function() { minimized = false; renderState(currentState); });
+
+  // Hook syncAllCloud so every cloud sync automatically saves fresh data to mobile storage (IndexedDB)
+  if (typeof window.syncAllCloud === 'function' && !window._kmiSnapSyncHooked) {
+    window._kmiSnapSyncHooked = true;
+    var _origSync = window.syncAllCloud;
+    window.syncAllCloud = function() {
+      var res = _origSync.apply(this, arguments);
+      if (res && typeof res.then === 'function') {
+        res.then(function() { setTimeout(saveOfflineSnapshot, 400); }).catch(function() {});
+      } else {
+        setTimeout(saveOfflineSnapshot, 1800);
+      }
+      return res;
+    };
   }
 
-  // Initial non-blocking check so app opens immediately from cache
+  requestPersistentStorage();
+  hydrateOfflineSnapshotIfNeeded();
   if (navigator.onLine === false) {
     renderState('offline');
   } else if (isSlowConnection()) {
     renderState('slow');
   } else {
-    markCachedNow();
     setTimeout(cacheAppShell, 1500);
+    setTimeout(saveOfflineSnapshot, 3500);
   }
+  setInterval(saveOfflineSnapshot, 30000);
 })();
 </script>
 
@@ -61619,6 +61703,8 @@ setInterval(function() {
     gap: 7px;
     align-items: center;
   }
+  html body .kmi-sdash-wrap .kmi-sdash-banner .kmi-sdash-nav button.kmi-sdash-tab,
+  html[data-theme] body .kmi-sdash-wrap .kmi-sdash-banner .kmi-sdash-nav button.kmi-sdash-tab,
   button.kmi-sdash-tab {
     appearance: none !important;
     -webkit-appearance: none !important;
@@ -61636,6 +61722,7 @@ setInterval(function() {
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255,255,255,0.8) !important;
     line-height: 1.2 !important;
   }
+  html[data-theme] body .kmi-sdash-wrap .kmi-sdash-banner .kmi-sdash-nav button.kmi-sdash-tab:hover,
   button.kmi-sdash-tab:hover {
     background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%) !important;
     color: #0b2259 !important;
@@ -61643,6 +61730,7 @@ setInterval(function() {
     transform: translateY(-1px) !important;
     box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35) !important;
   }
+  html[data-theme] body .kmi-sdash-wrap .kmi-sdash-banner .kmi-sdash-nav button.kmi-sdash-tab.is-primary,
   button.kmi-sdash-tab.is-primary {
     background: linear-gradient(180deg, #fef08a 0%, #facc15 100%) !important;
     color: #0b2259 !important;
@@ -62042,7 +62130,10 @@ setInterval(function() {
   }
   function _sdNavBtns(btns) {
     return btns.map(function(b) {
-      return '<button type="button" class="kmi-sdash-tab' + (b.primary ? ' is-primary' : '') + '" onclick="' + b.onclick + '">' + _sdEsc(b.label) + '</button>';
+      const st = b.primary
+        ? 'background:linear-gradient(180deg,#FEF08A 0%,#FACC15 100%) !important; color:#0B2259 !important; border:2px solid #FFFFFF !important; border-radius:999px !important; padding:7px 16px !important; font-size:12px !important; font-weight:800 !important; box-shadow:0 3px 10px rgba(0,0,0,0.22) !important; cursor:pointer !important;'
+        : 'background:linear-gradient(180deg,#FEFCE8 0%,#FEF9C3 100%) !important; color:#163A8C !important; border:1.5px solid #FDE047 !important; border-radius:999px !important; padding:7px 15px !important; font-size:12px !important; font-weight:800 !important; box-shadow:0 2px 7px rgba(0,0,0,0.16) !important; cursor:pointer !important;';
+      return '<button type="button" class="kmi-sdash-tab' + (b.primary ? ' is-primary' : '') + '" style="' + st + '" onclick="' + b.onclick + '">' + _sdEsc(b.label) + '</button>';
     }).join('');
   }
   function _sdCard(title, chip, bodyHtml) {
