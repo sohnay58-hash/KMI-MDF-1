@@ -7797,7 +7797,16 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           <div class="f-group"><label>Shift *</label><select id="glueShift" onchange="onGlueDateShiftChange()"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select></div>
           <div class="f-group"><label>Opening Balance (kg)</label><input type="number" step="0.01" id="glueOpeningBal" placeholder="0" oninput="onGlueOpeningInput()" style="font-weight:700; color:var(--accent-2);"></div>
           <div class="f-group"><label>Glue Received (kg)</label><input type="number" step="0.01" min="0" id="glueReceived" placeholder="0" oninput="previewGlueBalance()"></div>
-          <div class="f-group"><label>Glue Consumed (kg)</label><input type="number" step="0.01" min="0" id="glueConsumed" placeholder="0" oninput="previewGlueBalance()"></div>
+          <div class="f-group">
+            <label>Entry Type *</label>
+            <select id="glueEntryType" onchange="setGlueEntryType(this.value)">
+              <option value="consumed" selected>🧪 Glue Consumed</option>
+              <option value="transfer">↗ Glue Transfer</option>
+            </select>
+          </div>
+          <div class="f-group" id="glueConsumedWrap"><label id="glueConsumedLbl">Glue Consumed (kg)</label><input type="number" step="0.01" min="0" id="glueConsumed" placeholder="0" oninput="previewGlueBalance()"></div>
+          <div class="f-group" id="glueTransferToWrap" style="display:none;"><label>Where to Transfer *</label><input type="text" id="glueTransferTo" placeholder="e.g. MDF-2 / Particle Board / Plant"></div>
+          <div class="f-group" id="glueTransferKgWrap" style="display:none;"><label>Transfer Qty (kg) *</label><input type="number" step="0.01" min="0" id="glueTransferKg" placeholder="0" oninput="previewGlueBalance()"></div>
           <div class="f-group"><label>Closing Balance (kg)</label><input type="text" id="glueBalancePreview" readonly style="font-weight:700; color:var(--accent);" value="0 kg"></div>
           <div class="f-group"><label>Note / GRN (Optional)</label><input type="text" id="glueNote" placeholder="Optional"></div>
         </div>
@@ -7809,9 +7818,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="tbl-box">
           <table>
             <thead>
-              <tr><th>Date</th><th>Shift</th><th>Opening Bal (kg)</th><th>Glue Received (kg)</th><th>Glue Consumed (kg)</th><th>Closing Bal (kg)</th><th>Note</th><th class="no-print">Edit / Del</th></tr>
+              <tr><th>Date</th><th>Shift</th><th>Opening Bal (kg)</th><th>Glue Received (kg)</th><th>Type</th><th>Qty Out (kg)</th><th>Closing Bal (kg)</th><th>Note / Transfer To</th><th class="no-print">Edit / Del</th></tr>
             </thead>
-            <tbody id="glueLedgerBody"><tr><td colspan="8">No glue entries yet.</td></tr></tbody>
+            <tbody id="glueLedgerBody"><tr><td colspan="9">No glue entries yet.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -30766,7 +30775,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       const hasCustomOpen = (g.openingBal !== undefined && g.openingBal !== null && g.openingBal !== '' && isFinite(Number(g.openingBal)));
       const openBal = hasCustomOpen ? Number(g.openingBal) : prevClosing;
       const r = Number(g.received || 0);
-      const c = Number(g.consumed || 0);
+      const c = Number(g.consumed || 0) + Number(g.transferKg || 0);
       const closeBal = openBal + r - c;
       totRec += r;
       totConsAll += c;
@@ -30825,9 +30834,33 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     const rec = Number((document.getElementById('glueReceived') || {}).value) || 0;
     const cons = Number((document.getElementById('glueConsumed') || {}).value) || 0;
-    const bal = openBal + rec - cons;
+    const trKg = Number((document.getElementById('glueTransferKg') || {}).value) || 0;
+    const bal = openBal + rec - cons - trKg;
     const out = document.getElementById('glueBalancePreview');
     if (out) out.value = Math.round(bal).toLocaleString() + ' kg';
+  }
+
+  function setGlueEntryType(type) {
+    const t = type === 'transfer' ? 'transfer' : 'consumed';
+    const hid = document.getElementById('glueEntryType');
+    if (hid) hid.value = t;
+    /* dropdown #glueEntryType value already synced above */
+    const consWrap = document.getElementById('glueConsumedWrap');
+    const consInp = document.getElementById('glueConsumed');
+    const trToWrap = document.getElementById('glueTransferToWrap');
+    const trToInp = document.getElementById('glueTransferTo');
+    const trKgWrap = document.getElementById('glueTransferKgWrap');
+    const trKgInp = document.getElementById('glueTransferKg');
+    if (consWrap) consWrap.style.display = t === 'consumed' ? '' : 'none';
+    if (trToWrap) trToWrap.style.display = t === 'transfer' ? '' : 'none';
+    if (trKgWrap) trKgWrap.style.display = t === 'transfer' ? '' : 'none';
+    if (t === 'consumed') {
+      if (trToInp) trToInp.value = '';
+      if (trKgInp) trKgInp.value = '';
+    } else if (consInp) {
+      consInp.value = '';
+    }
+    previewGlueBalance();
   }
 
   function resetGlueForm() {
@@ -30840,6 +30873,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (document.getElementById('glueReceived')) document.getElementById('glueReceived').value = '';
     if (document.getElementById('glueConsumed')) document.getElementById('glueConsumed').value = '';
     if (document.getElementById('glueNote')) document.getElementById('glueNote').value = '';
+    if (document.getElementById('glueTransferTo')) document.getElementById('glueTransferTo').value = '';
+    if (document.getElementById('glueTransferKg')) document.getElementById('glueTransferKg').value = '';
+    if (typeof setGlueEntryType === 'function') setGlueEntryType('consumed');
     const openInp = document.getElementById('glueOpeningBal');
     if (openInp) {
       openInp.dataset.manual = '0';
@@ -30857,14 +30893,22 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const openInp = document.getElementById('glueOpeningBal');
     const hasManualOpen = !!(openInp && openInp.value !== '' && isFinite(Number(openInp.value)) && openInp.dataset.manual === '1');
     const received = Number((document.getElementById('glueReceived') || {}).value) || 0;
-    const consumed = Number((document.getElementById('glueConsumed') || {}).value) || 0;
-    if (received <= 0 && consumed <= 0 && !hasManualOpen) return KMIToast('Enter Opening Balance, Glue Received, or Glue Consumed (kg)');
+    const entryType = ((document.getElementById('glueEntryType') || {}).value === 'transfer') ? 'transfer' : 'consumed';
+    const consumed = entryType === 'consumed' ? (Number((document.getElementById('glueConsumed') || {}).value) || 0) : 0;
+    const transferKg = entryType === 'transfer' ? (Number((document.getElementById('glueTransferKg') || {}).value) || 0) : 0;
+    const transferTo = entryType === 'transfer' ? ((document.getElementById('glueTransferTo') || {}).value || '').trim() : '';
+    if (received <= 0 && consumed <= 0 && transferKg <= 0 && !hasManualOpen) return KMIToast('Enter Opening Balance, Glue Received, Glue Consumed, or Transfer Qty (kg)');
+    if (entryType === 'transfer' && transferKg > 0 && !transferTo) return KMIToast('Enter where to transfer glue (destination plant / section).');
+    if (entryType === 'transfer' && transferTo && transferKg <= 0) return KMIToast('Enter Transfer Qty (kg) for this glue transfer.');
     const note = ((document.getElementById('glueNote') || {}).value || '').trim();
     const editId = (document.getElementById('editGlueId') || {}).value || '';
     const entry = {
       id: editId || ('glue_' + Date.now()),
       date: date,
       shift: shift,
+      entryType: entryType,
+      transferTo: transferTo,
+      transferKg: transferKg,
       received: received,
       consumed: consumed,
       note: note,
@@ -30909,7 +30953,14 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       openInp.dataset.manual = row.isCustomOpen ? '1' : '0';
     }
     document.getElementById('glueReceived').value = g.received || '';
-    document.getElementById('glueConsumed').value = g.consumed || '';
+    const _isEditTr = g.entryType === 'transfer';
+    if (typeof setGlueEntryType === 'function') setGlueEntryType(_isEditTr ? 'transfer' : 'consumed');
+    if (_isEditTr) {
+      if (document.getElementById('glueTransferTo')) document.getElementById('glueTransferTo').value = g.transferTo || '';
+      if (document.getElementById('glueTransferKg')) document.getElementById('glueTransferKg').value = (Number(g.transferKg || 0) || Number(g.consumed || 0)) || '';
+    } else {
+      document.getElementById('glueConsumed').value = g.consumed || '';
+    }
     document.getElementById('glueNote').value = g.note || '';
     previewGlueBalance();
   }
@@ -30956,16 +31007,24 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         ? fRows.slice().reverse().map(function(x) {
             const g = x.g;
             const openTag = x.isCustomOpen ? ' <span title="Edited opening balance" style="font-size:10px;color:var(--amber);">✎</span>' : '';
+            const isTr = g.entryType === 'transfer';
+            const typeBadge = isTr
+              ? '<span class="badge b-blue" style="white-space:nowrap;">↗ Transfer</span>'
+              : '<span class="badge b-amber" style="white-space:nowrap;">🧪 Consumed</span>';
+            const noteCell = isTr && g.transferTo
+              ? ('<strong>To: ' + escapeHtml(g.transferTo) + '</strong>' + (g.note ? ' • ' + escapeHtml(g.note) : ''))
+              : escapeHtml(g.note || '-');
             return '<tr><td><strong>' + escapeHtml(g.date || '') + '</strong></td>' +
               '<td><span class="badge b-amber">' + escapeHtml(g.shift || '') + '</span></td>' +
               '<td style="color:var(--accent-2); font-weight:700;">' + Math.round(x.openBal).toLocaleString() + ' kg' + openTag + '</td>' +
               '<td style="color:var(--emerald); font-weight:700;">' + (Number(g.received || 0) > 0 ? Number(g.received).toLocaleString() : '-') + '</td>' +
-              '<td style="color:var(--rose); font-weight:700;">' + (Number(g.consumed || 0) > 0 ? Number(g.consumed).toLocaleString() : '-') + '</td>' +
+              '<td>' + typeBadge + '</td>' +
+              '<td style="color:var(--rose); font-weight:700;">' + ((Number(g.consumed || 0) + Number(g.transferKg || 0)) > 0 ? (Number(g.consumed || 0) + Number(g.transferKg || 0)).toLocaleString() : '-') + '</td>' +
               '<td><strong>' + Math.round(x.bal).toLocaleString() + ' kg</strong></td>' +
-              '<td>' + escapeHtml(g.note || '-') + '</td>' +
+              '<td>' + noteCell + '</td>' +
               '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editGlueLog(\'' + g.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteGlueLog(\'' + g.id + '\')">🗑</button></td></tr>';
           }).join('')
-        : '<tr><td colspan="8">No glue entries yet for selected month.</td></tr>';
+        : '<tr><td colspan="9">No glue entries yet for selected month.</td></tr>';
     }
     const editId = (document.getElementById('editGlueId') || {}).value || '';
     const openInp = document.getElementById('glueOpeningBal');
