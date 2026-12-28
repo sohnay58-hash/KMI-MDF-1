@@ -62445,25 +62445,39 @@ setInterval(function() {
     const sAMo = _sortAPct(sorts);
 
     // Wood Moisture
+    const wm_24 = _last24Of(allWood), wm_d = _latestDateOf(allWood);
+    const wm24 = _avgField(wm_24, function(r) { return _parseNum(r.overallAvg); });
     const wmMo = _avgField(wood, function(r) { return _parseNum(r.overallAvg); });
 
     const boxesHtml = '<div class="kmi-sdash-qbox-grid">' +
-      _mkQBox('Mechanical Density', 'QC Mech', '#059669', _fmt(den24, 1, ''), qc1_d ? qc1_d.slice(5) + ' kg/m³' : 'kg/m³', _fmt(denMo, 1, ''), qc1.length + ' logs') +
-      _mkQBox('Internal Bond (IB)', 'QC Mech', '#0284c7', _fmt(ib24, 2, ''), qc1_d ? qc1_d.slice(5) + ' N/mm²' : 'N/mm²', _fmt(ibMo, 2, ''), qc1.length + ' logs') +
-      _mkQBox('Bending Strength (BS)', 'QC Mech', '#163a8c', _fmt(bs24, 2, ''), qc1_d ? qc1_d.slice(5) + ' N/mm²' : 'N/mm²', _fmt(bsMo, 2, ''), qc1.length + ' logs') +
-      _mkQBox('Physical Surface', 'QC Phys', '#4f46e5', _fmt(ss24, 3, ''), qc2_d ? qc2_d.slice(5) : '-', _fmt(ssMo, 3, ''), qc2.length + ' logs') +
-      _mkQBox('Physical Edge (SE)', 'QC Phys', '#7c3aed', _fmt(se24, 0, ''), qc2_d ? qc2_d.slice(5) + ' N' : 'N', _fmt(seMo, 0, ''), qc2.length + ' logs') +
-      _mkQBox('Toluene', 'QC Phys', '#0d9488', _fmt(tol24, 1, ''), qc2_d ? qc2_d.slice(5) : '-', _fmt(tolMo, 1, ''), qc2.length + ' logs') +
-      _mkQBox('Water Absorption (2h)', 'QC Phys', '#0369a1', _fmt(wa24, 2, '%'), qc2_d ? qc2_d.slice(5) : '-', _fmt(waMo, 2, '%'), qc2.length + ' logs') +
-      _mkQBox('Thickness Swelling (2h)', 'QC Phys', '#d97706', _fmt(ts24, 2, '%'), qc2_d ? qc2_d.slice(5) : '-', _fmt(tsMo, 2, '%'), qc2.length + ' logs') +
-      _mkQBox('Sanding Wastage', 'Sanding', '#dc2626', _fmt(sw24, 2, '%'), isFinite(swKg24) ? swKg24.toFixed(2) + ' kg/bd' : (snd_d ? snd_d.slice(5) : '-'), _fmt(swMo, 2, '%'), isFinite(swKgMo) ? swKgMo.toFixed(2) + ' kg/bd' : snd.length + ' logs') +
-      _mkQBox('Vertical Board Density', 'VPD', '#9333ea', _fmt(vpd24, 0, ''), vpd_d ? vpd_d.slice(5) + ' kg/m³' : 'kg/m³', _fmt(vpdMo, 0, ''), vpd.length + ' logs') +
-      _mkQBox('Sorting A-Grade %', 'Sorting', '#15803d', _fmt(sA24, 1, '%'), sort_d ? sort_d.slice(5) : '-', _fmt(sAMo, 1, '%'), sorts.length + ' logs') +
+      _mkQBox('Mechanical Density', 'QC Mech', '#059669', _fmt(den24, 1, ''), qc1_d ? qc1_d.slice(5) + ' kg/m³' : 'kg/m³', _fmt(denMo, 1, ''), m + ' • kg/m³') +
+      _mkQBox('Internal Bond (IB)', 'QC Mech', '#0284c7', _fmt(ib24, 2, ''), qc1_d ? qc1_d.slice(5) + ' N/mm²' : 'N/mm²', _fmt(ibMo, 2, ''), m + ' • N/mm²') +
+      _mkQBox('Bending Strength (BS)', 'QC Mech', '#163a8c', _fmt(bs24, 2, ''), qc1_d ? qc1_d.slice(5) + ' N/mm²' : 'N/mm²', _fmt(bsMo, 2, ''), m + ' • N/mm²') +
+      _mkQBox('Physical Surface', 'QC Phys', '#4f46e5', _fmt(ss24, 3, ''), qc2_d ? qc2_d.slice(5) : '-', _fmt(ssMo, 3, ''), m) +
+      _mkQBox('Physical Edge (SE)', 'QC Phys', '#7c3aed', _fmt(se24, 0, ''), qc2_d ? qc2_d.slice(5) + ' N' : 'N', _fmt(seMo, 0, ''), m + ' • N') +
+      _mkQBox('Toluene', 'QC Phys', '#0d9488', _fmt(tol24, 1, ''), qc2_d ? qc2_d.slice(5) : '-', _fmt(tolMo, 1, ''), m) +
+      _mkQBox('Water Absorption (2h)', 'QC Phys', '#0369a1', _fmt(wa24, 2, '%'), qc2_d ? qc2_d.slice(5) : '-', _fmt(waMo, 2, '%'), m) +
+      _mkQBox('Thickness Swelling (2h)', 'QC Phys', '#d97706', _fmt(ts24, 2, '%'), qc2_d ? qc2_d.slice(5) : '-', _fmt(tsMo, 2, '%'), m) +
+      _mkQBox('Sanding Wastage', 'Sanding', '#dc2626', _fmt(sw24, 2, '%'), isFinite(swKg24) ? swKg24.toFixed(2) + ' kg/bd' : (snd_d ? snd_d.slice(5) : '-'), _fmt(swMo, 2, '%'), isFinite(swKgMo) ? swKgMo.toFixed(2) + ' kg/bd' : m) +
+      _mkQBox('Vertical Board Density', 'VPD', '#9333ea', _fmt(vpd24, 0, ''), vpd_d ? vpd_d.slice(5) + ' kg/m³' : 'kg/m³', _fmt(vpdMo, 0, ''), m + ' • kg/m³') +
+      _mkQBox('Sorting A-Grade %', 'Sorting', '#15803d', _fmt(sA24, 1, '%'), sort_d ? sort_d.slice(5) : '-', _fmt(sAMo, 1, '%'), m) +
     '</div>';
+
+    const avgRows = [
+      ['<strong>Shift Sorting — A-Grade %</strong>', _fmt(sA24, 1, '%'), _fmt(sAMo, 1, '%')],
+      ['<strong>QC Mechanical — Density</strong>', _fmt(den24, 1, ' kg/m³'), _fmt(denMo, 1, ' kg/m³')],
+      ['<strong>QC Mechanical — Internal Bond (IB)</strong>', _fmt(ib24, 2, ' N/mm²'), _fmt(ibMo, 2, ' N/mm²')],
+      ['<strong>QC Mechanical — Bending Strength (BS)</strong>', _fmt(bs24, 2, ' N/mm²'), _fmt(bsMo, 2, ' N/mm²')],
+      ['<strong>QC Physical — Swelling (2h)</strong>', _fmt(ts24, 2, '%'), _fmt(tsMo, 2, '%')],
+      ['<strong>QC Physical — Water Absorption (2h)</strong>', _fmt(wa24, 2, '%'), _fmt(waMo, 2, '%')],
+      ['<strong>Wood Moisture</strong>', _fmt(wm24, 2, '%'), _fmt(wmMo, 2, '%')],
+      ['<strong>Sanding Dust Wastage</strong>', _fmt(sw24, 2, '%'), _fmt(swMo, 2, '%')],
+      ['<strong>VPD — Vertical Board Density</strong>', _fmt(vpd24, 0, ' kg/m³'), _fmt(vpdMo, 0, ' kg/m³')]
+    ];
 
     return _sdShell({
       title: '🧪 QC Lab Section Dashboard',
-      sub: 'Whole-section quality summary (' + m + ') • Last 24h vs Monthly Avg across every QC Lab module',
+      sub: 'Whole-section quality summary (' + m + ') • Daily & Monthly averages across every QC Lab module',
       nav: [
         { label: 'Shift Sorting', primary: true, onclick: "switchView('viewSorting')" },
         { label: 'QC Mechanical', onclick: "switchView('viewQcMech')" },
@@ -62473,20 +62487,14 @@ setInterval(function() {
         { label: 'VPD', onclick: "switchView('viewVerticleProfileDensity')" }
       ],
       kpis: [
-        { lbl: 'Total QC + Sorting', val: totalAll.toLocaleString(), sub: 'All lab & grading records', border: '#163a8c', valColor: '#163a8c' },
-        { lbl: 'Shift Sorting', val: String(allSorts.length), sub: 'A-Grade: ' + _fmt(sAMo, 1, '%'), border: '#0284c7', valColor: '#0369a1' },
-        { lbl: 'Avg Density', val: _fmt(denMo, 1, ''), sub: 'kg/m³ (' + qc1.length + ' QC1)', border: '#059669', valColor: '#047857' },
-        { lbl: 'Avg Swell 2h', val: _fmt(tsMo, 2, '%'), sub: qc2.length + ' QC2 tests • VPD: ' + allVpd.length, border: '#7c3aed', valColor: '#6d28d9' },
-        { lbl: 'Wood Moisture Avg', val: _fmt(wmMo, 2, '%'), sub: wood.length + ' tests • APT: ' + allApt.length, border: '#d97706', valColor: '#b45309' }
+        { lbl: 'Sorting A-Grade %', val: _fmt(sAMo, 1, '%'), sub: 'Daily: ' + _fmt(sA24, 1, '%') + ' • Monthly: ' + _fmt(sAMo, 1, '%'), border: '#0284c7', valColor: '#0369a1' },
+        { lbl: 'Mech Density', val: _fmt(denMo, 1, ''), sub: 'Daily: ' + _fmt(den24, 1, '') + ' kg/m³', border: '#059669', valColor: '#047857' },
+        { lbl: 'IB / Bending', val: _fmt(ibMo, 2, ''), sub: 'Daily IB: ' + _fmt(ib24, 2, '') + ' • BS: ' + _fmt(bsMo, 2, ''), border: '#163a8c', valColor: '#163a8c' },
+        { lbl: 'Swell 2h', val: _fmt(tsMo, 2, '%'), sub: 'Daily: ' + _fmt(ts24, 2, '%') + ' • WA: ' + _fmt(waMo, 2, '%'), border: '#7c3aed', valColor: '#6d28d9' },
+        { lbl: 'Wood Moisture', val: _fmt(wmMo, 2, '%'), sub: 'Daily: ' + _fmt(wm24, 2, '%') + (wm_d ? ' (' + wm_d.slice(5) + ')' : ''), border: '#d97706', valColor: '#b45309' }
       ],
       middleCards: [
-        _sdCard('Reports by QC Module', totalAll + ' total', _sdBars([
-          { label: 'Shift Sorting', val: allSorts.length, display: String(allSorts.length), color: 'linear-gradient(90deg, #0284c7, #38bdf8)' },
-          { label: 'QC Mechanical (QC1)', val: allQc1.length, display: String(allQc1.length), color: 'linear-gradient(90deg, #059669, #34d399)' },
-          { label: 'QC Physical (QC2)', val: allQc2.length, display: String(allQc2.length), color: 'linear-gradient(90deg, #4f46e5, #818cf8)' },
-          { label: 'Wood Moisture', val: allWood.length, display: String(allWood.length), color: 'linear-gradient(90deg, #d97706, #fbbf24)' },
-          { label: 'APT + VPD', val: allApt.length + allVpd.length, display: String(allApt.length + allVpd.length), color: 'linear-gradient(90deg, #dc2626, #fb7185)' }
-        ]))
+        _sdCard('Monthly & Daily Averages by QC Module', m, _sdTable(['QC Module / Parameter', 'Daily Avg (Last 24h)', 'Monthly Avg (' + m + ')'], avgRows))
       ],
       bottomHtml: _sdCard('Last 24h vs Monthly Avg — All QC Lab Metrics', '11 Rounded Cards', boxesHtml)
     });
