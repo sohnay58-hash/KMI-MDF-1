@@ -7588,6 +7588,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       <button type="button" id="consTabAll" class="btn-outline btn-xs" style="display:none;" onclick="focusConsumptionStream('all')">← All Consumption</button>
       <button type="button" id="consTabCaCO3" class="btn-primary btn-xs" onclick="focusConsumptionStream('caco3')">⚪ Calcium Carbonate</button>
       <button type="button" id="consTabGlue" class="btn-outline btn-xs" onclick="focusConsumptionStream('glue')">🧪 Glue Consumption</button>
+      <button type="button" id="consTabElectricity" class="btn-outline btn-xs" onclick="focusConsumptionStream('electricity')">🔌 Electricity Consumption</button>
     </div>
     <div id="consPanelCaCO3">
     <div class="kpi-grid-5">
@@ -7765,11 +7766,12 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         </div>
         <input type="hidden" id="editGlueId" value="">
         <div class="field-grid" style="margin-bottom:10px;">
-          <div class="f-group"><label>Date *</label><input type="date" id="glueDate"></div>
-          <div class="f-group"><label>Shift *</label><select id="glueShift"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select></div>
+          <div class="f-group"><label>Date *</label><input type="date" id="glueDate" onchange="onGlueDateShiftChange()"></div>
+          <div class="f-group"><label>Shift *</label><select id="glueShift" onchange="onGlueDateShiftChange()"><option value="Day Shift">Day Shift</option><option value="Night Shift">Night Shift</option></select></div>
+          <div class="f-group"><label>Opening Balance (kg)</label><input type="number" step="0.01" id="glueOpeningBal" placeholder="0" oninput="onGlueOpeningInput()" style="font-weight:700; color:var(--accent-2);"></div>
           <div class="f-group"><label>Glue Received (kg)</label><input type="number" step="0.01" min="0" id="glueReceived" placeholder="0" oninput="previewGlueBalance()"></div>
           <div class="f-group"><label>Glue Consumed (kg)</label><input type="number" step="0.01" min="0" id="glueConsumed" placeholder="0" oninput="previewGlueBalance()"></div>
-          <div class="f-group"><label>Balance Glue / Stock (kg)</label><input type="text" id="glueBalancePreview" readonly style="font-weight:700; color:var(--accent);" value="0 kg"></div>
+          <div class="f-group"><label>Closing Balance (kg)</label><input type="text" id="glueBalancePreview" readonly style="font-weight:700; color:var(--accent);" value="0 kg"></div>
           <div class="f-group"><label>Note / GRN (Optional)</label><input type="text" id="glueNote" placeholder="Optional"></div>
         </div>
         <button type="button" class="btn-success" onclick="saveGlueLog()">✔ Save Glue Entry</button>
@@ -7780,9 +7782,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         <div class="tbl-box">
           <table>
             <thead>
-              <tr><th>Date</th><th>Shift</th><th>Glue Received (kg)</th><th>Glue Consumed (kg)</th><th>Balance Stock (kg)</th><th>Note</th><th class="no-print">Edit / Del</th></tr>
+              <tr><th>Date</th><th>Shift</th><th>Opening Bal (kg)</th><th>Glue Received (kg)</th><th>Glue Consumed (kg)</th><th>Closing Bal (kg)</th><th>Note</th><th class="no-print">Edit / Del</th></tr>
             </thead>
-            <tbody id="glueLedgerBody"><tr><td colspan="7">No glue entries yet.</td></tr></tbody>
+            <tbody id="glueLedgerBody"><tr><td colspan="8">No glue entries yet.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -29302,7 +29304,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           }
           if (Array.isArray(rPow.elecLogs) || Array.isArray(powderState.elecLogs)) {
             powderState.elecLogs = syncArrayWithCloud(powderState.elecLogs || [], rPow.elecLogs || [], powDirty)
-              .sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+              .sort(function(a, b) {
+                const c = String(b.date || '').localeCompare(String(a.date || ''));
+                return c !== 0 ? c : String(a.shift || '').localeCompare(String(b.shift || ''));
+              });
+            if (typeof syncElectricityEverywhere === 'function') setTimeout(function() { syncElectricityEverywhere(false); }, 0);
           }
           store.set(KEY_POWDER, JSON.stringify(powderState));
           if (powDirty) needPush.push(function() { return pushPowderCloud(); });
@@ -30608,16 +30614,89 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (!Array.isArray(powderState.elecLogs)) powderState.elecLogs = [];
   }
 
+  function _glueShiftRank(sh) {
+    const s = String(sh || '').toLowerCase();
+    if (s.indexOf('day') >= 0) return 0;
+    if (s.indexOf('night') >= 0) return 1;
+    return 2;
+  }
+
+  function _compareGlueLogs(a, b) {
+    const c = String(a.date || '').localeCompare(String(b.date || ''));
+    if (c !== 0) return c;
+    const sr = _glueShiftRank(a.shift) - _glueShiftRank(b.shift);
+    if (sr !== 0) return sr;
+    return String(a.id || '').localeCompare(String(b.id || ''));
+  }
+
+  function _computeGlueLedgerRows() {
+    _ensureConsArrays();
+    const sorted = powderState.glueLogs.slice().sort(_compareGlueLogs);
+    let prevClosing = 0, totRec = 0, totConsAll = 0;
+    const rows = sorted.map(function(g) {
+      const hasCustomOpen = (g.openingBal !== undefined && g.openingBal !== null && g.openingBal !== '' && isFinite(Number(g.openingBal)));
+      const openBal = hasCustomOpen ? Number(g.openingBal) : prevClosing;
+      const r = Number(g.received || 0);
+      const c = Number(g.consumed || 0);
+      const closeBal = openBal + r - c;
+      totRec += r;
+      totConsAll += c;
+      prevClosing = closeBal;
+      return { g: g, openBal: openBal, isCustomOpen: hasCustomOpen, bal: closeBal };
+    });
+    return { rows: rows, lastClosing: prevClosing, totRec: totRec, totConsAll: totConsAll };
+  }
+
+  function _getCarriedOpeningForDateShift(date, shift, excludeId) {
+    const ledger = _computeGlueLedgerRows();
+    if (!date) return ledger.lastClosing;
+    const probe = { date: date, shift: shift || 'Day Shift', id: 'zzzz' };
+    let carried = 0;
+    for (let i = 0; i < ledger.rows.length; i++) {
+      const row = ledger.rows[i];
+      if (excludeId && String(row.g.id) === String(excludeId)) continue;
+      if (_compareGlueLogs(row.g, probe) < 0) {
+        carried = row.bal;
+      } else {
+        break;
+      }
+    }
+    return carried;
+  }
+
+  function onGlueOpeningInput() {
+    const openInp = document.getElementById('glueOpeningBal');
+    if (openInp) openInp.dataset.manual = (openInp.value !== '' ? '1' : '0');
+    previewGlueBalance();
+  }
+
+  function onGlueDateShiftChange() {
+    const editId = (document.getElementById('editGlueId') || {}).value || '';
+    const openInp = document.getElementById('glueOpeningBal');
+    if (!editId && openInp && openInp.dataset.manual !== '1') {
+      const d = (document.getElementById('glueDate') || {}).value || '';
+      const sh = (document.getElementById('glueShift') || {}).value || 'Day Shift';
+      const carried = _getCarriedOpeningForDateShift(d, sh, '');
+      openInp.value = carried ? Number(carried.toFixed(2)) : 0;
+    }
+    previewGlueBalance();
+  }
+
   function previewGlueBalance() {
     _ensureConsArrays();
     const editId = (document.getElementById('editGlueId') || {}).value || '';
-    const baseBal = powderState.glueLogs.reduce(function(s, g) {
-      if (editId && String(g.id) === String(editId)) return s;
-      return s + Number(g.received || 0) - Number(g.consumed || 0);
-    }, 0);
+    const openInp = document.getElementById('glueOpeningBal');
+    let openBal = 0;
+    if (openInp && openInp.value !== '' && isFinite(Number(openInp.value))) {
+      openBal = Number(openInp.value);
+    } else {
+      const d = (document.getElementById('glueDate') || {}).value || '';
+      const sh = (document.getElementById('glueShift') || {}).value || 'Day Shift';
+      openBal = _getCarriedOpeningForDateShift(d, sh, editId);
+    }
     const rec = Number((document.getElementById('glueReceived') || {}).value) || 0;
     const cons = Number((document.getElementById('glueConsumed') || {}).value) || 0;
-    const bal = baseBal + rec - cons;
+    const bal = openBal + rec - cons;
     const out = document.getElementById('glueBalancePreview');
     if (out) out.value = Math.round(bal).toLocaleString() + ' kg';
   }
@@ -30625,11 +30704,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   function resetGlueForm() {
     if (document.getElementById('editGlueId')) document.getElementById('editGlueId').value = '';
     if (document.getElementById('glueEditModeBadge')) document.getElementById('glueEditModeBadge').style.display = 'none';
-    if (document.getElementById('glueDate') && typeof todayStr !== 'undefined') document.getElementById('glueDate').value = todayStr;
-    if (document.getElementById('glueShift')) document.getElementById('glueShift').value = 'Day Shift';
+    const dEl = document.getElementById('glueDate');
+    if (dEl && typeof todayStr !== 'undefined') dEl.value = todayStr;
+    const shEl = document.getElementById('glueShift');
+    if (shEl) shEl.value = 'Day Shift';
     if (document.getElementById('glueReceived')) document.getElementById('glueReceived').value = '';
     if (document.getElementById('glueConsumed')) document.getElementById('glueConsumed').value = '';
     if (document.getElementById('glueNote')) document.getElementById('glueNote').value = '';
+    const openInp = document.getElementById('glueOpeningBal');
+    if (openInp) {
+      openInp.dataset.manual = '0';
+      const carried = _getCarriedOpeningForDateShift(dEl ? dEl.value : '', shEl ? shEl.value : 'Day Shift', '');
+      openInp.value = carried ? Number(carried.toFixed(2)) : 0;
+    }
     previewGlueBalance();
   }
 
@@ -30638,23 +30725,37 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     const date = (document.getElementById('glueDate') || {}).value;
     if (!date) return KMIToast('Select Date for Glue Entry');
     const shift = (document.getElementById('glueShift') || {}).value || 'Day Shift';
+    const openInp = document.getElementById('glueOpeningBal');
+    const hasManualOpen = !!(openInp && openInp.value !== '' && isFinite(Number(openInp.value)) && openInp.dataset.manual === '1');
     const received = Number((document.getElementById('glueReceived') || {}).value) || 0;
     const consumed = Number((document.getElementById('glueConsumed') || {}).value) || 0;
-    if (received <= 0 && consumed <= 0) return KMIToast('Enter Glue Received or Glue Consumed (kg)');
+    if (received <= 0 && consumed <= 0 && !hasManualOpen) return KMIToast('Enter Opening Balance, Glue Received, or Glue Consumed (kg)');
     const note = ((document.getElementById('glueNote') || {}).value || '').trim();
     const editId = (document.getElementById('editGlueId') || {}).value || '';
-    const entry = { id: editId || ('glue_' + Date.now()), date: date, shift: shift, received: received, consumed: consumed, note: note, updatedAt: Date.now() };
+    const entry = {
+      id: editId || ('glue_' + Date.now()),
+      date: date,
+      shift: shift,
+      received: received,
+      consumed: consumed,
+      note: note,
+      updatedAt: Date.now()
+    };
+    if (hasManualOpen) {
+      entry.openingBal = Number(openInp.value);
+    } else if (editId) {
+      const prev = powderState.glueLogs.find(function(x) { return String(x.id) === String(editId); });
+      if (prev && prev.openingBal !== undefined && prev.openingBal !== null && prev.openingBal !== '' && openInp && openInp.value !== '') {
+        entry.openingBal = Number(openInp.value);
+      }
+    }
     if (editId) {
       const idx = powderState.glueLogs.findIndex(function(x) { return String(x.id) === String(editId); });
       if (idx >= 0) powderState.glueLogs[idx] = entry;
     } else {
       powderState.glueLogs.push(entry);
     }
-    powderState.glueLogs.sort(function(a, b) {
-      const c = String(a.date || '').localeCompare(String(b.date || ''));
-      if (c !== 0) return c;
-      return String(a.shift || '').localeCompare(String(b.shift || ''));
-    });
+    powderState.glueLogs.sort(_compareGlueLogs);
     store.set(KEY_POWDER, JSON.stringify(powderState));
     resetGlueForm();
     renderGlueModule();
@@ -30665,12 +30766,19 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
 
   function editGlueLog(id) {
     _ensureConsArrays();
-    const g = powderState.glueLogs.find(function(x) { return String(x.id) === String(id); });
-    if (!g) return;
+    const ledger = _computeGlueLedgerRows();
+    const row = ledger.rows.find(function(x) { return String(x.g.id) === String(id); });
+    if (!row) return;
+    const g = row.g;
     document.getElementById('editGlueId').value = g.id;
     document.getElementById('glueEditModeBadge').style.display = 'inline-block';
     document.getElementById('glueDate').value = g.date || '';
     document.getElementById('glueShift').value = g.shift || 'Day Shift';
+    const openInp = document.getElementById('glueOpeningBal');
+    if (openInp) {
+      openInp.value = Number(row.openBal.toFixed(2));
+      openInp.dataset.manual = row.isCustomOpen ? '1' : '0';
+    }
     document.getElementById('glueReceived').value = g.received || '';
     document.getElementById('glueConsumed').value = g.consumed || '';
     document.getElementById('glueNote').value = g.note || '';
@@ -30691,16 +30799,11 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     _ensureConsArrays();
     const monthInp = document.getElementById('reportMonth') || document.getElementById('globalMonthFilter');
     const month = (monthInp && monthInp.value) ? monthInp.value : '';
-    const sorted = powderState.glueLogs.slice().sort(function(a, b) {
-      const c = String(a.date || '').localeCompare(String(b.date || ''));
-      return c !== 0 ? c : String(a.shift || '').localeCompare(String(b.shift || ''));
-    });
-    let runBal = 0, totRec = 0, totConsAll = 0;
-    const rowsWithBal = sorted.map(function(g) {
-      const r = Number(g.received || 0), c = Number(g.consumed || 0);
-      totRec += r; totConsAll += c; runBal += (r - c);
-      return { g: g, bal: runBal };
-    });
+    const ledger = _computeGlueLedgerRows();
+    const rowsWithBal = ledger.rows;
+    const runBal = ledger.lastClosing;
+    const totRec = ledger.totRec;
+    const totConsAll = ledger.totConsAll;
     const fRows = rowsWithBal.filter(function(x) { return !month || String(x.g.date || '').indexOf(month) === 0; });
     const monthCons = fRows.reduce(function(s, x) { return s + Number(x.g.consumed || 0); }, 0);
     const prod = _getProdTotalsForMonth(month);
@@ -30723,18 +30826,39 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
       tb.innerHTML = fRows.length
         ? fRows.slice().reverse().map(function(x) {
             const g = x.g;
+            const openTag = x.isCustomOpen ? ' <span title="Edited opening balance" style="font-size:10px;color:var(--amber);">✎</span>' : '';
             return '<tr><td><strong>' + escapeHtml(g.date || '') + '</strong></td>' +
               '<td><span class="badge b-amber">' + escapeHtml(g.shift || '') + '</span></td>' +
+              '<td style="color:var(--accent-2); font-weight:700;">' + Math.round(x.openBal).toLocaleString() + ' kg' + openTag + '</td>' +
               '<td style="color:var(--emerald); font-weight:700;">' + (Number(g.received || 0) > 0 ? Number(g.received).toLocaleString() : '-') + '</td>' +
               '<td style="color:var(--rose); font-weight:700;">' + (Number(g.consumed || 0) > 0 ? Number(g.consumed).toLocaleString() : '-') + '</td>' +
               '<td><strong>' + Math.round(x.bal).toLocaleString() + ' kg</strong></td>' +
               '<td>' + escapeHtml(g.note || '-') + '</td>' +
               '<td class="no-print"><button type="button" class="btn-primary btn-xs" onclick="editGlueLog(\'' + g.id + '\')">✏</button> <button type="button" class="btn-danger btn-xs" onclick="deleteGlueLog(\'' + g.id + '\')">🗑</button></td></tr>';
           }).join('')
-        : '<tr><td colspan="7">No glue entries yet for selected month.</td></tr>';
+        : '<tr><td colspan="8">No glue entries yet for selected month.</td></tr>';
+    }
+    const editId = (document.getElementById('editGlueId') || {}).value || '';
+    const openInp = document.getElementById('glueOpeningBal');
+    if (!editId && openInp && openInp.dataset.manual !== '1') {
+      const d = (document.getElementById('glueDate') || {}).value || '';
+      const sh = (document.getElementById('glueShift') || {}).value || 'Day Shift';
+      const carried = _getCarriedOpeningForDateShift(d, sh, '');
+      openInp.value = carried ? Number(carried.toFixed(2)) : 0;
     }
     previewGlueBalance();
   }
+
+  function syncElectricityEverywhere(pushCloud) {
+    try { if (typeof renderElecModule === 'function') renderElecModule(); } catch (e) {}
+    try { if (typeof renderElectricalHub === 'function') renderElectricalHub(); } catch (e) {}
+    try { if (typeof renderSectionHubs === 'function') renderSectionHubs(); } catch (e) {}
+    try { if (typeof renderDashboard === 'function') renderDashboard(); } catch (e) {}
+    if (pushCloud) {
+      try { if (typeof pushPowderCloud === 'function') pushPowderCloud(); } catch (e) {}
+    }
+  }
+  window.syncElectricityEverywhere = syncElectricityEverywhere;
 
   function saveConsElecRate() {
     const val = Number((document.getElementById('consElecRate') || {}).value);
@@ -30744,8 +30868,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (typeof KEY_OEE_CFG !== 'undefined') store.set(KEY_OEE_CFG, JSON.stringify(oeeConfig));
     const cfgInp = document.getElementById('oeePowerRate');
     if (cfgInp) cfgInp.value = val;
-    renderElecModule();
-    if (typeof renderSectionHubs === 'function') renderSectionHubs();
+    syncElectricityEverywhere(false);
+    try { if (typeof pushOeeConfigCloud === 'function') pushOeeConfigCloud(); } catch (e) {}
     KMIToast('⚡ Electricity rate updated: PKR ' + val + '/kWh');
   }
 
@@ -30778,10 +30902,8 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     });
     store.set(KEY_POWDER, JSON.stringify(powderState));
     resetElecForm();
-    renderElecModule();
-    if (typeof renderSectionHubs === 'function') renderSectionHubs();
-    if (typeof pushPowderCloud === 'function') pushPowderCloud();
-    KMIToast('✔ Electricity entry saved');
+    syncElectricityEverywhere(true);
+    KMIToast('✔ Electricity entry saved & synced');
   }
 
   function editElecLog(id) {
@@ -30800,9 +30922,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     if (!confirm('Delete this electricity entry?')) return;
     powderState.elecLogs = powderState.elecLogs.filter(function(x) { return String(x.id) !== String(id); });
     store.set(KEY_POWDER, JSON.stringify(powderState));
-    renderElecModule();
-    if (typeof renderSectionHubs === 'function') renderSectionHubs();
-    if (typeof pushPowderCloud === 'function') pushPowderCloud();
+    syncElectricityEverywhere(true);
   }
 
   function renderElecModule() {
@@ -31601,7 +31721,7 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
         const lPump = latestPow ? (Number(latestPow.dayPumpFreq || latestPow.nightPumpFreq || 0) || 0) : 0;
         const glueLogsAll = Array.isArray(powderState && powderState.glueLogs) ? powderState.glueLogs : [];
         const fGlueLogs = glueLogsAll.filter(function(g) { return !month || String(g.date || '').indexOf(month) === 0; });
-        const glueStockBal = glueLogsAll.reduce(function(s, g) { return s + Number(g.received || 0) - Number(g.consumed || 0); }, 0);
+        const glueStockBal = (typeof _computeGlueLedgerRows === 'function') ? _computeGlueLedgerRows().lastClosing : glueLogsAll.reduce(function(s, g) { return s + Number(g.received || 0) - Number(g.consumed || 0); }, 0);
         const fGlueConsumed = fGlueLogs.reduce(function(s, g) { return s + Number(g.consumed || 0); }, 0);
         const totalGlueKg = fGlueConsumed > 0 ? fGlueConsumed : (mGlueKg || prodGlueKg || 0);
         const totalGlueTons = (totalGlueKg / 1000).toFixed(2);
@@ -59814,13 +59934,14 @@ setInterval(function() {
     viewHome: 1, viewAllModules: 1, viewAdmin: 1, viewDashboard: 1,
     viewHubProduction: 1, viewHubQcLab: 1, viewHubStaff: 1,
     viewHubElectrical: 1, viewHubTechData: 1, viewHubSanding: 1,
-    viewHubMechanical: 1, viewMessenger: 1, viewReports: 1
+    viewHubMechanical: 1, viewMessenger: 1, viewReports: 1,
+    viewLabour: 1, viewStaff: 1
   };
   const _SKIP_TBODIES = {
     vibEntryTableBody: 1, spEntryBody: 1, scEntryBody: 1,
     aptGridBody: 1, fwSamplesBody: 1, sndBundleBody: 1,
     adminUsersBody: 1, autoBackupHistoryBody: 1, rbacMatrixBody: 1,
-    auditTrailBody: 1
+    auditTrailBody: 1, attRosterBody: 1, stfRosterBody: 1
   };
 
   let _activeRowCtx = null;
