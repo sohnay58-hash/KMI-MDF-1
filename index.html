@@ -36931,6 +36931,15 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }).filter(Boolean).join('\n');
   }
 
+  // Expose PDF/OCR/Excel helpers globally so Mechanical Demand & VPD modules outside this IIFE can call them
+  try {
+    window.extractRawPdfTextFallback = extractRawPdfTextFallback;
+    window.extractPdfTextResilient = extractPdfTextResilient;
+    window.runLocalOcr = runLocalOcr;
+    window.loadPdfJsLib = loadPdfJsLib;
+    window.loadXlsxLib = loadXlsxLib;
+  } catch (_expErr) {}
+
   async function extractRawPdfTextFallback(buf) {
     try {
       const bytes = new Uint8Array(buf);
