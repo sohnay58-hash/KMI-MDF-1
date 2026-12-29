@@ -39601,8 +39601,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
   }
 
   async function extractMechDemandsWithGeminiAI(file) {
+    window._mechLastAiErr = '';
     const apiKey = (localStorage.getItem('kmi_gemini_api_key') || '').trim();
-    if (!apiKey) return [];
+    if (!apiKey) { window._mechLastAiErr = 'No Gemini API key saved.'; return []; }
     const buf = await ((file && typeof file.arrayBuffer === 'function')
       ? file.arrayBuffer()
       : new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error || new Error('FileReader error')); fr.readAsArrayBuffer(file); }));
@@ -39613,49 +39614,138 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
     }
     const b64 = btoa(bin);
     const mime = file.type || (/\.pdf$/i.test(file.name || '') ? 'application/pdf' : 'image/jpeg');
+    const fallbackDate = (typeof todayStr !== 'undefined' && todayStr) ? todayStr : new Date().toISOString().slice(0, 10);
     const prompt = 'Extract EVERY mechanical store demand row from this document as a strict JSON array only (no markdown fences). ' +
       'Each object must have: dmNo (string, numeric DM number e.g. "10467"), dmDate (YYYY-MM-DD), section (string), machine (string), ' +
       'demandBy (string), desc (string), unit (string e.g. "Pcs","Rft","Nos"), demandQty (number), receivedQty (number, 0 if not listed), ' +
       'remainingQty (number, equal to demandQty if not listed), priority ("Urgent"|"High"|"Medium"|"Low"), remark (string).';
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-    for (let mi = 0; mi < models.length; mi++) {
+
+    const cachedModel = (localStorage.getItem('kmi_gemini_working_model') || '').trim();
+    const candidates = [];
+    if (cachedModel) candidates.push(cachedModel);
+    ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'].forEach(function(m) {
+      if (candidates.indexOf(m) < 0) candidates.push(m);
+    });
+
+    const tryDiscoverModels = async function() {
       try {
-        const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[mi] + ':generateContent?key=' + encodeURIComponent(apiKey), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
-            generationConfig: { temperature: 0, responseMimeType: 'application/json' }
-          })
-        });
-        if (!resp.ok) continue;
-        const j = await resp.json();
-        const raw = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text) || '';
-        const cleaned = raw.replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
-        const arr = JSON.parse(cleaned);
-        if (Array.isArray(arr) && arr.length) {
-          return arr.map(function(x) {
-            const dq = Number(x.demandQty || 0);
-            const rq = Number(x.receivedQty || 0);
-            const rem = x.remainingQty != null ? Number(x.remainingQty) : Math.max(0, dq - rq);
-            return {
-              dmNo: String(x.dmNo || '').trim(),
-              dmDate: String(x.dmDate || todayStr).trim(),
-              section: String(x.section || 'General / Workshop').trim(),
-              machine: String(x.machine || '').trim(),
-              demandBy: String(x.demandBy || '').trim(),
-              desc: String(x.desc || '').trim(),
-              unit: String(x.unit || '').trim(),
-              demandQty: dq,
-              receivedQty: rq,
-              remainingQty: rem,
-              priority: String(x.priority || 'Medium').trim(),
-              remark: String(x.remark || '').trim(),
-              status: rem <= 0 && dq > 0 ? 'RECEIVED' : (rq > 0 && rem > 0 ? 'PARTIAL' : 'PENDING')
-            };
-          }).filter(function(it) { return it.desc && it.demandQty > 0; });
+        const lResp = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey));
+        if (!lResp.ok) {
+          const eTxt = await lResp.text().catch(function() { return ''; });
+          window._mechLastAiErr = 'Model list HTTP ' + lResp.status + (eTxt ? ': ' + eTxt.slice(0, 120) : '');
+          return [];
         }
-      } catch (e) {}
+        const lJson = await lResp.json();
+        const avail = (lJson.models || [])
+          .filter(function(m) {
+            return Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.indexOf('generateContent') >= 0 &&
+              /gemini/i.test(m.name || '') &&
+              !/embedding|tts|imagen|veo|aqa|robotics|computer-use/i.test(m.name || '');
+          })
+          .map(function(m) { return String(m.name).replace(/^models\//, ''); });
+        avail.sort(function(a, b) {
+          const score = function(n) {
+            let s = 0;
+            if (/2\.5.*flash(?!-lite)/i.test(n)) s += 100;
+            else if (/2\.0.*flash/i.test(n)) s += 90;
+            else if (/3.*flash/i.test(n)) s += 85;
+            else if (/flash/i.test(n)) s += 75;
+            else if (/pro/i.test(n)) s += 40;
+            if (/lite/i.test(n)) s += 5;
+            if (/preview|exp/i.test(n)) s -= 10;
+            return s;
+          };
+          return score(b) - score(a);
+        });
+        return avail.slice(0, 5);
+      } catch (e) {
+        window._mechLastAiErr = e && e.message ? e.message : 'Network error listing models';
+        return [];
+      }
+    };
+
+    const runModel = async function(mName) {
+      const genCfg = { temperature: 0, responseMimeType: 'application/json' };
+      if (/2\.5/i.test(mName)) genCfg.thinkingConfig = { thinkingBudget: 0 };
+      const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(mName) + ':generateContent?key=' + encodeURIComponent(apiKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
+          generationConfig: genCfg
+        })
+      });
+      if (!resp.ok) {
+        const errBody = await resp.text().catch(function() { return ''; });
+        let msg = 'HTTP ' + resp.status;
+        try {
+          const ej = JSON.parse(errBody);
+          if (ej && ej.error && ej.error.message) msg += ': ' + ej.error.message.slice(0, 140);
+        } catch (_) {}
+        window._mechLastAiErr = mName + ' -> ' + msg;
+        return null;
+      }
+      const j = await resp.json();
+      const parts = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+      let raw = '';
+      for (let pi = 0; pi < parts.length; pi++) {
+        if (parts[pi] && typeof parts[pi].text === 'string' && !parts[pi].thought) {
+          raw += parts[pi].text;
+        }
+      }
+      if (!raw && parts[0] && parts[0].text) raw = parts[0].text;
+      let cleaned = String(raw || '').replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+      const firstBracket = cleaned.indexOf('[');
+      const lastBracket = cleaned.lastIndexOf(']');
+      if (firstBracket >= 0 && lastBracket > firstBracket) {
+        cleaned = cleaned.slice(firstBracket, lastBracket + 1);
+      }
+      const arr = JSON.parse(cleaned);
+      if (Array.isArray(arr) && arr.length) {
+        try { localStorage.setItem('kmi_gemini_working_model', mName); } catch (_) {}
+        return arr.map(function(x) {
+          const dq = Number(x.demandQty || 0);
+          const rq = Number(x.receivedQty || 0);
+          const rem = x.remainingQty != null ? Number(x.remainingQty) : Math.max(0, dq - rq);
+          return {
+            dmNo: String(x.dmNo || '').trim(),
+            dmDate: String(x.dmDate || fallbackDate).trim(),
+            section: String(x.section || 'General / Workshop').trim(),
+            machine: String(x.machine || '').trim(),
+            demandBy: String(x.demandBy || '').trim(),
+            desc: String(x.desc || '').trim(),
+            unit: String(x.unit || '').trim(),
+            demandQty: dq,
+            receivedQty: rq,
+            remainingQty: rem,
+            priority: String(x.priority || 'Medium').trim(),
+            remark: String(x.remark || '').trim(),
+            status: rem <= 0 && dq > 0 ? 'RECEIVED' : (rq > 0 && rem > 0 ? 'PARTIAL' : 'PENDING')
+          };
+        }).filter(function(it) { return it.desc && it.demandQty > 0; });
+      }
+      window._mechLastAiErr = mName + ' returned empty demand list.';
+      return [];
+    };
+
+    for (let mi = 0; mi < candidates.length; mi++) {
+      try {
+        const res = await runModel(candidates[mi]);
+        if (res && res.length) return res;
+      } catch (e) {
+        window._mechLastAiErr = candidates[mi] + ' -> ' + (e && e.message ? e.message : 'parse error');
+      }
+    }
+    const discovered = await tryDiscoverModels();
+    for (let di = 0; di < discovered.length; di++) {
+      if (candidates.indexOf(discovered[di]) >= 0) continue;
+      try {
+        const res = await runModel(discovered[di]);
+        if (res && res.length) return res;
+      } catch (e) {
+        window._mechLastAiErr = discovered[di] + ' -> ' + (e && e.message ? e.message : 'parse error');
+      }
     }
     return [];
   }
@@ -39775,7 +39865,9 @@ body.light-mode .ai-autofill-preview { background: #f0fdf4; color: #0f172a; }
           added++;
         });
         if (!added) {
-          KMIToast('⚠️ No demand items detected in ' + file.name + '. Ensure DM#, Description & Qty are legible.');
+          const aiDetail = window._mechLastAiErr ? (' [' + window._mechLastAiErr + ']') : '';
+          _setMechImportResult('⚠️ No demand items detected in ' + file.name + aiDetail + '.', 'warn');
+          KMIToast('⚠️ No demand items detected in ' + file.name + aiDetail);
           return;
         }
         store.set(KEY_MECH_DEMANDS, JSON.stringify(mechDemands));
